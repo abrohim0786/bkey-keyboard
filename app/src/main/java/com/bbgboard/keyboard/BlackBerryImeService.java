@@ -2212,6 +2212,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         String trimmed = before.trim();
         if (trimmed.isEmpty()) return new String[]{"", "", ""};
         String[] parts = trimmed.split("\\s+");
+        String[] soft = WordSplit.splitAtSoftPunct(parts[parts.length - 1]);
+        if (soft != null) {
+            String[] np = new String[parts.length + 1];
+            System.arraycopy(parts, 0, np, 0, parts.length - 1);
+            np[parts.length - 1] = soft[0];
+            np[parts.length] = soft[1];
+            parts = np;
+        }
 
         if (endsWithSpace) {
             String lastCompleted = parts.length > 0 ? parts[parts.length - 1] : "";
