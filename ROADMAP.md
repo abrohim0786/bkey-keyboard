@@ -1,7 +1,7 @@
 <p align="center"><a href="README.md">← Back to README</a></p>
 
 <p align="center">
-  <img src="docs/images/roadmap-banner.svg" alt="bkey roadmap: three steps ahead — Google Play, glide typing, and typing in several languages at once" width="100%">
+  <img src="docs/images/roadmap-banner.svg" alt="bkey roadmap: three steps ahead — Google Play, suggestions on the keys, and typing in several languages at once" width="100%">
 </p>
 
 <p align="center"><b>Where bkey is heading next.</b><br>No dates and no promises — just the direction, in the order I plan to go.</p>
@@ -27,20 +27,20 @@ The standard **bkey** build is headed to the Google Play Store, so you can insta
 
 <br>
 
-## <img src="docs/icons/gesture.svg" width="28" height="28" align="absmiddle" alt=""> Step 2 — Glide typing &nbsp;![Planned](https://img.shields.io/badge/status-planned-3B82F6?style=flat-square)
+## <img src="docs/icons/keyboard.svg" width="28" height="28" align="absmiddle" alt=""> Step 2 — Suggestions on the keys &nbsp;![Planned](https://img.shields.io/badge/status-planned-3B82F6?style=flat-square)
 
-Write a word by **sliding your finger across the letters** without lifting it, instead of tapping each one.
+An **optional** mode, in the spirit of the BlackBerry 10 keyboard: instead of a suggestion bar above the keyboard, suggested words appear **on the letter keys themselves**, and a quick flick up on a key accepts its word.
 
 **What it means for you**
-- Faster one-handed typing, especially on long words.
-- It works alongside normal tapping — you can mix both in the same sentence.
-- Like the rest of bkey, it runs entirely on your phone. Nothing is sent anywhere.
+- Your eyes stay on the keys: no looking up at a bar to pick a word.
+- With the bar hidden, the keyboard takes less room on the screen.
+- It is a choice in Settings. The suggestion bar stays the default, and you can switch back at any time.
 
 **What's involved**
-- Reading the finger path and matching it to the most likely word from the word list.
-- Starting with the Latin-script languages (English, Spanish, French, Indonesian). Arabic, Hindi and Urdu need their own care, so they may come later.
-- Making sure it never interferes with the existing space-bar swipe, long-press symbols and the cursor gestures.
-- It will be tested on real devices first, because the feel of it matters as much as the accuracy.
+- Deciding which key carries which word (usually the key of the word's next letter) and keeping the small text readable on every key size and theme.
+- Making the flick up on a key never clash with the gestures bkey already has: swipe-up on suggestions, swipe-to-delete, long-press symbols and the space-bar swipes.
+- Starting with English, Spanish, French and Indonesian, then the other layouts once it feels right.
+- It will be tested on real devices first, because the feel of it matters as much as the idea.
 
 <br>
 
