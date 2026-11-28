@@ -55,6 +55,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private SoundController soundController;
     private PredictionEngine predictionEngine;
     private ClipboardRepository clipboardRepo;
+    // Latin-to-Bangla composing while the keyboard is in Bangla mode (see BanglaComposer).
+    private BanglaComposer banglaComposer;
     // True while the settings training field has focus: nothing may be pasted into it.
     private boolean noPasteField = false;
 
@@ -88,6 +90,44 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         String code = keyboardView.getActiveLanguageCode();
         predictionEngine.setActiveLatinLanguage(code);
         if (keyboardPrefs != null) keyboardPrefs.setCurrentKeyboardLanguage(code);
+        if (KeyboardPreferences.LANG_BN.equals(code)) loadBanglaPhoneticCorrections();
+    }
+
+    /** Loads the phonetic correction table for Bangla mode; reloading per switch is cheap. */
+    private void loadBanglaPhoneticCorrections() {
+        try (java.io.InputStream in = getAssets().open("bn_phonetic_fixes.txt")) {
+            PhoneticCorrections.load(in);
+        } catch (Exception e) {
+            AppLogger.log("BlackBerryImeService", "loadBanglaPhoneticCorrections()", e);
+        }
+    }
+
+    private BanglaComposer composer() {
+        if (banglaComposer == null) banglaComposer = new BanglaComposer(this::getCurrentInputConnection);
+        return banglaComposer;
+    }
+
+    private void finishBanglaComposing() {
+        if (banglaComposer != null && banglaComposer.isComposing()) {
+            composer().finish();
+        }
+    }
+
+    /** True when typed letters go through the Latin-to-Bangla phonetic engine instead of plain text. */
+    private boolean banglaPhoneticActive() {
+        if (keyboardView == null || !keyboardView.isBangla()) return false;
+        if (passwordFieldActive || numericFieldActive) return false;
+        android.view.inputmethod.EditorInfo ei = getCurrentInputEditorInfo();
+        if (ei == null) return false;
+        int type = ei.inputType;
+        if ((type & android.text.InputType.TYPE_MASK_CLASS) != android.text.InputType.TYPE_CLASS_TEXT) return false;
+        int v = type & android.text.InputType.TYPE_MASK_VARIATION;
+        return v != android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            && v != android.text.InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS
+            && v != android.text.InputType.TYPE_TEXT_VARIATION_URI
+            && v != android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            && v != android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            && v != android.text.InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD;
     }
     private ClipboardManager clipboardManager;
 
@@ -99,7 +139,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             "key_font_scale", "keyboard_scale", "suggestion_bar_scale", "suggestion_text_level"));
     private final SharedPreferences.OnSharedPreferenceChangeListener appearanceChangeListener = (sp, key) -> {
         if ("enabled_languages".equals(key) || "hide_emoji_key".equals(key) || "space_swipe_lang_enabled".equals(key)
-                || "split_keyboard_mode".equals(key) || "french_layout".equals(key)) {
+                || "split_keyboard_mode".equals(key) || "french_layout".equals(key)
+                || "bangla_layout".equals(key)) {
             // Languages turned on/off or reordered in Settings apply to the open keyboard at once.
             if (keyboardView == null) return;
             keyboardView.post(() -> {
@@ -395,6 +436,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_UR.equals(code)) return UrduUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_FR.equals(code)) return FrenchUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_ID.equals(code)) return IndonesianUi.EMOJI_CATEGORIES;
+        if (KeyboardPreferences.LANG_BN.equals(code)) return BanglaUi.EMOJI_CATEGORIES;
         return EMOJI_CAT_TITLES_EN;
     }
 
@@ -972,10 +1014,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             voiceController = new VoiceInputController(this, new VoiceInputController.Callback() {
                 @Override public void onPartial(String text) {
                     InputConnection ic = getCurrentInputConnection();
+                    finishBanglaComposing();
                     if (ic != null) ic.setComposingText(text, 1);
                 }
                 @Override public void onResult(String text) {
                     InputConnection ic = getCurrentInputConnection();
+                    finishBanglaComposing();
                     if (ic != null) ic.commitText(text + " ", 1);
                     refreshPredictions();
                 }
@@ -1014,7 +1058,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 : KeyboardPreferences.LANG_FR.equals(voiceLang) ? "fr-FR"
                 : KeyboardPreferences.LANG_HI.equals(voiceLang) ? "hi-IN"
                 : KeyboardPreferences.LANG_UR.equals(voiceLang) ? "ur-PK"
-                : KeyboardPreferences.LANG_ID.equals(voiceLang) ? "id-ID" : "en-US");
+                : KeyboardPreferences.LANG_ID.equals(voiceLang) ? "id-ID"
+                : KeyboardPreferences.LANG_BN.equals(voiceLang) ? "bn-BD" : "en-US");
     }
 
     private final ExecutorService predictionExecutor = Executors.newSingleThreadExecutor(r -> {
@@ -1282,6 +1327,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public void onFinishInputView(boolean finishingInput) {
+        composer().finish();
         dismissClipMenu();
         clearUndo();
         // An address typed into a field and left by tapping Next/Login or switching app never
@@ -1371,6 +1417,27 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             boolean lateUpdate = collapsed && newSelStart > undoCursor && newSelStart <= undoAnchor
                     && SystemClock.uptimeMillis() - undoRecordTime < 400L;
             if (!atUndo && !lateUpdate) clearUndo();
+        }
+
+        // Decide Bangla composing action: finish on tap-elsewhere first, reset only on
+        // external text change when the composing region is gone.
+        if (banglaComposer != null && banglaComposer.isComposing()) {
+            InputConnection ic = getCurrentInputConnection();
+            CharSequence before = textBefore(ic, banglaComposer.composingLength());
+            BanglaComposerSelection.Action action = BanglaComposerSelection.decide(
+                    true,
+                    candidatesStart,
+                    candidatesEnd,
+                    newSelStart,
+                    newSelEnd,
+                    banglaComposer.composingLength(),
+                    before,
+                    banglaComposer.lastRendered());
+            if (action == BanglaComposerSelection.Action.FINISH) {
+                composer().finish();
+            } else if (action == BanglaComposerSelection.Action.RESET) {
+                composer().reset();
+            }
         }
 
         if (SystemClock.uptimeMillis() - lastCursorStepTime > CURSOR_SESSION_MS) {
@@ -1965,6 +2032,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public void onLanguageChanged(boolean isArabic) {
+        composer().finish();
         // A word half-typed in the old language is not learned or auto-corrected in the new one.
         try {
             String inProgress = getTypingContext()[0];
@@ -2003,6 +2071,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_UR.equals(code)) return UrduUi.get(en);
         if (KeyboardPreferences.LANG_FR.equals(code)) return FrenchUi.get(en);
         if (KeyboardPreferences.LANG_ID.equals(code)) return IndonesianUi.get(en);
+        if (KeyboardPreferences.LANG_BN.equals(code)) return BanglaUi.get(en);
         return en;
     }
 
@@ -2025,7 +2094,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private String lettersKeyLabel(boolean isArabic) {
         if (isArabic) return "أبجد";
         if (keyboardView != null && keyboardView.isUrdu()) return "ابپ";
-        return keyboardView != null && keyboardView.isHindi() ? "अआइ" : "ABC";
+        if (keyboardView != null && keyboardView.isHindi()) return "अआइ";
+        // Phonetic Bangla types on Latin keys; BSTI mode returns to Bengali letters.
+        if (keyboardView != null && keyboardView.isBangla() && keyboardPrefs.getBanglaLayout() == 1) return "অআই";
+        return "ABC";
     }
 
     private void updateAbcBackLabels(boolean isArabic) {
@@ -2100,6 +2172,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         InputConnection ic = getCurrentInputConnection();
         if (ic == null || emoji == null) return;
         clearUndo();
+        finishBanglaComposing();
 
         CharSequence beforeCs = textBefore(ic, 1);
         String before = beforeCs != null ? beforeCs.toString() : "";
@@ -2151,7 +2224,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private void applyAutoCapitalizeAtStart() {
         try {
-            if (keyboardView == null || keyboardView.isArabic() || keyboardView.isHindi() || keyboardView.isUrdu() || numericFieldActive) return;
+            if (keyboardView == null || keyboardView.isArabic() || keyboardView.isHindi() || keyboardView.isUrdu()
+                    || keyboardView.isBangla() || numericFieldActive) return;
             EditorInfo ei = getCurrentInputEditorInfo();
             if (ei != null) {
                 int type = ei.inputType;
@@ -2349,6 +2423,17 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         clearUndo();
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
+        if (banglaPhoneticActive()) {
+            composer().setFixedLayout(keyboardPrefs.getBanglaLayout() == 1);
+            if (" ".equals(text) || "।".equals(text) || ".".equals(text)) {
+                composer().finish();
+            } else if (composer().handleCharacter(text)) {
+                refreshPredictions();
+                return;
+            } else if (composer().isComposing()) {
+                composer().finish();   // commitText replaces the composing region
+            }
+        }
         maybeAutoSpaceAfterPunctuation(ic, text);
         String[] ctx = getTypingContext();
         String currentPrefix = ctx[0];
@@ -2379,7 +2464,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 if (beforeTwo != null && beforeTwo.length() >= 2 && beforeTwo.charAt(1) == ' ' && !Character.isWhitespace(beforeTwo.charAt(0))) {
                     ic.deleteSurroundingText(1, 0);
                     ic.commitText(keyboardView != null && keyboardView.isHindi() ? "। "
-                            : keyboardView != null && keyboardView.isUrdu() ? "۔ " : ". ", 1);
+                            : keyboardView != null && keyboardView.isUrdu() ? "۔ "
+                            : keyboardView != null && keyboardView.isBangla() ? "। " : ". ", 1);
                     lastSpaceTapTime = 0L;
                     refreshPredictions();
                     return;
@@ -2466,6 +2552,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return false;
         if (!held) clearUndo();
+        if (banglaPhoneticActive() && composer().isComposing() && composer().handleBackspace()) {
+            // The normal delete path clears these on its way out; do the same here so a stale
+            // autocorrect/undo state cannot show an Undo chip instead of Bangla suggestions.
+            lastAutoCorrectOriginal = null;
+            lastAutoCorrectResult = null;
+            refreshPredictions();
+            return true;
+        }
         CharSequence selected = ic.getSelectedText(0);
         boolean deleted;
         if (selected != null && selected.length() > 0) {
@@ -2486,7 +2580,18 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 // refreshing predictions for no reason on every repeat tick.
                 deleted = false;
             } else {
-                int len = lastGraphemeLength(ic);
+                // In Bangla mode delete a whole Bengali visual cluster, so a conjunct is never
+                // shattered into a base letter plus a dangling hasanta. Non-Bengali characters
+                // (emoji, flags, etc.) keep grapheme deletion.
+                CharSequence prev = textBefore(ic, 2);
+                boolean bengaliBefore = prev != null && prev.length() > 0;
+                if (bengaliBefore) {
+                    int cp = Character.codePointBefore(prev, prev.length());
+                    bengaliBefore = cp >= 0x0980 && cp <= 0x09FF;
+                }
+                int len = (keyboardView != null && keyboardView.isBangla() && bengaliBefore)
+                        ? Math.max(1, BanglaClusterBackspace.deleteLength(textBefore(ic, 32)))
+                        : lastGraphemeLength(ic);
                 if (held && undoAllowed()) {
                     CharSequence gone = textBefore(ic, len);
                     int c = undoPending ? undoCursor : cursorNow(ic);
@@ -2549,6 +2654,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     public boolean onSwipeLeftDeleteWord() {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return false;
+        composer().reset();
 
         android.view.inputmethod.ExtractedTextRequest selReq = new android.view.inputmethod.ExtractedTextRequest();
         android.view.inputmethod.ExtractedText selEt = ic.getExtractedText(selReq, 0);
@@ -2629,6 +2735,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
         if (pasteMode) {
             try {
+                finishBanglaComposing();
                 if (ic.performContextMenuAction(android.R.id.paste)) {
                     lastCopyTime = 0L;
                     return true;
@@ -2640,6 +2747,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             if (!noPasteField && cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount() > 0) {
                 CharSequence text = cm.getPrimaryClip().getItemAt(0).coerceToText(this);
                 if (text != null) {
+                    finishBanglaComposing();
                     ic.commitText(text, 1);
                     lastCopyTime = 0L;
                     return true;
@@ -2661,6 +2769,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public void onSwipeUpSuggestion(int zoneIndex) {
+        composer().finish();
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
         if (undoChipShowing()) {
@@ -2706,6 +2815,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (!noPasteField && !numericFieldActive && hasValidClipChip() && currentPrefix.isEmpty() && chipFieldOk(ic)) {
 
             if (zoneIndex == 1) {
+                finishBanglaComposing();
                 ic.commitText(clipChipText, 1);
                 clearClipChip();
                 refreshPredictions();
@@ -2763,6 +2873,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public void onEnterKey() {
+        composer().finish();
         if (gifSearchFocused) {
             closeGifSearchKeyboard(true);
             return;
@@ -3349,7 +3460,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         textTv.setOnClickListener(v -> {
             InputConnection ic = getCurrentInputConnection();
-            if (ic != null && !noPasteField) ic.commitText(clip.text + " ", 1);
+            if (ic != null && !noPasteField) {
+                finishBanglaComposing();
+                ic.commitText(clip.text + " ", 1);
+            }
             soundController.playKeyClick();
             showKeyboardMain();
         });
@@ -3933,7 +4047,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             tv.setLayoutParams(lp);
             tv.setOnClickListener(v -> {
                 InputConnection ic = getCurrentInputConnection();
-                if (ic != null) ic.commitText(em, 1);
+                if (ic != null) {
+                    finishBanglaComposing();
+                    ic.commitText(em, 1);
+                }
                 soundController.playKeyClick();
                 keyboardPrefs.recordUsedEmoji(em);
             });
@@ -4016,7 +4133,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 t.setLayoutParams(new LinearLayout.LayoutParams(dp(48), dp(48)));
                 t.setOnClickListener(v -> {
                     InputConnection ic = getCurrentInputConnection();
-                    if (ic != null) ic.commitText(opt, 1);
+                    if (ic != null) {
+                        finishBanglaComposing();
+                        ic.commitText(opt, 1);
+                    }
                     soundController.playKeyClick();
                     keyboardPrefs.recordUsedEmoji(opt);
                     if (pw[0] != null) pw[0].dismiss();
