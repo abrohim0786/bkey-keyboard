@@ -39,6 +39,9 @@ rules, and any word the rules are unsure about is dropped, even if the list gets
    is not enough.
 
 Read through the top few hundred words and a random sample of the result before using it.
+Store the words in the same Unicode form the keyboard types. Bengali য়/ড়/ঢ় exist both as one
+character and as letter + nukta; the phonetic keys type letter + nukta, so `dict_bn.txt` uses that
+form and `fold()` maps the one-character form to it.
 
 `PredictionEngine.java`
 - Fields: `baseXxWords`, `baseXxBigrams`, `baseXxByFold`, and a `latinIsXx` flag.

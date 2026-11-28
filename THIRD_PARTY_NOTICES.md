@@ -25,8 +25,8 @@ The roman-to-roman spelling table in `app/src/main/assets/bn_phonetic_fixes.txt`
 
 ## Bangla word list (CC-BY-SA-4.0)
 
-`app/src/main/assets/dict_bn.txt` (45,757 words) is derived from the Bengali (`bn`) list of
+`app/src/main/assets/dict_bn.txt` (14,510 words) is derived from the Bengali (`bn`) list of
 hermitdave/FrequencyWords (https://github.com/hermitdave/FrequencyWords), licensed
-CC-BY-SA-4.0. Only words made entirely of Bengali-script characters (U+0980–U+09FF) were
-kept, in original frequency order, and the list was re-ranked by bkey's dictionary loader.
+CC-BY-SA-4.0, in its frequency order. Words were kept only if they passed the cleaning rules
+described in `DICTIONARY_CREDITS.md`; the lists used there as filters are not included.
 See `DICTIONARY_CREDITS.md` for the full credit.

@@ -447,6 +447,11 @@ public class PredictionEngine {
             // spelling variants of the same word, so they fold together for matching.
             if (c == 0x093C || c == 0x200C || c == 0x200D) continue;
             if (c == 0x0901) { sb.append((char) 0x0902); continue; }
+            // Bengali: the BSTI keys type the one-character forms of য়/ড়/ঢ়, the phonetic keys
+            // and the dictionary use letter + nukta. Fold both to letter + nukta so they match.
+            if (c == 0x09DC) { sb.append((char) 0x09A1).append((char) 0x09BC); continue; }
+            if (c == 0x09DD) { sb.append((char) 0x09A2).append((char) 0x09BC); continue; }
+            if (c == 0x09DF) { sb.append((char) 0x09AF).append((char) 0x09BC); continue; }
             switch (c) {
                 case 'أ': case 'إ': case 'آ': case 'ٱ': sb.append('ا'); break;
                 case 'ى': case 'ئ': sb.append('ي'); break;

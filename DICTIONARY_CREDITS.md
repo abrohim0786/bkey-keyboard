@@ -40,11 +40,16 @@ removed. Words the rules were unsure about were dropped, so the list is smaller 
 spell-checker and word lists were only used as filters and are not included. Like Hindi and Urdu,
 Indonesian is not auto-corrected; its words show as suggestions.
 dict_bn.txt (Bangla) is derived from the Bengali (bn) list of the same FrequencyWords project
-(CC-BY-SA-4.0), filtered to words written only in Bengali script and re-ranked. Non-word entries
-(Bengali digits, bare vowel signs, hasanta and anusvara) were removed, and vulgar or offensive
-words were filtered against the MIT-licensed Bengali list of
-https://github.com/4troDev/profanity.csv and the Apache-2.0 Bengali list of
-https://github.com/readme-SVG/Banned-words, with a manual pass so ordinary words that appear in
-those lists (for example বাচ্চা and বাংলাদেশ) are kept. The filter lists were used only to decide
-which entries to drop and are not included. As with Hindi and Urdu, Bangla is not auto-corrected:
-its words show as suggestions.
+(CC-BY-SA-4.0), in its frequency order, and cleaned with the same three rules as Indonesian; any
+word the rules were unsure about was dropped:
+1. Form: Bengali letters only, 2 to 20 characters, seen at least 5 times.
+2. Validity: accepted by the LibreOffice bn_BD Hunspell dictionary (GPL-2.0) and also found in the
+   Bengali word lists of https://github.com/MinhasKamal/BengaliDictionary (GPL-3.0), with common
+   endings removed. A short list of very common words that only one of the two lists knows
+   (for example অবশ্যই, কেবল, হঠাৎ) was added after a manual check.
+3. Safety: vulgar and offensive words, and words built on them, were dropped, using the Bengali lists
+   of https://github.com/readme-SVG/Banned-words (Apache-2.0) and
+   https://github.com/4troDev/profanity.csv (MIT) as a starting point.
+These lists were used only as filters and are not included. Words are stored with য়, ড় and ঢ়
+written as two characters, the way the phonetic keyboard types them. As with Hindi and Urdu, Bangla
+is not auto-corrected: its words show as suggestions.
