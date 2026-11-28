@@ -919,6 +919,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         langSwitchWord = null;
         lastLearnedEmail = "";
         clearUndo();
+        // A Bangla word left composing (e.g. the app cleared the field after its own Send
+        // button) must not come back with the next key.
+        if (banglaComposer != null) banglaComposer.finish();
 
         if (orientationJustChanged) {
             // Just a screen rotation, not a real close/reopen or field switch -- keep

@@ -1558,14 +1558,14 @@ public class MainActivity extends Activity {
                 LinearLayout bnCard = createGroupedWhiteCard();
                 bnCard.setPadding(dp(16), dp(14), dp(16), dp(14));
                 TextView bnHeader = new TextView(this);
-                bnHeader.setText(tr("Bangla layout:", "Bangla layout:"));
+                bnHeader.setText(tr("تخطيط لوحة البنغالية:", "Bangla layout:"));
                 bnHeader.setTextColor(Color.parseColor(dm("#111827")));
                 bnHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
                 bnHeader.setTypeface(Typeface.DEFAULT_BOLD);
                 bnHeader.setPadding(0, 0, 0, dp(8));
                 bnCard.addView(bnHeader);
                 bnCard.addView(createExclusiveRadioList(
-                        tr(new String[]{"Phonetic", "BSTI (BDS 1738:2018)"},
+                        tr(new String[]{"صوتي (بالحروف اللاتينية)", "BSTI (BDS 1738:2018)"},
                                 new String[]{"Phonetic", "BSTI (BDS 1738:2018)"}),
                         prefs.getBanglaLayout(),
                         idx -> prefs.setBanglaLayout(idx)));
