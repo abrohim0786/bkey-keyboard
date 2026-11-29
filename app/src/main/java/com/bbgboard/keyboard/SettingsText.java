@@ -60,6 +60,8 @@ final class SettingsText {
     }
 
     private static final String[] ES = {
+            "Remove the space before . and ,", "Quitar el espacio antes de . y ,",
+            "After you pick a suggestion, typing a period or comma removes the space the keyboard added, so the mark sits right after the word", "Al elegir una sugerencia, escribir un punto o una coma quita el espacio que añadió el teclado, y el signo queda pegado a la palabra",
             "Switched to %s — settings and words kept", "Cambiado a %s — se conservan los ajustes y las palabras",
             "Try the keyboard here...", "Prueba el teclado aquí...",
             "bkey Plus settings", "Ajustes de bkey Plus",
@@ -327,6 +329,8 @@ final class SettingsText {
     };
 
     private static final String[] FR = {
+            "Remove the space before . and ,", "Supprimer l'espace avant . et ,",
+            "After you pick a suggestion, typing a period or comma removes the space the keyboard added, so the mark sits right after the word", "Après avoir choisi une suggestion, taper un point ou une virgule supprime l'espace ajouté par le clavier, et le signe se colle au mot",
             "Switched to %s — settings and words kept", "Passé à %s — réglages et mots conservés",
             "Try the keyboard here...", "Essayez le clavier ici...",
             "bkey Plus settings", "Réglages de bkey Plus",
@@ -593,6 +597,8 @@ final class SettingsText {
     };
 
     private static final String[] HI = {
+            "Remove the space before . and ,", ". और , से पहले का स्पेस हटाएँ",
+            "After you pick a suggestion, typing a period or comma removes the space the keyboard added, so the mark sits right after the word", "सुझाव चुनने के बाद बिंदु या अल्पविराम लिखने पर कीबोर्ड द्वारा जोड़ा गया स्पेस हट जाता है, और चिह्न शब्द से चिपका रहता है",
             "Switched to %s — settings and words kept", "%s पर बदला गया — सेटिंग्स और शब्द सुरक्षित हैं",
             "Try the keyboard here...", "कीबोर्ड यहाँ आज़माएँ...",
             "bkey Plus settings", "bkey Plus सेटिंग्स",
@@ -862,6 +868,8 @@ final class SettingsText {
     };
 
     private static final String[] UR = {
+            "Remove the space before . and ,", ". اور , سے پہلے کی اسپیس ہٹائیں",
+            "After you pick a suggestion, typing a period or comma removes the space the keyboard added, so the mark sits right after the word", "تجویز منتخب کرنے کے بعد پوائنٹ یا کوما لکھنے پر کی بورڈ کی لگائی ہوئی اسپیس ہٹ جاتی ہے، اور نشان لفظ کے ساتھ جڑا رہتا ہے",
             "Switched to %s — settings and words kept", "%s پر منتقل ہو گیا — سیٹنگز اور الفاظ محفوظ ہیں",
             "Try the keyboard here...", "کی بورڈ یہاں آزمائیں...",
             "bkey Plus settings", "bkey Plus سیٹنگز",
@@ -1131,6 +1139,8 @@ final class SettingsText {
     };
 
     private static final String[] ID = {
+            "Remove the space before . and ,", "Hapus spasi sebelum . dan ,",
+            "After you pick a suggestion, typing a period or comma removes the space the keyboard added, so the mark sits right after the word", "Setelah memilih saran, mengetik titik atau koma menghapus spasi yang ditambahkan keyboard, sehingga tandanya menempel pada kata",
             "Switched to %s — settings and words kept", "Beralih ke %s — pengaturan dan kata tetap tersimpan",
             "Try the keyboard here...", "Coba keyboard di sini...",
             "bkey Plus settings", "Pengaturan bkey Plus",

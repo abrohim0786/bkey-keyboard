@@ -2121,6 +2121,14 @@ public class MainActivity extends Activity {
         ));
 
         root.addView(createSwitchTile(
+                tr("حذف المسافة قبل النقطة والفاصلة", "Remove the space before . and ,"),
+                tr("بعد اختيار اقتراح، كتابة نقطة أو فاصلة تحذف المسافة التي أضافها الكيبورد، فتلتصق العلامة بالكلمة",
+                        "After you pick a suggestion, typing a period or comma removes the space the keyboard added, so the mark sits right after the word"),
+                prefs.isRemoveSpaceBeforePunct(),
+                checked -> prefs.setRemoveSpaceBeforePunct(checked)
+        ));
+
+        root.addView(createSwitchTile(
                 tr("زر التراجع بعد المسح", "Undo after deleting"),
                 tr("بعد المسح بالسحب أو الضغط المطوّل على زر المسح، تظهر بطاقة «تراجع» في شريط الاقتراحات ترجع النص المحذوف",
                         "After swiping to delete or holding backspace, an Undo card in the suggestion bar brings the text back"),

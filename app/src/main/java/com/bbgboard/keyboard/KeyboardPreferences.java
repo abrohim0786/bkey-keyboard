@@ -453,6 +453,14 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("auto_space_after_punct", enabled).apply();
     }
 
+    public boolean isRemoveSpaceBeforePunct() {
+        return prefs.getBoolean("remove_space_before_punct", false);
+    }
+
+    public void setRemoveSpaceBeforePunct(boolean enabled) {
+        prefs.edit().putBoolean("remove_space_before_punct", enabled).apply();
+    }
+
     public boolean isShowNumberHints() {
         return prefs.getBoolean("show_number_hints", true);
     }
