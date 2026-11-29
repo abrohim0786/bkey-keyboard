@@ -33,6 +33,13 @@ final class VoiceInputController {
     // this language" (fall back to the regular online recognizer once) from
     // an online recognizer that genuinely has no network to work with.
     private boolean usingOnDevice = false;
+    // How far down the list this try has gone, for every language alike:
+    //   0 = the on-device engine (Android 12+, only if the device has one),
+    //   1 = the regular recognizer asked to prefer a downloaded offline pack,
+    //   2 = the regular recognizer over the internet.
+    // A language the current step can't do (error 12 or 13) moves on to the next step; the
+    // user only sees an error when the last step fails too.
+    private int stage = 1;
     private String pendingLanguageTag = "en-US";
 
     VoiceInputController(Context context, Callback callback) {
@@ -73,19 +80,20 @@ final class VoiceInputController {
 
     private void start(String languageTag) {
         pendingLanguageTag = languageTag;
-        if (recognizer == null) {
-            // Prefer the on-device engine when the device actually has one --
-            // it never touches the network (and needs no INTERNET permission
-            // from us), unlike the regular recognizer which normally streams
-            // audio to a cloud service. Falls back to the regular recognizer
-            // below (and in onError, if the on-device model turns out not to
-            // cover the requested language).
-            usingOnDevice = Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(context);
-            recognizer = usingOnDevice
-                    ? SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
-                    : SpeechRecognizer.createSpeechRecognizer(context);
-            recognizer.setRecognitionListener(listener);
+        // A fresh start every time, so each language gets its own local try first (an earlier
+        // fall-back to the internet for one language must not stick for the next).
+        if (recognizer != null) {
+            try { recognizer.destroy(); } catch (Exception ignored) {}
+            recognizer = null;
         }
+        // Local first: the on-device engine when the device has one (it never touches the
+        // network), otherwise the regular recognizer asked to prefer an offline pack.
+        usingOnDevice = Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(context);
+        stage = usingOnDevice ? 0 : 1;
+        recognizer = usingOnDevice
+                ? SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+                : SpeechRecognizer.createSpeechRecognizer(context);
+        recognizer.setRecognitionListener(listener);
         startListening(languageTag);
     }
 
@@ -96,17 +104,20 @@ final class VoiceInputController {
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
         intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.getPackageName());
-        // Only for the on-device engine. The regular recognizer must be left alone: with this
-        // extra set it can refuse a language whose offline pack isn't downloaded (for example
-        // Arabic) instead of using the network, which is how it behaved before.
-        if (usingOnDevice) intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+        // Asked for in the local steps only. With it set the regular recognizer can refuse a
+        // language whose offline pack isn't downloaded (error 12/13); the last step leaves it
+        // out so the internet is used instead.
+        if (stage < 2) intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
         setListening(true);
         recognizer.startListening(intent);
     }
 
-    private void fallBackToOnlineRecognizer() {
+    private void fallBackToNextStage() {
+        stage++;
         usingOnDevice = false;
-        if (recognizer != null) recognizer.destroy();
+        if (recognizer != null) {
+            try { recognizer.destroy(); } catch (Exception ignored) {}
+        }
         recognizer = SpeechRecognizer.createSpeechRecognizer(context);
         recognizer.setRecognitionListener(listener);
         startListening(pendingLanguageTag);
@@ -150,11 +161,11 @@ final class VoiceInputController {
 
         @Override
         public void onError(int error) {
-            if (usingOnDevice && (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED
+            if (stage < 2 && (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED
                     || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE)) {
-                // This device's offline model doesn't cover the requested language --
-                // retry once with the regular (online) recognizer instead of failing.
-                fallBackToOnlineRecognizer();
+                // The local step can't do this language: go on to the next step (the regular
+                // recognizer, and last the internet) instead of showing an error.
+                fallBackToNextStage();
                 return;
             }
             setListening(false);
@@ -176,7 +187,8 @@ final class VoiceInputController {
                     // error code -- and whether this was the on-device or online engine --
                     // shows up in the in-app error log instead of being a dead end.
                     AppLogger.log("VoiceInputController", "onError() code=" + error
-                            + " onDevice=" + usingOnDevice, null);
+                            + " onDevice=" + usingOnDevice + " stage=" + stage
+                            + " lang=" + pendingLanguageTag, null);
                     callback.onError("Voice typing failed");
             }
         }
