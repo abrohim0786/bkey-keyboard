@@ -115,9 +115,9 @@ tailored experience for each.
 ### Privacy & security <img src="docs/icons/lock.svg" width="24" height="24" align="absmiddle" alt="">
 
 - **bkey** (the standard version) has no network access and can't read SMS, notifications, photos or storage — those
-  permissions aren't in the app. Voice typing still works, handled entirely by your device's own
-  speech-recognition service: it tries on-device (offline) recognition first, and only needs an
-  internet connection as a fallback if your device doesn't support that.
+  permissions aren't in the app. Voice typing is optional. If you use it, the request goes over the internet through your device's speech-recognition
+  service (usually Google's), not through bkey: the app itself still has no network access and never records, stores or
+  sends audio.
 
 - **bkey Plus** adds GIF search, image/sticker pasting, OTP suggestions, and the in-app updater. OTP
   suggestions are off by default and only read a newly-arrived WhatsApp or messages-app notification — never

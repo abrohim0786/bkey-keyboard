@@ -115,9 +115,9 @@ charge l'arabe, l'anglais, l'espagnol, l'hindi, le français, l'ourdou, l'indon�
 ### Confidentialité et sécurité <img src="docs/icons/lock.svg" width="24" height="24" align="absmiddle" alt="">
 
 - **bkey** (la version standard) n'a aucun accès au réseau et ne peut lire ni les SMS, ni les notifications, ni les photos, ni le stockage : ces
-  autorisations ne figurent pas dans l'application. La saisie vocale fonctionne quand même, gérée
-  entièrement par le service de reconnaissance vocale de votre appareil : il essaie d'abord la
-  reconnaissance sur l'appareil (hors ligne), et n'a besoin d'internet qu'en secours si votre appareil ne la prend pas en charge.
+  autorisations ne figurent pas dans l'application. La saisie vocale est facultative. Si vous l'utilisez, la demande passe par internet via le service de reconnaissance
+  vocale de votre appareil (généralement celui de Google), et non par bkey : l'application elle-même n'a toujours aucun
+  accès au réseau et n'enregistre, ne stocke ni n'envoie jamais d'audio.
 
 - **bkey Plus** ajoute la recherche de GIF, le collage d'images/stickers, les suggestions OTP et la mise à jour intégrée. Les
   suggestions OTP sont désactivées par défaut et ne lisent qu'une notification WhatsApp ou de l'application Messages tout juste

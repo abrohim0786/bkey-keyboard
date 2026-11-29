@@ -115,9 +115,9 @@ totalmente compatible con árabe, inglés, español, hindi, francés, urdu, indo
 ### Privacidad y seguridad <img src="docs/icons/lock.svg" width="24" height="24" align="absmiddle" alt="">
 
 - **bkey** (la versión estándar) no tiene acceso a la red y no puede leer SMS, notificaciones, fotos ni almacenamiento: esos
-  permisos no están en la app. El dictado por voz sigue funcionando, gestionado por completo por el servicio de
-  reconocimiento de voz de tu dispositivo: primero intenta el reconocimiento en el propio dispositivo (sin conexión) y solo
-  necesita internet como alternativa si tu dispositivo no lo admite.
+  permisos no están en la app. El dictado por voz es opcional. Si lo usas, la petición viaja por internet a través del servicio de reconocimiento de voz
+  de tu dispositivo (normalmente el de Google), no a través de bkey: la propia app sigue sin acceso a la red y nunca graba,
+  guarda ni envía audio.
 
 - **bkey Plus** añade búsqueda de GIF, pegado de imágenes/stickers, sugerencias OTP y el actualizador integrado. Las sugerencias
   OTP vienen desactivadas por defecto y solo leen una notificación de WhatsApp o de la app de mensajes recién llegada, nunca
