@@ -2293,7 +2293,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                         || var == android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
                         || var == android.text.InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD) return false;
             }
-            return shouldAutoCapitalizeEnglish();
+            return shouldAutoCapitalizeEnglish() || FinishedWord.endsSentence(getTypingContext()[0]);
         } catch (Exception e) {
             AppLogger.log("BlackBerryImeService", "suggestionsStartCapital()", e);
             return false;
@@ -2412,7 +2412,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 : (singleSpaceAfterWord && ctx[1] != null && !ctx[1].isEmpty() ? EmojiSuggester.suggestFor(ctx[1], keyboardView.getActiveLanguageCode()) : null);
         keyboardView.setEmojiKeySuggestion(emojiSuggestion);
 
-        final String c0 = ctx[0], c1 = ctx[1], c2 = ctx[2];
+        // "word." with no space yet is a finished word: suggest the next word instead of
+        // offering to replace it (picking would otherwise delete the word and its mark).
+        final String finished = FinishedWord.wordOf(ctx[0]);
+        final String c0 = finished != null ? "" : ctx[0];
+        final String c1 = finished != null ? finished : ctx[1];
+        final String c2 = finished != null ? ctx[1] : ctx[2];
         final boolean arabic = keyboardView.isArabic();
         try {
             predictionExecutor.execute(() -> {
@@ -2895,6 +2900,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 refreshPredictions();
             }
             return;
+        }
+
+        // Same as the bar: "word." with no space yet is finished, so the pick goes after it.
+        String finishedWord = FinishedWord.wordOf(currentPrefix);
+        if (finishedWord != null) {
+            lastCompletedWord2 = lastCompletedWord;
+            lastCompletedWord = finishedWord;
+            currentPrefix = "";
         }
 
         if (currentPrefix.isEmpty() && (lastCompletedWord == null || lastCompletedWord.isEmpty())) return;
