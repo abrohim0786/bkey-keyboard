@@ -2991,7 +2991,8 @@ public class MainActivity extends Activity {
     }
 
     private void checkForAppUpdate() {
-        showCoolToast(tr("جاري التحقق من وجود تحديث...", "Checking for an update..."), false);
+        // Stays up until the check answers: the next toast (up to date, or downloading) replaces it.
+        showCoolToastFor(tr("جاري التحقق من وجود تحديث...", "Checking for an update..."), 0L);
         AppUpdater.fetchRemoteVersionCode(remoteVersionCode -> {
             if (remoteVersionCode != null && remoteVersionCode <= BuildConfig.VERSION_CODE) {
                 showCoolToast(tr("التطبيق محدّث لآخر إصدار بالفعل", "The app is already up to date"), false);
