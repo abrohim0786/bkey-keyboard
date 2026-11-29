@@ -60,6 +60,10 @@ final class SettingsText {
     }
 
     private static final String[] ES = {
+            "Notification access is still on, but the feature is off and no notifications are read", "El acceso a notificaciones sigue activado, pero la función está desactivada y no se lee ninguna notificación",
+            "Notification access is off", "El acceso a notificaciones está desactivado",
+            "Photos access is still on, but screenshots are no longer saved", "El acceso a fotos sigue activado, pero ya no se guardan capturas de pantalla",
+            "Photos access is off", "El acceso a fotos está desactivado",
             "Verification code suggestions are on", "Las sugerencias de códigos de verificación están activadas",
             "Notification access is off, so this feature is off", "El acceso a notificaciones está desactivado, así que esta función está desactivada",
             "Tap a tone to preview it", "Toca un tono para escucharlo",
@@ -336,6 +340,10 @@ final class SettingsText {
     };
 
     private static final String[] FR = {
+            "Notification access is still on, but the feature is off and no notifications are read", "L'accès aux notifications est toujours activé, mais la fonction est désactivée et aucune notification n'est lue",
+            "Notification access is off", "L'accès aux notifications est désactivé",
+            "Photos access is still on, but screenshots are no longer saved", "L'accès aux photos est toujours activé, mais les captures d'écran ne sont plus enregistrées",
+            "Photos access is off", "L'accès aux photos est désactivé",
             "Verification code suggestions are on", "Les suggestions de codes de vérification sont activées",
             "Notification access is off, so this feature is off", "L'accès aux notifications est désactivé, donc cette fonction est désactivée",
             "Tap a tone to preview it", "Touchez un son pour l'écouter",
@@ -611,6 +619,10 @@ final class SettingsText {
     };
 
     private static final String[] HI = {
+            "Notification access is still on, but the feature is off and no notifications are read", "नोटिफ़िकेशन एक्सेस अभी भी चालू है, पर सुविधा बंद है और कोई नोटिफ़िकेशन नहीं पढ़ा जाता",
+            "Notification access is off", "नोटिफ़िकेशन एक्सेस बंद है",
+            "Photos access is still on, but screenshots are no longer saved", "फ़ोटो एक्सेस अभी भी चालू है, पर स्क्रीनशॉट अब सेव नहीं होते",
+            "Photos access is off", "फ़ोटो एक्सेस बंद है",
             "Verification code suggestions are on", "सत्यापन कोड सुझाव चालू हैं",
             "Notification access is off, so this feature is off", "नोटिफ़िकेशन एक्सेस बंद है, इसलिए यह सुविधा बंद है",
             "Tap a tone to preview it", "सुनने के लिए कोई टोन दबाएँ",
@@ -889,6 +901,10 @@ final class SettingsText {
     };
 
     private static final String[] UR = {
+            "Notification access is still on, but the feature is off and no notifications are read", "نوٹیفکیشن تک رسائی اب بھی آن ہے، مگر فیچر بند ہے اور کوئی نوٹیفکیشن نہیں پڑھا جاتا",
+            "Notification access is off", "نوٹیفکیشن تک رسائی بند ہے",
+            "Photos access is still on, but screenshots are no longer saved", "تصاویر تک رسائی اب بھی آن ہے، مگر اسکرین شاٹ اب محفوظ نہیں ہوتے",
+            "Photos access is off", "تصاویر تک رسائی بند ہے",
             "Verification code suggestions are on", "تصدیقی کوڈ کی تجاویز آن ہیں",
             "Notification access is off, so this feature is off", "نوٹیفکیشن تک رسائی بند ہے، اس لیے یہ فیچر بند ہے",
             "Tap a tone to preview it", "سننے کے لیے کوئی ٹون دبائیں",
@@ -1167,6 +1183,10 @@ final class SettingsText {
     };
 
     private static final String[] ID = {
+            "Notification access is still on, but the feature is off and no notifications are read", "Akses notifikasi masih aktif, tetapi fitur ini mati dan tidak ada notifikasi yang dibaca",
+            "Notification access is off", "Akses notifikasi nonaktif",
+            "Photos access is still on, but screenshots are no longer saved", "Akses foto masih aktif, tetapi tangkapan layar tidak lagi disimpan",
+            "Photos access is off", "Akses foto nonaktif",
             "Verification code suggestions are on", "Saran kode verifikasi aktif",
             "Notification access is off, so this feature is off", "Akses notifikasi nonaktif, jadi fitur ini nonaktif",
             "Tap a tone to preview it", "Ketuk nada untuk mendengarnya",

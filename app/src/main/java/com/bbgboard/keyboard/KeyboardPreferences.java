@@ -133,6 +133,21 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("pending_return_to_otp_screen", value).apply();
     }
 
+    /**
+     * Set before opening an Android settings screen so the user can switch an access off
+     * ("otp" = notification access, "photos" = photos access); read once on return. Saved with
+     * commit() because Android may restart the app when a permission is taken away.
+     */
+    public String takePendingAccessOffCheck() {
+        String v = prefs.getString("pending_access_off_check", null);
+        if (v != null) prefs.edit().remove("pending_access_off_check").commit();
+        return v;
+    }
+
+    public void setPendingAccessOffCheck(String which) {
+        prefs.edit().putString("pending_access_off_check", which).commit();
+    }
+
     public boolean wasOtpFullBuildEverInstalled() {
         return prefs.getBoolean("otp_full_build_ever_installed", false);
     }

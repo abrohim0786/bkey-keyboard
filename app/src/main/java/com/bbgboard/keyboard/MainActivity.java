@@ -503,6 +503,22 @@ public class MainActivity extends Activity {
             return;
         }
 
+        String accessOff = prefs.takePendingAccessOffCheck();
+        if ("otp".equals(accessOff)) {
+            openOtpSettingsScreen();
+            showCoolToast(isNotificationAccessGranted()
+                    ? tr("الوصول للإشعارات ما زال مفعّلاً، لكن الميزة مطفأة ولا تُقرأ أي إشعارات", "Notification access is still on, but the feature is off and no notifications are read")
+                    : tr("تم إيقاف الوصول للإشعارات", "Notification access is off"), true);
+            return;
+        }
+        if ("photos".equals(accessOff)) {
+            openClipboardScreen();
+            showCoolToast(ScreenshotClip.hasPermission(this)
+                    ? tr("الوصول للصور ما زال مفعّلاً، لكن لقطات الشاشة لم تعد تُحفظ", "Photos access is still on, but screenshots are no longer saved")
+                    : tr("تم إيقاف الوصول للصور", "Photos access is off"), true);
+            return;
+        }
+
         updateFloatingFab();
         if (mainFrame != null && mainFrame.getChildCount() > 0 && mainFrame.getChildAt(0) == homeMenuView) {
             reopenKeepingScroll(this::showHomeGboardSettingsMenu);
@@ -3127,6 +3143,17 @@ public class MainActivity extends Activity {
                     prefs.isWhatsAppOtpSuggestEnabled() && isNotificationAccessGranted(),
                     checked -> {
                         prefs.setWhatsAppOtpSuggestEnabled(checked);
+                        if (!checked && isNotificationAccessGranted()) {
+                            // An app can't take this access away itself: open Android's screen so
+                            // the user can, and say what happened when they come back.
+                            try {
+                                prefs.setPendingAccessOffCheck("otp");
+                                startActivity(new android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+                            } catch (Exception e) {
+                                prefs.takePendingAccessOffCheck();
+                                AppLogger.log("MainActivity", "openOtpSettingsScreen() off", e);
+                            }
+                        }
                         if (checked && !isNotificationAccessGranted()) {
                             // No message here: the Android screen opens at once and would hide it.
                             // The result is shown when the user comes back (onResume).
@@ -4683,6 +4710,19 @@ public class MainActivity extends Activity {
                         prefs.setScreenshotClipEnabled(checked);
                         if (!checked) {
                             ScreenshotClip.clear(this);
+                            if (ScreenshotClip.hasPermission(this)) {
+                                // Same as notification access: only the user can take photos
+                                // access away, from the app's page in Android settings.
+                                try {
+                                    prefs.setPendingAccessOffCheck("photos");
+                                    startActivity(new android.content.Intent(
+                                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                            android.net.Uri.fromParts("package", getPackageName(), null)));
+                                } catch (Exception e) {
+                                    prefs.takePendingAccessOffCheck();
+                                    AppLogger.log("MainActivity", "openClipboardScreen() photos off", e);
+                                }
+                            }
                         } else if (!ScreenshotClip.hasPermission(this)) {
                             requestPermissions(new String[]{ScreenshotClip.neededPermission()}, 77);
                         }
