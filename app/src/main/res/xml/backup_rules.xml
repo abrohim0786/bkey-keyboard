@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
     <exclude domain="sharedpref" path="bb_keyboard_clipboard_prefs.xml"/>
+    <exclude domain="sharedpref" path="bb_keyboard_learned_prefs.xml"/>
+    <exclude domain="file" path="bkey_error_log.txt"/>
     <exclude domain="file" path="screenshot_clip.jpg"/>
 </full-backup-content>
