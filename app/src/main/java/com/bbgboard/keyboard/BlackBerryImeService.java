@@ -2272,6 +2272,49 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         return out;
     }
 
+    /**
+     * True when suggestions shown with nothing typed should start with a capital: a Latin
+     * language with case, the auto-capitalize setting on, a normal text field (not email, link,
+     * password or number) and the cursor at the start of a sentence.
+     */
+    private boolean suggestionsStartCapital() {
+        try {
+            if (keyboardView == null || !latinCaseLanguage() || numericFieldActive || passwordFieldActive) return false;
+            if (!keyboardPrefs.isAutoCapitalizeSentences()) return false;
+            EditorInfo ei = getCurrentInputEditorInfo();
+            if (ei != null) {
+                int type = ei.inputType;
+                if ((type & android.text.InputType.TYPE_MASK_CLASS) != android.text.InputType.TYPE_CLASS_TEXT) return false;
+                int var = type & android.text.InputType.TYPE_MASK_VARIATION;
+                if (var == android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+                        || var == android.text.InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS
+                        || var == android.text.InputType.TYPE_TEXT_VARIATION_URI
+                        || var == android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+                        || var == android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                        || var == android.text.InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD) return false;
+            }
+            return shouldAutoCapitalizeEnglish();
+        } catch (Exception e) {
+            AppLogger.log("BlackBerryImeService", "suggestionsStartCapital()", e);
+            return false;
+        }
+    }
+
+    /** English, Spanish, French and Indonesian: the languages whose letters have capitals. */
+    private boolean latinCaseLanguage() {
+        return keyboardView != null && !keyboardView.isArabic() && !keyboardView.isHindi()
+                && !keyboardView.isUrdu() && !keyboardView.isBangla();
+    }
+
+    /** The suggestions as they are shown and inserted: same words, first letter cased by SuggestionCase. */
+    private List<String> casedSuggestions(List<String> words, String typedPrefix) {
+        if (words == null || !latinCaseLanguage()) return words;
+        boolean start = (typedPrefix == null || typedPrefix.isEmpty()) && suggestionsStartCapital();
+        List<String> out = new ArrayList<>(words.size());
+        for (String w : words) out.add(SuggestionCase.apply(w, typedPrefix, start));
+        return out;
+    }
+
     private boolean shouldAutoCapitalizeEnglish() {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return true;
@@ -2377,7 +2420,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 final List<String> suggestions = predictionEngine.getThreeSuggestions(c0, c1, c2, arabic);
                 uiHandler.post(() -> {
                     if (gen != predictionGen || keyboardView == null) return;
-                    keyboardView.setSuggestions(suggestions);
+                    keyboardView.setSuggestions(casedSuggestions(suggestions, c0));
                     if (!arabic) {
                         keyboardView.updateAutoCapitalization(shouldAutoCapitalizeEnglish());
                     }
@@ -2861,13 +2904,19 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         String chosen = (zoneIndex >= 0 && zoneIndex < suggestions.size()) ? suggestions.get(zoneIndex) : suggestions.get(0);
 
         if (chosen == null || chosen.isEmpty()) return;
-        boolean learnableChoice = chosen.indexOf(' ') < 0 && containsLetter(chosen)
-                && !chosen.equals(keyboardPrefs.findShortcutExpansion(currentPrefix));
+        // Learn the word as stored; insert it with the same first-letter case the bar showed.
+        final String learnAs = chosen;
+        {
+            List<String> one = casedSuggestions(java.util.Collections.singletonList(chosen), currentPrefix);
+            if (one != null && !one.isEmpty() && one.get(0) != null) chosen = one.get(0);
+        }
+        boolean learnableChoice = learnAs.indexOf(' ') < 0 && containsLetter(learnAs)
+                && !learnAs.equals(keyboardPrefs.findShortcutExpansion(currentPrefix));
 
         if (!currentPrefix.isEmpty()) {
             ic.deleteSurroundingText(currentPrefix.length(), 0);
             ic.commitText(chosen + " ", 1);
-            if (learnableChoice) predictionEngine.learnWordAndTransition(chosen, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
+            if (learnableChoice) predictionEngine.learnWordAndTransition(learnAs, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
             keyboardPrefs.incrementFlickWordCount();
             keyboardPrefs.recordWord(keyboardView.getCurrentLangCode());
             keyboardPrefs.addStat("stat_saved_keys", Math.max(0, chosen.length() - currentPrefix.length() + 1));
@@ -2876,7 +2925,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             String before = beforeCs != null ? beforeCs.toString() : "";
             String prefixSpace = (!before.isEmpty() && !Character.isWhitespace(before.charAt(before.length() - 1))) ? " " : "";
             ic.commitText(prefixSpace + chosen + " ", 1);
-            if (learnableChoice) predictionEngine.learnWordAndTransition(chosen, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
+            if (learnableChoice) predictionEngine.learnWordAndTransition(learnAs, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
             keyboardPrefs.incrementFlickWordCount();
             keyboardPrefs.recordWord(keyboardView.getCurrentLangCode());
             keyboardPrefs.addStat("stat_saved_keys", chosen.length() + 1);
