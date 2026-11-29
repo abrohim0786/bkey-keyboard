@@ -2086,7 +2086,8 @@ public class MainActivity extends Activity {
 
         root.addView(createSwitchTile(
                 tr("أحرف كبيرة تلقائياً بداية كل جملة", "Auto-capitalize sentences"),
-                tr("يكتب أول حرف كبيراً تلقائياً في بداية النص وفي السطر الجديد وبعد . أو ! أو ? في الإنجليزية والإسبانية والفرنسية والإندونيسية. لا يعمل في الإيميلات والروابط وكلمات المرور", "Capitalizes the first letter at the start of text, on a new line and after . ! or ?, in English, Spanish, French and Indonesian. Not used in emails, links or passwords"),
+                tr("يكبّر أول حرف في كل جملة وسطر جديد في اللغات بالحروف اللاتينية. لا يعمل في الإيميلات والروابط وكلمات المرور",
+                        "Capitalizes the first letter of each sentence and new line in Latin-letter languages. Not in emails, links or passwords"),
                 prefs.isAutoCapitalizeSentences(),
                 checked -> prefs.setAutoCapitalizeSentences(checked)
         ));
@@ -2114,16 +2115,16 @@ public class MainActivity extends Activity {
 
         root.addView(createSwitchTile(
                 tr("مسافة تلقائية بعد ؟ و !", "Auto-space after ? and !"),
-                tr("عند كتابة حرف أو رقم مباشرة بعد ؟ أو ! تُضاف مسافة قبله. لا يعمل في الروابط والإيميلات وكلمات المرور وحقول الأرقام",
-                        "When you type a letter or number right after ? or !, a space is added first. It does not work in links, emails, passwords or number fields"),
+                tr("يضيف مسافة عند كتابة حرف أو رقم مباشرة بعد ؟ أو !. لا يعمل في الروابط والإيميلات وكلمات المرور وحقول الأرقام",
+                        "Adds a space when you type a letter or number right after ? or !. Off in links, emails, passwords and number fields"),
                 prefs.isAutoSpaceAfterPunctuation(),
                 checked -> prefs.setAutoSpaceAfterPunctuation(checked)
         ));
 
         root.addView(createSwitchTile(
                 tr("حذف المسافة قبل النقطة والفاصلة", "Remove the space before . and ,"),
-                tr("بعد اختيار اقتراح، كتابة نقطة أو فاصلة تحذف المسافة التي أضافها الكيبورد، فتلتصق العلامة بالكلمة",
-                        "After you pick a suggestion, typing a period or comma removes the space the keyboard added, so the mark sits right after the word"),
+                tr("بعد اختيار اقتراح، تلتصق النقطة أو الفاصلة بالكلمة بدل أن تأتي بعد مسافة",
+                        "After a suggestion, a period or comma sticks to the word instead of following a space"),
                 prefs.isRemoveSpaceBeforePunct(),
                 checked -> prefs.setRemoveSpaceBeforePunct(checked)
         ));
@@ -2160,12 +2161,14 @@ public class MainActivity extends Activity {
         addFoldSection(root, tr("وضع التخفي", "Incognito mode"),
                 createSwitchTile(
                         tr("وضع التخفي", "Incognito mode"),
-                        tr("لا يتعلم الكلمات ولا يحفظ النصوص المنسوخة في الحافظة أثناء تفعيله. كلمات المرور والبريد والروابط لا يُتعلَّم منها دائماً", "No new words are learned and nothing is saved to the clipboard while it's on. Passwords, emails and links are never learned, on or off"),
+                        tr("لا يتعلم كلمات جديدة ولا يحفظ شيئاً في الحافظة. كلمات المرور والإيميلات والروابط لا يُتعلَّم منها أصلاً",
+                        "Learns no new words and saves nothing to the clipboard. Passwords, emails and links are never learned anyway"),
                         prefs.isIncognitoMode(),
                         checked -> prefs.setIncognitoMode(checked)),
                 createSwitchTile(
                         tr("إخفاء كلماتي المتعلَّمة أثناء التخفي", "Hide my learned words while incognito"),
-                        tr("في وضع التخفي تظهر اقتراحات القاموس الأساسي فقط، بدون الكلمات والبريد الذي تعلّمه الكيبورد منك", "In incognito only base-dictionary suggestions show, without the words and emails the keyboard learned from you"),
+                        tr("في وضع التخفي تأتي الاقتراحات من القاموس الأساسي فقط، بدون الكلمات التي تعلّمها منك",
+                        "In incognito, suggestions come only from the base dictionary, not from words you taught it"),
                         prefs.isHideLearnedInIncognito(),
                         checked -> prefs.setHideLearnedInIncognito(checked)));
 
@@ -2830,8 +2833,8 @@ public class MainActivity extends Activity {
         final View[] autoCorrectStrongTile = new View[1];
         root.addView(createSwitchTile(
                 tr("تصحيح تلقائي صامت عند المسافة", "Silent auto-correct on space"),
-                tr("يستبدل الكلمة بأقرب كلمة صحيحة معروفة عند الضغط على المسافة، بدون أن تلمس شيئاً. اضغط زر المسح فوراً للتراجع وإرجاع ما كتبته. عند الإيقاف يظهر الاقتراح فقط وأنت تختاره بنفسك",
-                        "Replaces the word with the closest known correct word when you press space, without tapping. Press backspace right away to undo and restore what you typed. When off, the suggestion just shows and you pick it yourself"),
+                tr("عند المسافة يستبدل الكلمة الخاطئة بأقرب كلمة صحيحة. اضغط المسح فوراً للتراجع. عند إطفائه يظهر التصحيح كاقتراح فقط",
+                        "On space, replaces a misspelled word with the closest correct one. Backspace right away to undo. When off, the fix only shows as a suggestion"),
                 prefs.isAutoCorrectEnabled(),
                 checked -> {
                     prefs.setAutoCorrectEnabled(checked);
@@ -2842,8 +2845,8 @@ public class MainActivity extends Activity {
         // Sub-option of the silent auto-correct switch above: only usable while it is on.
         View strongTile = createSwitchTile(
                 tr("تصحيح أقوى", "Stronger correction"),
-                tr("الوضع الافتراضي يصحح فقط لما يكون التصحيح واضحاً. التشغيل يخلّيه يصحح حتى لما تتقارب الاحتمالات، فيصحح أكثر لكن قد يخطئ أحياناً. اضغط باكسبيس للتراجع",
-                        "The default only corrects when the fix is clear. Turning this on also corrects close calls, so it fixes more but may occasionally get it wrong. Press backspace to undo"),
+                tr("يصحح أيضاً الأخطاء غير المؤكدة. يصحح أكثر لكن قد يخطئ أحياناً. اضغط المسح للتراجع",
+                        "Also fixes less certain mistakes. Fixes more, but may sometimes be wrong. Backspace to undo"),
                 prefs.isAutoCorrectStrong(),
                 prefs.isAutoCorrectEnabled(),
                 checked -> prefs.setAutoCorrectStrong(checked)
@@ -2856,7 +2859,8 @@ public class MainActivity extends Activity {
 
         root.addView(createSwitchTile(
                 tr("زر الكتابة بالصوت (المايك)", "Voice typing button (mic)"),
-                tr("يظهر على يمين صف الاقتراحات؛ اضغطه وتكلم ويكتب الكلام. يحتاج إذن الميكروفون، ويجرب التعرف على الصوت داخل جهازك أول شي، وإذا جهازك ما يدعمه يحتاج اتصالاً بالإنترنت", "Shows on the right of the suggestion row; tap it and speak to type. Needs mic permission; tries on-device speech recognition first, and needs an internet connection if your device doesn't support that"),
+                tr("زر مايك يمين شريط الاقتراحات: اضغطه وتكلم. يحتاج إذن المايك، والإنترنت إذا جهازك لا يدعم التعرف على الكلام بدون اتصال",
+                        "Mic on the right of the suggestion row: tap and speak. Needs mic permission, and internet if your device has no offline speech recognition"),
                 prefs.isVoiceButtonEnabled(),
                 checked -> prefs.setVoiceButtonEnabled(checked)
         ));
@@ -3496,8 +3500,8 @@ public class MainActivity extends Activity {
 
         root.addView(createSwitchTile(
                 tr("أنميشن ارتداد الزر عند الضغط", "Key bounce animation on press"),
-                tr("الزر نفسه ينضغط شوي ثم يرتد لحجمه الطبيعي مع كل نقرة، بدل تغيير لون الخلفية فقط",
-                        "The key shrinks slightly and springs back with every tap, instead of only changing its background color"),
+                tr("الزر ينضغط ثم يرتد مع كل نقرة",
+                        "The key shrinks and springs back on each tap"),
                 prefs.isKeyBounceAnimationEnabled(),
                 checked -> prefs.setKeyBounceAnimationEnabled(checked)
         ));
@@ -3519,8 +3523,8 @@ public class MainActivity extends Activity {
 
         root.addView(createSwitchTile(
                 tr("السحب الأفقي لتحديد كل النص", "Horizontal swipe to select all text"),
-                tr("اسحب بالاتجاه المعاكس تماماً لسحبة المسح فوق الحروف ليتحدد كل النص المكتوب دفعة واحدة",
-                        "Swipe over the keys in the exact opposite direction of swipe-to-delete to select all the typed text at once"),
+                tr("اسحب عكس اتجاه سحبة المسح لتحديد كل النص",
+                        "Swipe the opposite way of swipe-to-delete to select all text"),
                 prefs.isSwipeSelectAllEnabled(),
                 checked -> prefs.setSwipeSelectAllEnabled(checked)
         ));
@@ -3530,8 +3534,8 @@ public class MainActivity extends Activity {
         final ModernToggleSwitch[] downSwitches = new ModernToggleSwitch[2];
         View copyPasteTile = createSwitchTile(
                 tr("السحب للأسفل للنسخ واللصق", "Swipe down to copy/paste"),
-                tr("اسحب للأسفل فوق الحروف لنسخ النص المحدد، وبعد النسخ تتحول السحبة للأسفل إلى لصق لمدة دقيقة ثم ترجع نسخ. تشغيله يطفي خيار السحب للأسفل للرموز",
-                        "Swipe down over the keys to copy selected text; after copying, swipe-down turns into paste for one minute, then reverts to copy. Turning it on turns off swipe down for symbols"),
+                tr("اسحب للأسفل فوق الحروف للنسخ، وبعد النسخ تصبح السحبة لصقاً لمدة دقيقة",
+                        "Swipe down over the keys to copy; for one minute after copying it pastes instead"),
                 prefs.isSwipeDownCopyPasteEnabled(),
                 checked -> {
                     prefs.setSwipeDownCopyPasteEnabled(checked);
@@ -3540,8 +3544,8 @@ public class MainActivity extends Activity {
         );
         View symbolsTile = createSwitchTile(
                 tr("السحب للأسفل لقائمة الرموز", "Swipe down for the symbols layout"),
-                tr("اسحب للأسفل فوق الحروف لفتح قائمة الرموز للغة المفتوحة، واسحب للأسفل وأنت في الرموز للرجوع للحروف. يعمل لكل لغة على حدة. تشغيله يطفي خيار السحب للأسفل للنسخ واللصق",
-                        "Swipe down over the keys to open the symbols layout of the language you are typing in, and swipe down again on symbols to go back to the letters. Works separately for every language. Turning it on turns off swipe down to copy/paste"),
+                tr("اسحب للأسفل فوق الحروف لفتح رموز اللغة المفتوحة، واسحب مرة ثانية للرجوع",
+                        "Swipe down over the keys to open symbols for the current language, and again to go back"),
                 prefs.isSwipeDownSymbolsEnabled(),
                 checked -> {
                     prefs.setSwipeDownSymbolsEnabled(checked);
@@ -3585,8 +3589,8 @@ public class MainActivity extends Activity {
 
         root.addView(createSwitchTile(
                 tr("تحريك المؤشر بالضغط المستمر على زر المسافة", "Move the cursor by holding and dragging the space bar"),
-                tr("اضغط مطولاً على المسافة ثم حرّك إصبعك يميناً أو يساراً لتحريك المؤشر حرفاً حرفاً. سحبة سريعة بدون ضغط مستمر تبقى تبدّل اللغة كالمعتاد",
-                        "Press and hold the space bar, then drag to move the cursor character by character. A quick swipe without holding still switches the language as usual"),
+                tr("اضغط مطولاً على المسافة واسحب لتحريك المؤشر. السحبة السريعة تبقى لتبديل اللغة",
+                        "Hold the space bar and drag to move the cursor. A quick swipe still switches the language"),
                 prefs.isSpaceCursorDragEnabled(),
                 checked -> prefs.setSpaceCursorDragEnabled(checked)
         ));
@@ -4643,7 +4647,8 @@ public class MainActivity extends Activity {
         // the screenshot one above, it's available in bkey too.
         root.addView(createSwitchTile(
                 tr("إظهار آخر نص منسوخ في الاقتراحات", "Show last copied text in suggestions"),
-                tr("بعد النسخ يظهر النص أو الرقم في الخانة الوسطى لمدة دقيقة، واسحب أو اضغط عليه للصقه. لا يظهر في حقول كلمات المرور ولا في وضع التخفي", "After copying, the text or number shows in the middle slot for a minute; tap or swipe up to paste. Never shown in password fields or incognito"),
+                tr("يظهر النص المنسوخ في منتصف الاقتراحات لمدة دقيقة؛ اضغطه أو اسحبه للأعلى للصق. لا يظهر في كلمات المرور أو وضع التخفي",
+                        "Copied text shows in the middle suggestion for a minute; tap or swipe up to paste. Not in passwords or incognito"),
                 prefs.isClipChipEnabled(),
                 checked -> prefs.setClipChipEnabled(checked)
         ));
