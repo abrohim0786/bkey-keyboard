@@ -495,6 +495,11 @@ public class MainActivity extends Activity {
         if (prefs.isPendingReturnToOtpScreen()) {
             prefs.setPendingReturnToOtpScreen(false);
             openOtpSettingsScreen();
+            if (isNotificationAccessGranted()) {
+                showCoolToast(tr("تم تفعيل اقتراح رمز التحقق", "Verification code suggestions are on"), false);
+            } else {
+                showCoolToast(tr("لم يُفعَّل الوصول للإشعارات، فالميزة مطفأة", "Notification access is off, so this feature is off"), true);
+            }
             return;
         }
 
@@ -3123,7 +3128,8 @@ public class MainActivity extends Activity {
                     checked -> {
                         prefs.setWhatsAppOtpSuggestEnabled(checked);
                         if (checked && !isNotificationAccessGranted()) {
-                            showCoolToast(tr("فعّل الوصول للإشعارات لتطبيق bkey من الشاشة اللي بتفتح", "Enable notification access for bkey on the screen that opens"), true);
+                            // No message here: the Android screen opens at once and would hide it.
+                            // The result is shown when the user comes back (onResume).
                             try {
                                 prefs.setPendingReturnToOtpScreen(true);
                                 startActivity(new android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));

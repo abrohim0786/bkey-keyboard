@@ -60,6 +60,8 @@ final class SettingsText {
     }
 
     private static final String[] ES = {
+            "Verification code suggestions are on", "Las sugerencias de códigos de verificación están activadas",
+            "Notification access is off, so this feature is off", "El acceso a notificaciones está desactivado, así que esta función está desactivada",
             "Tap a tone to preview it", "Toca un tono para escucharlo",
             "Typing tone", "Tono de escritura",
             "Swipe/delete tone", "Tono de deslizar/borrar",
@@ -334,6 +336,8 @@ final class SettingsText {
     };
 
     private static final String[] FR = {
+            "Verification code suggestions are on", "Les suggestions de codes de vérification sont activées",
+            "Notification access is off, so this feature is off", "L'accès aux notifications est désactivé, donc cette fonction est désactivée",
             "Tap a tone to preview it", "Touchez un son pour l'écouter",
             "Typing tone", "Son de frappe",
             "Swipe/delete tone", "Son de glissement/suppression",
@@ -607,6 +611,8 @@ final class SettingsText {
     };
 
     private static final String[] HI = {
+            "Verification code suggestions are on", "सत्यापन कोड सुझाव चालू हैं",
+            "Notification access is off, so this feature is off", "नोटिफ़िकेशन एक्सेस बंद है, इसलिए यह सुविधा बंद है",
             "Tap a tone to preview it", "सुनने के लिए कोई टोन दबाएँ",
             "Typing tone", "टाइपिंग टोन",
             "Swipe/delete tone", "स्वाइप/मिटाने की टोन",
@@ -883,6 +889,8 @@ final class SettingsText {
     };
 
     private static final String[] UR = {
+            "Verification code suggestions are on", "تصدیقی کوڈ کی تجاویز آن ہیں",
+            "Notification access is off, so this feature is off", "نوٹیفکیشن تک رسائی بند ہے، اس لیے یہ فیچر بند ہے",
             "Tap a tone to preview it", "سننے کے لیے کوئی ٹون دبائیں",
             "Typing tone", "ٹائپنگ ٹون",
             "Swipe/delete tone", "سوائپ/مٹانے کی ٹون",
@@ -1159,6 +1167,8 @@ final class SettingsText {
     };
 
     private static final String[] ID = {
+            "Verification code suggestions are on", "Saran kode verifikasi aktif",
+            "Notification access is off, so this feature is off", "Akses notifikasi nonaktif, jadi fitur ini nonaktif",
             "Tap a tone to preview it", "Ketuk nada untuk mendengarnya",
             "Typing tone", "Nada mengetik",
             "Swipe/delete tone", "Nada geser/hapus",
