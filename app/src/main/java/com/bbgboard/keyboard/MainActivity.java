@@ -2113,8 +2113,8 @@ public class MainActivity extends Activity {
 
         root.addView(createSwitchTile(
                 tr("أحرف كبيرة تلقائياً بداية كل جملة", "Auto-capitalize sentences"),
-                tr("يكبّر أول حرف في كل جملة وسطر جديد في اللغات بالحروف اللاتينية. لا يعمل في الإيميلات والروابط وكلمات المرور",
-                        "Capitalizes the first letter of each sentence and new line in Latin-letter languages. Not in emails, links or passwords"),
+                tr("يكبّر أول حرف في كل جملة وسطر جديد في اللغات بالحروف اللاتينية",
+                        "Capitalizes the first letter of each sentence and new line in Latin-letter languages"),
                 prefs.isAutoCapitalizeSentences(),
                 checked -> prefs.setAutoCapitalizeSentences(checked)
         ));
@@ -2142,8 +2142,8 @@ public class MainActivity extends Activity {
 
         root.addView(createSwitchTile(
                 tr("مسافة تلقائية بعد ؟ و !", "Auto-space after ? and !"),
-                tr("يضيف مسافة عند كتابة حرف أو رقم مباشرة بعد ؟ أو !. لا يعمل في الروابط والإيميلات وكلمات المرور وحقول الأرقام",
-                        "Adds a space when you type a letter or number right after ? or !. Off in links, emails, passwords and number fields"),
+                tr("يضيف مسافة عند كتابة حرف أو رقم مباشرة بعد ؟ أو !",
+                        "Adds a space when you type a letter or number right after ? or !"),
                 prefs.isAutoSpaceAfterPunctuation(),
                 checked -> prefs.setAutoSpaceAfterPunctuation(checked)
         ));
@@ -2154,14 +2154,6 @@ public class MainActivity extends Activity {
                         "After a suggestion, a period or comma sticks to the word instead of following a space"),
                 prefs.isRemoveSpaceBeforePunct(),
                 checked -> prefs.setRemoveSpaceBeforePunct(checked)
-        ));
-
-        root.addView(createSwitchTile(
-                tr("زر التراجع بعد المسح", "Undo after deleting"),
-                tr("بعد المسح بالسحب أو الضغط المطوّل على زر المسح، تظهر بطاقة «تراجع» في شريط الاقتراحات ترجع النص المحذوف",
-                        "After swiping to delete or holding backspace, an Undo card in the suggestion bar brings the text back"),
-                prefs.isUndoAfterDeleteEnabled(),
-                checked -> prefs.setUndoAfterDeleteEnabled(checked)
         ));
 
         root.addView(createSwitchTile(
@@ -2914,8 +2906,8 @@ public class MainActivity extends Activity {
 
         root.addView(createSwitchTile(
                 tr("زر الكتابة بالصوت (المايك)", "Voice typing button (mic)"),
-                tr("زر مايك يمين شريط الاقتراحات: اضغطه وتكلم. يحتاج إذن المايك، والإنترنت إذا جهازك لا يدعم التعرف على الكلام بدون اتصال",
-                        "Mic on the right of the suggestion row: tap and speak. Needs mic permission, and internet if your device has no offline speech recognition"),
+                tr("زر مايك يمين شريط الاقتراحات: اضغطه وتكلم",
+                        "Mic on the right of the suggestion row: tap and speak"),
                 prefs.isVoiceButtonEnabled(),
                 checked -> prefs.setVoiceButtonEnabled(checked)
         ));
@@ -4609,7 +4601,7 @@ public class MainActivity extends Activity {
         LinearLayout swipeVolCard = createGroupedWhiteCard();
         swipeVolCard.setPadding(dp(16), dp(16), dp(16), dp(16));
         final TextView swipeVolLabel = new TextView(this);
-        swipeVolLabel.setText(tr("مستوى صوت السحب والمسح (مستقل): ", "Swipe/delete sound level (independent): ") + prefs.getSwipeSoundVolume() + "%");
+        swipeVolLabel.setText(tr("مستوى صوت السحب والمسح: ", "Swipe/delete sound level: ") + prefs.getSwipeSoundVolume() + "%");
         swipeVolLabel.setTextColor(Color.parseColor(dm("#111827")));
         swipeVolLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
         swipeVolLabel.setTypeface(Typeface.DEFAULT_BOLD);
@@ -4624,7 +4616,7 @@ public class MainActivity extends Activity {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 prefs.setSwipeSoundVolume(progress);
-                swipeVolLabel.setText(tr("مستوى صوت السحب والمسح (مستقل): ", "Swipe/delete sound level (independent): ") + progress + "%");
+                swipeVolLabel.setText(tr("مستوى صوت السحب والمسح: ", "Swipe/delete sound level: ") + progress + "%");
             }
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
             @Override
@@ -4704,7 +4696,7 @@ public class MainActivity extends Activity {
             // one stays Plus-only.
             root.addView(createSwitchTile(
                     tr("حفظ آخر لقطة شاشة في الحافظة", "Save last screenshot to clipboard"),
-                    tr("تظهر مصغّرة واحدة فقط في قائمة الحافظة، وكل لقطة جديدة تحل محل السابقة. تحتاج إذن الوصول للصور", "Shows a single thumbnail in the clipboard list; each new screenshot replaces the last. Needs photos permission"),
+                    tr("تظهر مصغّرة واحدة فقط في قائمة الحافظة، وكل لقطة جديدة تحل محل السابقة", "Shows a single thumbnail in the clipboard list; each new screenshot replaces the last"),
                     prefs.isScreenshotClipEnabled(),
                     checked -> {
                         prefs.setScreenshotClipEnabled(checked);
@@ -4735,22 +4727,22 @@ public class MainActivity extends Activity {
         // the screenshot one above, it's available in bkey too.
         root.addView(createSwitchTile(
                 tr("إظهار آخر نص منسوخ في الاقتراحات", "Show last copied text in suggestions"),
-                tr("يظهر النص المنسوخ في منتصف الاقتراحات لمدة دقيقة؛ اضغطه أو اسحبه للأعلى للصق. لا يظهر في كلمات المرور أو وضع التخفي",
-                        "Copied text shows in the middle suggestion for a minute; tap or swipe up to paste. Not in passwords or incognito"),
+                tr("يظهر النص المنسوخ في منتصف الاقتراحات لمدة دقيقة",
+                        "Copied text shows in the middle suggestion for a minute"),
                 prefs.isClipChipEnabled(),
                 checked -> prefs.setClipChipEnabled(checked)
         ));
 
         root.addView(createSwitchTile(
                 tr("زر الاتصال للأرقام المنسوخة", "Call button for copied numbers"),
-                tr("يظهر بجانب الرقم في الحافظة، ويفتح تطبيق الاتصال والرقم مكتوب فيه دون أن يتصل", "Shows next to a number in the clipboard and opens the dialer with it filled in, without calling"),
+                tr("يظهر بجانب الرقم في الحافظة، ويفتح تطبيق الاتصال والرقم مكتوب فيه", "Shows next to a number in the clipboard and opens the dialer with it filled in"),
                 prefs.isClipPhoneButtonEnabled(),
                 checked -> prefs.setClipPhoneButtonEnabled(checked)
         ));
 
         root.addView(createSwitchTile(
                 tr("زر البريد للإيميلات المنسوخة", "Mail button for copied emails"),
-                tr("يظهر بجانب البريد في الحافظة، ويفتح رسالة جديدة والبريد في خانة المستلم دون أن يرسل", "Shows next to an email in the clipboard and opens a new message with it in the To field, without sending"),
+                tr("يظهر بجانب البريد في الحافظة، ويفتح رسالة جديدة والبريد في خانة المستلم", "Shows next to an email in the clipboard and opens a new message with it in the To field"),
                 prefs.isClipMailButtonEnabled(),
                 checked -> prefs.setClipMailButtonEnabled(checked)
         ));

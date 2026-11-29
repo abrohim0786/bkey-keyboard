@@ -72,10 +72,6 @@ public class KeyboardPreferences {
     public KeyboardPreferences(Context context) {
         this.appCtx = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         this.prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        // Undo after deleting: on for a fresh install (no saved settings yet), left off for anyone updating.
-        if (!prefs.contains("undo_after_delete")) {
-            prefs.edit().putBoolean("undo_after_delete", prefs.getAll().isEmpty()).apply();
-        }
         removeDefaultShortcutsOnce();
     }
 
@@ -920,14 +916,6 @@ public class KeyboardPreferences {
 
     public void setSwipeDeleteWordEnabled(boolean enabled) {
         prefs.edit().putBoolean("swipe_delete_word_enabled", enabled).apply();
-    }
-
-    public boolean isUndoAfterDeleteEnabled() {
-        return prefs.getBoolean("undo_after_delete", false);
-    }
-
-    public void setUndoAfterDeleteEnabled(boolean enabled) {
-        prefs.edit().putBoolean("undo_after_delete", enabled).apply();
     }
 
     public boolean isHideEmojiKey() {
