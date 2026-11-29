@@ -1,0 +1,33 @@
+package com.bbgboard.keyboard;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/** Certain Bangla misspellings (never right on their own), each with its standard spelling. */
+final class BanglaTypos {
+    private BanglaTypos() {}
+
+    private static final Map<String, String> MAP = new HashMap<>();
+    static {
+        String[] p = {
+            "সহযোগীতা", "সহযোগিতা",
+            "প্রতিযোগীতা", "প্রতিযোগিতা",
+            "আকাংখা", "আকাঙ্ক্ষা",
+            "পরিস্কার", "পরিষ্কার",
+            "বিভিষিকা", "বিভীষিকা",
+            "সমীচিন", "সমীচীন",
+            "মন্ত্রীপরিষদ", "মন্ত্রিপরিষদ",
+            "শারিরীক", "শারীরিক"
+        };
+        for (int i = 0; i + 1 < p.length; i += 2) MAP.put(p[i], p[i + 1]);
+    }
+
+    /** The standard spelling for a certain misspelling, or null. */
+    static String get(String word) {
+        return MAP.get(word);
+    }
+
+    static Map<String, String> all() {
+        return MAP;
+    }
+}
