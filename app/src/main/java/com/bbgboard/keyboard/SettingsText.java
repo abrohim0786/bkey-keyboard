@@ -60,6 +60,8 @@ final class SettingsText {
     }
 
     private static final String[] ES = {
+            "One-handed mode", "Modo a una mano",
+            "Split keyboard on large screens", "Teclado dividido en pantallas grandes",
             "Remove the space before . and ,", "Quitar el espacio antes de . y ,",
             "After you pick a suggestion, typing a period or comma removes the space the keyboard added, so the mark sits right after the word", "Al elegir una sugerencia, escribir un punto o una coma quita el espacio que añadió el teclado, y el signo queda pegado a la palabra",
             "Switched to %s — settings and words kept", "Cambiado a %s — se conservan los ajustes y las palabras",
@@ -329,6 +331,8 @@ final class SettingsText {
     };
 
     private static final String[] FR = {
+            "One-handed mode", "Mode une main",
+            "Split keyboard on large screens", "Clavier séparé sur grands écrans",
             "Remove the space before . and ,", "Supprimer l'espace avant . et ,",
             "After you pick a suggestion, typing a period or comma removes the space the keyboard added, so the mark sits right after the word", "Après avoir choisi une suggestion, taper un point ou une virgule supprime l'espace ajouté par le clavier, et le signe se colle au mot",
             "Switched to %s — settings and words kept", "Passé à %s — réglages et mots conservés",
@@ -597,6 +601,8 @@ final class SettingsText {
     };
 
     private static final String[] HI = {
+            "One-handed mode", "एक हाथ वाला मोड",
+            "Split keyboard on large screens", "बड़ी स्क्रीन पर विभाजित कीबोर्ड",
             "Remove the space before . and ,", ". और , से पहले का स्पेस हटाएँ",
             "After you pick a suggestion, typing a period or comma removes the space the keyboard added, so the mark sits right after the word", "सुझाव चुनने के बाद बिंदु या अल्पविराम लिखने पर कीबोर्ड द्वारा जोड़ा गया स्पेस हट जाता है, और चिह्न शब्द से चिपका रहता है",
             "Switched to %s — settings and words kept", "%s पर बदला गया — सेटिंग्स और शब्द सुरक्षित हैं",
@@ -868,6 +874,8 @@ final class SettingsText {
     };
 
     private static final String[] UR = {
+            "One-handed mode", "ایک ہاتھ والا موڈ",
+            "Split keyboard on large screens", "بڑی اسکرین پر تقسیم شدہ کی بورڈ",
             "Remove the space before . and ,", ". اور , سے پہلے کی اسپیس ہٹائیں",
             "After you pick a suggestion, typing a period or comma removes the space the keyboard added, so the mark sits right after the word", "تجویز منتخب کرنے کے بعد پوائنٹ یا کوما لکھنے پر کی بورڈ کی لگائی ہوئی اسپیس ہٹ جاتی ہے، اور نشان لفظ کے ساتھ جڑا رہتا ہے",
             "Switched to %s — settings and words kept", "%s پر منتقل ہو گیا — سیٹنگز اور الفاظ محفوظ ہیں",
@@ -1139,6 +1147,8 @@ final class SettingsText {
     };
 
     private static final String[] ID = {
+            "One-handed mode", "Mode satu tangan",
+            "Split keyboard on large screens", "Keyboard terpisah di layar besar",
             "Remove the space before . and ,", "Hapus spasi sebelum . dan ,",
             "After you pick a suggestion, typing a period or comma removes the space the keyboard added, so the mark sits right after the word", "Setelah memilih saran, mengetik titik atau koma menghapus spasi yang ditambahkan keyboard, sehingga tandanya menempel pada kata",
             "Switched to %s — settings and words kept", "Beralih ke %s — pengaturan dan kata tetap tersimpan",

@@ -2137,13 +2137,6 @@ public class MainActivity extends Activity {
         ));
 
         root.addView(createSwitchTile(
-                tr("بوب أب معاينة الحرف عند اللمس", "Popup on key press"),
-                tr("يظهر الحرف مكبّراً فوق الزر عند الضغط عليه، ويختفي عند بدء السحب", "Shows the letter enlarged above the key when you press it. Hides when you start swiping"),
-                prefs.isKeyPreviewPopupEnabled(),
-                checked -> prefs.setKeyPreviewPopupEnabled(checked)
-        ));
-
-        root.addView(createSwitchTile(
                 tr("صف الأرقام أعلى الحروف", "Number row"),
                 tr("يضيف صفاً دائماً من الأرقام 1-0 أعلى الكيبورد بدون الحاجة لفتح الرموز", "Adds a permanent 1-0 row above the keyboard, no need to open symbols"),
                 prefs.isNumberRowEnabled(),
@@ -2164,50 +2157,94 @@ public class MainActivity extends Activity {
                 checked -> prefs.setArabicIndicDigits(checked)
         ));
 
-        root.addView(createSwitchTile(
-                tr("وضع التخفي", "Incognito mode"),
-                tr("لا يتعلم الكلمات ولا يحفظ النصوص المنسوخة في الحافظة أثناء تفعيله. كلمات المرور والبريد والروابط لا يُتعلَّم منها دائماً", "No new words are learned and nothing is saved to the clipboard while it's on. Passwords, emails and links are never learned, on or off"),
-                prefs.isIncognitoMode(),
-                checked -> prefs.setIncognitoMode(checked)
-        ));
-        root.addView(createSwitchTile(
-                tr("إخفاء كلماتي المتعلَّمة أثناء التخفي", "Hide my learned words while incognito"),
-                tr("في وضع التخفي تظهر اقتراحات القاموس الأساسي فقط، بدون الكلمات والبريد الذي تعلّمه الكيبورد منك", "In incognito only base-dictionary suggestions show, without the words and emails the keyboard learned from you"),
-                prefs.isHideLearnedInIncognito(),
-                checked -> prefs.setHideLearnedInIncognito(checked)
-        ));
+        addFoldSection(root, tr("وضع التخفي", "Incognito mode"),
+                createSwitchTile(
+                        tr("وضع التخفي", "Incognito mode"),
+                        tr("لا يتعلم الكلمات ولا يحفظ النصوص المنسوخة في الحافظة أثناء تفعيله. كلمات المرور والبريد والروابط لا يُتعلَّم منها دائماً", "No new words are learned and nothing is saved to the clipboard while it's on. Passwords, emails and links are never learned, on or off"),
+                        prefs.isIncognitoMode(),
+                        checked -> prefs.setIncognitoMode(checked)),
+                createSwitchTile(
+                        tr("إخفاء كلماتي المتعلَّمة أثناء التخفي", "Hide my learned words while incognito"),
+                        tr("في وضع التخفي تظهر اقتراحات القاموس الأساسي فقط، بدون الكلمات والبريد الذي تعلّمه الكيبورد منك", "In incognito only base-dictionary suggestions show, without the words and emails the keyboard learned from you"),
+                        prefs.isHideLearnedInIncognito(),
+                        checked -> prefs.setHideLearnedInIncognito(checked)));
 
         LinearLayout oneHandCard = createGroupedWhiteCard();
         oneHandCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        TextView ohHeader = new TextView(this);
-        ohHeader.setText(tr("وضع اليد الواحدة:", "One-handed mode:"));
-        ohHeader.setTextColor(Color.parseColor(dm("#111827")));
-        ohHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
-        ohHeader.setTypeface(Typeface.DEFAULT_BOLD);
-        ohHeader.setPadding(0, 0, 0, dp(8));
-        oneHandCard.addView(ohHeader);
         oneHandCard.addView(createExclusiveRadioList(
                 tr(new String[]{"معطّل (عرض كامل)", "جهة اليسار", "جهة اليمين"},
                         new String[]{"Off (full width)", "Left side", "Right side"}),
                 prefs.getOneHandedMode(),
                 idx -> prefs.setOneHandedMode(idx)));
-        root.addView(oneHandCard);
+        addFoldSection(root, tr("وضع اليد الواحدة", "One-handed mode"), oneHandCard);
 
         LinearLayout splitCard = createGroupedWhiteCard();
         splitCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        TextView splitHeader = new TextView(this);
-        splitHeader.setText(tr("تقسيم الكيبورد على الشاشات الكبيرة:", "Split keyboard on large screens:"));
-        splitHeader.setTextColor(Color.parseColor(dm("#111827")));
-        splitHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
-        splitHeader.setTypeface(Typeface.DEFAULT_BOLD);
-        splitHeader.setPadding(0, 0, 0, dp(8));
-        splitCard.addView(splitHeader);
         splitCard.addView(createExclusiveRadioList(
                 tr(new String[]{"تلقائي حسب الشاشة", "مفعّل دائماً", "معطّل دائماً (قطعة واحدة)"},
                         new String[]{"Automatic (wide screens)", "Always on", "Always off (single piece)"}),
                 prefs.getSplitKeyboardMode(),
                 idx -> prefs.setSplitKeyboardMode(idx)));
-        root.addView(splitCard);
+        addFoldSection(root, tr("تقسيم الكيبورد على الشاشات الكبيرة", "Split keyboard on large screens"), splitCard);
+    }
+
+    /** A folded group: a title row that slides the given views open or closed (starts closed). */
+    private void addFoldSection(LinearLayout root, String title, View... items) {
+        final LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        for (View v : items) box.addView(v);
+        box.setVisibility(View.GONE);
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setBackground(roundedCard(dm("#FFFFFF"), 16));
+        card.setPadding(dp(16), dp(14), dp(16), dp(14));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(4);
+        lp.bottomMargin = dp(6);
+        card.setLayoutParams(lp);
+
+        TextView titleView = new TextView(this);
+        titleView.setText(title);
+        titleView.setTextColor(Color.parseColor(dm("#1F2937")));
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+        card.addView(titleView);
+
+        View spacer = new View(this);
+        spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
+        card.addView(spacer);
+
+        final View chevron = new View(this) {
+            private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            private final android.graphics.Path path = new android.graphics.Path();
+            @Override protected void onDraw(android.graphics.Canvas canvas) {
+                paint.setStyle(android.graphics.Paint.Style.STROKE);
+                paint.setStrokeWidth(dp(2));
+                paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+                paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+                paint.setColor(Color.parseColor(dm("#6B7280")));
+                float w = getWidth(), h = getHeight();
+                path.reset();
+                path.moveTo(w * 0.25f, h * 0.38f);
+                path.lineTo(w * 0.5f, h * 0.62f);
+                path.lineTo(w * 0.75f, h * 0.38f);
+                canvas.drawPath(path, paint);
+            }
+        };
+        chevron.setLayoutParams(new LinearLayout.LayoutParams(dp(24), dp(24)));
+        card.addView(chevron);
+
+        final boolean[] open = {false};
+        card.setOnClickListener(v -> {
+            open[0] = !open[0];
+            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            chevron.animate().rotation(open[0] ? 180f : 0f).setDuration(220).start();
+            animateFold(box, open[0]);
+        });
+        root.addView(card);
+        root.addView(box);
     }
 
     private void openThemeAndStyleScreen() {
@@ -3463,6 +3500,13 @@ public class MainActivity extends Activity {
                         "The key shrinks slightly and springs back with every tap, instead of only changing its background color"),
                 prefs.isKeyBounceAnimationEnabled(),
                 checked -> prefs.setKeyBounceAnimationEnabled(checked)
+        ));
+
+        root.addView(createSwitchTile(
+                tr("بوب أب معاينة الحرف عند اللمس", "Popup on key press"),
+                tr("يظهر الحرف مكبّراً فوق الزر عند الضغط عليه، ويختفي عند بدء السحب", "Shows the letter enlarged above the key when you press it. Hides when you start swiping"),
+                prefs.isKeyPreviewPopupEnabled(),
+                checked -> prefs.setKeyPreviewPopupEnabled(checked)
         ));
 
         root.addView(createSwitchTile(
