@@ -96,9 +96,10 @@ final class VoiceInputController {
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
         intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.getPackageName());
-        // Hints the system to prefer an offline/on-device model if one exists,
-        // instead of defaulting straight to a network round trip.
-        intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+        // Only for the on-device engine. The regular recognizer must be left alone: with this
+        // extra set it can refuse a language whose offline pack isn't downloaded (for example
+        // Arabic) instead of using the network, which is how it behaved before.
+        if (usingOnDevice) intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
         setListening(true);
         recognizer.startListening(intent);
     }
@@ -139,9 +140,12 @@ final class VoiceInputController {
 
         @Override
         public void onResults(Bundle results) {
-            setListening(false);
             String text = firstResult(results);
+            // Deliver the final text first: it replaces the partial text still being composed.
+            // Stopping first would lock the partial text into the field and the final text
+            // would then be added a second time ("hello hello").
             if (text != null && !text.isEmpty()) callback.onResult(text);
+            setListening(false);
         }
 
         @Override
