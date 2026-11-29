@@ -3030,7 +3030,7 @@ public class MainActivity extends Activity {
         LinearLayout pill = new LinearLayout(this);
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setPadding(dp(14), dp(11), dp(18), dp(11));
+        pill.setPaddingRelative(dp(14), dp(11), dp(18), dp(11));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Color.parseColor("#F2111827"));
         bg.setCornerRadius(dp(24));
@@ -3043,7 +3043,7 @@ public class MainActivity extends Activity {
         dg.setColor(Color.parseColor("#60A5FA"));
         dot.setBackground(dg);
         LinearLayout.LayoutParams lpDot = new LinearLayout.LayoutParams(dp(8), dp(8));
-        lpDot.rightMargin = dp(10);
+        lpDot.setMarginEnd(dp(10));
         pill.addView(dot, lpDot);
         TextView tv = new TextView(this);
         tv.setText(msg);
