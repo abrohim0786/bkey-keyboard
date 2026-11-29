@@ -3,8 +3,6 @@
     <cloud-backup>
         <exclude domain="sharedpref" path="bb_keyboard_clipboard_prefs.xml"/>
         <exclude domain="file" path="screenshot_clip.jpg"/>
-        <exclude domain="sharedpref" path="bb_keyboard_learned_prefs.xml"/>
-        <exclude domain="file" path="bkey_error_log.txt"/>
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="bb_keyboard_clipboard_prefs.xml"/>
