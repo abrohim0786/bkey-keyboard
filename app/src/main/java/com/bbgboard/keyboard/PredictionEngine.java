@@ -1180,8 +1180,8 @@ public class PredictionEngine {
                 : (latinIsHindi ? COMMON_HI_TYPOS.get(wordLower)
                 : latinIsFrench ? COMMON_FR_TYPOS.get(wordLower)
                 : latinIsSpanish ? COMMON_ES_TYPOS.get(wordLower)
-                // Indonesian has no certain-typo list: English fixes must never touch its words.
-                : latinIsIndonesian ? null
+                // Indonesian has its own certain-typo list: English fixes must never touch its words.
+                : latinIsIndonesian ? IndonesianTypos.get(wordLower)
                 : (EN_NOT_SURE.contains(wordLower) ? null : COMMON_EN_TYPOS.get(wordLower)));
         if (sure != null) return isArabic ? sure : matchCase(word, sure);
         if (isTrustedWord(word)) return null;
