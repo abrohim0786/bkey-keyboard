@@ -2,6 +2,11 @@ package com.bbgboard.keyboard;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.content.pm.SigningInfo;
+import android.os.Build;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -177,7 +182,52 @@ final class AppUpdater {
         }
     }
 
+    /**
+     * True only if the downloaded file is this same app (same package) signed with the same
+     * certificate as the installed one. Android already refuses to update across different
+     * signatures; checking first means a wrong file is deleted instead of being offered.
+     */
+    private static boolean isSameAppAndSigner(Context context, File apkFile) {
+        try {
+            PackageManager pm = context.getPackageManager();
+            int flags = Build.VERSION.SDK_INT >= 28
+                    ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
+            PackageInfo archive = pm.getPackageArchiveInfo(apkFile.getAbsolutePath(), flags);
+            PackageInfo installed = pm.getPackageInfo(context.getPackageName(), flags);
+            if (archive == null || installed == null) return false;
+            if (!context.getPackageName().equals(archive.packageName)) return false;
+            Signature[] a = signaturesOf(archive);
+            Signature[] b = signaturesOf(installed);
+            if (a == null || b == null || a.length == 0 || b.length == 0) return false;
+            for (Signature x : a) {
+                boolean found = false;
+                for (Signature y : b) {
+                    if (x.equals(y)) { found = true; break; }
+                }
+                if (!found) return false;
+            }
+            return true;
+        } catch (Exception e) {
+            AppLogger.log("AppUpdater", "isSameAppAndSigner()", e);
+            return false;
+        }
+    }
+
+    private static Signature[] signaturesOf(PackageInfo info) {
+        if (Build.VERSION.SDK_INT >= 28) {
+            SigningInfo si = info.signingInfo;
+            if (si == null) return null;
+            return si.hasMultipleSigners() ? si.getApkContentsSigners() : si.getSigningCertificateHistory();
+        }
+        return info.signatures;
+    }
+
     private static boolean tryInstall(Context context, File apkFile) {
+        if (!isSameAppAndSigner(context, apkFile)) {
+            AppLogger.log("AppUpdater", "tryInstall() downloaded file is not a bkey build signed by us", null);
+            if (apkFile.exists()) apkFile.delete();
+            return false;
+        }
         try {
             Uri apkUri = FileProvider.getUriForFile(context, context.getPackageName() + ".fileprovider", apkFile);
             Intent intent = new Intent(Intent.ACTION_VIEW);

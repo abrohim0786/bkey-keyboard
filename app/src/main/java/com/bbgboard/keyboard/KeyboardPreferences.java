@@ -150,7 +150,10 @@ public class KeyboardPreferences {
         String code = prefs.getString("pending_wa_otp_code", null);
         if (code == null) return null;
         long time = prefs.getLong("pending_wa_otp_time", 0L);
-        if (System.currentTimeMillis() - time > OTP_VALIDITY_MS) return null;
+        if (System.currentTimeMillis() - time > OTP_VALIDITY_MS) {
+            clearPendingWhatsAppOtp();
+            return null;
+        }
         return code;
     }
 
