@@ -1405,6 +1405,12 @@ public class MainActivity extends Activity {
 
     /** Modern selectable-card list (highlighted card + check-circle) — replaces plain radio buttons everywhere they were used. */
     private LinearLayout createExclusiveRadioList(String[] options, int selectedIndex, final SingleChoiceCallback callback) {
+        return createExclusiveRadioList(options, selectedIndex, callback, false);
+    }
+
+    /** compact: tighter rows, for long lists that belong together (the sound tones). */
+    private LinearLayout createExclusiveRadioList(String[] options, int selectedIndex, final SingleChoiceCallback callback,
+                                                  boolean compact) {
         LinearLayout listLayout = new LinearLayout(this);
         listLayout.setOrientation(LinearLayout.VERTICAL);
         final List<LinearLayout> rows = new ArrayList<>();
@@ -1419,10 +1425,10 @@ public class MainActivity extends Activity {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setBackground(roundedCard(sel ? dm("#EFF6FF") : dm("#FFFFFF"), 12));
-            row.setPadding(dp(14), dp(12), dp(14), dp(12));
+            row.setPadding(dp(14), dp(compact ? 9 : 12), dp(14), dp(compact ? 9 : 12));
             LinearLayout.LayoutParams lpRow = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lpRow.bottomMargin = dp(8);
+            lpRow.bottomMargin = dp(compact ? 4 : 8);
             row.setLayoutParams(lpRow);
 
             TextView label = new TextView(this);
@@ -2433,8 +2439,15 @@ public class MainActivity extends Activity {
         seek.setScaleY(1.01f);
         final PopupWindow[] pop = new PopupWindow[1];
         final TextView[] tv = new TextView[1];
-        final Runnable update = () -> {
-            if (pop[0] == null) return;
+        final Runnable dismiss = () -> {
+            PopupWindow pw = pop[0];
+            pop[0] = null;
+            if (pw != null) {
+                try { pw.dismiss(); } catch (Exception ignored) {}
+            }
+        };
+        // Where the bubble goes for the current value: {x, y} on screen.
+        final java.util.function.Supplier<int[]> place = () -> {
             tv[0].setText(fmt.format(seek.getProgress()));
             tv[0].measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
             int avail = seek.getWidth() - seek.getPaddingLeft() - seek.getPaddingRight();
@@ -2443,13 +2456,34 @@ public class MainActivity extends Activity {
             int[] loc = new int[2];
             seek.getLocationOnScreen(loc);
             int w = tv[0].getMeasuredWidth(), h = tv[0].getMeasuredHeight();
-            int x = loc[0] + seek.getPaddingLeft() + Math.round(avail * frac) - w / 2;
-            int y = loc[1] - h - dp(6);
-            pop[0].update(x, y, -2, -2);
+            return new int[]{loc[0] + seek.getPaddingLeft() + Math.round(avail * frac) - w / 2, loc[1] - h - dp(6)};
         };
+        final Runnable update = () -> {
+            if (pop[0] == null) return;
+            int[] xy = place.get();
+            pop[0].update(xy[0], xy[1], -2, -2);
+        };
+        // A fast drag can lose the finger-up (the screen rebuilds, the list scrolls away, the
+        // touch is taken over): while the bubble is up, check that the slider is still being
+        // dragged and take the bubble down as soon as it is not.
+        final Runnable watchdog = new Runnable() {
+            @Override public void run() {
+                if (pop[0] == null) return;
+                if (!seek.isAttachedToWindow() || !seek.isShown() || !seek.isPressed()) {
+                    dismiss.run();
+                    return;
+                }
+                seek.postDelayed(this, 250);
+            }
+        };
+        seek.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) {}
+            @Override public void onViewDetachedFromWindow(View v) { dismiss.run(); }
+        });
         seek.setOnTouchListener((v, e) -> {
             int a = e.getActionMasked();
-            if (a == MotionEvent.ACTION_DOWN && pop[0] == null) {
+            if (a == MotionEvent.ACTION_DOWN) {
+                dismiss.run();
                 TextView t = new TextView(this);
                 t.setTextColor(Color.WHITE);
                 t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
@@ -2461,7 +2495,6 @@ public class MainActivity extends Activity {
                 bg.setCornerRadius(dp(16));
                 bg.setStroke(dp(1), Color.parseColor("#4D60A5FA"));
                 t.setBackground(bg);
-                t.setText(fmt.format(seek.getProgress()));
                 tv[0] = t;
                 PopupWindow pw = new PopupWindow(t, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 pw.setTouchable(false);
@@ -2469,16 +2502,17 @@ public class MainActivity extends Activity {
                 pw.setElevation(dp(6));
                 pop[0] = pw;
                 try {
-                    pw.showAtLocation(seek, Gravity.TOP | Gravity.START, 0, 0);
+                    int[] xy = place.get();
+                    pw.showAtLocation(seek, Gravity.TOP | Gravity.START, xy[0], xy[1]);
                 } catch (Exception ex) { pop[0] = null; }
                 seek.post(update);
+                seek.removeCallbacks(watchdog);
+                seek.postDelayed(watchdog, 400);
             } else if (a == MotionEvent.ACTION_MOVE) {
                 seek.post(update);
             } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
-                if (pop[0] != null) {
-                    try { pop[0].dismiss(); } catch (Exception ignored) {}
-                    pop[0] = null;
-                }
+                seek.removeCallbacks(watchdog);
+                dismiss.run();
             }
             return false;
         });
@@ -4568,16 +4602,24 @@ public class MainActivity extends Activity {
         swipeVolCard.addView(swipeVolSeek);
         root.addView(swipeVolCard);
 
-        LinearLayout keySoundCard = createGroupedWhiteCard();
-        keySoundCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+        // Both tone lists in one card: typing tones, then swipe/delete tones.
+        LinearLayout toneCard = createGroupedWhiteCard();
+        toneCard.setPadding(dp(16), dp(14), dp(16), dp(10));
+
+        TextView toneHint = new TextView(this);
+        toneHint.setText(tr("اضغط أي نغمة للتجربة", "Tap a tone to preview it"));
+        toneHint.setTextColor(Color.parseColor(dm("#6B7280")));
+        toneHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        toneHint.setPadding(0, 0, 0, dp(8));
+        toneCard.addView(toneHint);
 
         TextView pHeader = new TextView(this);
-        pHeader.setText(tr("1. اختر نغمة صوت الكتابة على الحروف (اضغط للتجربة):", "1. Choose the typing-tone profile (tap to preview):"));
+        pHeader.setText(tr("نغمة الكتابة", "Typing tone"));
         pHeader.setTextColor(Color.parseColor(dm("#111827")));
-        pHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+        pHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
         pHeader.setTypeface(Typeface.DEFAULT_BOLD);
-        pHeader.setPadding(0, 0, 0, dp(8));
-        keySoundCard.addView(pHeader);
+        pHeader.setPadding(0, 0, 0, dp(6));
+        toneCard.addView(pHeader);
 
         final int[] soundOrder = {10, 0, 1, 2, 3, 4, 5};
         String[] keySoundOptions = new String[soundOrder.length];
@@ -4586,25 +4628,25 @@ public class MainActivity extends Activity {
             keySoundOptions[i] = SoundController.getProfileDisplayName(soundOrder[i]);
             if (soundOrder[i] == prefs.getSoundProfile()) keySel = i;
         }
-        keySoundCard.addView(createExclusiveRadioList(keySoundOptions, keySel, idx -> {
+        toneCard.addView(createExclusiveRadioList(keySoundOptions, keySel, idx -> {
             prefs.setSoundProfile(soundOrder[idx]);
             soundController.playKeyClick();
-        }));
-        // Closer to the swipe-tone card right below it than the default card spacing --
-        // the two belong together (steps 1 and 2 of the same "pick your tones" task).
-        ((LinearLayout.LayoutParams) keySoundCard.getLayoutParams()).bottomMargin = dp(6);
-        root.addView(keySoundCard);
+        }, true));
 
-        LinearLayout swipeSoundCard = createGroupedWhiteCard();
-        swipeSoundCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+        View toneDivider = new View(this);
+        toneDivider.setBackgroundColor(Color.parseColor(dm("#E5E7EB")));
+        LinearLayout.LayoutParams lpDiv = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1));
+        lpDiv.topMargin = dp(6);
+        lpDiv.bottomMargin = dp(12);
+        toneCard.addView(toneDivider, lpDiv);
 
         TextView swHeader = new TextView(this);
-        swHeader.setText(tr("2. اختر نغمة صوت السحب والمسح (اضغط للتجربة):", "2. Choose the swipe/delete-tone profile (tap to preview):"));
+        swHeader.setText(tr("نغمة السحب والمسح", "Swipe/delete tone"));
         swHeader.setTextColor(Color.parseColor(dm("#111827")));
-        swHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+        swHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
         swHeader.setTypeface(Typeface.DEFAULT_BOLD);
-        swHeader.setPadding(0, 0, 0, dp(8));
-        swipeSoundCard.addView(swHeader);
+        swHeader.setPadding(0, 0, 0, dp(6));
+        toneCard.addView(swHeader);
 
         final int[] swipeSoundOrder = {10, 0, 1, 4, 7, 8, 9, 5};
         String[] swipeSoundOptions = new String[swipeSoundOrder.length];
@@ -4613,11 +4655,11 @@ public class MainActivity extends Activity {
             swipeSoundOptions[i] = SoundController.getSwipeProfileDisplayName(swipeSoundOrder[i]);
             if (swipeSoundOrder[i] == prefs.getSwipeSoundProfile()) swSel = i;
         }
-        swipeSoundCard.addView(createExclusiveRadioList(swipeSoundOptions, swSel, idx -> {
+        toneCard.addView(createExclusiveRadioList(swipeSoundOptions, swSel, idx -> {
             prefs.setSwipeSoundProfile(swipeSoundOrder[idx]);
             soundController.playSwipeUpSound();
-        }));
-        root.addView(swipeSoundCard);
+        }, true));
+        root.addView(toneCard);
     }
 
     private void openClipboardScreen() {

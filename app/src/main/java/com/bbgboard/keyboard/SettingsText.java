@@ -60,6 +60,9 @@ final class SettingsText {
     }
 
     private static final String[] ES = {
+            "Tap a tone to preview it", "Toca un tono para escucharlo",
+            "Typing tone", "Tono de escritura",
+            "Swipe/delete tone", "Tono de deslizar/borrar",
             "One-handed mode", "Modo a una mano",
             "Split keyboard on large screens", "Teclado dividido en pantallas grandes",
             "Remove the space before . and ,", "Quitar el espacio antes de . y ,",
@@ -331,6 +334,9 @@ final class SettingsText {
     };
 
     private static final String[] FR = {
+            "Tap a tone to preview it", "Touchez un son pour l'écouter",
+            "Typing tone", "Son de frappe",
+            "Swipe/delete tone", "Son de glissement/suppression",
             "One-handed mode", "Mode une main",
             "Split keyboard on large screens", "Clavier séparé sur grands écrans",
             "Remove the space before . and ,", "Supprimer l'espace avant . et ,",
@@ -601,6 +607,9 @@ final class SettingsText {
     };
 
     private static final String[] HI = {
+            "Tap a tone to preview it", "सुनने के लिए कोई टोन दबाएँ",
+            "Typing tone", "टाइपिंग टोन",
+            "Swipe/delete tone", "स्वाइप/मिटाने की टोन",
             "One-handed mode", "एक हाथ वाला मोड",
             "Split keyboard on large screens", "बड़ी स्क्रीन पर विभाजित कीबोर्ड",
             "Remove the space before . and ,", ". और , से पहले का स्पेस हटाएँ",
@@ -874,6 +883,9 @@ final class SettingsText {
     };
 
     private static final String[] UR = {
+            "Tap a tone to preview it", "سننے کے لیے کوئی ٹون دبائیں",
+            "Typing tone", "ٹائپنگ ٹون",
+            "Swipe/delete tone", "سوائپ/مٹانے کی ٹون",
             "One-handed mode", "ایک ہاتھ والا موڈ",
             "Split keyboard on large screens", "بڑی اسکرین پر تقسیم شدہ کی بورڈ",
             "Remove the space before . and ,", ". اور , سے پہلے کی اسپیس ہٹائیں",
@@ -1147,6 +1159,9 @@ final class SettingsText {
     };
 
     private static final String[] ID = {
+            "Tap a tone to preview it", "Ketuk nada untuk mendengarnya",
+            "Typing tone", "Nada mengetik",
+            "Swipe/delete tone", "Nada geser/hapus",
             "One-handed mode", "Mode satu tangan",
             "Split keyboard on large screens", "Keyboard terpisah di layar besar",
             "Remove the space before . and ,", "Hapus spasi sebelum . dan ,",
