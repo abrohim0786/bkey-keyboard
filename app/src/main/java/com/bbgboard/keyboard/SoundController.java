@@ -4,6 +4,7 @@ import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.SoundPool;
+import android.os.SystemClock;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.ByteBuffer;
@@ -467,8 +468,16 @@ public class SoundController {
         }
     }
 
+    // Two fingers landing together would start the same click twice at once, which sounds
+    // louder and different. A second click within this window is skipped; normal typing is far slower.
+    private static final long KEY_CLICK_MIN_GAP_MS = 25L;
+    private long lastKeyClickUptime = 0L;
+
     public void playKeyClick() {
         if (!prefs.isSoundEnabled()) return;
+        long now = SystemClock.uptimeMillis();
+        if (now - lastKeyClickUptime < KEY_CLICK_MIN_GAP_MS) return;
+        lastKeyClickUptime = now;
         float vol = prefs.getSoundVolume() / 100f;
         if (vol <= 0.01f) return;
 
