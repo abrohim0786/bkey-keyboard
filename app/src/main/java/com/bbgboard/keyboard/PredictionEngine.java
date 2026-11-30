@@ -1372,6 +1372,9 @@ public class PredictionEngine {
         for (int i = 0; i + 1 < en.length; i += 2) {
             if (!COMMON_EN_TYPOS.containsKey(en[i])) COMMON_EN_TYPOS.put(en[i], en[i + 1]);
         }
+        for (Map.Entry<String, String> e : EnglishTypos.all().entrySet()) {
+            if (!COMMON_EN_TYPOS.containsKey(e.getKey())) COMMON_EN_TYPOS.put(e.getKey(), e.getValue());
+        }
         String[] es = {
             "tambien","también", "ademas","además", "despues","después", "aqui","aquí", "alli","allí", "ahi","ahí",
             "asi","así", "adios","adiós", "quizas","quizás", "ultimamente","últimamente", "facil","fácil", "dificil","difícil",
@@ -1500,10 +1503,20 @@ public class PredictionEngine {
         final int maxDist = plen >= 5 ? 2 : 1;
         for (Map.Entry<String, List<String>> entry : byFold.entrySet()) {
             String key = entry.getKey();
-            if (Math.abs(key.length() - plen) > maxDist) continue;
-            int dist = editDistance(prefixLower, key, maxDist);
-            if (dist < 1 || dist > maxDist) continue;
-            if (dist == 2 && key.charAt(0) != prefixLower.charAt(0)) continue;
+            int lenDiff = Math.abs(key.length() - plen);
+            if (lenDiff > maxDist) continue;
+            int dist;
+            if (maxDist == 2 && key.charAt(0) != prefixLower.charAt(0)) {
+                // A different first letter is only ever accepted at distance 1, so the cheaper
+                // distance-1 check gives the same result for most of the dictionary.
+                if (lenDiff > 1) continue;
+                dist = editDistance(prefixLower, key, 1);
+                if (dist != 1) continue;
+            } else {
+                dist = editDistance(prefixLower, key, maxDist);
+                if (dist < 1 || dist > maxDist) continue;
+                if (dist == 2 && key.charAt(0) != prefixLower.charAt(0)) continue;
+            }
             for (String w : entry.getValue()) {
                 Integer cnt = wordCounts.get(w);
                 if (cnt == null) continue;

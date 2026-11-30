@@ -56,3 +56,9 @@ word the rules were unsure about was dropped:
 These lists were used only as filters and are not included. Words are stored with য়, ড় and ঢ়
 written as two characters, the way the phonetic keyboard types them. As with Hindi and Urdu, Bangla
 is not auto-corrected: its words show as suggestions.
+EnglishTypos.java (English auto-correct fixes) is derived from Wikipedia's "Lists of common
+misspellings/For machines" (https://en.wikipedia.org/wiki/Wikipedia:Lists_of_common_misspellings/For_machines),
+licensed CC-BY-SA-4.0. Only entries with a single lowercase correction were kept, and only when the
+misspelling is rejected by both the en_US and en_GB Hunspell dictionaries of LibreOffice, is not a
+word in any bundled dictionary, and its correction is accepted by both Hunspell dictionaries and is
+in dict_en.txt. The Hunspell dictionaries were only used as a filter and are not included.
