@@ -75,10 +75,12 @@ jobs:
       - name: Run unit tests
         run: ./gradlew testLiteDebugUnitTest --no-daemon
 
+      # Only lite and full go to GitHub (and IzzyOnDroid). The play flavor, which has the
+      # Play Billing library and the "Support bkey" screen, is never built as an APK here.
       - name: Build release APKs (lite + full)
         run: |
           set -o pipefail
-          ./gradlew assembleRelease --no-daemon 2>&1 | tee build_output.log
+          ./gradlew assembleLiteRelease assembleFullRelease --no-daemon 2>&1 | tee build_output.log
 
       - name: Commit build log on failure
         if: failure()
@@ -99,19 +101,21 @@ jobs:
             app/build/outputs/apk/lite/release/*.apk
             app/build/outputs/apk/full/release/*.apk
 
-      # Google Play takes an app bundle (.aab), not an APK. Only the lite build goes to Play.
+      # Google Play takes an app bundle (.aab), not an APK. Only the play flavor goes to Play:
+      # the lite build plus the "Support bkey" purchases. It is uploaded as a workflow
+      # artifact only, never attached to the GitHub Release.
       # continue-on-error so a bundle problem can never block the normal release steps.
-      - name: Build lite app bundle for Google Play
+      - name: Build Google Play app bundle
         continue-on-error: true
         run: |
           # Same versionCode as the GitHub release, so Play and GitHub stay on one number.
-          ./gradlew bundleLiteRelease --no-daemon -PplayTargetSdk=36 || true
+          ./gradlew bundlePlayRelease --no-daemon -PplayTargetSdk=36 || true
 
-      - name: Upload lite app bundle
+      - name: Upload Google Play app bundle
         uses: actions/upload-artifact@v4
         with:
-          name: bkey-lite-aab
-          path: app/build/outputs/bundle/liteRelease/*.aab
+          name: bkey-play-aab
+          path: app/build/outputs/bundle/playRelease/*.aab
           if-no-files-found: warn
 
       - name: Check whether the app version changed

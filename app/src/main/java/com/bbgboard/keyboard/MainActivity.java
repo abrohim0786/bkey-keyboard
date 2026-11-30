@@ -793,6 +793,19 @@ public class MainActivity extends Activity {
         ));
         root.addView(group4);
 
+        // "Support bkey": only the Google Play build has it (the other builds have no billing).
+        if (SupportBilling.isAvailable()) {
+            LinearLayout groupSupport = createGroupedWhiteCard();
+            groupSupport.addView(createMenuRow(
+                    ModernIconView.ICON_HEART,
+                    tr("ادعم bkey", "Support bkey"),
+                    null,
+                    false,
+                    this::openSupportScreen
+            ));
+            root.addView(groupSupport);
+        }
+
         int copyrightYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
         TextView copyrightTv = new TextView(this);
         copyrightTv.setText("© bkey " + copyrightYear + tr(" — جميع الحقوق محفوظة", " — All rights reserved"));
@@ -968,6 +981,7 @@ public class MainActivity extends Activity {
             case ModernIconView.ICON_BACKUP: return Color.parseColor("#0891B2");
             case ModernIconView.ICON_SHARE: return Color.parseColor("#0EA5E9");
             case ModernIconView.ICON_INFO: return Color.parseColor("#64748B");
+            case ModernIconView.ICON_HEART: return Color.parseColor("#EF4444");
             case ModernIconView.ICON_SPARKLE: return Color.parseColor("#8B5CF6");
             case ModernIconView.ICON_SETTINGS_GEAR: return Color.parseColor("#EF4444");
             default: return Color.parseColor(dm("#5F6368"));
@@ -3770,6 +3784,93 @@ public class MainActivity extends Activity {
         card.animate().alpha(1f).translationY(0f).setStartDelay(delayMs).setDuration(380)
                 .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
         return card;
+    }
+
+    private SupportBilling supportBilling;
+
+    @Override
+    protected void onDestroy() {
+        if (supportBilling != null) {
+            supportBilling.destroy();
+            supportBilling = null;
+        }
+        super.onDestroy();
+    }
+
+    private String paymentUnavailableText() {
+        return tr("الدفع غير متاح الآن. يعمل عندما يكون bkey مثبتًا من Google Play.",
+                "Payment isn't available now. It works when bkey is installed from Google Play.");
+    }
+
+    /** "Support bkey": three heart keys (1, 2, 3 hearts) that open Google Play's payment sheet. */
+    private void openSupportScreen() {
+        LinearLayout root = createSubScreenTemplate(tr("ادعم bkey", "Support bkey"));
+
+        LinearLayout card = createGroupedWhiteCard();
+        card.setPadding(dp(16), dp(16), dp(16), dp(16));
+
+        TextView intro = new TextView(this);
+        intro.setText(tr("bkey مجاني وبدون إعلانات. إن أفادك يمكنك دعمه بمبلغ بسيط لمرة واحدة.",
+                "bkey is free and has no ads. If it helps you, you can support it with a small one-time amount."));
+        intro.setTextColor(Color.parseColor(dm("#374151")));
+        intro.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
+        intro.setLineSpacing(0f, 1.15f);
+        intro.setGravity(Gravity.START);
+        card.addView(intro);
+
+        final SupportKeysView keys = new SupportKeysView(this);
+        keys.setLabels(new String[]{
+                tr("شكر بسيط", "Small thanks"),
+                tr("شكر كبير", "Big thanks"),
+                tr("شكر جزيل", "Huge thanks")}, Color.parseColor(dm("#111827")));
+        LinearLayout.LayoutParams lpKeys = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        // The top of the view is room for the hearts after a payment; pull it over the text above.
+        lpKeys.topMargin = -dp(SupportKeysView.OVERLAP_DP);
+        card.addView(keys, lpKeys);
+
+        final TextView status = new TextView(this);
+        status.setText(tr("دفعة لمرة واحدة، بدون اشتراك.", "One-time payment, no subscription."));
+        status.setTextColor(Color.parseColor(dm("#6B7280")));
+        status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        status.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lpStatus = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpStatus.topMargin = dp(8);
+        card.addView(status, lpStatus);
+
+        root.addView(card);
+
+        if (supportBilling != null) supportBilling.destroy();
+        supportBilling = new SupportBilling(this, new SupportBillingListener() {
+            @Override
+            public void onPrices(String[] prices) {
+                keys.setPrices(prices);
+                boolean any = false;
+                for (String p : prices) if (p != null) any = true;
+                if (!any) status.setText(paymentUnavailableText());
+            }
+
+            @Override
+            public void onPurchased(int index) {
+                keys.playThanks(index);
+                status.setText(tr("شكرًا لدعمك bkey!", "Thank you for supporting bkey!"));
+            }
+
+            @Override
+            public void onFailed(int reason) {
+                if (reason == SupportBillingListener.FAIL_CANCELED) return;
+                if (reason == SupportBillingListener.FAIL_UNAVAILABLE) {
+                    keys.setPrices(null);
+                    status.setText(paymentUnavailableText());
+                } else {
+                    status.setText(tr("تعذّر إتمام الدفع. حاول لاحقًا.",
+                            "Couldn't complete the payment. Try again later."));
+                }
+            }
+        });
+        keys.setOnKeyListener(i -> supportBilling.buy(i));
+        supportBilling.connect();
     }
 
     private void openAboutScreen() {

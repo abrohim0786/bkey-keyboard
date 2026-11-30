@@ -51,12 +51,31 @@ android {
             // This keeps its APK identical for anyone who rebuilds it from source.
             buildConfigField "String", "KLIPY_API_KEY", "\"\""
         }
+        // Google Play build: the lite build plus the "Support me" purchases (Play Billing).
+        // Only this flavor contains the billing library, so GitHub / IzzyOnDroid / APKPure
+        // builds (lite and full) stay free of it.
+        play {
+            dimension "features"
+            buildConfigField "boolean", "OTP_FEATURES_ENABLED", "false"
+            buildConfigField "String", "KLIPY_API_KEY", "\"\""
+        }
         full {
             dimension "features"
             versionNameSuffix "-full"
             buildConfigField "boolean", "OTP_FEATURES_ENABLED", "true"
             buildConfigField "String", "KLIPY_API_KEY", "\"${klipyProps.getProperty('KLIPY_API_KEY', '')}\""
         }
+    }
+
+    sourceSets {
+        // Play uses the same manifest overlay and strings as lite (no INTERNET, no photo access).
+        play {
+            manifest.srcFile 'src/lite/AndroidManifest.xml'
+            res.srcDirs += 'src/lite/res'
+        }
+        // lite and full get a no-op SupportBilling; play has the real one.
+        lite.java.srcDirs += 'src/nobilling/java'
+        full.java.srcDirs += 'src/nobilling/java'
     }
 
     signingConfigs {
@@ -110,5 +129,7 @@ dependencies {
     implementation 'androidx.autofill:autofill:1.1.0'
 
     implementation 'com.github.bumptech.glide:glide:4.16.0'
+    // Play Billing: Google Play flavor only. Version 8 is the minimum Google Play accepts now.
+    playImplementation 'com.android.billingclient:billing:8.3.0'
     testImplementation 'junit:junit:4.13.2'
 }

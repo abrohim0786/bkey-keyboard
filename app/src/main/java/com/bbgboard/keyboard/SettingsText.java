@@ -60,6 +60,15 @@ final class SettingsText {
     }
 
     private static final String[] ES = {
+            "Support bkey", "Apoya bkey",
+            "bkey is free and has no ads. If it helps you, you can support it with a small one-time amount.", "bkey es gratis y no tiene anuncios. Si te sirve, puedes apoyarlo con una pequeña cantidad única.",
+            "One-time payment, no subscription.", "Pago único, sin suscripción.",
+            "Small thanks", "Un pequeño gracias",
+            "Big thanks", "Un gran gracias",
+            "Huge thanks", "Muchísimas gracias",
+            "Payment isn't available now. It works when bkey is installed from Google Play.", "El pago no está disponible ahora. Funciona cuando bkey está instalada desde Google Play.",
+            "Thank you for supporting bkey!", "¡Gracias por apoyar bkey!",
+            "Couldn't complete the payment. Try again later.", "No se pudo completar el pago. Inténtalo más tarde.",
             "Notification access is still on, but the feature is off and no notifications are read", "El acceso a notificaciones sigue activado, pero la función está desactivada y no se lee ninguna notificación",
             "Notification access is off", "El acceso a notificaciones está desactivado",
             "Photos access is still on, but screenshots are no longer saved", "El acceso a fotos sigue activado, pero ya no se guardan capturas de pantalla",
@@ -340,6 +349,15 @@ final class SettingsText {
     };
 
     private static final String[] FR = {
+            "Support bkey", "Soutenir bkey",
+            "bkey is free and has no ads. If it helps you, you can support it with a small one-time amount.", "bkey est gratuit et sans publicité. S'il vous est utile, vous pouvez le soutenir avec un petit montant unique.",
+            "One-time payment, no subscription.", "Paiement unique, sans abonnement.",
+            "Small thanks", "Petit merci",
+            "Big thanks", "Grand merci",
+            "Huge thanks", "Merci infiniment",
+            "Payment isn't available now. It works when bkey is installed from Google Play.", "Le paiement n'est pas disponible pour le moment. Il fonctionne lorsque bkey est installée depuis Google Play.",
+            "Thank you for supporting bkey!", "Merci de soutenir bkey !",
+            "Couldn't complete the payment. Try again later.", "Le paiement n'a pas pu être effectué. Réessayez plus tard.",
             "Notification access is still on, but the feature is off and no notifications are read", "L'accès aux notifications est toujours activé, mais la fonction est désactivée et aucune notification n'est lue",
             "Notification access is off", "L'accès aux notifications est désactivé",
             "Photos access is still on, but screenshots are no longer saved", "L'accès aux photos est toujours activé, mais les captures d'écran ne sont plus enregistrées",
@@ -619,6 +637,15 @@ final class SettingsText {
     };
 
     private static final String[] HI = {
+            "Support bkey", "bkey को सपोर्ट करें",
+            "bkey is free and has no ads. If it helps you, you can support it with a small one-time amount.", "bkey मुफ़्त है और इसमें विज्ञापन नहीं हैं। अगर यह आपके काम आता है, तो आप एक छोटी एक बार की राशि से इसका समर्थन कर सकते हैं।",
+            "One-time payment, no subscription.", "एक बार का भुगतान, कोई सब्सक्रिप्शन नहीं।",
+            "Small thanks", "छोटा सा धन्यवाद",
+            "Big thanks", "बड़ा धन्यवाद",
+            "Huge thanks", "बहुत-बहुत धन्यवाद",
+            "Payment isn't available now. It works when bkey is installed from Google Play.", "भुगतान अभी उपलब्ध नहीं है। यह तब काम करता है जब bkey Google Play से इंस्टॉल हो।",
+            "Thank you for supporting bkey!", "bkey को सपोर्ट करने के लिए धन्यवाद!",
+            "Couldn't complete the payment. Try again later.", "भुगतान पूरा नहीं हो सका। बाद में फिर कोशिश करें।",
             "Notification access is still on, but the feature is off and no notifications are read", "नोटिफ़िकेशन एक्सेस अभी भी चालू है, पर सुविधा बंद है और कोई नोटिफ़िकेशन नहीं पढ़ा जाता",
             "Notification access is off", "नोटिफ़िकेशन एक्सेस बंद है",
             "Photos access is still on, but screenshots are no longer saved", "फ़ोटो एक्सेस अभी भी चालू है, पर स्क्रीनशॉट अब सेव नहीं होते",
@@ -901,6 +928,15 @@ final class SettingsText {
     };
 
     private static final String[] UR = {
+            "Support bkey", "bkey کو سپورٹ کریں",
+            "bkey is free and has no ads. If it helps you, you can support it with a small one-time amount.", "bkey مفت ہے اور اس میں اشتہارات نہیں ہیں۔ اگر یہ آپ کے کام آئے تو آپ ایک چھوٹی سی ایک بار کی رقم سے اس کی مدد کر سکتے ہیں۔",
+            "One-time payment, no subscription.", "ایک بار کی ادائیگی، کوئی سبسکرپشن نہیں۔",
+            "Small thanks", "چھوٹا سا شکریہ",
+            "Big thanks", "بڑا شکریہ",
+            "Huge thanks", "بہت بہت شکریہ",
+            "Payment isn't available now. It works when bkey is installed from Google Play.", "ادائیگی ابھی دستیاب نہیں ہے۔ یہ اس وقت کام کرتی ہے جب bkey گوگل پلے سے انسٹال ہو۔",
+            "Thank you for supporting bkey!", "bkey کی مدد کرنے کا شکریہ!",
+            "Couldn't complete the payment. Try again later.", "ادائیگی مکمل نہیں ہو سکی۔ بعد میں دوبارہ کوشش کریں۔",
             "Notification access is still on, but the feature is off and no notifications are read", "نوٹیفکیشن تک رسائی اب بھی آن ہے، مگر فیچر بند ہے اور کوئی نوٹیفکیشن نہیں پڑھا جاتا",
             "Notification access is off", "نوٹیفکیشن تک رسائی بند ہے",
             "Photos access is still on, but screenshots are no longer saved", "تصاویر تک رسائی اب بھی آن ہے، مگر اسکرین شاٹ اب محفوظ نہیں ہوتے",
@@ -1183,6 +1219,15 @@ final class SettingsText {
     };
 
     private static final String[] ID = {
+            "Support bkey", "Dukung bkey",
+            "bkey is free and has no ads. If it helps you, you can support it with a small one-time amount.", "bkey gratis dan tanpa iklan. Jika bermanfaat bagi Anda, Anda dapat mendukungnya dengan jumlah kecil satu kali.",
+            "One-time payment, no subscription.", "Pembayaran satu kali, tanpa langganan.",
+            "Small thanks", "Terima kasih kecil",
+            "Big thanks", "Terima kasih besar",
+            "Huge thanks", "Terima kasih banyak",
+            "Payment isn't available now. It works when bkey is installed from Google Play.", "Pembayaran tidak tersedia saat ini. Berfungsi jika bkey dipasang dari Google Play.",
+            "Thank you for supporting bkey!", "Terima kasih telah mendukung bkey!",
+            "Couldn't complete the payment. Try again later.", "Pembayaran tidak dapat diselesaikan. Coba lagi nanti.",
             "Notification access is still on, but the feature is off and no notifications are read", "Akses notifikasi masih aktif, tetapi fitur ini mati dan tidak ada notifikasi yang dibaca",
             "Notification access is off", "Akses notifikasi nonaktif",
             "Photos access is still on, but screenshots are no longer saved", "Akses foto masih aktif, tetapi tangkapan layar tidak lagi disimpan",
