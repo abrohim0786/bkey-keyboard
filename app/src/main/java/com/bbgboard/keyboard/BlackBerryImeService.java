@@ -2958,6 +2958,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             return;
         }
 
+        // Number fields show no suggestions, so a tap on the empty bar or a swipe up must not
+        // put a word in either (only the code chip above can fill them).
+        if (numericFieldActive) return;
+
         if (!numericFieldActive && hasValidShotChip() && currentPrefix.isEmpty() && chipFieldOk(ic)) {
             if (zoneIndex == 1) {
                 if (!editorAcceptsScreenshot()) {
