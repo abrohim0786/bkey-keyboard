@@ -585,6 +585,15 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("swipe_select_all_enabled", enabled).apply();
     }
 
+    /** What the select swipe selects: 0 = all text, 1 = the current paragraph. */
+    public int getSwipeSelectMode() {
+        return prefs.getInt("swipe_select_mode", 0);
+    }
+
+    public void setSwipeSelectMode(int mode) {
+        prefs.edit().putInt("swipe_select_mode", mode).apply();
+    }
+
     public boolean isSwipeDownCopyPasteEnabled() {
         return prefs.getBoolean("swipe_down_copy_paste_enabled", true);
     }

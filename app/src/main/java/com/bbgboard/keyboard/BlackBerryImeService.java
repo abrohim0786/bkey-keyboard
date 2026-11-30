@@ -2824,6 +2824,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     public boolean onSwipeSelectAll() {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return false;
+        if (keyboardPrefs != null && keyboardPrefs.getSwipeSelectMode() == 1) {
+            try {
+                return selectCurrentParagraph(ic);
+            } catch (Exception e) {
+                AppLogger.log("BlackBerryImeService", "selectCurrentParagraph()", e);
+                return false;
+            }
+        }
 
         try {
             if (ic.performContextMenuAction(android.R.id.selectAll)) return true;
@@ -2835,6 +2843,43 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         android.view.inputmethod.ExtractedText et = ic.getExtractedText(req, 0);
         if (et == null || et.text == null || et.text.length() == 0) return false;
         return ic.setSelection(0, et.text.length());
+    }
+
+    /** Selects the paragraph around the cursor: from the line break before it to the one after. */
+    private boolean selectCurrentParagraph(InputConnection ic) {
+        android.view.inputmethod.ExtractedText et = null;
+        try {
+            et = ic.getExtractedText(new android.view.inputmethod.ExtractedTextRequest(), 0);
+        } catch (Exception ignored) {
+        }
+        if (et != null && et.text != null && et.selectionStart >= 0) {
+            CharSequence t = et.text;
+            int len = t.length();
+            int from = Math.min(Math.max(Math.min(et.selectionStart, et.selectionEnd), 0), len);
+            int to = Math.min(Math.max(Math.max(et.selectionStart, et.selectionEnd), from), len);
+            int s = from;
+            while (s > 0 && t.charAt(s - 1) != '\n') s--;
+            int e = to;
+            while (e < len && t.charAt(e) != '\n') e++;
+            if (e <= s) return false;
+            return ic.setSelection(et.startOffset + s, et.startOffset + e);
+        }
+        // The app gave no full text: work from the text right around the cursor.
+        if (curSelStart < 0) return false;
+        int selFrom = Math.min(curSelStart, curSelEnd >= 0 ? curSelEnd : curSelStart);
+        int selTo = Math.max(curSelStart, curSelEnd >= 0 ? curSelEnd : curSelStart);
+        CharSequence before = ic.getTextBeforeCursor(5000, 0);
+        CharSequence after = ic.getTextAfterCursor(5000, 0);
+        if (before == null) before = "";
+        if (after == null) after = "";
+        int b = before.length();
+        while (b > 0 && before.charAt(b - 1) != '\n') b--;
+        int a = 0;
+        while (a < after.length() && after.charAt(a) != '\n') a++;
+        int start = selFrom - (before.length() - b);
+        int end = selTo + a;
+        if (start < 0 || end <= start) return false;
+        return ic.setSelection(start, end);
     }
 
     private long lastCopyTime = 0L;

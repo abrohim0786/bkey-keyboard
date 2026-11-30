@@ -3580,13 +3580,29 @@ public class MainActivity extends Activity {
                 checked -> prefs.setSwipeDeleteWordEnabled(checked)
         ));
 
-        root.addView(createSwitchTile(
-                tr("السحب الأفقي لتحديد كل النص", "Horizontal swipe to select all text"),
-                tr("اسحب عكس اتجاه سحبة المسح لتحديد كل النص",
-                        "Swipe the opposite way of swipe-to-delete to select all text"),
+        // One card: the select swipe on/off, and under it what it selects.
+        LinearLayout selectCard = createGroupedWhiteCard();
+        final LinearLayout selectModes = createExclusiveRadioList(
+                tr(new String[]{"كل النص", "الفقرة الحالية"}, new String[]{"All text", "Current paragraph"}),
+                prefs.getSwipeSelectMode() == 1 ? 1 : 0,
+                idx -> prefs.setSwipeSelectMode(idx));
+        selectModes.setPadding(dp(16), 0, dp(16), dp(8));
+        selectModes.setVisibility(prefs.isSwipeSelectAllEnabled() ? View.VISIBLE : View.GONE);
+        View selectTile = createSwitchTile(
+                tr("السحب الأفقي للتحديد", "Horizontal swipe to select"),
+                tr("اسحب عكس اتجاه سحبة المسح لتحديد النص",
+                        "Swipe the opposite way of swipe-to-delete to select text"),
                 prefs.isSwipeSelectAllEnabled(),
-                checked -> prefs.setSwipeSelectAllEnabled(checked)
-        ));
+                checked -> {
+                    prefs.setSwipeSelectAllEnabled(checked);
+                    selectModes.setVisibility(checked ? View.VISIBLE : View.GONE);
+                });
+        if (selectTile.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+            ((LinearLayout.LayoutParams) selectTile.getLayoutParams()).bottomMargin = 0;
+        }
+        selectCard.addView(selectTile);
+        selectCard.addView(selectModes);
+        root.addView(selectCard);
 
         // Swipe down can only do one job: copy/paste OR open/close the symbols layout. Turning one
         // on switches the other one off (the preference setters do it, these switches mirror it).
