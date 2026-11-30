@@ -1305,10 +1305,10 @@ public class MainActivity extends Activity {
     }
 
     private View createClipRetentionTile() {
-        final int[] values = {1, 4, 24, 72, 168, 336, 720, 0};
+        final int[] values = {1, 4, 24, 72, 168, 336, 720};
         final String[] labels = {
                 tr("ساعة واحدة", "1 hour"), tr("4 ساعات", "4 hours"), tr("يوم واحد", "1 day"), tr("3 أيام", "3 days"), tr("أسبوع", "1 week"),
-                tr("أسبوعين", "2 weeks"), tr("30 يوماً", "30 days"), tr("بدون حذف تلقائي", "Never")};
+                tr("أسبوعين", "2 weeks"), tr("30 يوماً", "30 days")};
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackground(roundedCard(dm("#FFFFFF"), 16));

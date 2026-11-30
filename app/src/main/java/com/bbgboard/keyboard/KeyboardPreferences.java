@@ -822,8 +822,15 @@ public class KeyboardPreferences {
     }
 
     public int getClipRetentionHours() {
-        if (prefs.contains("clip_retention_hours")) return prefs.getInt("clip_retention_hours", 168);
-        if (prefs.contains("clip_retention_days")) return prefs.getInt("clip_retention_days", 7) * 24;
+        // "Never" is no longer offered: anyone who had it keeps the longest choice, 30 days.
+        if (prefs.contains("clip_retention_hours")) {
+            int h = prefs.getInt("clip_retention_hours", 168);
+            return h <= 0 ? 720 : h;
+        }
+        if (prefs.contains("clip_retention_days")) {
+            int d = prefs.getInt("clip_retention_days", 7);
+            return d <= 0 ? 720 : d * 24;
+        }
         return 168;
     }
 
