@@ -3630,7 +3630,31 @@ public class BlackBerryKeyboardView extends View {
                 return true;
 
             case MotionEvent.ACTION_POINTER_DOWN: {
-                if (multiTouchResolved || isResizeDragMode) {
+                if (isResizeDragMode) {
+                    return true;
+                }
+                if (multiTouchResolved) {
+                    // Fast typing can keep a finger down the whole time, so a third (or later)
+                    // overlapping touch is typed right away at its own position. Moves and lifts
+                    // stay ignored, so this never turns into a swipe.
+                    int newIndex = event.getActionIndex();
+                    float nx = event.getX(newIndex);
+                    float ny = event.getY(newIndex);
+                    if (ny > sugBottom) {
+                        KeyDef newKey = findKeyAt(nx, ny);
+                        if (newKey != null) {
+                            bounceKey = newKey;
+                            bounceStartTime = SystemClock.uptimeMillis();
+                            vibrateTap(false);
+                            if (newKey.type == KeyType.BACKSPACE) {
+                                soundController.playBackspaceClick();
+                            } else {
+                                soundController.playKeyClick();
+                            }
+                            handleKeyTap(newKey);
+                            invalidate();
+                        }
+                    }
                     return true;
                 }
 

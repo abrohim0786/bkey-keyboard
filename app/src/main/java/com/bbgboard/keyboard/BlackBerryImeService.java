@@ -1077,6 +1077,17 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         return t;
     });
     private volatile int predictionGen = 0;
+
+    // Learning a finished word never blocks typing: it runs on the prediction thread, in order
+    // with the suggestion work, instead of waiting on the UI thread for that work to finish.
+    private void learnInBackground(String word, String prev, String prev2, boolean arabic) {
+        if (predictionEngine == null) return;
+        try {
+            predictionExecutor.execute(() -> predictionEngine.learnWordAndTransition(word, prev, prev2, arabic));
+        } catch (java.util.concurrent.RejectedExecutionException e) {
+            predictionEngine.learnWordAndTransition(word, prev, prev2, arabic);
+        }
+    }
     private long lastShotCheckTime = 0L;
 
     private String cachedBefore90 = null;
@@ -2196,7 +2207,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (!PredictionEngine.looksLikeEmail(t)) return;
         if (t.equals(lastLearnedEmail)) return;
         lastLearnedEmail = t;
-        predictionEngine.learnWordAndTransition(t, "", "", false);
+        learnInBackground(t, "", "", false);
     }
 
     private String[] getTypingContext() {
@@ -2561,7 +2572,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     correction = keepEdgePunctuation(currentPrefix, correction);
                     ic.deleteSurroundingText(currentPrefix.length(), 0);
                     ic.commitText(correction + " ", 1);
-                    predictionEngine.learnWordAndTransition(correction, prevWord, prevWord2, keyboardView.isArabic());
+                    learnInBackground(correction, prevWord, prevWord2, keyboardView.isArabic());
                     keyboardPrefs.recordWord(keyboardView.getCurrentLangCode());
                     keyboardPrefs.addStat("stat_autocorrects", 1);
                     if (!keyboardPrefs.isIncognitoMode() && !passwordFieldActive) keyboardPrefs.addTypo(currentPrefix, 1);
@@ -2589,7 +2600,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             boolean midEmail = ".".equals(text) && currentPrefix.indexOf('@') > 0;
             if (!currentPrefix.isEmpty() && !midEmail) {
                 if (!typedBeforeLanguageSwitch(currentPrefix)) {
-                    predictionEngine.learnWordAndTransition(currentPrefix, prevWord, prevWord2, keyboardView.isArabic());
+                    learnInBackground(currentPrefix, prevWord, prevWord2, keyboardView.isArabic());
                 }
                 keyboardPrefs.recordWord(keyboardView.getCurrentLangCode());
             }
@@ -2928,7 +2939,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (!currentPrefix.isEmpty()) {
             ic.deleteSurroundingText(currentPrefix.length(), 0);
             ic.commitText(chosen + " ", 1);
-            if (learnableChoice) predictionEngine.learnWordAndTransition(learnAs, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
+            if (learnableChoice) learnInBackground(learnAs, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
             keyboardPrefs.incrementFlickWordCount();
             keyboardPrefs.recordWord(keyboardView.getCurrentLangCode());
             keyboardPrefs.addStat("stat_saved_keys", Math.max(0, chosen.length() - currentPrefix.length() + 1));
@@ -2937,7 +2948,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             String before = beforeCs != null ? beforeCs.toString() : "";
             String prefixSpace = (!before.isEmpty() && !Character.isWhitespace(before.charAt(before.length() - 1))) ? " " : "";
             ic.commitText(prefixSpace + chosen + " ", 1);
-            if (learnableChoice) predictionEngine.learnWordAndTransition(learnAs, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
+            if (learnableChoice) learnInBackground(learnAs, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
             keyboardPrefs.incrementFlickWordCount();
             keyboardPrefs.recordWord(keyboardView.getCurrentLangCode());
             keyboardPrefs.addStat("stat_saved_keys", chosen.length() + 1);
@@ -2976,7 +2987,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (ic == null) return;
         String[] ctx = getTypingContext();
         if (!ctx[0].isEmpty() && !typedBeforeLanguageSwitch(ctx[0])) {
-            predictionEngine.learnWordAndTransition(ctx[0], ctx[1], ctx[2], keyboardView.isArabic());
+            learnInBackground(ctx[0], ctx[1], ctx[2], keyboardView.isArabic());
             if (ctx[0].indexOf('@') > 0) lastLearnedEmail = ctx[0];
         }
         langSwitchWord = null;
