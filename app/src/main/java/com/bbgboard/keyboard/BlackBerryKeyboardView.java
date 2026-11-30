@@ -273,7 +273,7 @@ public class BlackBerryKeyboardView extends View {
     private static final long KEY_BOUNCE_MS = 240L;
     // Space-swipe language switch: the old name slides out the way the finger went while the
     // new one slides in from the other side.
-    private static final long LANG_SLIDE_MS = 160L;
+    private static final long LANG_SLIDE_MS = 120L;
     private String langSlideOld = null;
     private int langSlideDir = 0;
     private long langSlideStart = 0L;
