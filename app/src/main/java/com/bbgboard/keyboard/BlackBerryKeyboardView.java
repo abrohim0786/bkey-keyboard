@@ -271,6 +271,12 @@ public class BlackBerryKeyboardView extends View {
     private KeyDef bounceKey = null;
     private long bounceStartTime = 0L;
     private static final long KEY_BOUNCE_MS = 240L;
+    // Space-swipe language switch: the old name slides out the way the finger went while the
+    // new one slides in from the other side.
+    private static final long LANG_SLIDE_MS = 200L;
+    private String langSlideOld = null;
+    private int langSlideDir = 0;
+    private long langSlideStart = 0L;
 
     private int touchDownSuggestionSlot = -1;
     private boolean suggestionLongPressConsumed = false;
@@ -2330,7 +2336,26 @@ public class BlackBerryKeyboardView extends View {
                 if (k.type == KeyType.SPACE) {
                     subTextPaint.setTextAlign(Paint.Align.CENTER);
                     subTextPaint.setTextSize(11.5f * scaledDensity);
-                    canvas.drawText(k.main, k.rect.centerX(), k.rect.centerY() - 1f * density, subTextPaint);
+                    float spaceY = k.rect.centerY() - 1f * density;
+                    long slideEl = now - langSlideStart;
+                    if (langSlideOld != null && slideEl >= 0 && slideEl < LANG_SLIDE_MS) {
+                        float sp = slideEl / (float) LANG_SLIDE_MS;
+                        float se = 1f - (1f - sp) * (1f - sp) * (1f - sp);
+                        float shift = k.rect.width() * 0.5f;
+                        int slideSave = canvas.save();
+                        canvas.clipRect(k.rect);
+                        int baseAlpha = subTextPaint.getAlpha();
+                        subTextPaint.setAlpha(Math.round(baseAlpha * (1f - se)));
+                        canvas.drawText(langSlideOld, k.rect.centerX() + langSlideDir * shift * se, spaceY, subTextPaint);
+                        subTextPaint.setAlpha(Math.round(baseAlpha * se));
+                        canvas.drawText(k.main, k.rect.centerX() - langSlideDir * shift * (1f - se), spaceY, subTextPaint);
+                        subTextPaint.setAlpha(baseAlpha);
+                        canvas.restoreToCount(slideSave);
+                        postInvalidateOnAnimation();
+                    } else {
+                        langSlideOld = null;
+                        canvas.drawText(k.main, k.rect.centerX(), spaceY, subTextPaint);
+                    }
                     subTextPaint.setTextAlign(Paint.Align.RIGHT);
                 } else if (k.type == KeyType.ENTER) {
                     drawLargeEnterIcon(canvas, k.rect);
@@ -3885,7 +3910,14 @@ public class BlackBerryKeyboardView extends View {
                         && prefs.getEnabledLanguages().size() >= 2) {
                     float spaceSwipeThreshold = 26f * density;
                     if (Math.abs(dx) > spaceSwipeThreshold && Math.abs(dx) > Math.abs(dy) * 1.2f) {
+                        String oldSpaceLabel = key.main;
                         toggleLanguage(dx > 0 ? 1 : -1);
+                        if (oldSpaceLabel != null && !oldSpaceLabel.isEmpty()) {
+                            langSlideOld = oldSpaceLabel;
+                            langSlideDir = dx > 0 ? 1 : -1;
+                            langSlideStart = SystemClock.uptimeMillis();
+                            invalidate();
+                        }
                         return true;
                     }
                 }
