@@ -2718,6 +2718,10 @@ public class BlackBerryKeyboardView extends View {
     private final RectF shotChipRect = new RectF();
     private final RectF shotThumbRect = new RectF();
 
+    public boolean hasScreenshotThumb() {
+        return shotThumb != null;
+    }
+
     public void setScreenshotThumb(android.graphics.Bitmap b) {
         shotThumb = b;
         shotShader = b == null ? null

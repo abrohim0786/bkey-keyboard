@@ -1843,6 +1843,30 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         shotObserverRegistered = false;
     }
 
+    // The thumbnail is cleared when the keyboard closes; if the screenshot card shows again
+    // without it (switching apps quickly), load it again in the background.
+    private boolean shotThumbLoading = false;
+
+    private void ensureShotThumb() {
+        if (keyboardView == null || keyboardView.hasScreenshotThumb() || shotThumbLoading) return;
+        shotThumbLoading = true;
+        final android.content.Context appCtx = getApplicationContext();
+        try {
+            ioExecutor.execute(() -> {
+                final android.graphics.Bitmap thumb = ScreenshotClip.loadSmallThumb(appCtx, 160);
+                uiHandler.post(() -> {
+                    shotThumbLoading = false;
+                    if (thumb != null && keyboardView != null && hasValidShotChip()) {
+                        keyboardView.setScreenshotThumb(thumb);
+                    }
+                });
+            });
+        } catch (Exception e) {
+            shotThumbLoading = false;
+            AppLogger.log("BlackBerryImeService", "ensureShotThumb()", e);
+        }
+    }
+
     private void tryCaptureScreenshotClip(boolean force) {
         if (!keyboardPrefs.isScreenshotClipEnabled()) return;
         if (!ScreenshotClip.hasPermission(this)) return;
@@ -2383,6 +2407,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             return;
         }
         if (!numericFieldActive && hasValidShotChip() && ctx[0].isEmpty() && chipFieldOk(chipIc)) {
+            ensureShotThumb();
             keyboardView.setToolbarIdleMode(false);
             keyboardView.setMiddleBlocked(!editorAcceptsScreenshot());
             keyboardView.setSuggestions(Arrays.asList("", uiText("لقطة شاشة", "Screenshot", "Captura"), ""), 2);
