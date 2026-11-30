@@ -313,6 +313,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 && !keyboardPrefs.isIncognitoMode()
                 && !passwordFieldActive
                 && (SystemClock.elapsedRealtime() - screenshotChipTime) < SHOT_CHIP_MS
+                && editorAcceptsScreenshot()
                 && ScreenshotClip.exists(this);
     }
 
@@ -2640,7 +2641,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         CharSequence selected = ic.getSelectedText(0);
         boolean deleted;
         if (selected != null && selected.length() > 0) {
-            if (held && undoAllowed()) {
+            if (undoAllowed()) {
                 int c = cursorNow(ic);
                 if (c >= 0) recordUndo(selected.toString(), c + selected.length());
             }
