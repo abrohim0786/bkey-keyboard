@@ -53,6 +53,10 @@ public class PredictionEngine {
     private final Map<String, Map<String, Integer>> baseIdBigrams = new HashMap<>();
     private final java.util.TreeMap<String, List<String>> baseIdByFold = new java.util.TreeMap<>();
     private final java.util.TreeMap<String, List<String>> learnedByFold = new java.util.TreeMap<>();
+    // Spanish and French only: accented dictionary words keyed by their form without accents
+    // (ñ is kept as its own letter), so "despues" or "garcon" can find "después" / "garçon".
+    private final java.util.TreeMap<String, List<String>> baseEsByBare = new java.util.TreeMap<>();
+    private final java.util.TreeMap<String, List<String>> baseFrByBare = new java.util.TreeMap<>();
 
     // Which Latin-script language is active right now (everything above is keyed on isArabic
     // vs not-Arabic; this picks which non-Arabic dataset "not Arabic" actually means).
@@ -295,10 +299,26 @@ public class PredictionEngine {
             loadBundledDictionary(appContext, asset, copy, 60, 20);
             java.util.TreeMap<String, List<String>> tmpIdx = new java.util.TreeMap<>();
             buildFoldIndex(copy, tmpIdx);
+            java.util.TreeMap<String, List<String>> bareIdx = KeyboardPreferences.LANG_ES.equals(lang) ? baseEsByBare
+                    : KeyboardPreferences.LANG_FR.equals(lang) ? baseFrByBare : null;
+            java.util.TreeMap<String, List<String>> tmpBare = new java.util.TreeMap<>();
+            if (bareIdx != null) {
+                for (Map.Entry<String, List<String>> e : tmpIdx.entrySet()) {
+                    String bare = stripLatinAccents(e.getKey());
+                    if (bare.equals(e.getKey())) continue;
+                    List<String> l = tmpBare.get(bare);
+                    if (l == null) { l = new ArrayList<>(); tmpBare.put(bare, l); }
+                    l.addAll(e.getValue());
+                }
+            }
             synchronized (this) {
                 words.putAll(copy);
                 idx.clear();
                 idx.putAll(tmpIdx);
+                if (bareIdx != null) {
+                    bareIdx.clear();
+                    bareIdx.putAll(tmpBare);
+                }
             }
             if (KeyboardPreferences.LANG_ID.equals(lang)) knownFoldedId.addAll(tmpIdx.keySet());
             else knownFolded.addAll(tmpIdx.keySet());
@@ -460,6 +480,55 @@ public class PredictionEngine {
             }
         }
         return sb.toString();
+    }
+
+    /** Latin accents dropped (á→a, ç→c, œ stays); ñ is a letter of its own and is kept. */
+    static String stripLatinAccents(String w) {
+        StringBuilder sb = null;
+        for (int i = 0; i < w.length(); i++) {
+            char c = w.charAt(i);
+            char r;
+            switch (c) {
+                case 'á': case 'à': case 'â': case 'ä': case 'ã': r = 'a'; break;
+                case 'é': case 'è': case 'ê': case 'ë': r = 'e'; break;
+                case 'í': case 'ì': case 'î': case 'ï': r = 'i'; break;
+                case 'ó': case 'ò': case 'ô': case 'ö': case 'õ': r = 'o'; break;
+                case 'ú': case 'ù': case 'û': case 'ü': r = 'u'; break;
+                case 'ç': r = 'c'; break;
+                case 'ÿ': r = 'y'; break;
+                default: r = c;
+            }
+            if (r != c && sb == null) { sb = new StringBuilder(w.length()); sb.append(w, 0, i); }
+            if (sb != null) sb.append(r);
+        }
+        return sb == null ? w : sb.toString();
+    }
+
+    private java.util.TreeMap<String, List<String>> currentBareIndex() {
+        if (latinIsSpanish) return baseEsByBare;
+        if (latinIsFrench && !latinIsHindi && !latinIsUrdu && !latinIsBangla && !latinIsIndonesian) return baseFrByBare;
+        return null;
+    }
+
+    /** A word typed without its accents ("despues") whose only accented form is clear. */
+    private String accentRestoration(String wordLower) {
+        java.util.TreeMap<String, List<String>> bare = currentBareIndex();
+        if (bare == null || !stripLatinAccents(wordLower).equals(wordLower)) return null;
+        // Unaccented forms that are real words of their own ("acabare", "abonne") are never changed.
+        if (latinIsSpanish ? AccentExceptions.isRealSpanish(wordLower) : AccentExceptions.isRealFrench(wordLower)) return null;
+        List<String> forms = bare.get(wordLower);
+        if (forms == null || forms.isEmpty()) return null;
+        Map<String, Integer> baseWords = currentLatinWords();
+        String best = null;
+        int bestCnt = 0, secondCnt = 0;
+        for (String w : forms) {
+            Integer c = baseWords.get(w);
+            if (c == null) continue;
+            if (c > bestCnt) { secondCnt = bestCnt; bestCnt = c; best = w; }
+            else if (c > secondCnt) secondCnt = c;
+        }
+        if (best == null) return null;
+        return secondCnt == 0 || bestCnt >= 2 * secondCnt ? best : null;
     }
 
     private static boolean isLearnable(String w) {
@@ -990,6 +1059,22 @@ public class PredictionEngine {
 
             java.util.TreeMap<String, List<String>> baseByFold = isArabic ? baseArByFold : currentLatinByFold();
             addTopBaseCandidates(baseByFold.subMap(prefixLower, prefixUpperBound).values(), baseWords, scored);
+            java.util.TreeMap<String, List<String>> bareIdx = isArabic ? null : currentBareIndex();
+            if (bareIdx != null && stripLatinAccents(prefixLower).equals(prefixLower)) {
+                // Accented words reached by typing without the accents; the ones the line above
+                // already saw (same start as typed) are skipped so they are not counted twice.
+                List<List<String>> extra = new ArrayList<>();
+                for (List<String> forms : bareIdx.subMap(prefixLower, prefixUpperBound).values()) {
+                    List<String> keep = null;
+                    for (String w : forms) {
+                        if (fold(w).startsWith(prefixLower)) continue;
+                        if (keep == null) keep = new ArrayList<>();
+                        keep.add(w);
+                    }
+                    if (keep != null) extra.add(keep);
+                }
+                if (!extra.isEmpty()) addTopBaseCandidates(extra, baseWords, scored);
+            }
 
             boolean hadCompletions = !scored.isEmpty();
             if (scored.isEmpty() && prefixLower.length() >= 3) {
@@ -1190,6 +1275,12 @@ public class PredictionEngine {
         // real word they don't know must never be silently swapped for a "close" one. Only the
         // certain-typo map above corrects them on its own; everything else stays a suggestion.
         if ((latinIsHindi || latinIsUrdu || latinIsBangla || latinIsIndonesian) && !isArabic) return null;
+        if (!isArabic) {
+            // Spanish/French typed without accents ("despues", "garcon"): a real word is never
+            // touched (checked above); only a clear accented form is used.
+            String accented = accentRestoration(wordLower);
+            if (accented != null) return matchCase(word, accented);
+        }
         if (!isArabic && !latinIsSpanish && !latinIsHindi && !latinIsFrench && !latinIsIndonesian) {
             String fixed = COMMON_EN_TYPOS.get(wordLower);
             if (fixed != null) return matchCase(word, fixed);

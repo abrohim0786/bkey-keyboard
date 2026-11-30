@@ -62,3 +62,8 @@ licensed CC-BY-SA-4.0. Only entries with a single lowercase correction were kept
 misspelling is rejected by both the en_US and en_GB Hunspell dictionaries of LibreOffice, is not a
 word in any bundled dictionary, and its correction is accepted by both Hunspell dictionaries and is
 in dict_en.txt. The Hunspell dictionaries were only used as a filter and are not included.
+
+AccentExceptions.java lists Spanish and French words written without accents that are real words
+on their own. It was built by checking the unaccented forms of accented dictionary words against
+the Hunspell dictionaries of LibreOffice (all Spanish regional variants, and French); the
+dictionaries were only used as a filter and are not included.
