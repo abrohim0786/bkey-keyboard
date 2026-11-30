@@ -93,13 +93,10 @@ form and `fold()` maps the one-character form to it.
 - `createLanguageChartCard`: the `codes`, `names`, `colors` arrays. Show the new bar only when the
   language is on or has been typed, so the chart of other users stays the same.
 - The auto-capitalize description, if the language uses capital letters (Arabic text in
-  `MainActivity`, the other translations in `SettingsText`).
+  `MainActivity`).
 
-`SettingsText.java` (settings pages in the phone's language)
-- `languageOf`, `pairsFor`, and a new `XX` array: translate every English key of the `ES` array.
-  Keep `%s`, `\n` and `\"` exactly as in the key.
-- Add the language's name ("Indonesian") to the other arrays.
-- `app/src/main/res/xml/locales_config.xml`: add the code (per-app language list, Android 13+).
+New languages do not get a translation of the settings pages: the settings stay in English for
+them (like Bangla), so `SettingsText.java` and `locales_config.xml` are not touched.
 
 `OtpDetector.java`
 - The words for "code" / "verification" and for card, amount, account, minute... in the new
