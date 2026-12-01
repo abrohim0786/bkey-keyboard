@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -37,14 +38,28 @@ final class VoiceInputController {
     private SpeechRecognizer recognizer;
     private boolean listening = false;
     private String pendingLanguageTag = "en-US";
-    // True while the user wants to keep talking: the recognizer ends itself after every short
-    // pause, so it is started again until the user stops it or stays quiet for too long.
-    private boolean keepListening = false;
     private long lastSpeechTime;
-    private boolean roundActive = false; // the recognizer is running right now (not between rounds)
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable restart = () -> {
-        if (keepListening && recognizer != null) startListening(pendingLanguageTag);
+
+    // One continuous session (Android 13+): the recognizer hands back each sentence as it is
+    // finished and keeps listening, so it only beeps when it starts and when it ends.
+    // This checks once a second for the silence limit, in case the engine doesn't end it.
+    private final Runnable silenceCheck = new Runnable() {
+        @Override public void run() {
+            if (!listening) return;
+            if (SystemClock.uptimeMillis() - lastSpeechTime >= SILENCE_STOP_MS) {
+                requestStop();
+            } else {
+                handler.postDelayed(this, 1000L);
+            }
+        }
+    };
+
+    // If the engine never confirms the stop, end it anyway so the mic doesn't stay on.
+    private final Runnable forceStop = () -> {
+        if (!listening) return;
+        if (recognizer != null) recognizer.cancel();
+        setListening(false);
     };
 
     VoiceInputController(Context context, Callback callback) {
@@ -64,28 +79,22 @@ final class VoiceInputController {
 
     void toggle(String languageTag) {
         if (listening) {
-            keepListening = false;
-            handler.removeCallbacks(restart);
-            // Mid-round: stopping delivers the last words, then ends. Between rounds there is
-            // nothing to deliver, so end right away.
-            if (recognizer != null && roundActive) recognizer.stopListening();
-            else setListening(false);
+            requestStop();
         } else {
             start(languageTag);
         }
     }
 
     void cancel() {
-        keepListening = false;
-        handler.removeCallbacks(restart);
+        handler.removeCallbacks(silenceCheck);
+        handler.removeCallbacks(forceStop);
         if (recognizer != null) recognizer.cancel();
-        roundActive = false;
         setListening(false);
     }
 
     void destroy() {
-        keepListening = false;
-        handler.removeCallbacks(restart);
+        handler.removeCallbacks(silenceCheck);
+        handler.removeCallbacks(forceStop);
         if (recognizer != null) {
             recognizer.destroy();
             recognizer = null;
@@ -93,32 +102,40 @@ final class VoiceInputController {
         listening = false;
     }
 
+    /** Stops gently: the last words heard are still delivered before it ends. */
+    private void requestStop() {
+        handler.removeCallbacks(silenceCheck);
+        if (recognizer != null) recognizer.stopListening();
+        handler.removeCallbacks(forceStop);
+        handler.postDelayed(forceStop, 2500L);
+    }
+
     private void start(String languageTag) {
         pendingLanguageTag = languageTag;
-        keepListening = true;
         lastSpeechTime = SystemClock.uptimeMillis();
         if (recognizer == null) {
             recognizer = SpeechRecognizer.createSpeechRecognizer(context);
             recognizer.setRecognitionListener(listener);
         }
-        startListening(languageTag);
-    }
-
-    private void startListening(String languageTag) {
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag);
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
         intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.getPackageName());
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, SILENCE_STOP_MS);
+        if (Build.VERSION.SDK_INT >= 33) {
+            intent.putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION,
+                    RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS);
+        }
+        handler.removeCallbacks(forceStop);
         setListening(true);
         try {
-            roundActive = true;
             recognizer.startListening(intent);
+            handler.removeCallbacks(silenceCheck);
+            handler.postDelayed(silenceCheck, 1000L);
         } catch (Exception e) {
             AppLogger.log("VoiceInputController", "startListening()", e);
-            roundActive = false;
-            keepListening = false;
             setListening(false);
         }
     }
@@ -126,7 +143,11 @@ final class VoiceInputController {
     private void setListening(boolean value) {
         if (listening == value) return;
         listening = value;
-        if (!value) callback.onLevel(0f);
+        if (!value) {
+            handler.removeCallbacks(silenceCheck);
+            handler.removeCallbacks(forceStop);
+            callback.onLevel(0f);
+        }
         callback.onListeningChanged(value);
     }
 
@@ -134,19 +155,6 @@ final class VoiceInputController {
         if (b == null) return null;
         ArrayList<String> list = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
         return (list == null || list.isEmpty()) ? null : list.get(0);
-    }
-
-    /** Starts the next round after a pause, unless the user has been quiet too long. */
-    private boolean continueAfterPause() {
-        if (!keepListening) return false;
-        if (SystemClock.uptimeMillis() - lastSpeechTime >= SILENCE_STOP_MS) {
-            keepListening = false;
-            return false;
-        }
-        callback.onLevel(0f);
-        handler.removeCallbacks(restart);
-        handler.post(restart);
-        return true;
     }
 
     private final RecognitionListener listener = new RecognitionListener() {
@@ -170,27 +178,34 @@ final class VoiceInputController {
             }
         }
 
+        // Continuous session: one finished sentence; listening goes on.
         @Override
-        public void onResults(Bundle results) {
-            roundActive = false;
-            String text = firstResult(results);
-            // Deliver the final text first: it replaces the partial text still being composed.
-            // Stopping first would lock the partial text into the field and the final text
-            // would then be added a second time ("hello hello").
+        public void onSegmentResults(Bundle segmentResults) {
+            String text = firstResult(segmentResults);
             if (text != null && !text.isEmpty()) {
                 lastSpeechTime = SystemClock.uptimeMillis();
                 callback.onResult(text);
             }
-            if (!continueAfterPause()) setListening(false);
+        }
+
+        @Override
+        public void onEndOfSegmentedSession() {
+            setListening(false);
+        }
+
+        // A normal (not continuous) session: the engine didn't support it, so it ends here.
+        @Override
+        public void onResults(Bundle results) {
+            String text = firstResult(results);
+            // Deliver the final text first: it replaces the partial text still being composed.
+            // Stopping first would lock the partial text into the field and the final text
+            // would then be added a second time ("hello hello").
+            if (text != null && !text.isEmpty()) callback.onResult(text);
+            setListening(false);
         }
 
         @Override
         public void onError(int error) {
-            roundActive = false;
-            // A pause with nothing said ends the round with one of these; keep listening.
-            if ((error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
-                    && continueAfterPause()) return;
-            keepListening = false;
             setListening(false);
             switch (error) {
                 case SpeechRecognizer.ERROR_NO_MATCH:
