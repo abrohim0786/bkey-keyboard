@@ -2971,8 +2971,8 @@ public class MainActivity extends Activity {
         // Sub-option of the silent auto-correct switch above: only usable while it is on.
         View strongTile = createSwitchTile(
                 tr("تصحيح أقوى", "Stronger correction"),
-                tr("يصحح أيضاً الأخطاء غير المؤكدة. يصحح أكثر لكن قد يخطئ أحياناً. اضغط المسح للتراجع",
-                        "Also fixes less certain mistakes. Fixes more, but may sometimes be wrong. Backspace to undo"),
+                tr("يصحح كلمات أكثر، حتى لو كان الخطأ غير واضح. اضغط المسح للتراجع",
+                        "Corrects more words, even when the mistake is unclear. Backspace to undo"),
                 prefs.isAutoCorrectStrong(),
                 prefs.isAutoCorrectEnabled(),
                 checked -> prefs.setAutoCorrectStrong(checked)
