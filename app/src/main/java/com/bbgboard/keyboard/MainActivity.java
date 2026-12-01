@@ -55,10 +55,6 @@ public class MainActivity extends Activity {
     private EditText quickTestEdit;
     private boolean floatingTesterKeyboardConfirmedOpen = false;
     private boolean pickerAutoShown = false;
-    // The green "enabled and selected" card is shown only right after the keyboard was set up:
-    // a couple of seconds, then it slides up and the settings move into its place.
-    private static final long SETUP_DONE_CARD_MS = 2000L;
-    private long setupDoneCardUntil = 0L;
 
     private final java.util.ArrayDeque<Integer> scrollStack = new java.util.ArrayDeque<>();
     private boolean returningBack = false;
@@ -681,29 +677,13 @@ public class MainActivity extends Activity {
             lpGap.bottomMargin = dp(10);
         }
 
-        android.content.SharedPreferences uiState = getSharedPreferences("bkey_ui_state", MODE_PRIVATE);
-        boolean showDoneCard = false;
-        if (!imeSelected) {
-            // Setup is still needed, so remember to celebrate once it is finished.
-            uiState.edit().putBoolean("setup_done_pending", true).apply();
-        } else {
-            long now = android.os.SystemClock.uptimeMillis();
-            if (uiState.getBoolean("setup_done_pending", false)) {
-                uiState.edit().putBoolean("setup_done_pending", false).apply();
-                setupDoneCardUntil = now + SETUP_DONE_CARD_MS;
-            }
-            showDoneCard = now < setupDoneCardUntil;
-        }
-
         if (imeSelected) {
-            if (showDoneCard) {
-                quickSetupCard.addView(createSetupStepRow(
-                        ModernIconView.ICON_KEYBOARD_CHECK, dm("#16A34A"),
-                        tr("مفعّل ومختار حالياً", "Enabled and currently selected"),
-                        "",
-                        null
-                ));
-            }
+            quickSetupCard.addView(createSetupStepRow(
+                    ModernIconView.ICON_KEYBOARD_CHECK, dm("#16A34A"),
+                    tr("مفعّل ومختار حالياً", "Enabled and currently selected"),
+                    "",
+                    null
+            ));
         } else {
             quickSetupCard.addView(createSetupStepRow(
                     ModernIconView.ICON_SWITCH, dm("#2563EB"),
@@ -718,10 +698,7 @@ public class MainActivity extends Activity {
 
         // The in-page test field is gone: the floating button opens the tester instead.
         quickTestEdit = null;
-        if (quickSetupCard.getChildCount() > 0) {
-            root.addView(quickSetupCard);
-            if (showDoneCard) slideOutSetupDoneCard(quickSetupCard, lpSetup);
-        }
+        root.addView(quickSetupCard);
 
         LinearLayout group1 = createGroupedWhiteCard();
         group1.addView(createMenuRow(
@@ -873,50 +850,6 @@ public class MainActivity extends Activity {
                 Math.min(255, Math.round(Color.red(color) * f)),
                 Math.min(255, Math.round(Color.green(color) * f)),
                 Math.min(255, Math.round(Color.blue(color) * f)));
-    }
-
-    /** Keeps the green card for what is left of its time, then slides it up and closes the gap. */
-    private void slideOutSetupDoneCard(final LinearLayout card, final LinearLayout.LayoutParams lp) {
-        long wait = Math.max(0L, setupDoneCardUntil - android.os.SystemClock.uptimeMillis());
-        card.postDelayed(new Runnable() {
-            int tries = 0;
-
-            @Override
-            public void run() {
-                if (isFinishing() || !card.isAttachedToWindow()) return;
-                if (card.getHeight() <= 0) {
-                    // Not laid out yet: try again in a moment (a few times only).
-                    if (++tries < 20) card.postDelayed(this, 50L);
-                    return;
-                }
-                startSlideOut(card, lp);
-            }
-        }, wait);
-    }
-
-    private void startSlideOut(final LinearLayout card, final LinearLayout.LayoutParams lp) {
-        {
-            final int startH = card.getHeight();
-            final int startMargin = lp.bottomMargin;
-            android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
-            a.setDuration(320L);
-            a.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
-            a.addUpdateListener(v -> {
-                float t = (float) v.getAnimatedValue();
-                lp.height = Math.max(1, Math.round(startH * (1f - t)));
-                lp.bottomMargin = Math.round(startMargin * (1f - t));
-                card.setTranslationY(-startH * 0.5f * t);
-                card.setAlpha(1f - t);
-                card.setLayoutParams(lp);
-            });
-            a.addListener(new android.animation.AnimatorListenerAdapter() {
-                @Override
-                public void onAnimationEnd(android.animation.Animator animation) {
-                    if (card.getParent() instanceof ViewGroup) ((ViewGroup) card.getParent()).removeView(card);
-                }
-            });
-            a.start();
-        }
     }
 
     private View createSetupStepRow(int iconType, String colorHex, String title, String subtitle, View.OnClickListener onClick) {
