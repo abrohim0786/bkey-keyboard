@@ -1522,6 +1522,8 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_UR.equals(code)) return tr("الأردية", "Urdu");
         if (KeyboardPreferences.LANG_ID.equals(code)) return tr("الإندونيسية", "Indonesian");
         if (KeyboardPreferences.LANG_BN.equals(code)) return tr("البنغالية", "Bangla");
+        if (KeyboardPreferences.LANG_PT.equals(code)) return tr("البرتغالية (البرتغال)", "Portuguese (Portugal)");
+        if (KeyboardPreferences.LANG_PT_BR.equals(code)) return tr("البرتغالية (البرازيل)", "Portuguese (Brazil)");
         return tr("الإنجليزية", "English");
     }
 
@@ -1642,6 +1644,9 @@ public class MainActivity extends Activity {
             for (int i = 0; i < locales.size(); i++) {
                 String code = locales.get(i).getLanguage();
                 if ("in".equals(code)) code = KeyboardPreferences.LANG_ID;
+                if (KeyboardPreferences.LANG_PT.equals(code) && "BR".equalsIgnoreCase(locales.get(i).getCountry())) {
+                    code = KeyboardPreferences.LANG_PT_BR;
+                }
                 if (supported.contains(code) && !enabled.contains(code) && !out.contains(code)) out.add(code);
             }
         } catch (Exception e) {
@@ -1679,6 +1684,8 @@ public class MainActivity extends Activity {
         if ("PK".equals(c)) return KeyboardPreferences.LANG_UR;
         if ("ID".equals(c)) return KeyboardPreferences.LANG_ID;
         if ("BD".equals(c)) return KeyboardPreferences.LANG_BN;
+        if ("BR".equals(c)) return KeyboardPreferences.LANG_PT_BR;
+        if (java.util.Arrays.asList("PT", "AO", "MZ", "CV", "GW", "ST", "TL").contains(c)) return KeyboardPreferences.LANG_PT;
         if (java.util.Arrays.asList("US", "GB", "CA", "AU", "NZ", "IE").contains(c)) return KeyboardPreferences.LANG_EN;
         return null;
     }
@@ -4487,14 +4494,18 @@ public class MainActivity extends Activity {
         java.util.List<String> codeList = new java.util.ArrayList<>(java.util.Arrays.asList(
                 KeyboardPreferences.LANG_AR, KeyboardPreferences.LANG_EN, KeyboardPreferences.LANG_ES,
                 KeyboardPreferences.LANG_HI, KeyboardPreferences.LANG_FR, KeyboardPreferences.LANG_UR,
-                KeyboardPreferences.LANG_ID, KeyboardPreferences.LANG_BN));
+                KeyboardPreferences.LANG_ID, KeyboardPreferences.LANG_BN,
+                KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR));
         java.util.List<String> nameList = new java.util.ArrayList<>(java.util.Arrays.asList(tr(
-                new String[]{"العربية", "الإنجليزية", "الإسبانية", "الهندية", "الفرنسية", "الأردية", "الإندونيسية", "البنغالية"},
-                new String[]{"Arabic", "English", "Spanish", "Hindi", "French", "Urdu", "Indonesian", "Bangla"})));
+                new String[]{"العربية", "الإنجليزية", "الإسبانية", "الهندية", "الفرنسية", "الأردية", "الإندونيسية", "البنغالية",
+                        "البرتغالية (البرتغال)", "البرتغالية (البرازيل)"},
+                new String[]{"Arabic", "English", "Spanish", "Hindi", "French", "Urdu", "Indonesian", "Bangla",
+                        "Portuguese (Portugal)", "Portuguese (Brazil)"})));
         java.util.List<Integer> colorList = new java.util.ArrayList<>(java.util.Arrays.asList(
                 Color.parseColor("#10B981"), Color.parseColor("#3B82F6"), Color.parseColor("#F59E0B"),
                 Color.parseColor("#EC4899"), Color.parseColor("#8B5CF6"), Color.parseColor("#14B8A6"),
-                Color.parseColor("#EF4444"), Color.parseColor("#F97316")));
+                Color.parseColor("#EF4444"), Color.parseColor("#F97316"),
+                Color.parseColor("#0EA5E9"), Color.parseColor("#84CC16")));
         // New languages get a bar only once enabled or used, so the other languages keep their chart.
         if (!prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_BN)
                 && prefs.getStat("stat_lang_" + KeyboardPreferences.LANG_BN) == 0) {
@@ -4503,6 +4514,11 @@ public class MainActivity extends Activity {
         if (!prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_ID)
                 && prefs.getStat("stat_lang_" + KeyboardPreferences.LANG_ID) == 0) {
             removeChartLanguage(codeList, nameList, colorList, KeyboardPreferences.LANG_ID);
+        }
+        for (String pt : new String[]{KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR}) {
+            if (!prefs.getEnabledLanguages().contains(pt) && prefs.getStat("stat_lang_" + pt) == 0) {
+                removeChartLanguage(codeList, nameList, colorList, pt);
+            }
         }
         String[] codes = codeList.toArray(new String[0]);
         String[] names = nameList.toArray(new String[0]);

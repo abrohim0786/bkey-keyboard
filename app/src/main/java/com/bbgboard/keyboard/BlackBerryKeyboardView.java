@@ -560,6 +560,8 @@ public class BlackBerryKeyboardView extends View {
                     : KeyboardPreferences.LANG_HI.equals(currentLangCode) ? "रीसेट"
                     : KeyboardPreferences.LANG_UR.equals(currentLangCode) ? "ری سیٹ"
                     : KeyboardPreferences.LANG_ID.equals(currentLangCode) ? "Atur ulang"
+                    : KeyboardPreferences.LANG_PT.equals(currentLangCode) ? "Repor"
+                    : KeyboardPreferences.LANG_PT_BR.equals(currentLangCode) ? "Redefinir"
                     : KeyboardPreferences.LANG_BN.equals(currentLangCode) ? "রিসেট"
                     : "Reset";
             drawResizePill(canvas, resizeResetButtonRect, resizeResetButtonPressed ? resizeResetBarPressedPaint : resizeResetBarPaint,
@@ -571,6 +573,8 @@ public class BlackBerryKeyboardView extends View {
                     : KeyboardPreferences.LANG_HI.equals(currentLangCode) ? "हो गया"
                     : KeyboardPreferences.LANG_UR.equals(currentLangCode) ? "ہو گیا"
                     : KeyboardPreferences.LANG_ID.equals(currentLangCode) ? "Selesai"
+                    : KeyboardPreferences.LANG_PT.equals(currentLangCode) ? "Concluído"
+                    : KeyboardPreferences.LANG_PT_BR.equals(currentLangCode) ? "Concluído"
                     : KeyboardPreferences.LANG_BN.equals(currentLangCode) ? "হয়ে গেছে"
                     : "Done";
             drawResizePill(canvas, resizeDoneButtonRect, resizeDoneButtonPressed ? resizeBarPressedPaint : resizeBarPaint,
@@ -1580,9 +1584,22 @@ public class BlackBerryKeyboardView extends View {
         SPANISH_ALTS.put("n", "ñ");
     }
 
+    // Portuguese (Portugal and Brazil): its own accents only.
+    private static final Map<String, String> PORTUGUESE_ALTS = new HashMap<>();
+    static {
+        PORTUGUESE_ALTS.put("a", "á,à,â,ã");
+        PORTUGUESE_ALTS.put("e", "é,ê");
+        PORTUGUESE_ALTS.put("i", "í");
+        PORTUGUESE_ALTS.put("o", "ó,ô,õ");
+        PORTUGUESE_ALTS.put("u", "ú");
+        PORTUGUESE_ALTS.put("c", "ç");
+    }
+
     private List<String> latinAlts(String letter, List<String> raw) {
         boolean french = KeyboardPreferences.LANG_FR.equals(currentLangCode);
-        boolean spanish = KeyboardPreferences.LANG_ES.equals(currentLangCode) || french;
+        boolean portuguese = KeyboardPreferences.LANG_PT.equals(currentLangCode)
+                || KeyboardPreferences.LANG_PT_BR.equals(currentLangCode);
+        boolean spanish = KeyboardPreferences.LANG_ES.equals(currentLangCode) || french || portuguese;
         boolean shifted = isShift || isCapsLock;
         // English: lowercase keys long-press to their capital only; the numbers show up only
         // while Shift/Caps is on.
@@ -1600,7 +1617,7 @@ public class BlackBerryKeyboardView extends View {
             out.add(a);
         }
         if (spanish) {
-            String fr = (french ? FRENCH_ALTS : SPANISH_ALTS).get(letter.toLowerCase(Locale.ROOT));
+            String fr = (french ? FRENCH_ALTS : portuguese ? PORTUGUESE_ALTS : SPANISH_ALTS).get(letter.toLowerCase(Locale.ROOT));
             if (fr != null) {
                 boolean up = isShift || isCapsLock;
                 for (String f : fr.split(",")) out.add(up ? f.toUpperCase(Locale.ROOT) : f);
@@ -2930,6 +2947,8 @@ public class BlackBerryKeyboardView extends View {
         if (KeyboardPreferences.LANG_UR.equals(code)) return "اردو";
         if (KeyboardPreferences.LANG_ID.equals(code)) return "Indonesia";
         if (KeyboardPreferences.LANG_BN.equals(code)) return "বাংলা";
+        if (KeyboardPreferences.LANG_PT.equals(code)) return "Português (P)";
+        if (KeyboardPreferences.LANG_PT_BR.equals(code)) return "Português (B)";
         return "English";
     }
 

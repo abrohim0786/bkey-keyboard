@@ -67,3 +67,22 @@ AccentExceptions.java lists Spanish and French words written without accents tha
 on their own. It was built by checking the unaccented forms of accented dictionary words against
 the Hunspell dictionaries of LibreOffice (all Spanish regional variants, and French); the
 dictionaries were only used as a filter and are not included.
+
+dict_pt.txt (Portuguese, Portugal) and dict_pt_br.txt (Portuguese, Brazil) are derived from the pt and
+pt_br lists of the same FrequencyWords project (CC-BY-SA-4.0), in frequency order, and cleaned with
+the same three rules as Indonesian; any word the rules were unsure about was dropped:
+1. Form: Portuguese letters only (a-z and á à â ã é ê í ó ô õ ú ü ç), 2 to 20 letters (plus the
+   one-letter words a, e, o, é and à), seen at least 5 times, no hyphenated forms.
+2. Validity: accepted by the LibreOffice Hunspell dictionary of that variant (pt_PT by Natura,
+   GPL/LGPL/MPL; pt_BR by the VERO project, LGPL-3.0/MPL) and also present in the Portuguese data of
+   wordfreq (https://github.com/rspeer/wordfreq, data CC-BY-SA-4.0).
+3. Safety: vulgar, sexual and offensive words and their forms were dropped, using the Portuguese list
+   of https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words (CC-BY-4.0)
+   as a starting point plus a hand-made list; words that are ordinary in Portugal but vulgar or
+   slurs in Brazil were removed from the Brazilian list only. English words that are more than 12
+   times as common in English, two-letter abbreviations and names (checked with the proper nouns of
+   both Hunspell dictionaries and https://github.com/dominictarr/random-name) were removed.
+These dictionaries and lists were used only as filters and are not included. Portuguese is not
+silently auto-corrected except for a word typed without its accents (PortugueseTypos.java: "nao" ->
+"não"), listed only when the accent-less form is rejected by both Hunspell dictionaries; other words
+show as suggestions.

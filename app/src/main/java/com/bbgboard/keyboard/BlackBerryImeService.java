@@ -435,6 +435,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_UR.equals(code)) return UrduUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_FR.equals(code)) return FrenchUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_ID.equals(code)) return IndonesianUi.EMOJI_CATEGORIES;
+        if (KeyboardPreferences.LANG_PT.equals(code)) return PortugueseUi.EMOJI_CATEGORIES;
+        if (KeyboardPreferences.LANG_PT_BR.equals(code)) return PortugueseUi.EMOJI_CATEGORIES_BRAZIL;
         if (KeyboardPreferences.LANG_BN.equals(code)) return BanglaUi.EMOJI_CATEGORIES;
         return EMOJI_CAT_TITLES_EN;
     }
@@ -1061,6 +1063,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 : KeyboardPreferences.LANG_HI.equals(voiceLang) ? "hi-IN"
                 : KeyboardPreferences.LANG_UR.equals(voiceLang) ? "ur-PK"
                 : KeyboardPreferences.LANG_ID.equals(voiceLang) ? "id-ID"
+                : KeyboardPreferences.LANG_PT.equals(voiceLang) ? "pt-PT"
+                : KeyboardPreferences.LANG_PT_BR.equals(voiceLang) ? "pt-BR"
                 : KeyboardPreferences.LANG_BN.equals(voiceLang) ? "bn-BD" : "en-US");
     }
 
@@ -2115,6 +2119,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_UR.equals(code)) return UrduUi.get(en);
         if (KeyboardPreferences.LANG_FR.equals(code)) return FrenchUi.get(en);
         if (KeyboardPreferences.LANG_ID.equals(code)) return IndonesianUi.get(en);
+        if (KeyboardPreferences.LANG_PT.equals(code)) return PortugueseUi.get(en, false);
+        if (KeyboardPreferences.LANG_PT_BR.equals(code)) return PortugueseUi.get(en, true);
         if (KeyboardPreferences.LANG_BN.equals(code)) return BanglaUi.get(en);
         return en;
     }

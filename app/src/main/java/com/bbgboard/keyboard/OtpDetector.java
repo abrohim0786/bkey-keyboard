@@ -21,6 +21,8 @@ final class OtpDetector {
             "کوڈ", "تصدیق", "تصدیقی", "پاس ورڈ", "خفیہ",
             // Indonesian
             "kode", "verifikasi", "kata sandi",
+            // Portuguese ("código" is in the Spanish line)
+            "verificação", "verificacao", "senha", "palavra-passe", "autenticação", "autenticacao",
             // Bangla
             "কোড", "কোডটি", "ওটিপি", "ও.টি.পি", "ভেরিফিকেশন", "সত্যায়ন",
             "পিন", "পাসওয়ার্ড", "নিরাপত্তা কোড", "এক্সেস কোড", "কনফার্মেশন"
@@ -43,6 +45,8 @@ final class OtpDetector {
             "کارڈ", "رقم", "روپے", "بیلنس", "اکاؤنٹ", "فون", "منٹ", "سیکنڈ", "pkr",
             // Indonesian
             "kartu", "berakhiran", "jumlah", "rekening", "telepon", "menit", "detik", "idr", "rp ", "rp.",
+            // Portuguese (only words no other language uses, so their messages read the same)
+            "cartão", "cartao", "termina em", "telefone", "telemóvel", "telemovel", "brl", "r$",
             // Bangla
             "কার্ড", "টাকা", "ব্যালেন্স", "হিসাব", "ফোন", "মিনিট", "সেকেন্ড", "৳"
     };

@@ -15,6 +15,8 @@ final class EmojiSuggester {
     // Urdu words (Arabic script but different spellings: ک ی ہ), used only on the Urdu keyboard.
     private static final Map<String, String> UR_MAP = new HashMap<>();
     private static final Map<String, String> ID_MAP = new HashMap<>();
+    // Portuguese (Portugal and Brazil), used only while one of them is active.
+    private static final Map<String, String> PT_MAP = new HashMap<>();
     static {
 
         put("مبروك", "🎉");
@@ -233,6 +235,17 @@ final class EmojiSuggester {
         );
     }
 
+    static {
+        addAllTo(PT_MAP,
+            "amor|❤️ te amo|❤️ amo-te|❤️ querido|❤️ querida|❤️ saudade|🥺 saudades|🥺 abraço|🤗 abraços|🤗 beijo|😘 beijos|😘 beijinhos|😘 feliz|😊 alegre|😄 sorriso|😊 rir|😂 riso|😂 haha|😂 hahaha|😂 kkk|😂 kkkk|😂 rsrs|😂 engraçado|😂 triste|😢 chorar|😭 choro|😭 zangado|😠 bravo|😠 medo|😨 susto|😮 vergonha|😳 cansado|😴 cansada|😴 sono|😴 dormir|😴 doente|🤒 febre|🤒 fixe|😎 legal|😎 incrível|🤩 perfeito|👌 ótimo|👍 boa|👍 ok|👌 cuidado|⚠️ ",
+            "obrigado|🙏 obrigada|🙏 por favor|🙏 desculpa|🙏 desculpe|🙏 bem-vindo|🤝 olá|👋 oi|👋 adeus|👋 tchau|👋 bom dia|☀️ boa tarde|🌇 boa noite|🌙 parabéns|🎉 aniversário|🎂 festa|🎉 bolo|🎂 presente|🎁 natal|🎄 páscoa|🐣 amigo|🤝 amiga|🤝 amigos|🤝 família|👨‍👩‍👧 mãe|👩 pai|👨 bebé|👶 bebê|👶 casamento|💒 ",
+            "comer|🍽️ comida|🍽️ fome|🍽️ almoço|🍽️ jantar|🍽️ pequeno-almoço|🍳 café|☕ chá|🍵 pão|🍞 ovo|🥚 leite|🥛 arroz|🍚 frango|🍗 carne|🥩 peixe|🐟 pizza|🍕 hambúrguer|🍔 gelado|🍦 sorvete|🍦 chocolate|🍫 fruta|🍎 maçã|🍎 banana|🍌 laranja|🍊 vinho|🍷 cerveja|🍺 ",
+            "casa|🏠 escola|🏫 faculdade|🎓 universidade|🎓 trabalho|💼 escritório|🏢 reunião|📅 hospital|🏥 médico|👨‍⚕️ remédio|💊 compras|🛍️ dinheiro|💰 telefone|📞 telemóvel|📱 celular|📱 mensagem|💬 carro|🚗 autocarro|🚌 ônibus|🚌 comboio|🚆 trem|🚆 avião|✈️ férias|🏖️ praia|🏖️ mar|🌊 montanha|⛰️ cidade|🏙️ ",
+            "sol|☀️ calor|🥵 frio|🥶 chuva|🌧️ vento|💨 tempestade|⛈️ estrela|⭐ lua|🌙 futebol|⚽ bola|⚽ golo|⚽ gol|⚽ música|🎵 canção|🎶 cantar|🎤 filme|🎬 livro|📚 estudar|📚 exame|📝 prova|📝 foto|📸 ",
+            "cão|🐶 cachorro|🐶 gato|🐱 cavalo|🐴 vaca|🐄 pássaro|🐦 leão|🦁 urso|🐻 macaco|🐒 coelho|🐰 flor|🌸 flores|💐 rosa|🌹 árvore|🌳 fogo|🔥 ganhar|🏆 campeão|🏆 força|💪 aplausos|👏 portugal|🇵🇹 brasil|🇧🇷 "
+        );
+    }
+
     private static void addAll(String... chunks) {
         addAllTo(MAP, chunks);
     }
@@ -267,6 +280,10 @@ final class EmojiSuggester {
             String e = FR_MAP.get(k);
             if (e != null) return e;
         }
+        if (KeyboardPreferences.LANG_PT.equals(langCode) || KeyboardPreferences.LANG_PT_BR.equals(langCode)) {
+            // Portuguese words only: many look like English words with another meaning ("pain", "mar").
+            return PT_MAP.get(k);
+        }
         if (KeyboardPreferences.LANG_ID.equals(langCode)) {
             // Indonesian words only: many look like English words with another meaning ("air").
             return ID_MAP.get(k);
@@ -299,9 +316,9 @@ final class EmojiSuggester {
             else if (c == 'ú' || c == 'ü') c = 'u';
             else if (c == 'ñ') c = 'n';
             else if (c == 'è' || c == 'ê' || c == 'ë') c = 'e';
-            else if (c == 'à' || c == 'â') c = 'a';
+            else if (c == 'à' || c == 'â' || c == 'ã') c = 'a';
             else if (c == 'î' || c == 'ï') c = 'i';
-            else if (c == 'ô') c = 'o';
+            else if (c == 'ô' || c == 'õ') c = 'o';
             else if (c == 'ù' || c == 'û') c = 'u';
             else if (c == 'ç') c = 'c';
             else if (c == 'œ') c = 'o';
