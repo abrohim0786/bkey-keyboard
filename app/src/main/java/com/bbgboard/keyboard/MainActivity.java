@@ -2985,8 +2985,8 @@ public class MainActivity extends Activity {
 
         root.addView(createSwitchTile(
                 tr("زر الكتابة بالصوت (المايك)", "Voice typing button (mic)"),
-                tr("زر مايك يمين شريط الاقتراحات: اضغطه وتكلم",
-                        "Mic on the right of the suggestion row: tap and speak"),
+                tr("زر مايك يمين شريط الاقتراحات: اضغطه وتكلم. إذا أطفأته ينتقل المايك إلى نافذة الحافظة",
+                        "Mic on the right of the suggestion row: tap and speak. When off, the mic moves to the clipboard panel"),
                 prefs.isVoiceButtonEnabled(),
                 checked -> prefs.setVoiceButtonEnabled(checked)
         ));

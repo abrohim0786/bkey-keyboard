@@ -175,6 +175,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private FrameLayout oneHandedRestoreBtn;
     private LinearLayout privacyPill;
     private View oneHandHeaderBtn;
+    // Mic in the clipboard header: shown only when the suggestion-bar mic is turned off.
+    private View clipMicHeaderBtn;
     private View privacyDot;
     private TextView privacyText;
     private android.animation.ObjectAnimator privacyPulse;
@@ -1812,6 +1814,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
     }
 
+    private void updateClipMicVisibility() {
+        if (clipMicHeaderBtn == null || keyboardPrefs == null) return;
+        clipMicHeaderBtn.setVisibility(keyboardPrefs.isVoiceButtonEnabled() ? View.GONE : View.VISIBLE);
+    }
+
     @Override
     public void onToggleClipboardMenu() {
         try {
@@ -1821,6 +1828,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
             updateAbcBackLabels(keyboardView == null || keyboardView.isArabic());
             refreshClipboardDrawerList();
+            updateClipMicVisibility();
             if (clipScroll != null) clipScroll.scrollTo(0, 0);
             matchDrawerHeightToKeyboard(clipboardDrawerView);
             refreshBottomBarGeometry();
@@ -3426,6 +3434,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         lpMic.leftMargin = (int) (5.5f * getResources().getDisplayMetrics().density);
         lpMic.rightMargin = (int) (5.5f * getResources().getDisplayMetrics().density);
         micIconBtn.setLayoutParams(lpMic);
+        clipMicHeaderBtn = micIconBtn;
+        updateClipMicVisibility();
         micIconBtn.setOnClickListener(v -> {
             soundController.playKeyClick();
             showKeyboardMain();
@@ -3483,8 +3493,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         });
 
         header.addView(titleBox);
-        header.addView(oneHandIconBtn);
         header.addView(settingsIconBtn);
+        header.addView(oneHandIconBtn);
         header.addView(resizeIconBtn);
         header.addView(micIconBtn);
         header.addView(backIconBtn);
