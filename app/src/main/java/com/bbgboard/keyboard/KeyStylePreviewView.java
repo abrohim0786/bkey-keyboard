@@ -27,11 +27,13 @@ final class KeyStylePreviewView extends View {
             shell = col("#EAEEF3"); keyBg = col("#FFFFFF"); special = col("#DCE2EA");
             shadow = col("#C5CDD8"); divider = col("#DCE2EA"); outline = col("#94A3B8"); label = col("#1E293B");
         } else if (themeMode == KeyboardPreferences.THEME_MIDNIGHT_SLATE) {
-            shell = col("#0B1120"); keyBg = col("#263143"); special = col("#1D273A");
-            shadow = col("#090D16"); divider = col("#172236"); outline = col("#475569"); label = Color.WHITE;
+            // Lighter than the real keyboard so the navy shows in this small tile.
+            shell = col("#1B2747"); keyBg = col("#33446E"); special = col("#28365A");
+            shadow = col("#111A30"); divider = col("#2A3858"); outline = col("#475569"); label = Color.WHITE;
         } else if (themeMode == KeyboardPreferences.THEME_FOREST_GREEN) {
-            shell = col("#0A1511"); keyBg = col("#23392E"); special = col("#1A2B23");
-            shadow = col("#07100C"); divider = col("#16281F"); outline = col("#3F6B52"); label = Color.WHITE;
+            // Lighter than the real keyboard so the green shows in this small tile.
+            shell = col("#17301F"); keyBg = col("#2F5340"); special = col("#23402F");
+            shadow = col("#0F2016"); divider = col("#26442F"); outline = col("#3F6B52"); label = Color.WHITE;
         } else {
             // Deliberately lighter (#3B3B3B/#2D2D2D) than the real keyboard's Matte black
             // (#262626/#181818, see BlackBerryKeyboardView.applyThemeColors): this small preview
@@ -52,12 +54,16 @@ final class KeyStylePreviewView extends View {
         canvas.drawRoundRect(0, 0, w, h, 14 * d, 14 * d, p);
 
         float pad = 7 * d, gap = 0;
-        float kw = (w - 2 * pad) / 2f, kh = (h - 2 * pad) * 0.52f;
+        // The bkey shape has no gaps between keys, so it fills the tile edge to edge; pull it in
+        // a little so it sits at the same distance from the edges as the other shapes.
+        float padX = pad, padY = pad;
+        if (style == KeyboardPreferences.STYLE_BLACKBERRY_FRETS) { padX = 9.5f * d; padY = 10f * d; }
+        float kw = (w - 2 * padX) / 2f, kh = (h - 2 * padY) * 0.52f;
 
-        cell(canvas, pad, pad, kw, kh, false, "A");
-        cell(canvas, pad + kw, pad, kw, kh, false, "B");
+        cell(canvas, padX, padY, kw, kh, false, "A");
+        cell(canvas, padX + kw, padY, kw, kh, false, "B");
 
-        cell(canvas, pad, pad + kh, w - 2 * pad, h - 2 * pad - kh, true, "↵");
+        cell(canvas, padX, padY + kh, w - 2 * padX, h - 2 * padY - kh, true, "↵");
     }
 
     private void cell(Canvas c, float x, float y, float cw, float ch, boolean isSpecial, String txt) {

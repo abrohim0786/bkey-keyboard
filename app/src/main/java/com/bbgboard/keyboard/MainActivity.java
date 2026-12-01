@@ -2677,10 +2677,11 @@ public class MainActivity extends Activity {
         return btn;
     }
 
-    // Keyboard background and space-bar colors per theme (same values as the keyboard view).
-    private static final String[] SWATCH_BG = {"#111111", "#EAEEF3", "#0B1120", "#0A1511"};
-    private static final String[] SWATCH_KEY = {"#262626", "#FFFFFF", "#1E293B", "#1B3126"};
-    private static final String[] SWATCH_SPECIAL = {"#181818", "#DCE2EA", "#151F32", "#12231B"};
+    // Keyboard background and space-bar colors per theme (same values as the keyboard view,
+    // except Midnight slate and Forest green: lighter here so their color shows in a small tile).
+    private static final String[] SWATCH_BG = {"#111111", "#EAEEF3", "#1B2747", "#17301F"};
+    private static final String[] SWATCH_KEY = {"#262626", "#FFFFFF", "#33446E", "#2F5340"};
+    private static final String[] SWATCH_SPECIAL = {"#181818", "#DCE2EA", "#28365A", "#23402F"};
 
     private static int swatchTheme(int theme) {
         return theme >= 0 && theme < SWATCH_BG.length ? theme : 0;
