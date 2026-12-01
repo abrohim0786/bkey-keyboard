@@ -212,6 +212,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private TextView gifSearchClearBtn;
     private LinearLayout gifGrid;
     private ScrollView gifScroll;
+    // The clipboard list; it opens at the top every time, like the emoji and GIF panels.
+    private ScrollView clipScroll;
     private TextView gifStatusText;
     private boolean gifPanelShown = false;
     private String gifLastQuery = null;
@@ -1801,6 +1803,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
             updateAbcBackLabels(keyboardView == null || keyboardView.isArabic());
             refreshClipboardDrawerList();
+            if (clipScroll != null) clipScroll.scrollTo(0, 0);
             matchDrawerHeightToKeyboard(clipboardDrawerView);
             refreshBottomBarGeometry();
             keyboardView.setVisibility(View.GONE);
@@ -3472,6 +3475,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         ScrollView scroll = new ScrollView(this);
         scroll.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         scroll.setVerticalScrollBarEnabled(false);
+        clipScroll = scroll;
 
         clipsListContainer = new LinearLayout(this);
         clipsListContainer.setOrientation(LinearLayout.VERTICAL);
