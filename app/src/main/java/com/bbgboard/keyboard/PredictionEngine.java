@@ -311,10 +311,12 @@ public class PredictionEngine {
                     l.addAll(e.getValue());
                 }
             }
+            LengthIndex tmpLen = new LengthIndex(tmpIdx.keySet());
             synchronized (this) {
                 words.putAll(copy);
                 idx.clear();
                 idx.putAll(tmpIdx);
+                lengthIndex.put(idx, tmpLen);
                 if (bareIdx != null) {
                     bareIdx.clear();
                     bareIdx.putAll(tmpBare);
@@ -859,6 +861,7 @@ public class PredictionEngine {
             }
         }
         pruneWords();
+        pruneBigrams();
         scheduleSave();
     }
 
@@ -885,12 +888,34 @@ public class PredictionEngine {
         if (minKey != null) t.remove(minKey);
     }
 
+    // Up to 10,000 learned words (as the README says); past that the least-used are dropped,
+    // down to 7,500, so the trim runs rarely.
+    private static final int MAX_LEARNED_WORDS = 10000;
+    private static final int TRIM_LEARNED_WORDS_TO = 7500;
+    // Words that have learned next words. Without a limit this list only ever grew, making the
+    // saved data (rewritten on every save) bigger over months. The weakest are dropped first.
+    private static final int MAX_BIGRAM_WORDS = 12000;
+    private static final int TRIM_BIGRAM_WORDS_TO = 9000;
+
+    private void pruneBigrams() {
+        if (learnedBigrams.size() <= MAX_BIGRAM_WORDS) return;
+        final Map<String, Integer> totals = new HashMap<>();
+        for (Map.Entry<String, Map<String, Integer>> e : learnedBigrams.entrySet()) {
+            int total = 0;
+            for (int v : e.getValue().values()) total += v;
+            totals.put(e.getKey(), total);
+        }
+        List<String> keys = new ArrayList<>(totals.keySet());
+        Collections.sort(keys, (x, y) -> Integer.compare(totals.get(y), totals.get(x)));
+        for (int i = TRIM_BIGRAM_WORDS_TO; i < keys.size(); i++) learnedBigrams.remove(keys.get(i));
+    }
+
     private void pruneWords() {
-        if (learnedWords.size() <= 8000) return;
+        if (learnedWords.size() <= MAX_LEARNED_WORDS) return;
         List<Map.Entry<String, Integer>> list = new ArrayList<>(learnedWords.entrySet());
         Collections.sort(list, (x, y) -> Integer.compare(y.getValue(), x.getValue()));
         Map<String, Integer> keep = new HashMap<>();
-        for (int i = 0; i < 6000 && i < list.size(); i++) keep.put(list.get(i).getKey(), list.get(i).getValue());
+        for (int i = 0; i < TRIM_LEARNED_WORDS_TO && i < list.size(); i++) keep.put(list.get(i).getKey(), list.get(i).getValue());
         learnedWords.clear();
         learnedWords.putAll(keep);
         learnedWordLatinTag.keySet().retainAll(keep.keySet());
@@ -1592,33 +1617,70 @@ public class PredictionEngine {
                                             int mode) {
         final int plen = prefixLower.length();
         final int maxDist = plen >= 5 ? 2 : 1;
+        // A bundled dictionary keeps its keys grouped by length, so only keys of a close length
+        // are checked instead of the whole list. Same keys, same scores: the result does not
+        // depend on the order they are visited in. Learned words (a short list) are scanned.
+        LengthIndex li = lengthIndex.get(byFold);
+        if (li != null && li.count == byFold.size()) {
+            for (int len = Math.max(1, plen - maxDist); len <= plen + maxDist && len < li.byLength.size(); len++) {
+                for (String key : li.byLength.get(len)) {
+                    List<String> words = byFold.get(key);
+                    if (words != null) nearMissKey(prefixLower, plen, maxDist, key, words, wordCounts, scored, baseScore, mode);
+                }
+            }
+            return;
+        }
         for (Map.Entry<String, List<String>> entry : byFold.entrySet()) {
-            String key = entry.getKey();
-            int lenDiff = Math.abs(key.length() - plen);
-            if (lenDiff > maxDist) continue;
-            int dist;
-            if (maxDist == 2 && key.charAt(0) != prefixLower.charAt(0)) {
-                // A different first letter is only ever accepted at distance 1, so the cheaper
-                // distance-1 check gives the same result for most of the dictionary.
-                if (lenDiff > 1) continue;
-                dist = editDistance(prefixLower, key, 1);
-                if (dist != 1) continue;
-            } else {
-                dist = editDistance(prefixLower, key, maxDist);
-                if (dist < 1 || dist > maxDist) continue;
-                if (dist == 2 && key.charAt(0) != prefixLower.charAt(0)) continue;
-            }
-            for (String w : entry.getValue()) {
-                Integer cnt = wordCounts.get(w);
-                if (cnt == null) continue;
-                if (!isTrustedWord(w)) continue;
-                if (mode == 1 && !latinWordAllowed(w)) continue;
-                if (mode == 2 && (!scriptOk(w, true) || !arabicTagOk(w))) continue;
-                int cur = scored.containsKey(w) ? scored.get(w) : 0;
-                scored.put(w, cur + baseScore + (dist == 1 ? 100000 : 0) + Math.min(cnt, 99999));
-            }
+            nearMissKey(prefixLower, plen, maxDist, entry.getKey(), entry.getValue(), wordCounts, scored, baseScore, mode);
         }
     }
+
+    private void nearMissKey(String prefixLower, int plen, int maxDist, String key, List<String> words,
+                             Map<String, Integer> wordCounts, Map<String, Integer> scored, int baseScore, int mode) {
+        int lenDiff = Math.abs(key.length() - plen);
+        if (lenDiff > maxDist) return;
+        int dist;
+        if (maxDist == 2 && key.charAt(0) != prefixLower.charAt(0)) {
+            // A different first letter is only ever accepted at distance 1, so the cheaper
+            // distance-1 check gives the same result for most of the dictionary.
+            if (lenDiff > 1) return;
+            dist = editDistance(prefixLower, key, 1);
+            if (dist != 1) return;
+        } else {
+            dist = editDistance(prefixLower, key, maxDist);
+            if (dist < 1 || dist > maxDist) return;
+            if (dist == 2 && key.charAt(0) != prefixLower.charAt(0)) return;
+        }
+        for (String w : words) {
+            Integer cnt = wordCounts.get(w);
+            if (cnt == null) continue;
+            if (!isTrustedWord(w)) continue;
+            if (mode == 1 && !latinWordAllowed(w)) continue;
+            if (mode == 2 && (!scriptOk(w, true) || !arabicTagOk(w))) continue;
+            int cur = scored.containsKey(w) ? scored.get(w) : 0;
+            scored.put(w, cur + baseScore + (dist == 1 ? 100000 : 0) + Math.min(cnt, 99999));
+        }
+    }
+
+    /** Keys of one bundled dictionary's fold index, grouped by length (built once per load). */
+    private static final class LengthIndex {
+        final List<List<String>> byLength;
+        final int count;
+
+        LengthIndex(java.util.Collection<String> keys) {
+            List<List<String>> lists = new ArrayList<>();
+            for (String k : keys) {
+                int len = k.length();
+                while (lists.size() <= len) lists.add(new ArrayList<String>());
+                lists.get(len).add(k);
+            }
+            byLength = lists;
+            count = keys.size();
+        }
+    }
+
+    private final java.util.IdentityHashMap<java.util.TreeMap<String, List<String>>, LengthIndex> lengthIndex =
+            new java.util.IdentityHashMap<>();
 
     private static int editDistance(String a, String b, int max) {
         int la = a.length(), lb = b.length();

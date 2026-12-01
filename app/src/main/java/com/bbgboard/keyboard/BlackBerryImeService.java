@@ -1372,6 +1372,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
         clearInlineSuggestions();
         unregisterShotObserver();
+        // The incognito dot pulses forever; stop it while the keyboard is hidden so it doesn't
+        // keep the CPU busy every frame. It starts again with the next field.
+        if (privacyPulse != null) {
+            privacyPulse.cancel();
+            privacyPulse = null;
+            if (privacyDot != null) privacyDot.setAlpha(1f);
+        }
         if (voiceController != null) voiceController.cancel();
         invalidateTextCache();
         if (predictionEngine != null) {

@@ -3091,7 +3091,8 @@ public class BlackBerryKeyboardView extends View {
         iconStrokePaint.setStrokeWidth(2.0f * density);
         iconStrokePaint.setStyle(Paint.Style.STROKE);
 
-        Path body = new Path();
+        Path body = iconScratchPath;
+        body.reset();
         body.moveTo(cx + r * 0.72f, cy - r * 0.55f);
         body.lineTo(cx - r * 0.05f, cy - r * 0.55f);
         body.lineTo(cx - r * 0.75f, cy);
@@ -3372,7 +3373,7 @@ public class BlackBerryKeyboardView extends View {
 
     private void drawShiftKeyIcon(Canvas canvas, RectF rect) {
         int prevColor = mainTextPaint.getColor();
-        int color = (isCapsLock || isShift) ? Color.parseColor("#3B82F6") : prevColor;
+        int color = (isCapsLock || isShift) ? 0xFF3B82F6 : prevColor;
         float u = density;
         float cx = rect.centerX();
         float cy = rect.centerY() + 1f * u;

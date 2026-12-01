@@ -541,10 +541,21 @@ public class MainActivity extends Activity {
             reopenKeepingScroll(this::openCorrectionsAndMemoryScreen);
             return;
         }
+        // The home page is already rebuilt in onResume; here only when bkey was enabled or
+        // picked from the system's keyboard picker (a dialog, so onResume doesn't run). Pulling
+        // down the notifications and back no longer rebuilds the whole page.
         if (hasFocus && mainFrame != null && mainFrame.getChildCount() > 0
-                && mainFrame.getChildAt(0) == homeMenuView) {
+                && mainFrame.getChildAt(0) == homeMenuView && currentImeState() != homeImeState) {
             reopenKeepingScroll(this::showHomeGboardSettingsMenu);
         }
+    }
+
+    // What the home page showed: bit 1 = bkey enabled, bit 2 = bkey is the current keyboard.
+    private int homeImeState = -1;
+
+    private int currentImeState() {
+        boolean enabled = isOwnImeEnabled();
+        return (enabled ? 1 : 0) + (enabled && isOwnImeSelected() ? 2 : 0);
     }
 
     private String ownImeId() {
@@ -653,6 +664,7 @@ public class MainActivity extends Activity {
 
         boolean imeEnabled = isOwnImeEnabled();
         boolean imeSelected = imeEnabled && isOwnImeSelected();
+        homeImeState = (imeEnabled ? 1 : 0) + (imeSelected ? 2 : 0);
         if (imeSelected) {
             pickerAutoShown = false;
         } else if (imeEnabled && !pickerAutoShown) {
