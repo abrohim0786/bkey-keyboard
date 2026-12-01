@@ -2189,6 +2189,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     public void onCursorStep(boolean moveRight) {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
+        // Terminals (Termux, SSH apps) don't share their text, so the cursor can't be placed
+        // directly: send real arrow key presses, as a hardware keyboard would.
+        EditorInfo stepInfo = getCurrentInputEditorInfo();
+        if (stepInfo != null && stepInfo.inputType == android.text.InputType.TYPE_NULL) {
+            sendDownUpKeyEvents(moveRight ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT);
+            return;
+        }
 
         long now = SystemClock.uptimeMillis();
         boolean newSession = (now - lastCursorStepTime) > CURSOR_SESSION_MS;
@@ -2210,7 +2217,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         boolean forward = cursorRtl ? !moveRight : moveRight;
 
         CharSequence neighbor = forward ? ic.getTextAfterCursor(2, 0) : ic.getTextBeforeCursor(2, 0);
-        if (neighbor == null || neighbor.length() == 0) return;
+        if (neighbor == null) {
+            // The app doesn't share its text: fall back to arrow key presses.
+            sendDownUpKeyEvents(moveRight ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT);
+            return;
+        }
+        if (neighbor.length() == 0) return;
         int step = 1;
         if (forward && neighbor.length() >= 2 && Character.isHighSurrogate(neighbor.charAt(0))
                 && Character.isLowSurrogate(neighbor.charAt(1))) {
@@ -2369,6 +2381,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                         || var == android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
                         || var == android.text.InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD) return false;
             }
+            if (fieldCapsFlags() == 0) return false;
             return shouldAutoCapitalizeEnglish() || FinishedWord.endsSentence(getTypingContext()[0]);
         } catch (Exception e) {
             AppLogger.log("BlackBerryImeService", "suggestionsStartCapital()", e);
@@ -2391,12 +2404,31 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         return out;
     }
 
+    /** The capitalization a text field asked for (all caps, each word, sentences), or 0 for none. */
+    private int fieldCapsFlags() {
+        EditorInfo ei = getCurrentInputEditorInfo();
+        if (ei == null || (ei.inputType & android.text.InputType.TYPE_MASK_CLASS) != android.text.InputType.TYPE_CLASS_TEXT) return -1;
+        return ei.inputType & (android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+    }
+
     private boolean shouldAutoCapitalizeEnglish() {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return true;
+        // Follow what the field asked for, like other keyboards: no capitals where none were
+        // asked for (user names, codes), every letter for all-caps fields (plates, codes), and
+        // the first letter of each word for name fields.
+        int caps = fieldCapsFlags();
+        if (caps == 0) return false;
+        if (caps > 0 && (caps & android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS) != 0) return true;
         CharSequence cs = textBefore(ic, 40);
         if (cs == null || cs.length() == 0) return true;
         String before = cs.toString();
+        if (caps > 0 && (caps & android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS) != 0
+                && (caps & android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES) == 0) {
+            return Character.isWhitespace(before.charAt(before.length() - 1));
+        }
         if (before.endsWith("\n")) return true;
         String trimmed = before.trim();
         if (trimmed.isEmpty()) return true;
