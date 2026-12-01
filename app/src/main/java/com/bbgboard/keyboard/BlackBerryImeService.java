@@ -401,6 +401,34 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         return keyboardPrefs != null ? keyboardPrefs.getPendingWhatsAppOtp() : null;
     }
 
+    /** A copied verification code: 4 to 8 digits, nothing else. */
+    private static boolean looksLikeCode(String t) {
+        return t != null && t.matches("[0-9]{4,8}");
+    }
+
+    /**
+     * Types a code one character at a time, a moment apart. Forms that give each digit its own
+     * box move to the next box after each one; pasting the whole code at once would put all of
+     * it in the first box. In a normal single field the result is the same as pasting.
+     */
+    private void typeCodeOneByOne(final String code) {
+        if (code == null || code.isEmpty()) return;
+        for (int i = 0; i < code.length(); i++) {
+            final char ch = code.charAt(i);
+            final boolean last = i == code.length() - 1;
+            uiHandler.postDelayed(() -> {
+                try {
+                    // Re-read every time: the focused box (and its connection) changes as it goes.
+                    sendKeyChar(ch);
+                    invalidateTextCache();
+                    if (last) refreshPredictions();
+                } catch (Exception e) {
+                    AppLogger.log("BlackBerryImeService", "typeCodeOneByOne()", e);
+                }
+            }, i * 45L);
+        }
+    }
+
     private void clearPendingOtp() {
         if (keyboardPrefs != null) keyboardPrefs.clearPendingWhatsAppOtp();
     }
@@ -3033,9 +3061,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (otpChipWins(ic) && currentPrefix.isEmpty() && fieldIsEmpty(ic)) {
 
             if (zoneIndex == 1) {
-                ic.commitText(currentOtpCode(), 1);
+                typeCodeOneByOne(currentOtpCode());
                 clearPendingOtp();
-                refreshPredictions();
             }
             return;
         }
@@ -3061,9 +3088,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
             if (zoneIndex == 1) {
                 finishBanglaComposing();
-                ic.commitText(clipChipText, 1);
+                if (looksLikeCode(clipChipText)) typeCodeOneByOne(clipChipText);
+                else {
+                    ic.commitText(clipChipText, 1);
+                    refreshPredictions();
+                }
                 clearClipChip();
-                refreshPredictions();
             }
             return;
         }
