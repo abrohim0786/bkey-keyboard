@@ -835,7 +835,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         privacyText = new TextView(this); // kept only for the accessibility label
         FrameLayout.LayoutParams lpPill = new FrameLayout.LayoutParams(dp(14), dp(14));
         lpPill.gravity = Gravity.TOP | Gravity.END;
-        lpPill.topMargin = dp(1);
+        lpPill.topMargin = dp(3);
         lpPill.rightMargin = dp(3);
         privacyPill.setVisibility(View.GONE);
         rootContainer.addView(privacyPill, lpPill);
