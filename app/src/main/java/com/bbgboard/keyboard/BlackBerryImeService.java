@@ -2730,7 +2730,15 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             deleted = true;
         } else {
             CharSequence before = textBefore(ic, 1);
-            if (before == null || before.length() == 0) {
+            EditorInfo ei = getCurrentInputEditorInfo();
+            boolean rawKeyField = ei != null && ei.inputType == android.text.InputType.TYPE_NULL;
+            if (rawKeyField || before == null) {
+                // Terminals (Termux, SSH apps) and fields that don't share their text: the
+                // keyboard can't see what's there, so send a real Delete key press, as a
+                // hardware keyboard would. The app does the deleting itself.
+                sendDownUpKeyEvents(android.view.KeyEvent.KEYCODE_DEL);
+                deleted = true;
+            } else if (before.length() == 0) {
                 // Nothing before the cursor at all -- there's genuinely nothing to delete,
                 // so report that instead of calling deleteSurroundingText() as a no-op and
                 // refreshing predictions for no reason on every repeat tick.
