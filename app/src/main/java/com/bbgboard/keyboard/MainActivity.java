@@ -512,7 +512,8 @@ public class MainActivity extends Activity {
             return;
         }
         if ("photos".equals(accessOff)) {
-            openClipboardScreen();
+            // Back from Android settings on the same page: redraw in place, without the slide.
+            reopenKeepingScroll(this::openClipboardScreen);
             showCoolToast(ScreenshotClip.hasPermission(this)
                     ? tr("الوصول للصور ما زال مفعّلاً، لكن لقطات الشاشة لم تعد تُحفظ", "Photos access is still on, but screenshots are no longer saved")
                     : tr("تم إيقاف الوصول للصور", "Photos access is off"), true);
@@ -2126,11 +2127,13 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == 77) {
+            // Granted: the switch is already on, so the page stays as it is. Refused: the switch
+            // goes back off, redrawn in place (no slide, same scroll position).
             if (!ScreenshotClip.hasPermission(this)) {
                 prefs.setScreenshotClipEnabled(false);
                 showCoolToast(tr("لم يُمنح إذن الصور، فلا يمكن حفظ لقطات الشاشة", "Photos permission was not granted, so screenshots can't be saved"), true);
+                reopenKeepingScroll(this::openClipboardScreen);
             }
-            openClipboardScreen();
         }
     }
 
