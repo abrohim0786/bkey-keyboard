@@ -237,6 +237,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     // auto-space, shortcut expansion, double-space period or learning there.
     private boolean noSuggestionsField = false;
     private boolean passwordFieldActive = false;
+    // The app asked for no learning here (a browser's private/incognito tab does this).
+    private boolean noLearningField = false;
 
     private static final long CLIP_CHIP_MS = 60 * 1000L;
     private static final long SHOT_CHIP_MS = 60 * 1000L;
@@ -306,6 +308,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 && keyboardPrefs != null && keyboardPrefs.isClipChipEnabled()
                 && !keyboardPrefs.isIncognitoMode()
                 && !passwordFieldActive
+                && !noLearningField
                 && (SystemClock.elapsedRealtime() - clipChipTime) < CLIP_CHIP_MS;
     }
 
@@ -318,6 +321,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 && keyboardPrefs.isClipChipEnabled()
                 && !keyboardPrefs.isIncognitoMode()
                 && !passwordFieldActive
+                && !noLearningField
                 && (SystemClock.elapsedRealtime() - screenshotChipTime) < SHOT_CHIP_MS
                 && editorAcceptsScreenshot()
                 && ScreenshotClip.exists(this);
@@ -1615,6 +1619,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 allowed = false;
             }
         }
+        noLearningField = info != null && (info.imeOptions & 0x1000000) != 0;
         boolean noSuggestions = info != null && (info.inputType == android.text.InputType.TYPE_NULL
                 || ((info.inputType & android.text.InputType.TYPE_MASK_CLASS) == android.text.InputType.TYPE_CLASS_TEXT
                     && (info.inputType & android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0));
