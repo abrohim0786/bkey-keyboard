@@ -1043,6 +1043,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 @Override public void onError(String message) {
                     if (message != null) showKbToast(voiceText(message));
                 }
+                @Override public void onLevel(float level) {
+                    if (keyboardView != null) keyboardView.setVoiceLevel(level);
+                }
             });
         }
         return voiceController;
@@ -3077,6 +3080,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public void onEnterKey() {
+        // Enter ends voice typing: the words heard so far stay in the field, then Enter
+        // does what it normally does there (send, search, new line...).
+        if (voiceController != null && voiceController.isListening()) voiceController.cancel();
         composer().finish();
         if (gifSearchFocused) {
             closeGifSearchKeyboard(true);

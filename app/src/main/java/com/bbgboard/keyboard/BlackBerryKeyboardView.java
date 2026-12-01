@@ -130,6 +130,12 @@ public class BlackBerryKeyboardView extends View {
     private boolean micButtonPressed = false;
     private boolean voiceEnabled = true;
     private boolean voiceListening = false;
+    private float voiceLevelTarget = 0f;
+    private float voiceLevelShown = 0f;
+    private long voiceStartTime = 0L;
+    private long voiceStopTime = 0L;
+    private static final long VOICE_FADE_MS = 220L;
+    private final Paint voicePulsePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private boolean toolbarIdleMode = false;
 
@@ -2194,8 +2200,14 @@ public class BlackBerryKeyboardView extends View {
         drawToolbarIcon(canvas, menuButtonRect);
         canvas.drawLine(menuButtonRect.right, sugTop + 5f * density, menuButtonRect.right, sugBottom - 5f * density, keyDividerPaint);
         if (voiceEnabled) {
-            if (micButtonPressed || voiceListening) {
+            long vNow = SystemClock.uptimeMillis();
+            boolean voiceFading = !voiceListening && vNow - voiceStopTime < VOICE_FADE_MS;
+            if (micButtonPressed && !voiceListening && !voiceFading) {
                 canvas.drawRect(micButtonRect, sugFlashPaint);
+            }
+            if (voiceListening || voiceFading) {
+                drawVoicePulse(canvas, micButtonRect, vNow);
+                postInvalidateOnAnimation();
             }
             drawMicIcon(canvas, micButtonRect);
             canvas.drawLine(micButtonRect.left, sugTop + 5f * density, micButtonRect.left, sugBottom - 5f * density, keyDividerPaint);
@@ -3238,7 +3250,36 @@ public class BlackBerryKeyboardView extends View {
     public void setVoiceListening(boolean listening) {
         if (voiceListening == listening) return;
         voiceListening = listening;
+        long now = SystemClock.uptimeMillis();
+        if (listening) {
+            voiceStartTime = now;
+            voiceLevelShown = 0f;
+        } else {
+            voiceStopTime = now;
+            voiceLevelTarget = 0f;
+        }
         invalidate();
+    }
+
+    public void setVoiceLevel(float level) {
+        voiceLevelTarget = level;
+    }
+
+    /** A soft circle behind the mic that breathes while listening and grows with the voice. */
+    private void drawVoicePulse(Canvas canvas, RectF rect, long now) {
+        voiceLevelShown += (voiceLevelTarget - voiceLevelShown) * 0.25f;
+        double phase = (now - voiceStartTime) / 1300.0 * Math.PI * 2.0;
+        float breath = (float) (0.5 + 0.5 * Math.sin(phase));
+        float lvl = Math.max(voiceLevelShown, breath * 0.22f);
+        float maxR = Math.min(rect.width(), rect.height()) / 2f - 2f * density;
+        float baseR = Math.min(12f * density, maxR * 0.7f);
+        float r = baseR + (maxR - baseR) * lvl;
+        float a;
+        if (voiceListening) a = Math.min(1f, (now - voiceStartTime) / 150f);
+        else a = Math.max(0f, 1f - (now - voiceStopTime) / (float) VOICE_FADE_MS);
+        voicePulsePaint.setColor(sugFlashPaint.getColor());
+        voicePulsePaint.setAlpha((int) (Color.alpha(sugFlashPaint.getColor()) * a));
+        canvas.drawCircle(rect.centerX(), rect.centerY(), r, voicePulsePaint);
     }
 
     private void applyLanguageMode() {
