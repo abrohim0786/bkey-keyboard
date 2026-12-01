@@ -9,8 +9,6 @@ Gestures:
 
 Other features:
 
-* Full Arabic, English, Spanish, Hindi, French, Urdu, Indonesian and Bangla support, each tailored separately
+* Supports multiple languages, each tailored separately
 * Smart clipboard with pin, delete, and auto-delete
 * Emoji panel, a persistent number row, custom themes, and key sounds
-
-This build has no internet access and does not request SMS, notification, photo, or storage permissions. The only sensitive permission is the microphone, used only by the optional voice-typing button.

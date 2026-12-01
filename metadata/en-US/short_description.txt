@@ -1,1 +1,1 @@
-A keyboard built on BlackBerry Keyboard - Classic's swipe gestures
+Fast swipe-gesture keyboard, made for your language
