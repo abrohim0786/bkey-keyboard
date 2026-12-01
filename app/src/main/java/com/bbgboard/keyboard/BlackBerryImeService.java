@@ -232,6 +232,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private TextView gifCancelBtnView;
     private long lastSpaceTapTime = 0L;
     private boolean numericFieldActive = false;
+    // The field asked for no suggestions (code editors, some terminals) or is a raw field that
+    // takes key presses (TYPE_NULL, SSH and terminal apps): no suggestions, auto-correct,
+    // auto-space, shortcut expansion, double-space period or learning there.
+    private boolean noSuggestionsField = false;
     private boolean passwordFieldActive = false;
 
     private static final long CLIP_CHIP_MS = 60 * 1000L;
@@ -1608,7 +1612,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 allowed = false;
             }
         }
+        boolean noSuggestions = info != null && (info.inputType == android.text.InputType.TYPE_NULL
+                || ((info.inputType & android.text.InputType.TYPE_MASK_CLASS) == android.text.InputType.TYPE_CLASS_TEXT
+                    && (info.inputType & android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0));
+        // The privacy dot is for private fields only; a no-suggestions field just doesn't learn.
         privateFieldNow = !allowed;
+        if (noSuggestions) allowed = false;
+        noSuggestionsField = noSuggestions;
         boolean emailField = false;
         if (info != null && (info.inputType & android.text.InputType.TYPE_MASK_CLASS) == android.text.InputType.TYPE_CLASS_TEXT) {
             int v = info.inputType & android.text.InputType.TYPE_MASK_VARIATION;
@@ -2436,7 +2446,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             keyboardView.setEmojiKeySuggestion(null);
             return;
         }
-        if (numericFieldActive) {
+        if (numericFieldActive || noSuggestionsField) {
             keyboardView.setToolbarIdleMode(false);
             keyboardView.setSuggestions(java.util.Collections.<String>emptyList());
             keyboardView.setEmojiKeySuggestion(null);
@@ -2578,7 +2588,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
         if (" ".equals(text)) {
             long now = SystemClock.uptimeMillis();
-            if (!currentPrefix.isEmpty() && keyboardPrefs.isAutoExpandShortcuts()) {
+            if (!currentPrefix.isEmpty() && keyboardPrefs.isAutoExpandShortcuts() && !noSuggestionsField) {
                 String expanded = keyboardPrefs.findShortcutExpansion(currentPrefix);
                 if (expanded != null && !expanded.isEmpty()) {
                     ic.deleteSurroundingText(currentPrefix.length(), 0);
@@ -2589,7 +2599,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     return;
                 }
             }
-            if (currentPrefix.isEmpty() && keyboardPrefs.isDoubleSpacePeriod() && (now - lastSpaceTapTime < 320L)) {
+            if (currentPrefix.isEmpty() && keyboardPrefs.isDoubleSpacePeriod() && !noSuggestionsField && (now - lastSpaceTapTime < 320L)) {
                 CharSequence beforeTwo = textBefore(ic, 2);
                 if (beforeTwo != null && beforeTwo.length() >= 2 && beforeTwo.charAt(1) == ' ' && !Character.isWhitespace(beforeTwo.charAt(0))) {
                     ic.deleteSurroundingText(1, 0);
@@ -2602,7 +2612,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 }
             }
 
-            if (!currentPrefix.isEmpty() && keyboardPrefs.isAutoCorrectEnabled() && currentPrefix.indexOf('@') < 0
+            if (!currentPrefix.isEmpty() && keyboardPrefs.isAutoCorrectEnabled() && !noSuggestionsField && currentPrefix.indexOf('@') < 0
                     && !typedBeforeLanguageSwitch(currentPrefix)
                     && !currentPrefix.equalsIgnoreCase(rejectedAutoCorrectWord)
                     && !keyboardPrefs.isAutoCorrectException(currentPrefix)) {
@@ -2976,7 +2986,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
         // Number fields show no suggestions, so a tap on the empty bar or a swipe up must not
         // put a word in either (only the code chip above can fill them).
-        if (numericFieldActive) return;
+        if (numericFieldActive || noSuggestionsField) return;
 
         if (!numericFieldActive && hasValidShotChip() && currentPrefix.isEmpty() && chipFieldOk(ic)) {
             if (zoneIndex == 1) {
