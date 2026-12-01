@@ -31,7 +31,7 @@ final class VoiceInputController {
     }
 
     /** Listening keeps going across pauses and only ends after this much silence. */
-    private static final long SILENCE_STOP_MS = 10_000L;
+    private static final long SILENCE_STOP_MS = 5_000L;
 
     private final Context context;
     private final Callback callback;
