@@ -12,7 +12,10 @@ final class IndonesianTypos {
         String[] p = {
             "apotik","apotek", "atlit","atlet", "aktifitas","aktivitas", "analisa","analisis",
             "nasehat","nasihat", "resiko","risiko", "ijin","izin", "sekedar","sekadar",
-            "kwalitas","kualitas", "karir","karier", "kreatifitas","kreativitas", "hipotesa","hipotesis"
+            "kwalitas","kualitas", "karir","karier", "kreatifitas","kreativitas", "hipotesa","hipotesis",
+            "silahkan","silakan", "merubah","mengubah", "ketrampilan","keterampilan", "komplek","kompleks",
+            "dimana","di mana", "kemana","ke mana", "darimana","dari mana", "disini","di sini", "disana","di sana",
+            "kesini","ke sini", "kesana","ke sana"
         };
         for (int i = 0; i + 1 < p.length; i += 2) MAP.put(p[i], p[i + 1]);
     }

@@ -61,7 +61,9 @@ misspellings/For machines" (https://en.wikipedia.org/wiki/Wikipedia:Lists_of_com
 licensed CC-BY-SA-4.0. Only entries with a single lowercase correction were kept, and only when the
 misspelling is rejected by both the en_US and en_GB Hunspell dictionaries of LibreOffice, is not a
 word in any bundled dictionary, and its correction is accepted by both Hunspell dictionaries and is
-in dict_en.txt. The Hunspell dictionaries were only used as a filter and are not included.
+in dict_en.txt. Only misspellings that actually appear in English text (per the wordfreq word
+lists, https://github.com/rspeer/wordfreq) are kept, and none that is a word in another bundled
+language. The Hunspell dictionaries and word lists were only used as filters and are not included.
 
 AccentExceptions.java lists Spanish and French words written without accents that are real words
 on their own. It was built by checking the unaccented forms of accented dictionary words against

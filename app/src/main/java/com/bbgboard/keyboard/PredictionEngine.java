@@ -1467,7 +1467,7 @@ public class PredictionEngine {
     static {
         String[] en = {
             "absense","absence", "accomodate","accommodate", "accomodation","accommodation", "acheive","achieve", "acheived","achieved", "achievment","achievement",
-            "acknowlege","acknowledge", "acquaintence","acquaintance", "agressive","aggressive", "aggresive","aggressive", "aparent","apparent", "apparantly","apparently",
+            "acknowlege","acknowledge", "acquaintence","acquaintance", "aggresive","aggressive", "aparent","apparent", "apparantly","apparently",
             "appearence","appearance", "arguement","argument", "assasinate","assassinate", "athiest","atheist", "basicly","basically", "beautifull","beautiful",
             "belive","believe", "beleived","believed", "buisness","business", "bussiness","business", "catagory","category", "cemetary","cemetery",
             "changable","changeable", "collegue","colleague", "commited","committed", "comitted","committed", "comittee","committee", "committe","committee",
@@ -1479,7 +1479,7 @@ public class PredictionEngine {
             "independant","independent", "intresting","interesting", "intersting","interesting", "interupt","interrupt", "lenght","length", "liason","liaison",
             "libary","library", "lisence","license", "maintainance","maintenance", "millenium","millennium", "minature","miniature", "mischevious","mischievous",
             "neccesary","necessary", "necesary","necessary", "neice","niece", "ocasion","occasion", "occassion","occasion", "occurance","occurrence",
-            "occuring","occurring", "oppurtunity","opportunity", "oportunity","opportunity", "parliment","parliament", "persistant","persistent", "posession","possession",
+            "occuring","occurring", "oppurtunity","opportunity", "oportunity","opportunity", "parliment","parliament", "posession","possession",
             "possesion","possession", "prefered","preferred", "presance","presence", "privelege","privilege", "probaly","probably", "professer","professor",
             "pronounciation","pronunciation", "publically","publicly", "questionaire","questionnaire", "recomend","recommend", "reccomend","recommend", "relevent","relevant",
             "religous","religious", "remeber","remember", "resistence","resistance", "responsability","responsibility", "restaraunt","restaurant", "resturant","restaurant",
@@ -1495,7 +1495,7 @@ public class PredictionEngine {
             "youve","you've", "youll","you'll", "theyll","they'll", "hasnt","hasn't", "havent","haven't", "hadnt","hadn't",
             "arent","aren't", "werent","weren't", "theres","there's", "wheres","where's", "heres","here's", "reciving","receiving",
             "recieves","receives", "beleive","believe", "beleives","believes", "calender","calendar", "wierdo","weirdo", "accross","across",
-            "agressively","aggressively", "alchohol","alcohol", "apparant","apparent", "assistent","assistant", "bizzare","bizarre", "brillant","brilliant",
+            "agressively","aggressively", "alchohol","alcohol", "apparant","apparent", "bizzare","bizarre",
             "cieling","ceiling", "compatability","compatibility", "completly","completely", "concensus","consensus", "critisism","criticism", "decison","decision",
             "disatisfied","dissatisfied", "ecstacy","ecstasy", "enterance","entrance", "entrepeneur","entrepreneur", "exagerate","exaggerate", "facinating","fascinating",
             "febuary","february", "flourescent","fluorescent", "gratefull","grateful", "greatful","grateful", "happyness","happiness", "humerous","humorous",
@@ -1503,14 +1503,14 @@ public class PredictionEngine {
             "knowlegable","knowledgeable", "labratory","laboratory", "largly","largely", "lazyness","laziness", "mathmatics","mathematics", "medcine","medicine",
             "medeval","medieval", "mysterous","mysterious", "naturaly","naturally", "nieghbor","neighbor", "noticably","noticeably", "ocurred","occurred",
             "ocurrence","occurrence", "offical","official", "paralell","parallel", "pasttime","pastime", "peculier","peculiar", "percieve","perceive",
-            "perseverence","perseverance", "personel","personnel", "playwrite","playwright", "politican","politician", "potatos","potatoes", "practicly","practically",
+            "perseverence","perseverance", "playwrite","playwright", "politican","politician", "potatos","potatoes", "practicly","practically",
             "presense","presence", "proffesional","professional", "promiss","promise", "propably","probably", "quantaty","quantity", "reccommend","recommend",
             "refrence","reference", "religon","religion", "repitition","repetition", "resemblence","resemblance", "sandwhich","sandwich", "seige","siege",
             "sieze","seize", "sence","sense", "shcool","school", "skillfull","skillful", "sophmore","sophomore", "souvenier","souvenir",
-            "spagetti","spaghetti", "stategy","strategy", "straigth","straight", "stubborness","stubbornness", "substancial","substantial", "sucessor","successor",
+            "spagetti","spaghetti", "stategy","strategy", "straigth","straight", "stubborness","stubbornness",
             "sufficent","sufficient", "suposed","supposed", "supposably","supposedly", "temperture","temperature", "temprature","temperature", "tounament","tournament",
             "tradgedy","tragedy", "transfered","transferred", "tyrany","tyranny", "unecessary","unnecessary", "unnecesary","unnecessary", "valueable","valuable",
-            "varient","variant", "volonteer","volunteer", "wensday","wednesday", "wendesday","wednesday", "wellcome","welcome", "wilfull","willful",
+            "volonteer","volunteer", "wensday","wednesday", "wendesday","wednesday", "wellcome","welcome", "wilfull","willful",
             "withold","withhold"
         };
         for (int i = 0; i + 1 < en.length; i += 2) {
@@ -1536,7 +1536,12 @@ public class PredictionEngine {
             "filosofia","filosofía", "geografia","geografía", "fotografia","fotografía", "biografia","biografía", "telefono","teléfono", "numeros","números",
             "todavia","todavía", "dia","día", "sabado","sábado", "miercoles","miércoles", "electrico","eléctrico", "musico","músico",
             "basico","básico", "clasico","clásico", "historico","histórico", "politico","político", "economico","económico", "tipico","típico",
-            "unico","único"
+            "unico","único",
+            // Common, certain slips (rejected by the Spanish Hunspell dictionary, frequent in real text).
+            "fué","fue", "dió","dio", "vió","vio", "fuí","fui", "guión","guion", "hechar","echar",
+            "llendo","yendo", "hize","hice", "hiba","iba", "preveer","prever", "exepto","excepto",
+            "dijistes","dijiste", "fuistes","fuiste", "hicistes","hiciste", "dijieron","dijeron",
+            "derrepente","de repente", "porsupuesto","por supuesto", "nisiquiera","ni siquiera"
         };
         for (int i = 0; i + 1 < es.length; i += 2) {
             COMMON_ES_TYPOS.put(foldUncached(es[i]), es[i + 1]);
@@ -1570,7 +1575,12 @@ public class PredictionEngine {
             "demain matin","demain matin", "mecontent","mécontent", "medecin","médecin", "medicament","médicament", "memoire","mémoire", "menage","ménage",
             "cinema","cinéma", "bebe","bébé", "cafe","café", "ecran","écran", "energie","énergie",
             "annee","année", "annees","années", "journee","journée", "soiree","soirée", "idee","idée", "idees","idées",
-            "arrivee","arrivée", "entree","entrée", "denree","denrée", "armee","armée", "musee","musée", "lycee","lycée"
+            "arrivee","arrivée", "entree","entrée", "denree","denrée", "armee","armée", "musee","musée", "lycee","lycée",
+            // Common, certain slips (rejected by the French Hunspell dictionary, frequent in real text).
+            "aprés","après", "trés","très", "malgrès","malgré", "parmis","parmi", "appeller","appeler", "rappeller","rappeler",
+            "apeller","appeler", "dailleurs","d'ailleurs", "biensur","bien sûr", "acceuil","accueil", "addresse","adresse",
+            "personellement","personnellement", "professionel","professionnel", "notament","notamment", "bizzare","bizarre",
+            "apparament","apparemment", "fesait","faisait", "fesais","faisais"
         };
         for (int i = 0; i + 1 < fr.length; i += 2) {
             if (!fr[i].equals(fr[i + 1]) && fr[i].indexOf(' ') < 0) COMMON_FR_TYPOS.put(foldUncached(fr[i]), fr[i + 1]);
@@ -1588,7 +1598,8 @@ public class PredictionEngine {
             "لاكن","لكن", "هاذا","هذا", "هاذه","هذه", "ذالك","ذلك", "كذالك","كذلك", "اولائك","أولئك",
             "اولاءك","أولئك", "اللذي","الذي", "اللتي","التي", "ماشاءالله","ما شاء الله", "انشاءالله","إن شاء الله", "مسؤل","مسؤول",
             "المسؤل","المسؤول", "اللة","الله", "لاكنه","لكنه", "لاكنها","لكنها", "هاكذا","هكذا", "هاذين","هذين",
-            "لاكني","لكني", "لاكنني","لكنني", "هاذان","هذان", "لذالك","لذلك", "بذالك","بذلك", "وذالك","وذلك"
+            "لاكني","لكني", "لاكنني","لكنني", "هاذان","هذان", "لذالك","لذلك", "بذالك","بذلك", "وذالك","وذلك",
+            "انشالله","إن شاء الله", "ماشالله","ما شاء الله", "هاؤلاء","هؤلاء"
         };
         for (int i = 0; i + 1 < ar.length; i += 2) {
             COMMON_AR_TYPOS.put(foldUncached(ar[i]), ar[i + 1]);
