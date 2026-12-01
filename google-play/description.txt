@@ -1,0 +1,20 @@
+Short description:
+
+Fast swipe-gesture keyboard, made for your language
+
+Full description:
+
+bkey is a swipe-gesture keyboard (IME) for Android, with a modern design and lots of customization.
+
+Gestures:
+
+* Swipe up on any suggestion to accept it instantly
+* Swipe sideways across the letter row to delete the last whole word at once (direction configurable in settings)
+* Swipe down over the keys for copy/paste or the symbols layout (your choice in settings)
+* Press-and-hold and drag the space bar to move the cursor character by character
+
+Other features:
+
+* Supports multiple languages, each tailored separately
+* Smart clipboard with pin, delete, and auto-delete
+* Emoji panel, a persistent number row, custom themes, and key sounds
