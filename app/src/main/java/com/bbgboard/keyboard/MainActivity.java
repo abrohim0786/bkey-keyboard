@@ -293,6 +293,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         AppLogger.init(this);
         prefs = new KeyboardPreferences(this);
+        prefs.autoSetupLanguagesOnFirstRun(this);
         soundController = new SoundController(this, prefs);
         predictionEngine = new PredictionEngine(this, prefs);
         clipboardRepo = new ClipboardRepository(this);

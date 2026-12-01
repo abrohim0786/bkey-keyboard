@@ -760,7 +760,8 @@ public class KeyboardPreferences {
             if (prefs.contains("enabled_languages") || prefs.contains("language_mode")) return;
             android.content.pm.PackageInfo pi = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0);
             if (pi.firstInstallTime != pi.lastUpdateTime) return;
-            prefs.edit().putBoolean("voice_button_enabled", false).apply();
+            // Fresh install: blue Enter key (voice typing stays on, its default).
+            if (!prefs.contains("enter_color")) prefs.edit().putInt("enter_color", 0xFF8AB4F8).apply();
             android.os.LocaleList locales = android.content.res.Resources.getSystem().getConfiguration().getLocales();
             List<String> supported = Arrays.asList(ALL_LANGUAGES);
             List<String> out = new ArrayList<>();
