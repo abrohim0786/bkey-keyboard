@@ -2371,14 +2371,18 @@ public class MainActivity extends Activity {
         String[] themeNames = tr(
                 new String[]{"أسود مطفي", "أبيض ساطع", "كحلي داكن", "أخضر غابة", "تلقائي"},
                 new String[]{"Matte black", "Clean white", "Midnight slate", "Forest green", "Auto"});
-        String[] themeSwatches = new String[]{"#1C1C1E", "#FFFFFF", "#1E2A47", "#1B3126", "#FFFFFF"};
+        // Each tile is a tiny keyboard (like Gboard's): the theme's background, its space bar and
+        // the chosen Enter color. Colors match the keyboard's own theme colors.
+        final int curEnter = prefs.getEnterColor();
         List<View> themeTiles = new ArrayList<>();
         // Auto first (leftmost), then the fixed themes in their usual order.
         int[] themeOrder = {KeyboardPreferences.THEME_AUTO, 0, 1, 2, 3};
         for (int oi = 0; oi < themeOrder.length; oi++) {
             final int i = themeOrder[oi];
             final int idx = i;
-            themeTiles.add(createPreviewTile(themeNames[i], themeSwatches[i], prefs.getRawThemeMode() == i,
+            int t = i == KeyboardPreferences.THEME_AUTO ? KeyboardPreferences.THEME_GBOARD_WHITE : i;
+            themeTiles.add(createPreviewTile(themeNames[i], t, curEnter != 0 ? curEnter : swatchDefaultEnter(t),
+                    prefs.getRawThemeMode() == i,
                     v -> { prefs.setThemeMode(idx); refreshThemeScreen(root); }, i == KeyboardPreferences.THEME_AUTO));
         }
         // "Auto" sits alone on the first row (same cell width as the others below), then the four
@@ -2413,9 +2417,11 @@ public class MainActivity extends Activity {
                 new String[]{"Default", "Blue", "Green", "Red", "Burgundy"});
         String[] enterHex = {"#4B5563", "#8AB4F8", "#16A34A", "#DC2626", "#7F1D3F"};
         List<View> enterTiles = new ArrayList<>();
+        final int curTheme = prefs.getThemeMode();
         for (int i = 0; i < enterNames.length; i++) {
             final int color = i == 0 ? 0 : Color.parseColor(enterHex[i]);
-            enterTiles.add(createPreviewTile(enterNames[i], enterHex[i], prefs.getEnterColor() == color,
+            enterTiles.add(createPreviewTile(enterNames[i], curTheme, color != 0 ? color : swatchDefaultEnter(curTheme),
+                    prefs.getEnterColor() == color,
                     v -> { prefs.setEnterColor(color); refreshThemeScreen(root); }));
         }
         addFirstAloneThenGrid(enterCard, enterTiles);
@@ -2671,11 +2677,34 @@ public class MainActivity extends Activity {
         return btn;
     }
 
-    private View createPreviewTile(String label, String colorHex, boolean selected, View.OnClickListener onClick) {
-        return createPreviewTile(label, colorHex, selected, onClick, false);
+    // Keyboard background and space-bar colors per theme (same values as the keyboard view).
+    private static final String[] SWATCH_BG = {"#111111", "#EAEEF3", "#0B1120", "#0A1511"};
+    private static final String[] SWATCH_KEY = {"#262626", "#FFFFFF", "#1E293B", "#1B3126"};
+    private static final String[] SWATCH_SPECIAL = {"#181818", "#DCE2EA", "#151F32", "#12231B"};
+
+    private static int swatchTheme(int theme) {
+        return theme >= 0 && theme < SWATCH_BG.length ? theme : 0;
     }
 
-    private View createPreviewTile(String label, String colorHex, boolean selected, View.OnClickListener onClick, boolean halfAndHalf) {
+    /** The default Enter key (the theme's special-key color), nudged a little so it shows in a small tile. */
+    private static int swatchDefaultEnter(int theme) {
+        int t = swatchTheme(theme);
+        int c = Color.parseColor(SWATCH_SPECIAL[t]);
+        int toward = t == KeyboardPreferences.THEME_GBOARD_WHITE ? Color.BLACK : Color.WHITE;
+        float f = t == KeyboardPreferences.THEME_GBOARD_WHITE ? 0.12f : 0.16f;
+        return Color.rgb(
+                Math.round(Color.red(c) + (Color.red(toward) - Color.red(c)) * f),
+                Math.round(Color.green(c) + (Color.green(toward) - Color.green(c)) * f),
+                Math.round(Color.blue(c) + (Color.blue(toward) - Color.blue(c)) * f));
+    }
+
+    private View createPreviewTile(String label, int theme, int enterColor, boolean selected,
+                                   View.OnClickListener onClick) {
+        return createPreviewTile(label, theme, enterColor, selected, onClick, false);
+    }
+
+    private View createPreviewTile(String label, int theme, int enterColor, boolean selected,
+                                   View.OnClickListener onClick, boolean halfAndHalf) {
         LinearLayout tile = new LinearLayout(this);
         tile.setOrientation(LinearLayout.VERTICAL);
         tile.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -2686,39 +2715,51 @@ public class MainActivity extends Activity {
         holder.setBackground(roundedCard(selected ? dm("#EFF6FF") : dm("#F3F4F6"), 13));
         holder.setElevation(selected ? dp(3) : dp(1));
 
-        View circle;
-        if (halfAndHalf) {
-            // "Auto" swatch: left half white, right half black.
-            final int strokeColor = Color.parseColor(dm("#E5E7EB"));
-            final float sw = dp(1);
-            circle = new View(this) {
-                @Override
-                protected void onDraw(android.graphics.Canvas c) {
-                    float w = getWidth(), h = getHeight(), r = dp(13);
-                    android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-                    android.graphics.Path circlePath = new android.graphics.Path();
-                    circlePath.addRoundRect(new android.graphics.RectF(0, 0, w, h), r, r, android.graphics.Path.Direction.CW);
-                    c.save();
-                    c.clipPath(circlePath);
-                    p.setColor(Color.WHITE);
+        // A tiny keyboard: background, a space bar and the Enter key at the bottom.
+        // "Auto" is split down the middle: light theme on the left, dark on the right.
+        final int t = swatchTheme(theme);
+        final int bgColor = Color.parseColor(SWATCH_BG[t]);
+        final int spaceColor = Color.parseColor(SWATCH_KEY[t]);
+        final int strokeColor = Color.parseColor(dm("#E5E7EB"));
+        final float sw = dp(1);
+        View circle = new View(this) {
+            private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            private final android.graphics.Path clip = new android.graphics.Path();
+            private final android.graphics.RectF rf = new android.graphics.RectF();
+            @Override
+            protected void onDraw(android.graphics.Canvas c) {
+                float w = getWidth(), h = getHeight(), r = dp(13);
+                p.setStyle(android.graphics.Paint.Style.FILL);
+                clip.reset();
+                rf.set(0, 0, w, h);
+                clip.addRoundRect(rf, r, r, android.graphics.Path.Direction.CW);
+                c.save();
+                c.clipPath(clip);
+                if (halfAndHalf) {
+                    p.setColor(Color.parseColor(SWATCH_BG[KeyboardPreferences.THEME_GBOARD_WHITE]));
                     c.drawRect(0, 0, w / 2f, h, p);
-                    p.setColor(Color.parseColor("#1C1C1E"));
+                    p.setColor(Color.parseColor(SWATCH_BG[KeyboardPreferences.THEME_BLACKBERRY_DARK]));
                     c.drawRect(w / 2f, 0, w, h, p);
-                    c.restore();
-                    p.setStyle(android.graphics.Paint.Style.STROKE);
-                    p.setStrokeWidth(sw);
-                    p.setColor(strokeColor);
-                    c.drawRoundRect(new android.graphics.RectF(sw / 2f, sw / 2f, w - sw / 2f, h - sw / 2f), r, r, p);
+                } else {
+                    p.setColor(bgColor);
+                    c.drawRect(0, 0, w, h, p);
                 }
-            };
-        } else {
-            circle = new View(this);
-            GradientDrawable swatch = new GradientDrawable();
-            swatch.setCornerRadius(dp(13));
-            swatch.setColor(Color.parseColor(colorHex));
-            swatch.setStroke(dp(1), Color.parseColor(dm("#E5E7EB")));
-            circle.setBackground(swatch);
-        }
+                c.restore();
+                // Space bar
+                p.setColor(spaceColor);
+                rf.set(dp(10), h - dp(18), dp(40), h - dp(10));
+                c.drawRoundRect(rf, dp(4), dp(4), p);
+                // Enter key
+                p.setColor(enterColor);
+                rf.set(w - dp(25), h - dp(19), w - dp(9), h - dp(9));
+                c.drawRoundRect(rf, dp(5), dp(5), p);
+                p.setStyle(android.graphics.Paint.Style.STROKE);
+                p.setStrokeWidth(sw);
+                p.setColor(strokeColor);
+                rf.set(sw / 2f, sw / 2f, w - sw / 2f, h - sw / 2f);
+                c.drawRoundRect(rf, r, r, p);
+            }
+        };
         FrameLayout.LayoutParams lpCircle = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         holder.addView(circle, lpCircle);
