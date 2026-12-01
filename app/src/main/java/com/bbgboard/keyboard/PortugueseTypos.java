@@ -51,7 +51,7 @@ final class PortugueseTypos {
             "maximo","máximo", "fe","fé", "danca","dança", "doenca","doença", "visao","visão", "caes","cães",
             "cancao","canção", "perdao","perdão", "varios","vários", "vas","vás", "ameaca","ameaça",
             "relogio","relógio", "numeros","números", "confusao","confusão", "lingua","língua",
-            "cabrao","cabrão", "ridiculo","ridículo", "mudanca","mudança", "epoca","época", "iamos","íamos",
+            "ridiculo","ridículo", "mudanca","mudança", "epoca","época", "iamos","íamos",
             "agradavel","agradável", "agradeco","agradeço", "milhao","milhão", "genero","género",
             "oucam","ouçam", "camiao","camião", "principe","príncipe", "solucao","solução",
             "sensacao","sensação", "taxi","táxi", "chapeu","chapéu", "vinganca","vingança",
@@ -103,7 +103,7 @@ final class PortugueseTypos {
             "espiao","espião", "endereco","endereço", "traicao","traição", "questoes","questões",
             "cartoes","cartões", "pudessemos","pudéssemos", "juizo","juízo", "reforcos","reforços",
             "emocoes","emoções", "salao","salão", "engracada","engraçada", "direcao","direção",
-            "multidao","multidão", "refens","reféns", "sairam","saíram", "uisque","uísque", "penis","pénis",
+            "multidao","multidão", "refens","reféns", "sairam","saíram", "uisque","uísque",
             "demonios","demónios", "geracao","geração", "revolucao","revolução", "meritissimo","meritíssimo",
             "oleo","óleo", "existencia","existência", "passaros","pássaros", "plastico","plástico",
             "construcao","construção", "petroleo","petróleo", "satelite","satélite", "oxigenio","oxigénio",
@@ -213,7 +213,7 @@ final class PortugueseTypos {
             "cardiaca","cardíaca", "automovel","automóvel", "falcao","falcão", "bonus","bónus",
             "voluntarios","voluntários", "timido","tímido", "romantica","romântica", "santuario","santuário",
             "opinioes","opiniões", "diferencas","diferenças", "alienigenas","alienígenas",
-            "negociacoes","negociações"
+            "negociacoes","negociações", "episodios","episódios", "ambicao","ambição"
         };
         for (int i = 0; i + 1 < pt.length; i += 2) PORTUGAL.put(pt[i], pt[i + 1]);
         String[] br = {
@@ -408,7 +408,8 @@ final class PortugueseTypos {
             "algodao","algodão", "aberracao","aberração", "esperavamos","esperávamos", "genero","gênero",
             "improvavel","improvável", "opinioes","opiniões", "comunicacoes","comunicações",
             "cooperacao","cooperação", "veiculos","veículos", "violao","violão", "embaracoso","embaraçoso",
-            "serios","sérios", "expedicao","expedição"
+            "serios","sérios", "expedicao","expedição", "trofeu","troféu", "extraordinaria","extraordinária",
+            "formulario","formulário", "reforco","reforço"
         };
         for (int i = 0; i + 1 < br.length; i += 2) BRAZIL.put(br[i], br[i + 1]);
     }
