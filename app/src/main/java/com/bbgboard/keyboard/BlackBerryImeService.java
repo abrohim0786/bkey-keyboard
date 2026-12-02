@@ -1087,6 +1087,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public void onVoiceInputRequested() {
+        if (passwordFieldActive) return;
         if (!VoiceInputController.hasPermission(this)) {
 
             Intent i = new Intent(this, MicPermissionActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -1678,6 +1679,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             keyboardView.setPasswordFieldMode(passwordField);
             keyboardView.setNumericFieldMode(numericOnly);
         }
+        updateClipMicVisibility();
     }
 
     private void applyOneHandedMode() {
@@ -1849,7 +1851,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private void updateClipMicVisibility() {
         if (clipMicHeaderBtn == null || keyboardPrefs == null) return;
-        clipMicHeaderBtn.setVisibility(keyboardPrefs.isVoiceButtonEnabled() ? View.GONE : View.VISIBLE);
+        clipMicHeaderBtn.setVisibility(keyboardPrefs.isVoiceButtonEnabled() || passwordFieldActive ? View.GONE : View.VISIBLE);
     }
 
     @Override

@@ -1428,7 +1428,11 @@ public class BlackBerryKeyboardView extends View {
     private boolean passwordFieldMode = false;
 
     public void setPasswordFieldMode(boolean enabled) {
+        if (this.passwordFieldMode == enabled) return;
         this.passwordFieldMode = enabled;
+        // The mic is hidden in password fields, so the suggestion slots are laid out again.
+        computeKeyBounds(getWidth());
+        invalidate();
     }
 
     public void setNumericFieldMode(boolean enabled) {
@@ -2026,7 +2030,8 @@ public class BlackBerryKeyboardView extends View {
         float sugEdge = getBottomRowEdgeInsetPx(w);
         float menuW = 42f * density;
         menuButtonRect.set(sugEdge, contentTopOffset, sugEdge + menuW, contentTopOffset + sugH);
-        voiceEnabled = prefs.isVoiceButtonEnabled();
+        // No voice typing in password fields: what is said would go to the speech service.
+        voiceEnabled = prefs.isVoiceButtonEnabled() && !passwordFieldMode;
         if (voiceEnabled) {
             micButtonRect.set(w - sugEdge - menuW, contentTopOffset, w - sugEdge, contentTopOffset + sugH);
         } else {
