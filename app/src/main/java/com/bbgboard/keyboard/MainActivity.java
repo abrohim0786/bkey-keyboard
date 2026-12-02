@@ -3969,6 +3969,43 @@ public class MainActivity extends Activity {
         head.addView(hTexts);
         root.addView(head);
 
+        // Shown only when this install's package name doesn't match the official one, which
+        // happens when someone repackages/modifies the app under a different identity. It's a
+        // plain, visible notice, not hidden or obfuscated: anyone modifying the source can
+        // remove it just as easily as any other line, same as the rest of this open-source code.
+        if (!"com.snooptiger9.bkey".equals(getPackageName())) {
+            LinearLayout unofficialCard = createGroupedWhiteCard();
+            unofficialCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+            android.graphics.drawable.GradientDrawable unofficialBg = new android.graphics.drawable.GradientDrawable();
+            unofficialBg.setColor(Color.WHITE);
+            unofficialBg.setCornerRadius(dp(16));
+            unofficialBg.setStroke(dp(1), Color.parseColor("#FDE68A"));
+            unofficialCard.setBackground(unofficialBg);
+
+            TextView unofficialTitle = new TextView(this);
+            unofficialTitle.setText(tr("⚠️ هذي نسخة معدّلة من bkey", "⚠️ This is a modified copy of bkey"));
+            unofficialTitle.setTextColor(Color.parseColor("#B45309"));
+            unofficialTitle.setTypeface(Typeface.DEFAULT_BOLD);
+            unofficialTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+            unofficialCard.addView(unofficialTitle);
+
+            TextView unofficialBody = new TextView(this);
+            unofficialBody.setText(tr(
+                    "اسم حزمة هذا التطبيق مختلف عن النسخة الأصلية، وهذا يعني أنه عُدّل من طرف ثالث. النسخة الرسمية تُنشر فقط على GitHub وIzzyOnDroid وAPKPure.\n\nالمصدر الأصلي: github.com/snooptiger9/bkey-keyboard",
+                    "This install's package name doesn't match the official app, which means it was modified by a third party. The official app is published only on GitHub, IzzyOnDroid and APKPure.\n\nOriginal source: github.com/snooptiger9/bkey-keyboard"));
+            unofficialBody.setTextColor(Color.parseColor("#78350F"));
+            unofficialBody.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            unofficialBody.setLinksClickable(true);
+            android.text.util.Linkify.addLinks(unofficialBody, android.text.util.Linkify.WEB_URLS);
+            unofficialBody.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+            LinearLayout.LayoutParams lpUnofficialBody = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lpUnofficialBody.topMargin = dp(8);
+            unofficialBody.setLayoutParams(lpUnofficialBody);
+            unofficialCard.addView(unofficialBody);
+            root.addView(unofficialCard);
+        }
+
         LinearLayout appCard = createGroupedWhiteCard();
         if (BuildConfig.OTP_FEATURES_ENABLED) {
             // The in-app updater needs INTERNET, which the bkey (lite) build intentionally
