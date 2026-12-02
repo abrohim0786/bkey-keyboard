@@ -3991,8 +3991,8 @@ public class MainActivity extends Activity {
 
             TextView unofficialBody = new TextView(this);
             unofficialBody.setText(tr(
-                    "اسم حزمة هذا التطبيق مختلف عن النسخة الأصلية، وهذا يعني أنه عُدّل من طرف ثالث. النسخة الرسمية تُنشر فقط على GitHub وIzzyOnDroid وAPKPure.\n\nالمصدر الأصلي: github.com/snooptiger9/bkey-keyboard",
-                    "This install's package name doesn't match the official app, which means it was modified by a third party. The official app is published only on GitHub, IzzyOnDroid and APKPure.\n\nOriginal source: github.com/snooptiger9/bkey-keyboard"));
+                    "اسم حزمة هذا التطبيق مختلف عن النسخة الأصلية، وهذا يعني أنه عُدّل من طرف ثالث. النسخة الرسمية تُنشر فقط على GitHub وIzzyOnDroid وAPKPure أو Google Play.\n\nالمصدر الأصلي: github.com/snooptiger9/bkey-keyboard",
+                    "This install's package name doesn't match the official app, which means it was modified by a third party. The official app is published only on GitHub, IzzyOnDroid, APKPure, or Google Play.\n\nOriginal source: github.com/snooptiger9/bkey-keyboard"));
             unofficialBody.setTextColor(Color.parseColor("#78350F"));
             unofficialBody.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
             unofficialBody.setLinksClickable(true);

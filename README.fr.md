@@ -153,7 +153,7 @@ charge l'arabe, l'anglais, l'espagnol, l'hindi, le français, l'ourdou, l'indon�
 
 ### Téléchargement <img src="docs/icons/download.svg" width="24" height="24" align="absmiddle" alt="">
 
-> **Sources officielles uniquement :** bkey est publié uniquement dans les Releases de ce dépôt, sur IzzyOnDroid et sur APKPure. Les copies provenant d'ailleurs, y compris les versions modifiées issues de forks, ne sont pas officielles et peuvent être dangereuses.
+> **Sources officielles uniquement :** bkey est publié uniquement dans les Releases de ce dépôt, sur IzzyOnDroid, sur APKPure ou sur Google Play. Les copies provenant d'ailleurs, y compris les versions modifiées issues de forks, ne sont pas officielles et peuvent être dangereuses.
 
 Deux versions, choisissez celle qui vous convient :
 
