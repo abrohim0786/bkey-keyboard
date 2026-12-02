@@ -412,6 +412,44 @@ final class PortugueseTypos {
             "formulario","formulário", "reforco","reforço"
         };
         for (int i = 0; i + 1 < br.length; i += 2) BRAZIL.put(br[i], br[i + 1]);
+        // Common misspellings (not accents): wrong letters for a sound ("excessão", "mecher"),
+        // letters dropped or added ("probrema", "célebro"), and words glued together
+        // ("derrepente"). Each wrong form is in neither word list and the correct one is.
+        String[] both = {
+            "mecher","mexer", "puchar","puxar", "enchergar","enxergar", "chícara","xícara",
+            "inxado","inchado", "enxer","encher", "beje","bege", "lonje","longe",
+            "jesto","gesto", "exijir","exigir", "dirijir","dirigir", "geito","jeito",
+            "ageitar","ajeitar", "atrazado","atrasado", "paralizar","paralisar", "pesquiza","pesquisa",
+            "pesquizar","pesquisar", "análize","análise", "analize","análise", "quizeram","quiseram",
+            "batisado","batizado", "gentilesa","gentileza", "deslise","deslize", "ancioso","ansioso",
+            "descanço","descanso", "suspence","suspense", "subcídio","subsídio", "compreenção","compreensão",
+            "exceço","excesso", "nececidade","necessidade", "permição","permissão", "impreção","impressão",
+            "preção","pressão", "excessão","exceção", "excesão","exceção", "cansasso","cansaço",
+            "licensa","licença", "pessa","peça", "pareçe","parece", "graçinha","gracinha",
+            "começei","comecei", "previlégio","privilégio", "previlegio","privilégio", "encomodar","incomodar",
+            "possue","possui", "contribue","contribui", "impecilho","empecilho", "intrevista","entrevista",
+            "piriquito","periquito", "disvio","desvio", "célebro","cérebro", "celebral","cerebral",
+            "cabeleileiro","cabeleireiro", "pírula","pílula", "probrema","problema", "poblema","problema",
+            "brusa","blusa", "adevogado","advogado", "beneficiente","beneficente", "aminésia","amnésia",
+            "abisurdo","absurdo", "asterístico","asterisco", "pertubar","perturbar", "propiedade","propriedade",
+            "brincadera","brincadeira", "poliomelite","poliomielite", "bicabornato","bicarbonato", "padastro","padrasto",
+            "madastra","madrasta", "mulçumano","muçulmano", "metereologia","meteorologia", "entertido","entretido",
+            "supérfulo","supérfluo", "mendingo","mendigo", "sombrancelha","sobrancelha", "bugingana","bugiganga",
+            "indentidade","identidade", "reinvindicar","reivindicar", "concerteza","com certeza", "derrepente","de repente",
+            "porisso","por isso", "denovo","de novo", "microondas","micro-ondas"
+        };
+        for (int i = 0; i + 1 < both.length; i += 2) {
+            if (!PORTUGAL.containsKey(both[i])) PORTUGAL.put(both[i], both[i + 1]);
+            if (!BRAZIL.containsKey(both[i])) BRAZIL.put(both[i], both[i + 1]);
+        }
+        String[] brOnly = {
+            "chingar","xingar", "xilique","chilique", "embassado","embaçado", "coçeira","coceira"
+        };
+        for (int i = 0; i + 1 < brOnly.length; i += 2) if (!BRAZIL.containsKey(brOnly[i])) BRAZIL.put(brOnly[i], brOnly[i + 1]);
+        String[] ptOnly = {
+            "irriquieto","irrequieto", "retrógado","retrógrado"
+        };
+        for (int i = 0; i + 1 < ptOnly.length; i += 2) if (!PORTUGAL.containsKey(ptOnly[i])) PORTUGAL.put(ptOnly[i], ptOnly[i + 1]);
     }
 
     /** The accented spelling for a lowercase word typed without accents, or null. */
