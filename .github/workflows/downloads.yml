@@ -48,7 +48,7 @@ jobs:
           fi
 
           printf '{\n  "total": %s,\n  "last": %s\n}\n' "$TOTAL" "$NOW" > stats/downloads.json
-          printf '{"schemaVersion":1,"label":"downloads","message":"%s","color":"blue"}\n' "$MSG" > stats/downloads-badge.json
+          printf '{"schemaVersion":1,"label":"downloads","message":"%s","color":"brightgreen"}\n' "$MSG" > stats/downloads-badge.json
           echo "Cumulative: $TOTAL ($MSG)"
 
       - name: Commit
