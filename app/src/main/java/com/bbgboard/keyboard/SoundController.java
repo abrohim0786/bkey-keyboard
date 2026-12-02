@@ -497,6 +497,11 @@ public class SoundController {
     }
 
     public void playBackspaceClick() {
+        playBackspaceClick(0.95f);
+    }
+
+    /** rate: playback pitch/speed (0.95 normal); held-delete repeat raises it as it speeds up. */
+    public void playBackspaceClick(float rate) {
         if (!prefs.isSoundEnabled()) return;
         float vol = (prefs.getSoundVolume() / 100f) * 0.45f;
         if (vol <= 0.01f) return;
@@ -510,7 +515,7 @@ public class SoundController {
         }
 
         if (soundPool != null && backspaceSoundId != 0) {
-            soundPool.play(backspaceSoundId, vol, vol, 1, 0, 0.95f);
+            soundPool.play(backspaceSoundId, vol, vol, 1, 0, rate);
         }
     }
 

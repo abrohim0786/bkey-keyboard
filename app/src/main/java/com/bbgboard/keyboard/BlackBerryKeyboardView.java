@@ -361,6 +361,11 @@ public class BlackBerryKeyboardView extends View {
     private static final long BACKSPACE_ACCEL_STEP_MS = 40L;
     private static final long BACKSPACE_REPEAT_BASE_MS = 60L;
     private static final long BACKSPACE_REPEAT_FLOOR_MS = 15L;
+    // Sound/vibration at full speed would fire every 15 ms and pile on top of each other.
+    // They play at most this often; a slightly higher pitch tells the ear it sped up.
+    private static final long BACKSPACE_FEEDBACK_MIN_MS = 40L;
+    private long lastBackspaceFeedbackUptime = 0L;
+    private long backspaceRepeatDelayMs = BACKSPACE_REPEAT_BASE_MS;
     private final Runnable repeatBackspaceRunnable = new Runnable() {
         @Override
         public void run() {
@@ -372,8 +377,15 @@ public class BlackBerryKeyboardView extends View {
                     // with haptic/sound ticks every frame as if still actively deleting.
                     return;
                 }
-                vibrateTap(false);
-                soundController.playBackspaceClick();
+                long nowUp = SystemClock.uptimeMillis();
+                if (nowUp - lastBackspaceFeedbackUptime >= BACKSPACE_FEEDBACK_MIN_MS) {
+                    lastBackspaceFeedbackUptime = nowUp;
+                    vibrateTap(false);
+                    // 0 at the normal pace, 1 at full speed.
+                    float speed = (BACKSPACE_REPEAT_BASE_MS - backspaceRepeatDelayMs)
+                            / (float) (BACKSPACE_REPEAT_BASE_MS - BACKSPACE_REPEAT_FLOOR_MS);
+                    soundController.playBackspaceClick(0.95f + 0.25f * speed);
+                }
 
                 long heldMs = SystemClock.uptimeMillis() - backspaceRepeatStartUptime;
                 long nextDelay = BACKSPACE_REPEAT_BASE_MS;
@@ -382,6 +394,7 @@ public class BlackBerryKeyboardView extends View {
                     nextDelay = Math.max(BACKSPACE_REPEAT_FLOOR_MS,
                             BACKSPACE_REPEAT_BASE_MS - (accelMs / BACKSPACE_ACCEL_STEP_MS));
                 }
+                backspaceRepeatDelayMs = nextDelay;
                 handler.postDelayed(this, nextDelay);
             }
         }
@@ -3706,6 +3719,8 @@ public class BlackBerryKeyboardView extends View {
                     if (touchDownKey.type == KeyType.BACKSPACE) {
                         backspaceHeld = false;
                         backspaceRepeatStartUptime = SystemClock.uptimeMillis();
+                        backspaceRepeatDelayMs = BACKSPACE_REPEAT_BASE_MS;
+                        lastBackspaceFeedbackUptime = 0L;
                         handler.postDelayed(repeatBackspaceRunnable, 380L);
                     } else if (touchDownKey.type == KeyType.CHAR || touchDownKey.type == KeyType.PERIOD || touchDownKey.type == KeyType.SHIFT || touchDownKey.type == KeyType.LANGUAGE || touchDownKey.type == KeyType.EMOJI) {
                         long lpDelay = prefs.getLongPressDelayMs();
