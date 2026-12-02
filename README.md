@@ -106,7 +106,7 @@ tailored experience for each.
 
 <img src="docs/icons/sliders.svg" width="22" height="22" align="absmiddle" alt=""> **More preferences**
 - Persistent number row, optional Arabic-Indic digits (١٢٣), one-handed mode, voice typing (optional mic button) and a key-preview popup.
-- **Typing helpers (each optional):** an Undo card to bring back deleted text, a space after ? and !, and no space before . and , after picking a suggestion.
+- **Typing helpers:** an Undo card to bring back deleted text, plus two optional settings: a space after ? and !, and no space before . and , after picking a suggestion.
 - **Privacy-first:** Incognito mode stops learning and clipboard saving; passwords and links are never learned.
 
 <br>

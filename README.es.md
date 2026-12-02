@@ -106,7 +106,7 @@ totalmente compatible con árabe, inglés, español, hindi, francés, urdu, indo
 
 <img src="docs/icons/sliders.svg" width="22" height="22" align="absmiddle" alt=""> **Más preferencias**
 - Fila de números permanente, dígitos indo-arábigos (١٢٣) opcionales, modo de una mano, dictado por voz (botón de micrófono opcional) y ventana de vista previa de tecla.
-- **Ayudas al escribir (cada una opcional):** una tarjeta Deshacer para recuperar texto borrado, espacio después de ? y !, y sin espacio antes de . y , tras elegir una sugerencia.
+- **Ayudas al escribir:** una tarjeta Deshacer para recuperar texto borrado, y dos ajustes opcionales: espacio después de ? y !, y sin espacio antes de . y , tras elegir una sugerencia.
 - **Privacidad ante todo**: el modo incógnito desactiva el aprendizaje y el guardado del portapapeles; las contraseñas y los enlaces nunca se aprenden.
 
 <br>
