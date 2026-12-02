@@ -106,6 +106,7 @@ charge l'arabe, l'anglais, l'espagnol, l'hindi, le français, l'ourdou, l'indon�
 
 <img src="docs/icons/sliders.svg" width="22" height="22" align="absmiddle" alt=""> **Autres préférences**
 - Rangée de chiffres permanente, chiffres arabo-indiens facultatifs (١٢٣), mode une main, saisie vocale (bouton micro facultatif) et aperçu des touches.
+- **Aides à la saisie (chacune facultative) :** une carte Annuler pour récupérer le texte supprimé, une espace après ? et !, et pas d'espace avant . et , après le choix d'une suggestion.
 - **La confidentialité d'abord :** le mode navigation privée arrête l'apprentissage et l'enregistrement du presse-papiers ; les mots de passe et les liens ne sont jamais appris.
 
 <br>
