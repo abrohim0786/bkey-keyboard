@@ -153,6 +153,8 @@ tailored experience for each.
 
 ### Download <img src="docs/icons/download.svg" width="24" height="24" align="absmiddle" alt="">
 
+> **Official sources only:** bkey is published only on this repository's Releases, IzzyOnDroid and APKPure. Copies anywhere else, including modified versions from forks, are not official and may be unsafe.
+
 Two builds — pick the one that fits you:
 
 | | <img src="docs/icons/dot-green.svg" width="18" height="18" align="absmiddle" alt=""> bkey (recommended) | <img src="docs/icons/dot-blue.svg" width="18" height="18" align="absmiddle" alt=""> bkey Plus |

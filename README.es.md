@@ -153,6 +153,8 @@ totalmente compatible con árabe, inglés, español, hindi, francés, urdu, indo
 
 ### Descarga <img src="docs/icons/download.svg" width="24" height="24" align="absmiddle" alt="">
 
+> **Solo fuentes oficiales:** bkey se publica únicamente en los Releases de este repositorio, IzzyOnDroid y APKPure. Las copias de cualquier otro sitio, incluidas las versiones modificadas de forks, no son oficiales y pueden no ser seguras.
+
 Dos versiones: elige la que mejor te venga:
 
 | | <img src="docs/icons/dot-green.svg" width="18" height="18" align="absmiddle" alt=""> bkey (recomendada) | <img src="docs/icons/dot-blue.svg" width="18" height="18" align="absmiddle" alt=""> bkey Plus |

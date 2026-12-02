@@ -168,6 +168,8 @@
 
 ### التحميل <img src="docs/icons/download.svg" width="24" height="24" align="absmiddle" alt="">
 
+> **المصادر الرسمية فقط:** bkey ينشر فقط في صفحة Releases بهذا المستودع، وIzzyOnDroid، وAPKPure. أي نسخة من مكان ثاني، ومنها النسخ المعدّلة من مستودعات منسوخة (fork)، غير رسمية وممكن تكون غير آمنة.
+
 نسختين — اختر اللي تناسبك:
 
 <div dir="rtl">
