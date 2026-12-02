@@ -3715,6 +3715,14 @@ public class BlackBerryKeyboardView extends View {
                         activePreviewKey = touchDownKey;
                     }
                     invalidate();
+                    // Vibration and click the moment the finger lands, like other keyboards;
+                    // the letter itself is still typed when the finger lifts.
+                    vibrateTap(false);
+                    if (touchDownKey.type == KeyType.BACKSPACE) {
+                        soundController.playBackspaceClick();
+                    } else {
+                        soundController.playKeyClick();
+                    }
 
                     if (touchDownKey.type == KeyType.BACKSPACE) {
                         backspaceHeld = false;
@@ -3772,13 +3780,8 @@ public class BlackBerryKeyboardView extends View {
                     isLongPressPopupVisible = false;
                     longPressAwaitingTap = false;
                 } else if (touchDownKey != null && !isDragging && !longPressConsumed) {
+                    // Its vibration and click already played when that finger landed.
                     KeyDef primaryKey = touchDownKey;
-                    vibrateTap(false);
-                    if (primaryKey.type == KeyType.BACKSPACE) {
-                        soundController.playBackspaceClick();
-                    } else {
-                        soundController.playKeyClick();
-                    }
                     handleKeyTap(primaryKey);
                 }
 
@@ -4053,12 +4056,7 @@ public class BlackBerryKeyboardView extends View {
                 }
 
                 if (key != null) {
-                    vibrateTap(false);
-                    if (key.type == KeyType.BACKSPACE) {
-                        soundController.playBackspaceClick();
-                    } else {
-                        soundController.playKeyClick();
-                    }
+                    // Feedback was already given when the finger landed.
                     if (key.type == KeyType.CHAR || key.type == KeyType.PERIOD) {
 
                         afterDrawAction = () -> handleKeyTap(key);
