@@ -1656,7 +1656,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         // The privacy dot is for private fields only; a no-suggestions field just doesn't learn.
         privateFieldNow = !allowed;
         if (noSuggestions) allowed = false;
-        noSuggestionsField = noSuggestions;
+        // Password fields get the same treatment: no suggestions shown from what is typed, and no
+        // auto-correct, shortcut or double-space period that could change the password.
+        noSuggestionsField = noSuggestions || passwordField;
         boolean emailField = false;
         if (info != null && (info.inputType & android.text.InputType.TYPE_MASK_CLASS) == android.text.InputType.TYPE_CLASS_TEXT) {
             int v = info.inputType & android.text.InputType.TYPE_MASK_VARIATION;
