@@ -153,7 +153,7 @@ tailored experience for each.
 
 ### Download <img src="docs/icons/download.svg" width="24" height="24" align="absmiddle" alt="">
 
-> **Official sources only:** bkey is published only on this repository's Releases, IzzyOnDroid, APKPure, or Google Play. Copies anywhere else, including modified versions from forks, are not official and may be unsafe.
+> **Official sources only:** bkey is published only on this repository's Releases, IzzyOnDroid and APKPure. Copies anywhere else, including modified versions from forks, are not official and may be unsafe.
 
 Two builds — pick the one that fits you:
 
