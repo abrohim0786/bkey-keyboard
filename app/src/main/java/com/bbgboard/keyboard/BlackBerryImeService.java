@@ -120,9 +120,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         int type = ei.inputType;
         if ((type & android.text.InputType.TYPE_MASK_CLASS) != android.text.InputType.TYPE_CLASS_TEXT) return false;
         int v = type & android.text.InputType.TYPE_MASK_VARIATION;
+        // Link fields stay allowed: a browser's address bar is also its search box.
         return v != android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
             && v != android.text.InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS
-            && v != android.text.InputType.TYPE_TEXT_VARIATION_URI
             && v != android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
             && v != android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
             && v != android.text.InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD;
