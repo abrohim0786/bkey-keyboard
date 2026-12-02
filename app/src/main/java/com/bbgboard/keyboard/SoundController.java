@@ -471,14 +471,21 @@ public class SoundController {
     // Two fingers landing together would start the same click twice at once, which sounds
     // louder and different. A second click within this window is skipped; normal typing is far slower.
     private static final long KEY_CLICK_MIN_GAP_MS = 25L;
+    // A click that starts while the previous one is still ringing (two fingers a few ms apart)
+    // is played a little quieter so the two together are not louder than one. Normal typing,
+    // even fast, is slower than this, so it is never touched.
+    private static final long KEY_CLICK_OVERLAP_MS = 45L;
+    private static final float KEY_CLICK_OVERLAP_GAIN = 0.65f;
     private long lastKeyClickUptime = 0L;
 
     public void playKeyClick() {
         if (!prefs.isSoundEnabled()) return;
         long now = SystemClock.uptimeMillis();
-        if (now - lastKeyClickUptime < KEY_CLICK_MIN_GAP_MS) return;
+        long gap = now - lastKeyClickUptime;
+        if (gap < KEY_CLICK_MIN_GAP_MS) return;
         lastKeyClickUptime = now;
         float vol = prefs.getSoundVolume() / 100f;
+        if (gap < KEY_CLICK_OVERLAP_MS) vol *= KEY_CLICK_OVERLAP_GAIN;
         if (vol <= 0.01f) return;
 
         int profile = prefs.getSoundProfile();
@@ -496,14 +503,24 @@ public class SoundController {
         }
     }
 
+    /** Backspace press: same overlap rule as a normal key, so a delete plus another key at once is not louder. */
     public void playBackspaceClick() {
-        playBackspaceClick(0.95f);
+        if (!prefs.isSoundEnabled()) return;
+        long now = SystemClock.uptimeMillis();
+        long gap = now - lastKeyClickUptime;
+        if (gap < KEY_CLICK_MIN_GAP_MS) return;
+        lastKeyClickUptime = now;
+        playBackspaceClick(0.95f, gap < KEY_CLICK_OVERLAP_MS ? KEY_CLICK_OVERLAP_GAIN : 1f);
     }
 
     /** rate: playback pitch/speed (0.95 normal); held-delete repeat raises it as it speeds up. */
     public void playBackspaceClick(float rate) {
+        playBackspaceClick(rate, 1f);
+    }
+
+    private void playBackspaceClick(float rate, float gain) {
         if (!prefs.isSoundEnabled()) return;
-        float vol = (prefs.getSoundVolume() / 100f) * 0.45f;
+        float vol = (prefs.getSoundVolume() / 100f) * 0.45f * gain;
         if (vol <= 0.01f) return;
 
         int profile = prefs.getSoundProfile();
