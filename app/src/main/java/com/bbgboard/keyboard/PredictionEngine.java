@@ -474,6 +474,10 @@ public class PredictionEngine {
         this.learningAllowed = allowed;
     }
 
+    public boolean isLearningAllowed() {
+        return learningAllowed;
+    }
+
     private static final java.util.concurrent.ConcurrentHashMap<String, String> FOLD_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
 
     static String fold(String w) {

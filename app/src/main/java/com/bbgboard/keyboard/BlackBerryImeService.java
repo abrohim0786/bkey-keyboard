@@ -1129,6 +1129,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     // with the suggestion work, instead of waiting on the UI thread for that work to finish.
     private void learnInBackground(String word, String prev, String prev2, boolean arabic) {
         if (predictionEngine == null) return;
+        // Decide now, in the field the word was typed in: the queued task can run after focus has
+        // already moved on (Enter in a password field), when learning is allowed again.
+        if (!predictionEngine.isLearningAllowed() || passwordFieldActive) return;
         try {
             predictionExecutor.execute(() -> predictionEngine.learnWordAndTransition(word, prev, prev2, arabic));
         } catch (java.util.concurrent.RejectedExecutionException e) {
