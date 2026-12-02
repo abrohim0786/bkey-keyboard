@@ -1,0 +1,63 @@
+name: Download count
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: download-count
+  cancel-in-progress: false
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Update cumulative download count
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          NOW=$(gh api --paginate "repos/${{ github.repository }}/releases" --jq '.[].assets[].download_count' | awk '{s+=$1} END{print s+0}')
+          echo "GitHub total now: $NOW"
+
+          TOTAL=$(jq -r '.total' stats/downloads.json)
+          LAST=$(jq -r '.last' stats/downloads.json)
+
+          if [ "$LAST" -lt 0 ]; then
+            # first run: start from what GitHub reports now
+            if [ "$TOTAL" -lt "$NOW" ]; then TOTAL=$NOW; fi
+          elif [ "$NOW" -gt "$LAST" ]; then
+            TOTAL=$((TOTAL + NOW - LAST))
+          fi
+          # NOW lower than LAST means releases were deleted: keep the total, just move the marker
+
+          if [ "$TOTAL" -ge 1000000 ]; then
+            MSG=$(awk -v t="$TOTAL" 'BEGIN{printf "%.1fM", t/1000000}')
+          elif [ "$TOTAL" -ge 1000 ]; then
+            MSG=$(awk -v t="$TOTAL" 'BEGIN{printf "%.1fk", t/1000}')
+          else
+            MSG="$TOTAL"
+          fi
+
+          printf '{\n  "total": %s,\n  "last": %s\n}\n' "$TOTAL" "$NOW" > stats/downloads.json
+          printf '{"schemaVersion":1,"label":"downloads","message":"%s","color":"blue"}\n' "$MSG" > stats/downloads-badge.json
+          echo "Cumulative: $TOTAL ($MSG)"
+
+      - name: Commit
+        run: |
+          git config user.name "bkey-ci"
+          git config user.email "ci@bkey.local"
+          git add stats
+          if ! git diff --cached --quiet; then
+            git commit -m "ci: update download count [skip ci]"
+            git pull --rebase origin main
+            git push
+          fi
