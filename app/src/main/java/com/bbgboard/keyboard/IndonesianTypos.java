@@ -21,7 +21,7 @@ final class IndonesianTypos {
             "tehnologi","teknologi", "tehnisi","teknisi", "managemen","manajemen", "musium","museum",
             "azas","asas", "azasi","asasi", "difinisi","definisi", "penasehat","penasihat",
             "motifasi","motivasi", "masarakat","masyarakat", "anggauta","anggota", "illustrasi","ilustrasi",
-            "varitas","varietas", "standarisasi","standardisasi", "aktip","aktif", "positip","positif",
+            "standarisasi","standardisasi", "aktip","aktif", "positip","positif",
             "produktip","produktif", "tarip","tarif", "kwantum","kuantum", "kwota","kuota",
             "kwalifikasi","kualifikasi", "likwidasi","likuidasi", "konsekuwensi","konsekuensi", "arkheologi","arkeologi",
             "psikhologi","psikologi", "psikhis","psikis", "sintesa","sintesis", "menganalisa","menganalisis",
