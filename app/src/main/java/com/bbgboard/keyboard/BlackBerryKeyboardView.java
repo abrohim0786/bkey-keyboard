@@ -797,10 +797,8 @@ public class BlackBerryKeyboardView extends View {
         resizePillPaint.setColor(Color.parseColor("#B34B5563"));
         resizeResetBarPaint.setColor(Color.parseColor("#4B5563"));
         resizeResetBarPressedPaint.setColor(Color.parseColor("#374151"));
-        // A near-black translucent scrim is indistinguishable from the keyboard's own
-        // already-dark background -- it just reads as "nothing happened". A visibly
-        // lighter slate tint shows clearly as a deliberate panel instead, on any theme.
-        resizeScrimPaint.setColor(Color.parseColor("#99334155"));
+        // The area above the keyboard stays fully clear while resizing.
+        resizeScrimPaint.setColor(Color.TRANSPARENT);
         resizeFrameBorderPaint.setStyle(Paint.Style.STROKE);
         resizeFrameBorderPaint.setStrokeWidth(2.4f * density);
         resizeFrameBorderPaint.setColor(Color.parseColor("#3B82F6"));
