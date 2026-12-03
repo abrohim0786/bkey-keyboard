@@ -500,16 +500,15 @@ public class BlackBerryKeyboardView extends View {
             resizeDragHandlePillRect.set((w - pillSize) / 2f, pillTop, (w + pillSize) / 2f, pillTop + pillSize);
         }
 
-        // One modern pill: rounded fill, hairline ring, a drawn icon (check or reset arrow)
-        // and a bold label, centred as a group. Text shrinks if a language's word is long.
-        private void drawResizePill(Canvas canvas, RectF r, Paint fill, boolean check, String label) {
+        // One modern pill: rounded fill, hairline ring and a bold label centred in it. Text
+        // shrinks if a language's word is long.
+        private void drawResizePill(Canvas canvas, RectF r, Paint fill, String label) {
             float rad = r.height() / 2f;
             canvas.drawRoundRect(r, rad, rad, fill);
             resizeRingPaint.setStrokeWidth(1f * density);
             canvas.drawRoundRect(r, rad, rad, resizeRingPaint);
 
-            float iconSize = 12f * density, gap = 5f * density;
-            float maxText = r.width() - iconSize - gap - 18f * density;
+            float maxText = r.width() - 18f * density;
             float size = 11.5f * scaledDensity;
             sugPrimaryTextPaint.setTextSize(size);
             float tw = sugPrimaryTextPaint.measureText(label);
@@ -518,32 +517,8 @@ public class BlackBerryKeyboardView extends View {
                 sugPrimaryTextPaint.setTextSize(size);
                 tw = sugPrimaryTextPaint.measureText(label);
             }
-            float total = iconSize + gap + tw;
-            float startX = r.centerX() - total / 2f;
-            float cx = startX + iconSize / 2f, cy = r.centerY();
-            float ir = iconSize / 2f;
-            resizeIconPaint.setStrokeWidth(1.9f * density);
-            if (check) {
-                Path ck = iconScratchPath;
-                ck.reset();
-                ck.moveTo(cx - ir * 0.75f, cy + ir * 0.05f);
-                ck.lineTo(cx - ir * 0.2f, cy + ir * 0.6f);
-                ck.lineTo(cx + ir * 0.8f, cy - ir * 0.55f);
-                canvas.drawPath(ck, resizeIconPaint);
-            } else {
-                RectF arc = new RectF(cx - ir * 0.8f, cy - ir * 0.8f, cx + ir * 0.8f, cy + ir * 0.8f);
-                canvas.drawArc(arc, 30f, 275f, false, resizeIconPaint);
-                // open arrowhead at the arc's end, clearly apart from the tail
-                double a = Math.toRadians(305);
-                float rr = ir * 0.8f;
-                float dx = (float) -Math.sin(a), dy = (float) Math.cos(a);
-                float nx = -dy, ny = dx, hl = ir * 0.5f;
-                float px = cx + (float) (rr * Math.cos(a)) + dx * ir * 0.2f, py = cy + (float) (rr * Math.sin(a)) + dy * ir * 0.2f;
-                canvas.drawLine(px, py, px - dx * hl + nx * hl, py - dy * hl + ny * hl, resizeIconPaint);
-                canvas.drawLine(px, py, px - dx * hl - nx * hl, py - dy * hl - ny * hl, resizeIconPaint);
-            }
             float ty = r.centerY() - (sugPrimaryTextPaint.descent() + sugPrimaryTextPaint.ascent()) / 2f;
-            canvas.drawText(label, startX + iconSize + gap, ty, sugPrimaryTextPaint);
+            canvas.drawText(label, r.centerX() - tw / 2f, ty, sugPrimaryTextPaint);
         }
 
         @Override
@@ -584,7 +559,7 @@ public class BlackBerryKeyboardView extends View {
                     : KeyboardPreferences.LANG_BN.equals(currentLangCode) ? "রিসেট"
                     : "Reset";
             drawResizePill(canvas, resizeResetButtonRect, resizeResetButtonPressed ? resizeResetBarPressedPaint : resizeResetBarPaint,
-                    false, resetLabel);
+                    resetLabel);
 
             String doneLabel = isArabic ? "تم"
                     : KeyboardPreferences.LANG_ES.equals(currentLangCode) ? "Listo"
@@ -597,7 +572,7 @@ public class BlackBerryKeyboardView extends View {
                     : KeyboardPreferences.LANG_BN.equals(currentLangCode) ? "হয়ে গেছে"
                     : "Done";
             drawResizePill(canvas, resizeDoneButtonRect, resizeDoneButtonPressed ? resizeBarPressedPaint : resizeBarPaint,
-                    true, doneLabel);
+                    doneLabel);
 
             // Centre grip: glass pill with an up/down chevron pair (drawn, not a text glyph).
             float gr = resizeDragHandlePillRect.height() / 2f;
