@@ -3791,8 +3791,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         tv.setTextColor(labelC());
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
         tv.setGravity(Gravity.CENTER);
-        tv.setSingleLine(true);
-        tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        // Long words (Russian "Выделить всё") wrap to a second line instead of being cut.
+        tv.setMaxLines(2);
         return tv;
     }
 

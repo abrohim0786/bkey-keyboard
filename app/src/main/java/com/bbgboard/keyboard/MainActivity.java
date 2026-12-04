@@ -5129,8 +5129,8 @@ public class MainActivity extends Activity {
         card.addView(scListMount);
         root.addView(card);
 
-        // Ready-made shortcuts: nothing is active until the user adds one. Each one ends in a
-        // doubled letter so it is never a real word in any of the keyboard's languages.
+        // Ready-made shortcuts: nothing is active until the user adds one. None of them is a word
+        // in any of the keyboard's dictionaries, so they never fire during normal typing.
         final LinearLayout readyCard = createGroupedWhiteCard();
         readyCard.setPadding(dp(16), dp(14), dp(16), dp(10));
         final Runnable[] fillReady = new Runnable[1];
@@ -5143,8 +5143,8 @@ public class MainActivity extends Activity {
             title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
             readyCard.addView(title);
             TextView note = new TextView(this);
-            note.setText(tr("غير مفعّلة حتى تضيفها. آخر حرف مكرر حتى لا تتعارض مع أي كلمة.",
-                    "Off until you add them. The last letter is doubled so they never clash with a real word."));
+            note.setText(tr("غير مفعّلة حتى تضيفها. ولا واحد منها كلمة حقيقية، فما تتعارض مع الكتابة العادية.",
+                    "Off until you add them. None of them is a real word, so they never get in the way of normal typing."));
             note.setTextColor(Color.parseColor(dm("#6B7280")));
             note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
             note.setPadding(0, dp(4), 0, dp(8));
