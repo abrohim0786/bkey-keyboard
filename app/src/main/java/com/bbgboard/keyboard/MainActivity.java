@@ -3800,7 +3800,8 @@ public class MainActivity extends Activity {
                         "Several quick swipes in a row start deleting two words, then three. It goes back to one word when you pause"),
                 prefs.isFastSwipeDelete(),
                 checked -> prefs.setFastSwipeDelete(checked));
-        addGroup(root, tr("السحب للمسح والتحديد", "Swipe to delete & select"), gestTiles.get(3), fastDeleteTile, dirCard, selectCard);
+        addGroup(root, tr("السحب للمسح", "Swipe to delete"), gestTiles.get(3), fastDeleteTile, dirCard);
+        addGroup(root, tr("السحب للتحديد", "Swipe to select"), selectCard);
         addGroup(root, tr("السحب للأسفل", "Swipe down"), copyPasteTile, symbolsTile);
         View spaceGap = new View(this);
         spaceGap.setLayoutParams(new LinearLayout.LayoutParams(1, dp(8)));
