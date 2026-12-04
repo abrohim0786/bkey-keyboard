@@ -41,6 +41,11 @@ final class IndonesianUi {
         TEXT.put("Voice typing failed", "Pengetikan suara gagal");
         TEXT.put("Voice typing isn't available on this device", "Pengetikan suara tidak tersedia di perangkat ini");
         TEXT.put("GIF copied — paste it here", "GIF disalin — tempel di sini");
+        TEXT.put("Text editing", "Edit teks");
+        TEXT.put("Select", "Pilih");
+        TEXT.put("Select all", "Pilih semua");
+        TEXT.put("Copy", "Salin");
+        TEXT.put("Paste", "Tempel");
     }
 
     /** Indonesian for the given English drawer text, or the English text itself if not translated yet. */

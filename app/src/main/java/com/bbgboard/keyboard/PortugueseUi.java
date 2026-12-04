@@ -44,6 +44,11 @@ final class PortugueseUi {
         TEXT.put("Voice typing failed", "A escrita por voz falhou");
         TEXT.put("Voice typing isn't available on this device", "A escrita por voz não está disponível neste dispositivo");
         TEXT.put("GIF copied — paste it here", "GIF copiado — cole-o aqui");
+        TEXT.put("Text editing", "Edição de texto");
+        TEXT.put("Select", "Selecionar");
+        TEXT.put("Select all", "Selecionar tudo");
+        TEXT.put("Copy", "Copiar");
+        TEXT.put("Paste", "Colar");
 
         BRAZIL.put("Screenshot copied — paste it here", "Captura de tela copiada — cole aqui");
         BRAZIL.put("Delete", "Excluir");

@@ -58,6 +58,7 @@ public class ModernIconView extends View {
     public static final int ICON_KEYBOARD_CHECK = 46;
     public static final int ICON_CODE = 47;
     public static final int ICON_COLLAPSE_CORNERS = 48;
+    public static final int ICON_TEXT_CURSOR = 49;
 
     private boolean filled = false;
     private float iconScale = 1f;
@@ -669,6 +670,21 @@ public class ModernIconView extends View {
                     head.lineTo(tx, ty - d[1] * r * 0.46f);
                     canvas.drawPath(head, strokePaint);
                 }
+                break;
+            }
+            case ICON_TEXT_CURSOR: {
+                // Text cursor (I-beam) between a left and a right chevron.
+                canvas.drawLine(cx, cy - r * 0.7f, cx, cy + r * 0.7f, strokePaint);
+                canvas.drawLine(cx - r * 0.2f, cy - r * 0.7f, cx + r * 0.2f, cy - r * 0.7f, strokePaint);
+                canvas.drawLine(cx - r * 0.2f, cy + r * 0.7f, cx + r * 0.2f, cy + r * 0.7f, strokePaint);
+                Path chev = new Path();
+                chev.moveTo(cx - r * 0.42f, cy - r * 0.3f);
+                chev.lineTo(cx - r * 0.75f, cy);
+                chev.lineTo(cx - r * 0.42f, cy + r * 0.3f);
+                chev.moveTo(cx + r * 0.42f, cy - r * 0.3f);
+                chev.lineTo(cx + r * 0.75f, cy);
+                chev.lineTo(cx + r * 0.42f, cy + r * 0.3f);
+                canvas.drawPath(chev, strokePaint);
                 break;
             }
             case ICON_COLLAPSE_CORNERS: {

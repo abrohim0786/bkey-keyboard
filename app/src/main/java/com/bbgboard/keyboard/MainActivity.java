@@ -3794,7 +3794,13 @@ public class MainActivity extends Activity {
 
         // 0 flying word, 1 key bounce, 2 key popup, 3 swipe to delete a word.
         addGroup(root, tr("الأنميشن", "Animation"), gestTiles.get(0), gestTiles.get(1), gestTiles.get(2));
-        addGroup(root, tr("السحب للمسح والتحديد", "Swipe to delete & select"), gestTiles.get(3), dirCard, selectCard);
+        View fastDeleteTile = createSwitchTile(
+                tr("تسريع السحب للمسح", "Faster swipe-delete"),
+                tr("إذا سحبت عدة مرات متتالية بسرعة يبدأ يمسح كلمتين ثم ثلاث، ويرجع لكلمة واحدة إذا توقفت",
+                        "Several quick swipes in a row start deleting two words, then three. It goes back to one word when you pause"),
+                prefs.isFastSwipeDelete(),
+                checked -> prefs.setFastSwipeDelete(checked));
+        addGroup(root, tr("السحب للمسح والتحديد", "Swipe to delete & select"), gestTiles.get(3), fastDeleteTile, dirCard, selectCard);
         addGroup(root, tr("السحب للأسفل", "Swipe down"), copyPasteTile, symbolsTile);
         View spaceGap = new View(this);
         spaceGap.setLayoutParams(new LinearLayout.LayoutParams(1, dp(8)));
@@ -5035,6 +5041,45 @@ public class MainActivity extends Activity {
         ));
 
         root.addView(createClipRetentionTile());
+
+        // Which buttons sit in the clipboard panel's top bar: 1 to 4 of them.
+        final String[] btnIds = KeyboardPreferences.CLIP_BUTTONS_ALL;
+        final String[][] btnText = {
+                {tr("الإعدادات", "Settings"), null},
+                {tr("وضع اليد الواحدة", "One-handed mode"), tr("يظهر فقط إذا كان وضع اليد الواحدة مطفأ", "Shows only while one-handed mode is off")},
+                {tr("ارتفاع الكيبورد", "Keyboard height"), null},
+                {tr("الكتابة بالصوت", "Voice typing"), tr("يظهر فقط إذا كان زر المايك مطفأ في شريط الاقتراحات", "Shows only when the mic is off in the suggestion bar")},
+                {tr("تحرير النص", "Text editing"), tr("أسهم وتحديد ونسخ ولصق لتحريك المؤشر وتحرير النص", "Arrows, select, copy and paste to move the cursor and edit text")},
+        };
+        final List<String> chosen = new ArrayList<>(prefs.getClipHeaderButtons());
+        final View[] btnTiles = new View[btnIds.length];
+        for (int i = 0; i < btnIds.length; i++) {
+            final String id = btnIds[i];
+            final ModernToggleSwitch[] sw = new ModernToggleSwitch[1];
+            btnTiles[i] = createSwitchTile(btnText[i][0], btnText[i][1], chosen.contains(id), checked -> {
+                if (checked) {
+                    if (chosen.size() >= KeyboardPreferences.CLIP_BUTTONS_MAX) {
+                        if (sw[0] != null) sw[0].setChecked(false, true);
+                        showCoolToast(tr("الحد الأقصى 4 أزرار، أطفئ زراً أولاً", "Up to 4 buttons. Turn one off first"), false);
+                        return;
+                    }
+                    if (!chosen.contains(id)) chosen.add(id);
+                } else {
+                    if (chosen.size() <= 1) {
+                        if (sw[0] != null) sw[0].setChecked(true, true);
+                        showCoolToast(tr("لازم يبقى زر واحد على الأقل", "Keep at least one button"), false);
+                        return;
+                    }
+                    chosen.remove(id);
+                }
+                prefs.setClipHeaderButtons(chosen);
+            });
+            if (btnTiles[i] instanceof ViewGroup && ((ViewGroup) btnTiles[i]).getChildCount() > 1
+                    && ((ViewGroup) btnTiles[i]).getChildAt(1) instanceof ModernToggleSwitch) {
+                sw[0] = (ModernToggleSwitch) ((ViewGroup) btnTiles[i]).getChildAt(1);
+            }
+        }
+        addGroup(root, tr("أزرار نافذة الحافظة (من 1 إلى 4)", "Clipboard panel buttons (1 to 4)"), btnTiles);
     }
 
     private void openShortcutsScreen() {

@@ -43,6 +43,11 @@ final class BanglaUi {
         TEXT.put("Voice typing failed", "ভয়েস টাইপিং ব্যর্থ হয়েছে");
         TEXT.put("Voice typing isn't available on this device", "এই ডিভাইসে ভয়েস টাইপিং উপলব্ধ নয়");
         TEXT.put("GIF copied — paste it here", "GIF কপি হয়েছে — এখানে পেস্ট করুন");
+        TEXT.put("Text editing", "টেক্সট সম্পাদনা");
+        TEXT.put("Select", "নির্বাচন করুন");
+        TEXT.put("Select all", "সব নির্বাচন করুন");
+        TEXT.put("Copy", "কপি করুন");
+        TEXT.put("Paste", "পেস্ট করুন");
     }
 
     /** Bangla for the given English drawer text, or the English text itself if not translated yet. */

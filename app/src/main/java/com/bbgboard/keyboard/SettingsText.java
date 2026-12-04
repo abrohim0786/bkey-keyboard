@@ -365,6 +365,18 @@ final class SettingsText {
             "Swipe to delete & select", "Deslizar para borrar y seleccionar",
             "Swipe down", "Deslizar hacia abajo",
             "Russian", "Ruso",
+            "Faster swipe-delete", "Borrado rápido al deslizar",
+            "Several quick swipes in a row start deleting two words, then three. It goes back to one word when you pause", "Varios deslizamientos rápidos seguidos empiezan a borrar dos palabras y luego tres. Vuelve a una palabra cuando haces una pausa",
+            "Settings", "Ajustes",
+            "Shows only while one-handed mode is off", "Solo aparece cuando el modo a una mano está desactivado",
+            "Keyboard height", "Altura del teclado",
+            "Voice typing", "Escritura por voz",
+            "Shows only when the mic is off in the suggestion bar", "Solo aparece cuando el micrófono está desactivado en la barra de sugerencias",
+            "Text editing", "Edición de texto",
+            "Arrows, select, copy and paste to move the cursor and edit text", "Flechas, seleccionar, copiar y pegar para mover el cursor y editar el texto",
+            "Up to 4 buttons. Turn one off first", "Hasta 4 botones. Desactiva uno primero",
+            "Keep at least one button", "Deja al menos un botón",
+            "Clipboard panel buttons (1 to 4)", "Botones del panel del portapapeles (1 a 4)",
     };
 
     private static final String[] FR = {
@@ -672,6 +684,18 @@ final class SettingsText {
             "Swipe to delete & select", "Glisser pour supprimer et sélectionner",
             "Swipe down", "Glisser vers le bas",
             "Russian", "Russe",
+            "Faster swipe-delete", "Suppression rapide par glissement",
+            "Several quick swipes in a row start deleting two words, then three. It goes back to one word when you pause", "Plusieurs glissements rapides d'affilée suppriment deux mots, puis trois. On revient à un mot après une pause",
+            "Settings", "Paramètres",
+            "Shows only while one-handed mode is off", "S'affiche seulement quand le mode une main est désactivé",
+            "Keyboard height", "Hauteur du clavier",
+            "Voice typing", "Saisie vocale",
+            "Shows only when the mic is off in the suggestion bar", "S'affiche seulement quand le micro est désactivé dans la barre de suggestions",
+            "Text editing", "Modification du texte",
+            "Arrows, select, copy and paste to move the cursor and edit text", "Flèches, sélection, copier et coller pour déplacer le curseur et modifier le texte",
+            "Up to 4 buttons. Turn one off first", "4 boutons au maximum. Désactivez-en un d'abord",
+            "Keep at least one button", "Gardez au moins un bouton",
+            "Clipboard panel buttons (1 to 4)", "Boutons du panneau du presse-papiers (1 à 4)",
     };
 
     private static final String[] HI = {
@@ -982,6 +1006,18 @@ final class SettingsText {
             "Swipe to delete & select", "मिटाने और चुनने के लिए स्वाइप",
             "Swipe down", "नीचे स्वाइप",
             "Russian", "रूसी",
+            "Faster swipe-delete", "तेज़ स्वाइप-डिलीट",
+            "Several quick swipes in a row start deleting two words, then three. It goes back to one word when you pause", "लगातार कई तेज़ स्वाइप करने पर दो शब्द, फिर तीन शब्द मिटने लगते हैं। रुकने पर फिर एक शब्द",
+            "Settings", "सेटिंग्स",
+            "Shows only while one-handed mode is off", "सिर्फ़ तब दिखता है जब एक हाथ मोड बंद हो",
+            "Keyboard height", "कीबोर्ड की ऊँचाई",
+            "Voice typing", "आवाज़ से टाइपिंग",
+            "Shows only when the mic is off in the suggestion bar", "सिर्फ़ तब दिखता है जब सुझाव पट्टी में माइक बंद हो",
+            "Text editing", "टेक्स्ट संपादन",
+            "Arrows, select, copy and paste to move the cursor and edit text", "कर्सर हिलाने और टेक्स्ट बदलने के लिए तीर, चुनें, कॉपी और पेस्ट",
+            "Up to 4 buttons. Turn one off first", "ज़्यादा से ज़्यादा 4 बटन। पहले एक बंद करें",
+            "Keep at least one button", "कम से कम एक बटन रखें",
+            "Clipboard panel buttons (1 to 4)", "क्लिपबोर्ड पैनल के बटन (1 से 4)",
     };
 
     private static final String[] UR = {
@@ -1292,6 +1328,18 @@ final class SettingsText {
             "Swipe to delete & select", "مٹانے اور منتخب کرنے کے لیے سوائپ",
             "Swipe down", "نیچے سوائپ",
             "Russian", "روسی",
+            "Faster swipe-delete", "تیز سوائپ ڈیلیٹ",
+            "Several quick swipes in a row start deleting two words, then three. It goes back to one word when you pause", "لگاتار کئی تیز سوائپ کرنے پر دو الفاظ، پھر تین الفاظ مٹنے لگتے ہیں۔ رکنے پر دوبارہ ایک لفظ",
+            "Settings", "ترتیبات",
+            "Shows only while one-handed mode is off", "صرف تب دکھتا ہے جب ایک ہاتھ موڈ بند ہو",
+            "Keyboard height", "کی بورڈ کی اونچائی",
+            "Voice typing", "آواز سے ٹائپنگ",
+            "Shows only when the mic is off in the suggestion bar", "صرف تب دکھتا ہے جب تجاویز کی پٹی میں مائیک بند ہو",
+            "Text editing", "متن میں ترمیم",
+            "Arrows, select, copy and paste to move the cursor and edit text", "کرسر ہلانے اور متن بدلنے کے لیے تیر، منتخب کریں، کاپی اور پیسٹ",
+            "Up to 4 buttons. Turn one off first", "زیادہ سے زیادہ 4 بٹن۔ پہلے ایک بند کریں",
+            "Keep at least one button", "کم از کم ایک بٹن رکھیں",
+            "Clipboard panel buttons (1 to 4)", "کلپ بورڈ پینل کے بٹن (1 سے 4)",
     };
 
     private static final String[] ID = {
@@ -1603,5 +1651,17 @@ final class SettingsText {
             "Swipe to delete & select", "Geser untuk menghapus dan memilih",
             "Swipe down", "Geser ke bawah",
             "Russian", "Rusia",
+            "Faster swipe-delete", "Hapus geser lebih cepat",
+            "Several quick swipes in a row start deleting two words, then three. It goes back to one word when you pause", "Beberapa geseran cepat berturut-turut mulai menghapus dua kata, lalu tiga. Kembali ke satu kata saat Anda berhenti",
+            "Settings", "Setelan",
+            "Shows only while one-handed mode is off", "Hanya muncul saat mode satu tangan nonaktif",
+            "Keyboard height", "Tinggi keyboard",
+            "Voice typing", "Mengetik dengan suara",
+            "Shows only when the mic is off in the suggestion bar", "Hanya muncul saat mikrofon di bilah saran nonaktif",
+            "Text editing", "Edit teks",
+            "Arrows, select, copy and paste to move the cursor and edit text", "Panah, pilih, salin, dan tempel untuk memindahkan kursor dan mengedit teks",
+            "Up to 4 buttons. Turn one off first", "Maksimal 4 tombol. Matikan satu dulu",
+            "Keep at least one button", "Sisakan minimal satu tombol",
+            "Clipboard panel buttons (1 to 4)", "Tombol panel papan klip (1 sampai 4)",
     };
 }

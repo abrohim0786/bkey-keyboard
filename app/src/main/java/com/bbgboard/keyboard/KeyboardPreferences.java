@@ -941,6 +941,48 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("swipe_delete_word_enabled", enabled).apply();
     }
 
+    // Buttons that can sit in the clipboard panel's top bar (1 to 4 of them, in this order).
+    public static final String CLIP_BTN_SETTINGS = "settings";
+    public static final String CLIP_BTN_ONE_HAND = "onehand";
+    public static final String CLIP_BTN_RESIZE = "resize";
+    public static final String CLIP_BTN_MIC = "mic";
+    public static final String CLIP_BTN_EDIT = "edit";
+    public static final String[] CLIP_BUTTONS_ALL = {CLIP_BTN_SETTINGS, CLIP_BTN_ONE_HAND, CLIP_BTN_RESIZE, CLIP_BTN_MIC, CLIP_BTN_EDIT};
+    public static final int CLIP_BUTTONS_MAX = 4;
+    private static final String CLIP_BUTTONS_DEFAULT = "settings,onehand,resize,mic";
+
+    public List<String> getClipHeaderButtons() {
+        List<String> out = new ArrayList<>();
+        String raw = prefs.getString("clip_header_buttons", CLIP_BUTTONS_DEFAULT);
+        List<String> known = Arrays.asList(CLIP_BUTTONS_ALL);
+        for (String b : raw.split(",")) {
+            String t = b.trim();
+            if (known.contains(t) && !out.contains(t) && out.size() < CLIP_BUTTONS_MAX) out.add(t);
+        }
+        if (out.isEmpty()) out.addAll(Arrays.asList(CLIP_BUTTONS_DEFAULT.split(",")));
+        return out;
+    }
+
+    public void setClipHeaderButtons(List<String> buttons) {
+        StringBuilder sb = new StringBuilder();
+        for (String b : CLIP_BUTTONS_ALL) {
+            if (buttons.contains(b)) {
+                if (sb.length() > 0) sb.append(',');
+                sb.append(b);
+            }
+        }
+        prefs.edit().putString("clip_header_buttons", sb.toString()).apply();
+    }
+
+    /** Quick swipes to delete in a row start removing two words, then three. Off by default. */
+    public boolean isFastSwipeDelete() {
+        return prefs.getBoolean("fast_swipe_delete", false);
+    }
+
+    public void setFastSwipeDelete(boolean enabled) {
+        prefs.edit().putBoolean("fast_swipe_delete", enabled).apply();
+    }
+
     public boolean isHideEmojiKey() {
         return prefs.getBoolean("hide_emoji_key", false);
     }

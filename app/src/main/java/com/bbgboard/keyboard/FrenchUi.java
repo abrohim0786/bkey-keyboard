@@ -42,6 +42,11 @@ final class FrenchUi {
         TEXT.put("Voice typing failed", "La saisie vocale a échoué");
         TEXT.put("Voice typing isn't available on this device", "La saisie vocale n'est pas disponible sur cet appareil");
         TEXT.put("GIF copied — paste it here", "GIF copié — collez-le ici");
+        TEXT.put("Text editing", "Modification du texte");
+        TEXT.put("Select", "Sélectionner");
+        TEXT.put("Select all", "Tout sélectionner");
+        TEXT.put("Copy", "Copier");
+        TEXT.put("Paste", "Coller");
     }
 
     /** French for the given English drawer text, or the English text itself if not translated yet. */

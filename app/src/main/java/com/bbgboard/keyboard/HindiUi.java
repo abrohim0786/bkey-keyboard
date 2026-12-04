@@ -43,6 +43,11 @@ final class HindiUi {
         TEXT.put("Voice typing failed", "वॉइस टाइपिंग नहीं हो सकी");
         TEXT.put("Voice typing isn't available on this device", "इस डिवाइस पर वॉइस टाइपिंग उपलब्ध नहीं है");
         TEXT.put("GIF copied — paste it here", "GIF कॉपी हो गया — यहाँ पेस्ट करें");
+        TEXT.put("Text editing", "टेक्स्ट संपादन");
+        TEXT.put("Select", "चुनें");
+        TEXT.put("Select all", "सभी चुनें");
+        TEXT.put("Copy", "कॉपी करें");
+        TEXT.put("Paste", "पेस्ट करें");
     }
 
     /** Hindi for the given English drawer text, or the English text itself if not translated yet. */

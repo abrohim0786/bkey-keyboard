@@ -42,6 +42,11 @@ final class UrduUi {
         TEXT.put("Voice typing failed", "وائس ٹائپنگ نہیں ہو سکی");
         TEXT.put("Voice typing isn't available on this device", "اس ڈیوائس پر وائس ٹائپنگ دستیاب نہیں ہے");
         TEXT.put("GIF copied — paste it here", "GIF کاپی ہو گیا — یہاں پیسٹ کریں");
+        TEXT.put("Text editing", "متن میں ترمیم");
+        TEXT.put("Select", "منتخب کریں");
+        TEXT.put("Select all", "سب منتخب کریں");
+        TEXT.put("Copy", "کاپی کریں");
+        TEXT.put("Paste", "پیسٹ کریں");
     }
 
     /** Urdu for the given English drawer text, or the English text itself if not translated yet. */

@@ -41,6 +41,11 @@ final class RussianUi {
         TEXT.put("Voice typing failed", "Не удалось выполнить голосовой ввод");
         TEXT.put("Voice typing isn't available on this device", "Голосовой ввод недоступен на этом устройстве");
         TEXT.put("GIF copied — paste it here", "GIF скопирован — вставьте его сюда");
+        TEXT.put("Text editing", "Редактирование текста");
+        TEXT.put("Select", "Выделить");
+        TEXT.put("Select all", "Выделить всё");
+        TEXT.put("Copy", "Копировать");
+        TEXT.put("Paste", "Вставить");
     }
 
     /** Russian for the given English drawer text, or the English text itself if not translated yet. */
