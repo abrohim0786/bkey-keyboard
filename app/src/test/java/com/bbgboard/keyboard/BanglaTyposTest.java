@@ -27,7 +27,7 @@ public class BanglaTyposTest {
 
     @Test
     public void entriesAreNormalizedAndChangeTheWord() {
-        assertEquals(14, BanglaTypos.all().size());
+        assertEquals(28, BanglaTypos.all().size());
         for (Map.Entry<String, String> e : BanglaTypos.all().entrySet()) {
             assertEquals(e.getKey(), Normalizer.normalize(e.getKey(), Normalizer.Form.NFC));
             assertEquals(e.getValue(), Normalizer.normalize(e.getValue(), Normalizer.Form.NFC));
