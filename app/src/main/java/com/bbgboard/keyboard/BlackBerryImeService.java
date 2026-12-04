@@ -1236,10 +1236,16 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             androidx.autofill.inline.v1.InlineSuggestionUi.Style.Builder styleBuilder =
                     androidx.autofill.inline.v1.InlineSuggestionUi.newStyleBuilder();
             if (keyboardView != null) {
-                android.graphics.Bitmap chipBg = keyboardView.renderKeyChipBitmap(dp(170), barH);
+                // A drawable resource tinted to the key color, never a drawn bitmap: the system
+                // copies this style into the password manager's unlock request, and a large
+                // bitmap travels there as a file descriptor, which crashes the browser
+                // ("Not allowed to write file descriptors here") when that request is sent.
+                android.graphics.drawable.Icon chipBg = android.graphics.drawable.Icon
+                        .createWithResource(this, R.drawable.inline_chip_bg)
+                        .setTint(keyboardView.getKeyBgColor());
                 androidx.autofill.inline.common.ViewStyle chipStyle =
                         new androidx.autofill.inline.common.ViewStyle.Builder()
-                                .setBackground(android.graphics.drawable.Icon.createWithBitmap(chipBg))
+                                .setBackground(chipBg)
                                 .setPadding(dp(12), 0, dp(12), 0)
                                 .build();
                 int label = keyboardView.getKeyLabelColor();
