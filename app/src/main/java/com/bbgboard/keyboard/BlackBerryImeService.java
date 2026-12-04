@@ -478,6 +478,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_PT.equals(code)) return PortugueseUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_PT_BR.equals(code)) return PortugueseUi.EMOJI_CATEGORIES_BRAZIL;
         if (KeyboardPreferences.LANG_BN.equals(code)) return BanglaUi.EMOJI_CATEGORIES;
+        if (KeyboardPreferences.LANG_RU.equals(code)) return RussianUi.EMOJI_CATEGORIES;
         return EMOJI_CAT_TITLES_EN;
     }
 
@@ -1119,7 +1120,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 : KeyboardPreferences.LANG_ID.equals(voiceLang) ? "id-ID"
                 : KeyboardPreferences.LANG_PT.equals(voiceLang) ? "pt-PT"
                 : KeyboardPreferences.LANG_PT_BR.equals(voiceLang) ? "pt-BR"
-                : KeyboardPreferences.LANG_BN.equals(voiceLang) ? "bn-BD" : "en-US");
+                : KeyboardPreferences.LANG_BN.equals(voiceLang) ? "bn-BD"
+                : KeyboardPreferences.LANG_RU.equals(voiceLang) ? "ru-RU" : "en-US");
     }
 
     private final ExecutorService predictionExecutor = Executors.newSingleThreadExecutor(r -> {
@@ -2204,6 +2206,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_PT.equals(code)) return PortugueseUi.get(en, false);
         if (KeyboardPreferences.LANG_PT_BR.equals(code)) return PortugueseUi.get(en, true);
         if (KeyboardPreferences.LANG_BN.equals(code)) return BanglaUi.get(en);
+        if (KeyboardPreferences.LANG_RU.equals(code)) return RussianUi.get(en);
         return en;
     }
 
@@ -2229,6 +2232,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (keyboardView != null && keyboardView.isHindi()) return "अआइ";
         // Phonetic Bangla types on Latin keys; BSTI mode returns to Bengali letters.
         if (keyboardView != null && keyboardView.isBangla() && keyboardPrefs.getBanglaLayout() == 1) return "অআই";
+        if (keyboardView != null && keyboardView.isRussian()) return "АБВ";
         return "ABC";
     }
 
@@ -2442,7 +2446,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
     }
 
-    /** English, Spanish, French and Indonesian: the languages whose letters have capitals. */
+    /** The Latin-letter languages and Russian: the languages whose letters have capitals. */
     private boolean latinCaseLanguage() {
         return keyboardView != null && !keyboardView.isArabic() && !keyboardView.isHindi()
                 && !keyboardView.isUrdu() && !keyboardView.isBangla();

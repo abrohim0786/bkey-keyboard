@@ -15,6 +15,7 @@ final class EmojiSuggester {
     // Urdu words (Arabic script but different spellings: ک ی ہ), used only on the Urdu keyboard.
     private static final Map<String, String> UR_MAP = new HashMap<>();
     private static final Map<String, String> ID_MAP = new HashMap<>();
+    private static final Map<String, String> RU_MAP = new HashMap<>();
     // Portuguese (Portugal and Brazil), used only while one of them is active.
     private static final Map<String, String> PT_MAP = new HashMap<>();
     static {
@@ -236,6 +237,17 @@ final class EmojiSuggester {
     }
 
     static {
+        addAllTo(RU_MAP,
+            "любовь|❤️ люблю|❤️ люблю тебя|❤️ любимый|❤️ любимая|❤️ скучаю|🥺 обнимаю|🤗 целую|😘 поцелуй|😘 счастлив|😊 счастлива|😊 рад|😊 рада|😊 улыбка|😊 смешно|😂 хаха|😂 ахаха|😂 грустно|😢 плачу|😭 злой|😠 злюсь|😠 страшно|😨 устал|😴 устала|😴 спать|😴 сплю|😴 болею|🤒 круто|😎 класс|👍 супер|🤩 отлично|👌 хорошо|👍 окей|👌 согласен|👍 согласна|👍 осторожно|⚠️ ",
+            "спасибо|🙏 пожалуйста|🙏 извини|🙏 извините|🙏 привет|👋 здравствуйте|👋 доброе утро|☀️ добрый день|🌞 добрый вечер|🌆 спокойной ночи|🌙 поздравляю|🎉 день рождения|🎂 праздник|🎉 торт|🎂 подарок|🎁 новый год|🎄 друг|🤝 подруга|🤝 друзья|🤝 семья|👨‍👩‍👧 мама|👩 папа|👨 ребенок|👶 малыш|👶 свадьба|💒 ",
+            "еда|🍽️ голоден|🍽️ голодна|🍽️ завтрак|🍳 обед|🍽️ ужин|🍽️ кофе|☕ чай|🍵 хлеб|🍞 яйцо|🥚 молоко|🥛 рис|🍚 курица|🍗 мясо|🥩 рыба|🐟 пицца|🍕 мороженое|🍦 шоколад|🍫 фрукты|🍎 яблоко|🍎 банан|🍌 апельсин|🍊 пиво|🍺 вино|🍷 ",
+            "дом|🏠 школа|🏫 университет|🎓 работа|💼 офис|🏢 встреча|📅 больница|🏥 врач|👨‍⚕️ лекарство|💊 магазин|🛍️ деньги|💰 телефон|📱 сообщение|💬 машина|🚗 автобус|🚌 поезд|🚆 самолет|✈️ отпуск|🏖️ пляж|🏖️ море|🌊 горы|⛰️ город|🏙️ ",
+            "солнце|☀️ жарко|🥵 холодно|🥶 дождь|🌧️ ветер|💨 снег|❄️ звезда|⭐ луна|🌙 футбол|⚽ мяч|⚽ музыка|🎵 песня|🎶 фильм|🎬 книга|📚 учеба|📚 экзамен|📝 фото|📸 ",
+            "собака|🐶 кошка|🐱 кот|🐱 лошадь|🐴 корова|🐄 птица|🐦 лев|🦁 медведь|🐻 обезьяна|🐒 кролик|🐰 цветы|💐 цветок|🌸 роза|🌹 дерево|🌳 огонь|🔥 победа|🏆 сила|💪 россия|🇷🇺 "
+        );
+    }
+
+    static {
         addAllTo(PT_MAP,
             "amor|❤️ te amo|❤️ amo-te|❤️ querido|❤️ querida|❤️ saudade|🥺 saudades|🥺 abraço|🤗 abraços|🤗 beijo|😘 beijos|😘 beijinhos|😘 feliz|😊 alegre|😄 sorriso|😊 rir|😂 riso|😂 haha|😂 hahaha|😂 kkk|😂 kkkk|😂 rsrs|😂 engraçado|😂 triste|😢 chorar|😭 choro|😭 zangado|😠 bravo|😠 medo|😨 susto|😮 vergonha|😳 cansado|😴 cansada|😴 sono|😴 dormir|😴 doente|🤒 febre|🤒 fixe|😎 legal|😎 incrível|🤩 perfeito|👌 ótimo|👍 boa|👍 ok|👌 cuidado|⚠️ ",
             "obrigado|🙏 obrigada|🙏 por favor|🙏 desculpa|🙏 desculpe|🙏 bem-vindo|🤝 olá|👋 oi|👋 adeus|👋 tchau|👋 bom dia|☀️ boa tarde|🌇 boa noite|🌙 parabéns|🎉 aniversário|🎂 festa|🎉 bolo|🎂 presente|🎁 natal|🎄 páscoa|🐣 amigo|🤝 amiga|🤝 amigos|🤝 família|👨‍👩‍👧 mãe|👩 pai|👨 bebé|👶 bebê|👶 casamento|💒 ",
@@ -284,6 +296,10 @@ final class EmojiSuggester {
             // Portuguese words only: many look like English words with another meaning ("pain", "mar").
             return PT_MAP.get(k);
         }
+        if (KeyboardPreferences.LANG_RU.equals(langCode)) {
+            // Russian words only: the other lists never match Cyrillic anyway.
+            return RU_MAP.get(k);
+        }
         if (KeyboardPreferences.LANG_ID.equals(langCode)) {
             // Indonesian words only: many look like English words with another meaning ("air").
             return ID_MAP.get(k);
@@ -322,6 +338,7 @@ final class EmojiSuggester {
             else if (c == 'ù' || c == 'û') c = 'u';
             else if (c == 'ç') c = 'c';
             else if (c == 'œ') c = 'o';
+            else if (c == 'ё') c = 'е';
             else if (c == '’') c = '\'';
             else if (c == 0x093C || c == 0x200C || c == 0x200D) continue;
             else if (c == 0x0901) c = (char) 0x0902;

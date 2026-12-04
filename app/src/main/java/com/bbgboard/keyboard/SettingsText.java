@@ -151,7 +151,7 @@ final class SettingsText {
             "Needs two or more languages enabled to work", "Necesita dos o más idiomas activados para funcionar",
             "Photos permission was not granted, so screenshots can't be saved", "No se concedió el permiso de fotos, así que no se pueden guardar capturas",
             "Auto-capitalize sentences", "Mayúscula automática al empezar frase",
-            "Capitalizes the first letter of each sentence and new line in Latin-letter languages", "Pone en mayúscula la primera letra de cada frase y línea nueva en los idiomas de letras latinas",
+            "Capitalizes the first letter of each sentence and new line in Latin-letter languages and Russian", "Pone en mayúscula la primera letra de cada frase y línea nueva en los idiomas de letras latinas y en ruso",
             "Always show uppercase English keycaps", "Mostrar siempre las teclas en inglés en mayúsculas",
             "Shows the English keys (Q W E R T Y) in bold capitals", "Muestra las teclas en inglés (Q W E R T Y) en mayúsculas y negrita",
             "Double-tap space for period", "Doble toque en espacio para punto",
@@ -364,6 +364,7 @@ final class SettingsText {
             "Animation", "Animación",
             "Swipe to delete & select", "Deslizar para borrar y seleccionar",
             "Swipe down", "Deslizar hacia abajo",
+            "Russian", "Ruso",
     };
 
     private static final String[] FR = {
@@ -458,7 +459,7 @@ final class SettingsText {
             "Needs two or more languages enabled to work", "Il faut au moins deux langues activées",
             "Photos permission was not granted, so screenshots can't be saved", "L'autorisation Photos n'a pas été accordée, les captures d'écran ne peuvent donc pas être enregistrées",
             "Auto-capitalize sentences", "Majuscule automatique en début de phrase",
-            "Capitalizes the first letter of each sentence and new line in Latin-letter languages", "Met une majuscule à la première lettre de chaque phrase et nouvelle ligne dans les langues en lettres latines",
+            "Capitalizes the first letter of each sentence and new line in Latin-letter languages and Russian", "Met une majuscule à la première lettre de chaque phrase et nouvelle ligne dans les langues en lettres latines et en russe",
             "Always show uppercase English keycaps", "Toujours afficher les touches anglaises en majuscules",
             "Shows the English keys (Q W E R T Y) in bold capitals", "Affiche les touches anglaises (Q W E R T Y) en majuscules grasses",
             "Double-tap space for period", "Double appui sur espace pour un point",
@@ -670,6 +671,7 @@ final class SettingsText {
             "Animation", "Animation",
             "Swipe to delete & select", "Glisser pour supprimer et sélectionner",
             "Swipe down", "Glisser vers le bas",
+            "Russian", "Russe",
     };
 
     private static final String[] HI = {
@@ -766,7 +768,7 @@ final class SettingsText {
             "Needs two or more languages enabled to work", "काम करने के लिए दो या अधिक भाषाएँ चालू होनी चाहिए",
             "Photos permission was not granted, so screenshots can't be saved", "फ़ोटो की अनुमति नहीं मिली, इसलिए स्क्रीनशॉट सहेजे नहीं जा सकते",
             "Auto-capitalize sentences", "वाक्य का पहला अक्षर अपने-आप बड़ा करें",
-            "Capitalizes the first letter of each sentence and new line in Latin-letter languages", "लैटिन अक्षरों वाली भाषाओं में हर वाक्य और नई पंक्ति का पहला अक्षर बड़ा करता है",
+            "Capitalizes the first letter of each sentence and new line in Latin-letter languages and Russian", "लैटिन अक्षरों वाली भाषाओं और रूसी में हर वाक्य और नई पंक्ति का पहला अक्षर बड़ा करता है",
             "Always show uppercase English keycaps", "अंग्रेज़ी कुंजियाँ हमेशा बड़े अक्षरों में दिखाएँ",
             "Shows the English keys (Q W E R T Y) in bold capitals", "अंग्रेज़ी कुंजियों (Q W E R T Y) को मोटे बड़े अक्षरों में दिखाता है",
             "Double-tap space for period", "पूर्ण विराम के लिए स्पेस पर दो बार टैप करें",
@@ -979,6 +981,7 @@ final class SettingsText {
             "Animation", "एनिमेशन",
             "Swipe to delete & select", "मिटाने और चुनने के लिए स्वाइप",
             "Swipe down", "नीचे स्वाइप",
+            "Russian", "रूसी",
     };
 
     private static final String[] UR = {
@@ -1075,7 +1078,7 @@ final class SettingsText {
             "Needs two or more languages enabled to work", "کام کرنے کے لیے دو یا زیادہ زبانیں آن ہونی چاہئیں",
             "Photos permission was not granted, so screenshots can't be saved", "تصاویر کی اجازت نہیں ملی، اس لیے اسکرین شاٹ محفوظ نہیں ہو سکتے",
             "Auto-capitalize sentences", "جملے کا پہلا حرف خود بخود بڑا کریں",
-            "Capitalizes the first letter of each sentence and new line in Latin-letter languages", "لاطینی حروف والی زبانوں میں ہر جملے اور نئی سطر کا پہلا حرف بڑا کرتا ہے",
+            "Capitalizes the first letter of each sentence and new line in Latin-letter languages and Russian", "لاطینی حروف والی زبانوں اور روسی میں ہر جملے اور نئی سطر کا پہلا حرف بڑا کرتا ہے",
             "Always show uppercase English keycaps", "انگریزی بٹن ہمیشہ بڑے حروف میں دکھائیں",
             "Shows the English keys (Q W E R T Y) in bold capitals", "انگریزی بٹن (Q W E R T Y) موٹے بڑے حروف میں دکھاتا ہے",
             "Double-tap space for period", "فل اسٹاپ کے لیے اسپیس پر دو بار ٹیپ کریں",
@@ -1288,6 +1291,7 @@ final class SettingsText {
             "Animation", "اینیمیشن",
             "Swipe to delete & select", "مٹانے اور منتخب کرنے کے لیے سوائپ",
             "Swipe down", "نیچے سوائپ",
+            "Russian", "روسی",
     };
 
     private static final String[] ID = {
@@ -1383,7 +1387,7 @@ final class SettingsText {
             "Needs two or more languages enabled to work", "Perlu dua bahasa atau lebih yang aktif agar berfungsi",
             "Photos permission was not granted, so screenshots can't be saved", "Izin foto tidak diberikan, jadi tangkapan layar tidak dapat disimpan",
             "Auto-capitalize sentences", "Huruf kapital otomatis di awal kalimat",
-            "Capitalizes the first letter of each sentence and new line in Latin-letter languages", "Membuat huruf pertama setiap kalimat dan baris baru menjadi kapital dalam bahasa berhuruf Latin",
+            "Capitalizes the first letter of each sentence and new line in Latin-letter languages and Russian", "Membuat huruf pertama setiap kalimat dan baris baru menjadi kapital dalam bahasa berhuruf Latin dan bahasa Rusia",
             "Always show uppercase English keycaps", "Selalu tampilkan tombol huruf Inggris dalam huruf kapital",
             "Shows the English keys (Q W E R T Y) in bold capitals", "Menampilkan tombol huruf Inggris (Q W E R T Y) dalam huruf kapital tebal",
             "Double-tap space for period", "Ketuk spasi dua kali untuk titik",
@@ -1598,5 +1602,6 @@ final class SettingsText {
             "Animation", "Animasi",
             "Swipe to delete & select", "Geser untuk menghapus dan memilih",
             "Swipe down", "Geser ke bawah",
+            "Russian", "Rusia",
     };
 }

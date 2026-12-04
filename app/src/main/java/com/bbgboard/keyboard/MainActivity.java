@@ -1561,6 +1561,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_BN.equals(code)) return tr("البنغالية", "Bangla");
         if (KeyboardPreferences.LANG_PT.equals(code)) return tr("البرتغالية (البرتغال)", "Portuguese (Portugal)");
         if (KeyboardPreferences.LANG_PT_BR.equals(code)) return tr("البرتغالية (البرازيل)", "Portuguese (Brazil)");
+        if (KeyboardPreferences.LANG_RU.equals(code)) return tr("الروسية", "Russian");
         return tr("الإنجليزية", "English");
     }
 
@@ -1722,6 +1723,7 @@ public class MainActivity extends Activity {
         if ("ID".equals(c)) return KeyboardPreferences.LANG_ID;
         if ("BD".equals(c)) return KeyboardPreferences.LANG_BN;
         if ("BR".equals(c)) return KeyboardPreferences.LANG_PT_BR;
+        if (java.util.Arrays.asList("RU", "BY", "KZ", "KG").contains(c)) return KeyboardPreferences.LANG_RU;
         if (java.util.Arrays.asList("PT", "AO", "MZ", "CV", "GW", "ST", "TL").contains(c)) return KeyboardPreferences.LANG_PT;
         if (java.util.Arrays.asList("US", "GB", "CA", "AU", "NZ", "IE").contains(c)) return KeyboardPreferences.LANG_EN;
         return null;
@@ -2187,8 +2189,8 @@ public class MainActivity extends Activity {
 
         prefTiles.add(createSwitchTile(
                 tr("أحرف كبيرة تلقائياً بداية كل جملة", "Auto-capitalize sentences"),
-                tr("يكبّر أول حرف في كل جملة وسطر جديد في اللغات بالحروف اللاتينية",
-                        "Capitalizes the first letter of each sentence and new line in Latin-letter languages"),
+                tr("يكبّر أول حرف في كل جملة وسطر جديد في اللغات بالحروف اللاتينية والروسية",
+                        "Capitalizes the first letter of each sentence and new line in Latin-letter languages and Russian"),
                 prefs.isAutoCapitalizeSentences(),
                 checked -> prefs.setAutoCapitalizeSentences(checked)
         ));
@@ -4632,17 +4634,17 @@ public class MainActivity extends Activity {
                 KeyboardPreferences.LANG_AR, KeyboardPreferences.LANG_EN, KeyboardPreferences.LANG_ES,
                 KeyboardPreferences.LANG_HI, KeyboardPreferences.LANG_FR, KeyboardPreferences.LANG_UR,
                 KeyboardPreferences.LANG_ID, KeyboardPreferences.LANG_BN,
-                KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR));
+                KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU));
         java.util.List<String> nameList = new java.util.ArrayList<>(java.util.Arrays.asList(tr(
                 new String[]{"العربية", "الإنجليزية", "الإسبانية", "الهندية", "الفرنسية", "الأردية", "الإندونيسية", "البنغالية",
-                        "البرتغالية (البرتغال)", "البرتغالية (البرازيل)"},
+                        "البرتغالية (البرتغال)", "البرتغالية (البرازيل)", "الروسية"},
                 new String[]{"Arabic", "English", "Spanish", "Hindi", "French", "Urdu", "Indonesian", "Bangla",
-                        "Portuguese (Portugal)", "Portuguese (Brazil)"})));
+                        "Portuguese (Portugal)", "Portuguese (Brazil)", "Russian"})));
         java.util.List<Integer> colorList = new java.util.ArrayList<>(java.util.Arrays.asList(
                 Color.parseColor("#10B981"), Color.parseColor("#3B82F6"), Color.parseColor("#F59E0B"),
                 Color.parseColor("#EC4899"), Color.parseColor("#8B5CF6"), Color.parseColor("#14B8A6"),
                 Color.parseColor("#EF4444"), Color.parseColor("#F97316"),
-                Color.parseColor("#0EA5E9"), Color.parseColor("#84CC16")));
+                Color.parseColor("#0EA5E9"), Color.parseColor("#84CC16"), Color.parseColor("#6366F1")));
         // New languages get a bar only once enabled or used, so the other languages keep their chart.
         if (!prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_BN)
                 && prefs.getStat("stat_lang_" + KeyboardPreferences.LANG_BN) == 0) {
@@ -4652,7 +4654,7 @@ public class MainActivity extends Activity {
                 && prefs.getStat("stat_lang_" + KeyboardPreferences.LANG_ID) == 0) {
             removeChartLanguage(codeList, nameList, colorList, KeyboardPreferences.LANG_ID);
         }
-        for (String pt : new String[]{KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR}) {
+        for (String pt : new String[]{KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU}) {
             if (!prefs.getEnabledLanguages().contains(pt) && prefs.getStat("stat_lang_" + pt) == 0) {
                 removeChartLanguage(codeList, nameList, colorList, pt);
             }

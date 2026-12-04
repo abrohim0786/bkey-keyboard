@@ -59,6 +59,9 @@ public class PredictionEngine {
     private final Map<String, Integer> basePtBrWords = new HashMap<>();
     private final Map<String, Map<String, Integer>> basePtBrBigrams = new HashMap<>();
     private final java.util.TreeMap<String, List<String>> basePtBrByFold = new java.util.TreeMap<>();
+    private final Map<String, Integer> baseRuWords = new HashMap<>();
+    private final Map<String, Map<String, Integer>> baseRuBigrams = new HashMap<>();
+    private final java.util.TreeMap<String, List<String>> baseRuByFold = new java.util.TreeMap<>();
     private final java.util.TreeMap<String, List<String>> learnedByFold = new java.util.TreeMap<>();
     // Spanish and French only: accented dictionary words keyed by their form without accents
     // (ñ is kept as its own letter), so "despues" or "garcon" can find "después" / "garçon".
@@ -84,6 +87,9 @@ public class PredictionEngine {
     // Bangla (Bengali script) rides the same "not Arabic" branch as Hindi, with its own
     // dictionary, learned-word tag and default words. Its own script keeps it apart from Latin.
     private volatile boolean latinIsBangla = false;
+    // Russian (Cyrillic) rides the same branch, with its own dictionary, learned-word tag and
+    // certain-typo list. Its own script keeps its words apart from every other language.
+    private volatile boolean latinIsRussian = false;
 
     public void setActiveLatinLanguage(String languageCode) {
         activeLangCode = languageCode;
@@ -103,12 +109,14 @@ public class PredictionEngine {
         latinIsPortugal = KeyboardPreferences.LANG_PT.equals(languageCode);
         latinIsBrazil = KeyboardPreferences.LANG_PT_BR.equals(languageCode);
         latinIsBangla = KeyboardPreferences.LANG_BN.equals(languageCode);
+        latinIsRussian = KeyboardPreferences.LANG_RU.equals(languageCode);
     }
 
     /** The language code of the active non-Arabic language (en / es / hi). */
     private String activeLatinTag() {
         return latinIsHindi ? KeyboardPreferences.LANG_HI
                 : latinIsBangla ? KeyboardPreferences.LANG_BN
+                : latinIsRussian ? KeyboardPreferences.LANG_RU
                 : latinIsUrdu ? KeyboardPreferences.LANG_UR
                 : latinIsFrench ? KeyboardPreferences.LANG_FR
                 : latinIsIndonesian ? KeyboardPreferences.LANG_ID
@@ -117,9 +125,9 @@ public class PredictionEngine {
                 : (latinIsSpanish ? KeyboardPreferences.LANG_ES : KeyboardPreferences.LANG_EN);
     }
 
-    private Map<String, Integer> currentLatinWords() { return latinIsHindi ? baseHiWords : latinIsBangla ? baseBnWords : latinIsUrdu ? baseUrWords : latinIsFrench ? baseFrWords : latinIsIndonesian ? baseIdWords : latinIsPortugal ? basePtWords : latinIsBrazil ? basePtBrWords : (latinIsSpanish ? baseEsWords : baseEnWords); }
-    private Map<String, Map<String, Integer>> currentLatinBigrams() { return latinIsHindi ? baseHiBigrams : latinIsBangla ? baseBnBigrams : latinIsUrdu ? baseUrBigrams : latinIsFrench ? baseFrBigrams : latinIsIndonesian ? baseIdBigrams : latinIsPortugal ? basePtBigrams : latinIsBrazil ? basePtBrBigrams : (latinIsSpanish ? baseEsBigrams : baseEnBigrams); }
-    private java.util.TreeMap<String, List<String>> currentLatinByFold() { return latinIsHindi ? baseHiByFold : latinIsBangla ? baseBnByFold : latinIsUrdu ? baseUrByFold : latinIsFrench ? baseFrByFold : latinIsIndonesian ? baseIdByFold : latinIsPortugal ? basePtByFold : latinIsBrazil ? basePtBrByFold : (latinIsSpanish ? baseEsByFold : baseEnByFold); }
+    private Map<String, Integer> currentLatinWords() { return latinIsHindi ? baseHiWords : latinIsBangla ? baseBnWords : latinIsRussian ? baseRuWords : latinIsUrdu ? baseUrWords : latinIsFrench ? baseFrWords : latinIsIndonesian ? baseIdWords : latinIsPortugal ? basePtWords : latinIsBrazil ? basePtBrWords : (latinIsSpanish ? baseEsWords : baseEnWords); }
+    private Map<String, Map<String, Integer>> currentLatinBigrams() { return latinIsHindi ? baseHiBigrams : latinIsBangla ? baseBnBigrams : latinIsRussian ? baseRuBigrams : latinIsUrdu ? baseUrBigrams : latinIsFrench ? baseFrBigrams : latinIsIndonesian ? baseIdBigrams : latinIsPortugal ? basePtBigrams : latinIsBrazil ? basePtBrBigrams : (latinIsSpanish ? baseEsBigrams : baseEnBigrams); }
+    private java.util.TreeMap<String, List<String>> currentLatinByFold() { return latinIsHindi ? baseHiByFold : latinIsBangla ? baseBnByFold : latinIsRussian ? baseRuByFold : latinIsUrdu ? baseUrByFold : latinIsFrench ? baseFrByFold : latinIsIndonesian ? baseIdByFold : latinIsPortugal ? basePtByFold : latinIsBrazil ? basePtBrByFold : (latinIsSpanish ? baseEsByFold : baseEnByFold); }
 
     // learnedWords/learnedBigrams/learnedByFold below are shared across every language --
     // that's fine between Arabic and Latin (different Unicode ranges keep them apart
@@ -171,7 +179,7 @@ public class PredictionEngine {
      *  while typing Urdu (same script, other language); the other modes go by latinWordAllowed. */
     // Writing system of a word, so learned words and word pairs from one language never show up
     // while another one is active (Arabic/Urdu script, Devanagari, Bengali, Latin).
-    private static final int SC_NEUTRAL = 0, SC_LATIN = 1, SC_ARABIC = 2, SC_DEVA = 3, SC_BANGLA = 4;
+    private static final int SC_NEUTRAL = 0, SC_LATIN = 1, SC_ARABIC = 2, SC_DEVA = 3, SC_BANGLA = 4, SC_CYRILLIC = 5;
 
     private static int scriptOf(String w) {
         if (w == null) return SC_NEUTRAL;
@@ -184,6 +192,8 @@ public class PredictionEngine {
             if (c >= 0x0900 && c <= 0x097F) return SC_DEVA;
             // Bengali must be tested before isLetter: otherwise it would fall into SC_LATIN.
             if (c >= 0x0980 && c <= 0x09FF) return SC_BANGLA;
+            // Cyrillic too, so Russian and Latin-letter words never mix.
+            if (c >= 0x0400 && c <= 0x04FF) return SC_CYRILLIC;
             if (Character.isLetter(c)) return SC_LATIN;
         }
         return SC_NEUTRAL;
@@ -193,6 +203,7 @@ public class PredictionEngine {
         if (isArabic || latinIsUrdu) return SC_ARABIC;
         if (latinIsHindi) return SC_DEVA;
         if (latinIsBangla) return SC_BANGLA;
+        if (latinIsRussian) return SC_CYRILLIC;
         return SC_LATIN;
     }
 
@@ -316,6 +327,7 @@ public class PredictionEngine {
         else if (KeyboardPreferences.LANG_ID.equals(lang)) { asset = "dict_id.txt"; words = baseIdWords; idx = baseIdByFold; }
         else if (KeyboardPreferences.LANG_PT.equals(lang)) { asset = "dict_pt.txt"; words = basePtWords; idx = basePtByFold; }
         else if (KeyboardPreferences.LANG_PT_BR.equals(lang)) { asset = "dict_pt_br.txt"; words = basePtBrWords; idx = basePtBrByFold; }
+        else if (KeyboardPreferences.LANG_RU.equals(lang)) { asset = "dict_ru.txt"; words = baseRuWords; idx = baseRuByFold; }
         else return;
         if (!loadedLangs.add(lang)) return;
         try {
@@ -511,6 +523,8 @@ public class PredictionEngine {
                 case 'أ': case 'إ': case 'آ': case 'ٱ': sb.append('ا'); break;
                 case 'ى': case 'ئ': sb.append('ي'); break;
                 case 'ؤ': sb.append('و'); break;
+                // Russian: ё is often typed as е, so both find the same words.
+                case 'ё': case 'Ё': sb.append('е'); break;
                 default: sb.append(Character.toLowerCase(c));
             }
         }
@@ -1324,6 +1338,7 @@ public class PredictionEngine {
                 : latinIsFrench ? COMMON_FR_TYPOS.get(wordLower)
                 : latinIsSpanish ? COMMON_ES_TYPOS.get(wordLower)
                 : latinIsBangla ? BanglaTypos.get(wordLower)
+                : latinIsRussian ? RussianTypos.get(wordLower)
                 // Indonesian has its own certain-typo list: English fixes must never touch its words.
                 : latinIsIndonesian ? IndonesianTypos.get(wordLower)
                 // Portuguese: only a word typed without its accents ("nao" -> "não"); English fixes never apply.
@@ -1334,14 +1349,14 @@ public class PredictionEngine {
         // Hindi, Urdu, Bangla and Indonesian: their bundled lists leave out many real words, so a
         // real word they don't know must never be silently swapped for a "close" one. Only the
         // certain-typo map above corrects them on its own; everything else stays a suggestion.
-        if ((latinIsHindi || latinIsUrdu || latinIsBangla || latinIsIndonesian || latinIsPortugal || latinIsBrazil) && !isArabic) return null;
+        if ((latinIsHindi || latinIsUrdu || latinIsBangla || latinIsIndonesian || latinIsPortugal || latinIsBrazil || latinIsRussian) && !isArabic) return null;
         if (!isArabic) {
             // Spanish/French typed without accents ("despues", "garcon"): a real word is never
             // touched (checked above); only a clear accented form is used.
             String accented = accentRestoration(wordLower);
             if (accented != null) return matchCase(word, accented);
         }
-        if (!isArabic && !latinIsSpanish && !latinIsHindi && !latinIsFrench && !latinIsIndonesian) {
+        if (!isArabic && !latinIsSpanish && !latinIsHindi && !latinIsFrench && !latinIsIndonesian && !latinIsRussian) {
             String fixed = COMMON_EN_TYPOS.get(wordLower);
             if (fixed != null) return matchCase(word, fixed);
         }
@@ -1799,6 +1814,8 @@ public class PredictionEngine {
                     ? Arrays.asList("मैं", "आप", "नमस्ते", "धन्यवाद", "क्या", "ठीक")
                 : latinIsBangla
                     ? Arrays.asList("আমি", "আপনি", "নমস্কার", "ধন্যবাদ", "কি", "ঠিক")
+                : latinIsRussian
+                    ? Arrays.asList("Я", "Привет", "Спасибо", "Как", "Это", "Да")
                 : latinIsUrdu
                     ? Arrays.asList("میں", "آپ", "السلام", "شکریہ", "کیا", "ٹھیک")
                 : latinIsFrench

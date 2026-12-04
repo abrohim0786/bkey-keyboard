@@ -88,3 +88,18 @@ These dictionaries and lists were used only as filters and are not included. Por
 silently auto-corrected except for a word typed without its accents (PortugueseTypos.java: "nao" ->
 "não"), listed only when the accent-less form is rejected by both Hunspell dictionaries; other words
 show as suggestions.
+
+dict_ru.txt (Russian) is derived from the Russian (ru) list of the same FrequencyWords project
+(CC-BY-SA-4.0), in frequency order, and cleaned with the same three rules as Indonesian; any word
+the rules were unsure about was dropped:
+1. Form: Russian letters only (а-я and ё), 2 to 20 letters (plus the one-letter words а, в, и, к,
+   о, с, у and я), seen at least 5 times; words with no vowel (abbreviations) were removed.
+2. Validity: accepted by the LibreOffice ru_RU Hunspell dictionary (Alexander I. Lebedev,
+   BSD-style license) in lower case, which also leaves out names, and also present in the word list
+   of https://github.com/danakt/russian-words.
+3. Safety: vulgar, sexual and offensive words and the words built on them were dropped using a
+   hand-made list of stems, and ordinary words that only contain such a stem by chance (for
+   example "команда", "страх", "себе") were checked and kept.
+These lists were used only as filters and are not included. Russian is not silently auto-corrected
+except for the certain misspellings in RussianTypos.java (for example "здраствуйте" ->
+"здравствуйте"); other words show as suggestions.
