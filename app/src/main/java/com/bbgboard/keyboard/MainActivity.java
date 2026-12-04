@@ -4729,7 +4729,7 @@ public class MainActivity extends Activity {
         LinearLayout root = createSubScreenTemplate(tr("الصوت والاهتزاز", "Sound & vibration"));
 
         root.addView(createSwitchTile(
-                tr("تفعيل صوت الكتابة الفوري (Zero-Latency SoundPool)", "Enable instant typing sound (Zero-Latency SoundPool)"),
+                tr("تفعيل صوت الكتابة", "Enable typing sound"),
                 tr("استجابة صوتية فورية مع 5 نغمات مختلفة", "Instant sound feedback with 5 tone profiles"),
                 prefs.isSoundEnabled(),
                 checked -> {
