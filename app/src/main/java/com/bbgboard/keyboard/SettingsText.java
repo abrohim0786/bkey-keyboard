@@ -357,6 +357,13 @@ final class SettingsText {
             "Add", "Añadir",
             "Type your email, then tap Save shortcut", "Escribe tu correo y toca Guardar atajo",
             "Type your phone number, then tap Save shortcut", "Escribe tu número de teléfono y toca Guardar atajo",
+            "Typing", "Escritura",
+            "Keys & numbers", "Teclas y números",
+            "Suggestions", "Sugerencias",
+            "Auto-correct", "Autocorrección",
+            "Animation", "Animación",
+            "Swipe to delete & select", "Deslizar para borrar y seleccionar",
+            "Swipe down", "Deslizar hacia abajo",
     };
 
     private static final String[] FR = {
@@ -656,6 +663,13 @@ final class SettingsText {
             "Add", "Ajouter",
             "Type your email, then tap Save shortcut", "Saisissez votre e-mail, puis touchez Enregistrer le raccourci",
             "Type your phone number, then tap Save shortcut", "Saisissez votre numéro de téléphone, puis touchez Enregistrer le raccourci",
+            "Typing", "Saisie",
+            "Keys & numbers", "Touches et chiffres",
+            "Suggestions", "Suggestions",
+            "Auto-correct", "Correction automatique",
+            "Animation", "Animation",
+            "Swipe to delete & select", "Glisser pour supprimer et sélectionner",
+            "Swipe down", "Glisser vers le bas",
     };
 
     private static final String[] HI = {
@@ -958,6 +972,13 @@ final class SettingsText {
             "Add", "जोड़ें",
             "Type your email, then tap Save shortcut", "अपना ईमेल लिखें, फिर शॉर्टकट सहेजें दबाएँ",
             "Type your phone number, then tap Save shortcut", "अपना फ़ोन नंबर लिखें, फिर शॉर्टकट सहेजें दबाएँ",
+            "Typing", "टाइपिंग",
+            "Keys & numbers", "कुंजियाँ और अंक",
+            "Suggestions", "सुझाव",
+            "Auto-correct", "स्वतः सुधार",
+            "Animation", "एनिमेशन",
+            "Swipe to delete & select", "मिटाने और चुनने के लिए स्वाइप",
+            "Swipe down", "नीचे स्वाइप",
     };
 
     private static final String[] UR = {
@@ -1260,6 +1281,13 @@ final class SettingsText {
             "Add", "شامل کریں",
             "Type your email, then tap Save shortcut", "اپنا ای میل لکھیں، پھر شارٹ کٹ محفوظ کریں دبائیں",
             "Type your phone number, then tap Save shortcut", "اپنا فون نمبر لکھیں، پھر شارٹ کٹ محفوظ کریں دبائیں",
+            "Typing", "ٹائپنگ",
+            "Keys & numbers", "کیز اور نمبر",
+            "Suggestions", "تجاویز",
+            "Auto-correct", "خودکار درستی",
+            "Animation", "اینیمیشن",
+            "Swipe to delete & select", "مٹانے اور منتخب کرنے کے لیے سوائپ",
+            "Swipe down", "نیچے سوائپ",
     };
 
     private static final String[] ID = {
@@ -1563,5 +1591,12 @@ final class SettingsText {
             "Add", "Tambah",
             "Type your email, then tap Save shortcut", "Ketik email Anda, lalu ketuk Simpan pintasan",
             "Type your phone number, then tap Save shortcut", "Ketik nomor telepon Anda, lalu ketuk Simpan pintasan",
+            "Typing", "Mengetik",
+            "Keys & numbers", "Tombol dan angka",
+            "Suggestions", "Saran",
+            "Auto-correct", "Koreksi otomatis",
+            "Animation", "Animasi",
+            "Swipe to delete & select", "Geser untuk menghapus dan memilih",
+            "Swipe down", "Geser ke bawah",
     };
 }

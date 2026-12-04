@@ -961,6 +961,42 @@ public class MainActivity extends Activity {
         return b;
     }
 
+    /**
+     * A group like Gboard's settings: a blue title, then the tiles that belong together joined
+     * into one card (round corners only at the top of the first and the bottom of the last, a
+     * thin gap between them).
+     */
+    private void addGroup(LinearLayout root, String title, View... tiles) {
+        TextView header = new TextView(this);
+        header.setText(title);
+        header.setTextColor(Color.parseColor(dm("#2563EB")));
+        header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        header.setPaddingRelative(dp(16), dp(14), dp(16), dp(8));
+        root.addView(header);
+        int n = tiles.length;
+        for (int i = 0; i < n; i++) {
+            View t = tiles[i];
+            float top = i == 0 ? dp(16) : dp(4);
+            float bottom = i == n - 1 ? dp(16) : dp(4);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(Color.parseColor(dm("#FFFFFF")));
+            bg.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});
+            t.setBackground(bg);
+            ViewGroup.LayoutParams raw = t.getLayoutParams();
+            LinearLayout.LayoutParams lp = raw instanceof LinearLayout.LayoutParams
+                    ? (LinearLayout.LayoutParams) raw
+                    : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = 0;
+            lp.leftMargin = 0;
+            lp.rightMargin = 0;
+            lp.setMarginStart(0);
+            lp.setMarginEnd(0);
+            lp.bottomMargin = i == n - 1 ? dp(8) : dp(2);
+            t.setLayoutParams(lp);
+            root.addView(t);
+        }
+    }
+
     private LinearLayout createGroupedWhiteCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -2147,8 +2183,9 @@ public class MainActivity extends Activity {
 
     private void openPreferencesScreen() {
         LinearLayout root = createSubScreenTemplate(tr("التفضيلات", "Preferences"));
+        final List<View> prefTiles = new ArrayList<>();
 
-        root.addView(createSwitchTile(
+        prefTiles.add(createSwitchTile(
                 tr("أحرف كبيرة تلقائياً بداية كل جملة", "Auto-capitalize sentences"),
                 tr("يكبّر أول حرف في كل جملة وسطر جديد في اللغات بالحروف اللاتينية",
                         "Capitalizes the first letter of each sentence and new line in Latin-letter languages"),
@@ -2156,28 +2193,28 @@ public class MainActivity extends Activity {
                 checked -> prefs.setAutoCapitalizeSentences(checked)
         ));
 
-        root.addView(createSwitchTile(
+        prefTiles.add(createSwitchTile(
                 tr("عرض الحروف الإنجليزية كابيتال دائماً", "Always show uppercase English keycaps"),
                 tr("يعرض حروف الكيبورد الإنجليزي (Q W E R T Y) كابيتال عريضة وواضحة", "Shows the English keys (Q W E R T Y) in bold capitals"),
                 prefs.isAlwaysShowUppercaseKeycapsEn(),
                 checked -> prefs.setAlwaysShowUppercaseKeycapsEn(checked)
         ));
 
-        root.addView(createSwitchTile(
+        prefTiles.add(createSwitchTile(
                 tr("نقطة ومسافة تلقائياً عند ضغط المسافة مرتين", "Double-tap space for period"),
                 tr("ضغطتان سريعتان على المسافة تضع نقطة وتتبعها بمسافة", "Two quick taps on space insert a period followed by a space"),
                 prefs.isDoubleSpacePeriod(),
                 checked -> prefs.setDoubleSpacePeriod(checked)
         ));
 
-        root.addView(createSwitchTile(
+        prefTiles.add(createSwitchTile(
                 tr("الرجوع للحروف بعد الفاصلة العليا", "Auto-switch after apostrophe"),
                 tr("في لوحة الرموز، يرجع للحروف تلقائياً بعد كتابة الفاصلة العليا (')", "In the symbols layout, switch back to the letters after typing an apostrophe (')"),
                 prefs.isAutoSwitchAfterApostrophe(),
                 checked -> prefs.setAutoSwitchAfterApostrophe(checked)
         ));
 
-        root.addView(createSwitchTile(
+        prefTiles.add(createSwitchTile(
                 tr("مسافة تلقائية بعد ؟ و !", "Auto-space after ? and !"),
                 tr("يضيف مسافة عند كتابة حرف أو رقم مباشرة بعد ؟ أو !",
                         "Adds a space when you type a letter or number right after ? or !"),
@@ -2185,7 +2222,7 @@ public class MainActivity extends Activity {
                 checked -> prefs.setAutoSpaceAfterPunctuation(checked)
         ));
 
-        root.addView(createSwitchTile(
+        prefTiles.add(createSwitchTile(
                 tr("حذف المسافة قبل النقطة والفاصلة", "Remove the space before . and ,"),
                 tr("بعد اختيار اقتراح، تلتصق النقطة أو الفاصلة بالكلمة بدل أن تأتي بعد مسافة",
                         "After a suggestion, a period or comma sticks to the word instead of following a space"),
@@ -2193,26 +2230,34 @@ public class MainActivity extends Activity {
                 checked -> prefs.setRemoveSpaceBeforePunct(checked)
         ));
 
-        root.addView(createSwitchTile(
+        prefTiles.add(createSwitchTile(
                 tr("صف الأرقام أعلى الحروف", "Number row"),
                 tr("يضيف صفاً دائماً من الأرقام 1-0 أعلى الكيبورد بدون الحاجة لفتح الرموز", "Adds a permanent 1-0 row above the keyboard, no need to open symbols"),
                 prefs.isNumberRowEnabled(),
                 checked -> prefs.setNumberRowEnabled(checked)
         ));
 
-        root.addView(createSwitchTile(
+        prefTiles.add(createSwitchTile(
                 tr("صف الأرقام لكلمات المرور", "Number row for passwords"),
                 tr("يظهر صف الأرقام دائماً عند إدخال كلمة مرور، حتى لو كان صف الأرقام العام معطلاً", "Always shows the number row in password fields, even if it's off elsewhere"),
                 prefs.isNumberRowForPasswords(),
                 checked -> prefs.setNumberRowForPasswords(checked)
         ));
 
-        root.addView(createSwitchTile(
+        prefTiles.add(createSwitchTile(
                 tr("أرقام عربية هندية (١٢٣) في صف الأرقام", "Arabic-Indic digits (١٢٣)"),
                 tr("يكتب ١٢٣ بدل 123 عند استخدام الكيبورد العربي (يعمل مع صف الأرقام)", "Types ١٢٣ instead of 123 on the Arabic keyboard (works with the number row)"),
                 prefs.isArabicIndicDigits(),
                 checked -> prefs.setArabicIndicDigits(checked)
         ));
+
+        // 0 auto-capitalize, 1 uppercase keycaps, 2 double-space period, 3 apostrophe switch,
+        // 4 space after ? !, 5 no space before . , 6 number row, 7 number row for passwords,
+        // 8 Arabic-Indic digits.
+        addGroup(root, tr("الكتابة", "Typing"),
+                prefTiles.get(0), prefTiles.get(2), prefTiles.get(4), prefTiles.get(5), prefTiles.get(3));
+        addGroup(root, tr("الأزرار والأرقام", "Keys & numbers"),
+                prefTiles.get(1), prefTiles.get(6), prefTiles.get(7), prefTiles.get(8));
 
         addFoldSection(root, tr("وضع التخفي", "Incognito mode"),
                 createSwitchTile(
@@ -2941,15 +2986,16 @@ public class MainActivity extends Activity {
 
     private void openCorrectionsAndMemoryScreen() {
         LinearLayout root = createSubScreenTemplate(tr("التصحيح والاقتراحات", "Corrections & suggestions"));
+        final List<View> corrTiles = new ArrayList<>();
 
-        root.addView(createSwitchTile(
+        corrTiles.add(createSwitchTile(
                 tr("حفظ الكلمات الجديدة تلقائياً أثناء الكتابة", "Save new words automatically while typing"),
                 tr("يتعلم الكيبورد أي كلمة جديدة تكتبها ويحفظها في ذاكرته", "The keyboard learns any new word you type and remembers it"),
                 prefs.isAutoLearnEnabled(),
                 checked -> prefs.setAutoLearnEnabled(checked)
         ));
 
-        root.addView(createSwitchTile(
+        corrTiles.add(createSwitchTile(
                 tr("توقع الكلمة التالية تلقائياً بعد المسافة", "Predict the next word automatically after space"),
                 tr("يعرض أكثر 3 كلمات متوقعة بناءً على سياق جملتك السابقة", "Shows the top 3 predicted words based on your previous sentence"),
                 prefs.isNextWordPredictionEnabled(),
@@ -2957,7 +3003,7 @@ public class MainActivity extends Activity {
         ));
 
         final View[] autoCorrectStrongTile = new View[1];
-        root.addView(createSwitchTile(
+        corrTiles.add(createSwitchTile(
                 tr("تصحيح تلقائي صامت عند المسافة", "Silent auto-correct on space"),
                 tr("عند المسافة يستبدل الكلمة الخاطئة بأقرب كلمة صحيحة. اضغط المسح فوراً للتراجع. عند إطفائه يظهر التصحيح كاقتراح فقط",
                         "On space, replaces a misspelled word with the closest correct one. Backspace right away to undo. When off, the fix only shows as a suggestion"),
@@ -2981,7 +3027,13 @@ public class MainActivity extends Activity {
         strongLp.setMarginStart(dp(18));
         strongTile.setLayoutParams(strongLp);
         autoCorrectStrongTile[0] = strongTile;
-        root.addView(strongTile);
+        corrTiles.add(strongTile);
+        addGroup(root, tr("الاقتراحات", "Suggestions"), corrTiles.get(0), corrTiles.get(1));
+        addGroup(root, tr("التصحيح التلقائي", "Auto-correct"), corrTiles.get(2), corrTiles.get(3));
+        // A tile on its own after a group gets a little room above it.
+        View voiceGap = new View(this);
+        voiceGap.setLayoutParams(new LinearLayout.LayoutParams(1, dp(8)));
+        root.addView(voiceGap);
 
         root.addView(createSwitchTile(
                 tr("زر الكتابة بالصوت (المايك)", "Voice typing button (mic)"),
@@ -3628,15 +3680,16 @@ public class MainActivity extends Activity {
 
     private void openGesturesScreen() {
         LinearLayout root = createSubScreenTemplate(tr("إيماءات السحب والأنميشن", "Swipe gestures & animation"));
+        final List<View> gestTiles = new ArrayList<>();
 
-        root.addView(createSwitchTile(
+        gestTiles.add(createSwitchTile(
                 tr("أنميشن طيران الكلمة الواضح لأعلى الشاشة خارج الكيبورد", "Clear flying-word animation above the keyboard"),
                 tr("عند السحب للأعلى تنطلق الكلمة المختارة من صندوق الاقتراحات لأعلى الشاشة بسرعة متزنة ووضوح عالٍ ثم تتلاشى", "When you swipe up, the chosen word flies above the keyboard and fades"),
                 prefs.isSwipeUpAnimationEnabled(),
                 checked -> prefs.setSwipeUpAnimationEnabled(checked)
         ));
 
-        root.addView(createSwitchTile(
+        gestTiles.add(createSwitchTile(
                 tr("أنميشن ارتداد الزر عند الضغط", "Key bounce animation on press"),
                 tr("الزر ينضغط ثم يرتد مع كل نقرة",
                         "The key shrinks and springs back on each tap"),
@@ -3644,14 +3697,14 @@ public class MainActivity extends Activity {
                 checked -> prefs.setKeyBounceAnimationEnabled(checked)
         ));
 
-        root.addView(createSwitchTile(
+        gestTiles.add(createSwitchTile(
                 tr("بوب أب معاينة الحرف عند اللمس", "Popup on key press"),
                 tr("يظهر الحرف مكبّراً فوق الزر عند الضغط عليه، ويختفي عند بدء السحب", "Shows the letter enlarged above the key when you press it. Hides when you start swiping"),
                 prefs.isKeyPreviewPopupEnabled(),
                 checked -> prefs.setKeyPreviewPopupEnabled(checked)
         ));
 
-        root.addView(createSwitchTile(
+        gestTiles.add(createSwitchTile(
                 tr("السحب الأفقي لمسح كلمة كاملة", "Horizontal swipe to delete a whole word"),
                 tr("اسحب أفقياً فوق الحروف لحذف آخر كلمة دفعة واحدة",
                         "Swipe sideways over the keys to delete the last word at once"),
@@ -3681,7 +3734,6 @@ public class MainActivity extends Activity {
         }
         selectCard.addView(selectTile);
         selectCard.addView(selectModes);
-        root.addView(selectCard);
 
         // Swipe down can only do one job: copy/paste OR open/close the symbols layout. Turning one
         // on switches the other one off (the preference setters do it, these switches mirror it).
@@ -3714,8 +3766,6 @@ public class MainActivity extends Activity {
                 && ((ViewGroup) symbolsTile).getChildAt(1) instanceof ModernToggleSwitch) {
             downSwitches[1] = (ModernToggleSwitch) ((ViewGroup) symbolsTile).getChildAt(1);
         }
-        root.addView(copyPasteTile);
-        root.addView(symbolsTile);
 
         LinearLayout dirCard = createGroupedWhiteCard();
         dirCard.setPadding(dp(16), dp(16), dp(16), dp(16));
@@ -3739,7 +3789,14 @@ public class MainActivity extends Activity {
         dirNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         dirNote.setPadding(0, dp(8), 0, 0);
         dirCard.addView(dirNote);
-        root.addView(dirCard);
+
+        // 0 flying word, 1 key bounce, 2 key popup, 3 swipe to delete a word.
+        addGroup(root, tr("الأنميشن", "Animation"), gestTiles.get(0), gestTiles.get(1), gestTiles.get(2));
+        addGroup(root, tr("السحب للمسح والتحديد", "Swipe to delete & select"), gestTiles.get(3), dirCard, selectCard);
+        addGroup(root, tr("السحب للأسفل", "Swipe down"), copyPasteTile, symbolsTile);
+        View spaceGap = new View(this);
+        spaceGap.setLayoutParams(new LinearLayout.LayoutParams(1, dp(8)));
+        root.addView(spaceGap);
 
         root.addView(createSwitchTile(
                 tr("تحريك المؤشر بالضغط المستمر على زر المسافة", "Move the cursor by holding and dragging the space bar"),
