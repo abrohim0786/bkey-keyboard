@@ -91,6 +91,7 @@ public class PredictionEngine {
         if (ready && languageCode != null && !loadedLangs.contains(languageCode)) {
             final String lang = languageCode;
             Thread t = new Thread(() -> loadLanguage(lang), "bkey-dict-load");
+            t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
             t.setPriority(Thread.NORM_PRIORITY - 1);
             t.start();
         }
@@ -241,6 +242,7 @@ public class PredictionEngine {
 
     private static final ExecutorService SAVE_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "bkey-prefs-save");
+        t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
         t.setDaemon(true);
         t.setPriority(Thread.NORM_PRIORITY - 1);
         return t;
@@ -273,6 +275,7 @@ public class PredictionEngine {
         Runnable init = () -> initialize(appCtx, asyncInit);
         if (asyncInit) {
             Thread t = new Thread(init, "bkey-engine-init");
+            t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
             t.setPriority(Thread.NORM_PRIORITY - 1);
             t.start();
         } else {

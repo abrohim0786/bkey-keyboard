@@ -655,6 +655,16 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private final ClipboardManager.OnPrimaryClipChangedListener clipListener = new ClipboardManager.OnPrimaryClipChangedListener() {
         @Override
         public void onPrimaryClipChanged() {
+            // Reading another app's clip can throw (a link to a file we may not open, on older
+            // Android); that must never take the keyboard down.
+            try {
+                handlePrimaryClipChanged();
+            } catch (Exception e) {
+                AppLogger.log("BlackBerryImeService", "onPrimaryClipChanged()", e);
+            }
+        }
+
+        private void handlePrimaryClipChanged() {
             if (clipboardManager == null) return;
             ClipData clip = clipboardManager.getPrimaryClip();
             if (clip != null && clip.getItemCount() > 0
@@ -1114,12 +1124,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private final ExecutorService predictionExecutor = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "bkey-predict");
+        t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
         t.setDaemon(true);
         t.setPriority(Thread.NORM_PRIORITY - 1);
         return t;
     });
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "bkey-io");
+        t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
         t.setDaemon(true);
         t.setPriority(Thread.NORM_PRIORITY - 1);
         return t;
@@ -3010,6 +3022,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         boolean pasteMode = lastCopyTime != 0L && (now - lastCopyTime) < PASTE_WINDOW_MS;
 
         if (pasteMode) {
+            // The words-training field takes no paste at all, by any route.
+            if (noPasteField) return false;
             try {
                 finishBanglaComposing();
                 if (ic.performContextMenuAction(android.R.id.paste)) {
@@ -3020,8 +3034,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 AppLogger.log("BlackBerryImeService", "onSwipeDownCopyPaste()", e);
             }
             android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-            if (!noPasteField && cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount() > 0) {
-                CharSequence text = cm.getPrimaryClip().getItemAt(0).coerceToText(this);
+            // getPrimaryClip() can return null even right after hasPrimaryClip() said yes.
+            ClipData primary = cm != null && cm.hasPrimaryClip() ? cm.getPrimaryClip() : null;
+            if (primary != null && primary.getItemCount() > 0) {
+                CharSequence text = primary.getItemAt(0).coerceToText(this);
                 if (text != null) {
                     finishBanglaComposing();
                     ic.commitText(text, 1);

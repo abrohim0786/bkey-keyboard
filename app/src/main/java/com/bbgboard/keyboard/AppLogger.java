@@ -39,6 +39,13 @@ public final class AppLogger {
         }
     }
 
+    /**
+     * For the app's own background threads: an error there is written to the log instead of
+     * closing the keyboard (an uncaught error on any thread ends the whole app on Android).
+     */
+    public static final Thread.UncaughtExceptionHandler BACKGROUND_HANDLER =
+            (thread, e) -> log("Background", thread.getName(), e);
+
     public static void log(String tag, String message, Throwable t) {
         Context ctx = appCtx;
         if (ctx == null) return;
