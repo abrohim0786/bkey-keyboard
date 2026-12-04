@@ -3076,7 +3076,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
         // Number fields show no suggestions, so a tap on the empty bar or a swipe up must not
         // put a word in either (only the code chip above can fill them).
-        if (numericFieldActive || noSuggestionsField) return;
+        if (numericFieldActive) return;
 
         if (!numericFieldActive && hasValidShotChip() && currentPrefix.isEmpty() && chipFieldOk(ic)) {
             if (zoneIndex == 1) {
@@ -3104,6 +3104,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             }
             return;
         }
+
+        // Fields that ask for no suggestions (and password fields) still take the copy and
+        // screenshot chips above, but never a suggested word.
+        if (noSuggestionsField) return;
 
         // Same as the bar: "word." with no space yet is finished, so the pick goes after it.
         String finishedWord = FinishedWord.wordOf(currentPrefix);
