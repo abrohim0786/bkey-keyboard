@@ -5017,12 +5017,97 @@ public class MainActivity extends Activity {
                 shortInput.setText("");
                 phraseInput.setText("");
                 populateShortcutsList(scListMount);
+                Object t = scListMount.getTag();
+                if (t instanceof Runnable[]) ((Runnable[]) t)[0].run();
             }
         }));
         populateShortcutsList(scListMount);
         card.addView(scListMount);
         root.addView(card);
 
+        // Ready-made shortcuts: nothing is active until the user adds one. Each one ends in a
+        // doubled letter so it is never a real word in any of the keyboard's languages.
+        final LinearLayout readyCard = createGroupedWhiteCard();
+        readyCard.setPadding(dp(16), dp(14), dp(16), dp(10));
+        final Runnable[] fillReady = new Runnable[1];
+        fillReady[0] = () -> {
+            readyCard.removeAllViews();
+            TextView title = new TextView(this);
+            title.setText(tr("اختصارات جاهزة", "Ready-made shortcuts"));
+            title.setTextColor(Color.parseColor(dm("#1F2937")));
+            title.setTypeface(Typeface.DEFAULT_BOLD);
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+            readyCard.addView(title);
+            TextView note = new TextView(this);
+            note.setText(tr("غير مفعّلة حتى تضيفها. آخر حرف مكرر حتى لا تتعارض مع أي كلمة.",
+                    "Off until you add them. The last letter is doubled so they never clash with a real word."));
+            note.setTextColor(Color.parseColor(dm("#6B7280")));
+            note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            note.setPadding(0, dp(4), 0, dp(8));
+            readyCard.addView(note);
+            String[][] items = {
+                    {"ltt", KeyboardPreferences.TOKEN_TIME, tr("الوقت الحالي", "Current time")},
+                    {"ldd", KeyboardPreferences.TOKEN_DATE, tr("تاريخ اليوم", "Today's date")},
+                    {"ldt", KeyboardPreferences.TOKEN_DATETIME, tr("التاريخ والوقت", "Date and time")},
+                    {"emm", null, tr("إيميلك", "Your email")},
+                    {"phh", null, tr("رقم جوالك", "Your phone number")},
+            };
+            Map<String, String> existing = prefs.getShortcuts();
+            for (String[] it : items) {
+                final String key = it[0], token = it[1];
+                final boolean added = existing.containsKey(key);
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(0, dp(6), 0, dp(6));
+                TextView label = new TextView(this);
+                SpannableStringBuilder sb = new SpannableStringBuilder();
+                SpannableString keySpan = new SpannableString(key);
+                keySpan.setSpan(new ForegroundColorSpan(Color.parseColor(dm("#6B7280"))), 0, key.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                sb.append(keySpan).append("   ").append(it[2]);
+                label.setText(sb);
+                label.setTextColor(Color.parseColor(dm("#1F2937")));
+                label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+                label.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                row.addView(label);
+                TextView btn = new TextView(this);
+                btn.setText(added ? tr("مضاف", "Added") : tr("إضافة", "Add"));
+                btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+                btn.setTypeface(Typeface.DEFAULT_BOLD);
+                btn.setTextColor(added ? Color.parseColor(dm("#9CA3AF")) : tealB);
+                btn.setPadding(dp(14), dp(6), dp(14), dp(6));
+                btn.setBackground(borderedBox(dm("#F8FAFC"), dm("#E2E8F0"), 16));
+                if (!added) {
+                    btn.setOnClickListener(v -> {
+                        if (token != null) {
+                            prefs.addShortcut(key, token);
+                            populateShortcutsList(scListMount);
+                            fillReady[0].run();
+                        } else {
+                            // Email and phone are the user's own: fill the form, they type the rest.
+                            shortInput.setText(key);
+                            phraseInput.setText("");
+                            phraseInput.requestFocus();
+                            showCoolToast("emm".equals(key)
+                                    ? tr("اكتب إيميلك ثم اضغط حفظ الاختصار", "Type your email, then tap Save shortcut")
+                                    : tr("اكتب رقم جوالك ثم اضغط حفظ الاختصار", "Type your phone number, then tap Save shortcut"), false);
+                        }
+                    });
+                }
+                row.addView(btn);
+                readyCard.addView(row);
+            }
+        };
+        fillReady[0].run();
+        root.addView(readyCard);
+        scListMount.setTag(fillReady);
+    }
+
+    private String shortcutPhraseLabel(String phrase) {
+        if (KeyboardPreferences.TOKEN_TIME.equals(phrase)) return tr("الوقت الحالي", "Current time");
+        if (KeyboardPreferences.TOKEN_DATE.equals(phrase)) return tr("تاريخ اليوم", "Today's date");
+        if (KeyboardPreferences.TOKEN_DATETIME.equals(phrase)) return tr("التاريخ والوقت", "Date and time");
+        return phrase;
     }
 
     private void populateShortcutsList(final LinearLayout container) {
@@ -5044,7 +5129,7 @@ public class MainActivity extends Activity {
             SpannableStringBuilder rowText = new SpannableStringBuilder();
             rowText.append(shortcutSpan);
             rowText.append("   ");
-            rowText.append(e.getValue());
+            rowText.append(shortcutPhraseLabel(e.getValue()));
             tv.setText(rowText);
             tv.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
             tv.setTextColor(Color.parseColor(dm("#1F2937")));
@@ -5059,6 +5144,9 @@ public class MainActivity extends Activity {
             del.setOnClickListener(v -> {
                 prefs.removeShortcut(e.getKey());
                 populateShortcutsList(container);
+                // A removed ready-made shortcut can be added again from its card.
+                Object t = container.getTag();
+                if (t instanceof Runnable[]) ((Runnable[]) t)[0].run();
             });
 
             row.addView(tv);

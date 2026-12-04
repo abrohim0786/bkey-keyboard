@@ -1141,7 +1141,32 @@ public class KeyboardPreferences {
         saveShortcutsMap(map);
     }
 
+    // A shortcut's phrase can hold these; they are filled in with the current date/time each
+    // time the shortcut is used. Only the ready-made shortcuts put them there.
+    public static final String TOKEN_TIME = "{time}";
+    public static final String TOKEN_DATE = "{date}";
+    public static final String TOKEN_DATETIME = "{datetime}";
+
+    private String fillShortcutTokens(String phrase) {
+        if (phrase == null || phrase.indexOf('{') < 0) return phrase;
+        try {
+            java.util.Date now = new java.util.Date();
+            String time = android.text.format.DateFormat.getTimeFormat(appCtx).format(now);
+            String date = android.text.format.DateFormat.getDateFormat(appCtx).format(now);
+            return phrase.replace(TOKEN_DATETIME, date + " " + time)
+                    .replace(TOKEN_TIME, time)
+                    .replace(TOKEN_DATE, date);
+        } catch (Exception e) {
+            AppLogger.log("KeyboardPreferences", "fillShortcutTokens()", e);
+            return phrase;
+        }
+    }
+
     public String findShortcutExpansion(String typedWord) {
+        return fillShortcutTokens(findShortcutExpansionRaw(typedWord));
+    }
+
+    private String findShortcutExpansionRaw(String typedWord) {
         if (typedWord == null || typedWord.isEmpty()) return null;
         Map<String, String> map = getShortcuts();
         String typed = typedWord.trim();

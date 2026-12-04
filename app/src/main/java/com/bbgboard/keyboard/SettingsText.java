@@ -346,6 +346,17 @@ final class SettingsText {
             "bkey borderless", "bkey sin bordes",
             "Light outline", "Contorno ligero",
             "3D keycaps", "Teclas 3D",
+            "Ready-made shortcuts", "Atajos listos",
+            "Off until you add them. The last letter is doubled so they never clash with a real word.", "Desactivados hasta que los añadas. La última letra va doble para que nunca coincidan con una palabra real.",
+            "Current time", "Hora actual",
+            "Today's date", "Fecha de hoy",
+            "Date and time", "Fecha y hora",
+            "Your email", "Tu correo",
+            "Your phone number", "Tu número de teléfono",
+            "Added", "Añadido",
+            "Add", "Añadir",
+            "Type your email, then tap Save shortcut", "Escribe tu correo y toca Guardar atajo",
+            "Type your phone number, then tap Save shortcut", "Escribe tu número de teléfono y toca Guardar atajo",
     };
 
     private static final String[] FR = {
@@ -634,6 +645,17 @@ final class SettingsText {
             "bkey borderless", "bkey sans bordure",
             "Light outline", "Contour léger",
             "3D keycaps", "Touches 3D",
+            "Ready-made shortcuts", "Raccourcis prêts",
+            "Off until you add them. The last letter is doubled so they never clash with a real word.", "Désactivés tant que vous ne les ajoutez pas. La dernière lettre est doublée pour ne jamais tomber sur un vrai mot.",
+            "Current time", "Heure actuelle",
+            "Today's date", "Date du jour",
+            "Date and time", "Date et heure",
+            "Your email", "Votre e-mail",
+            "Your phone number", "Votre numéro de téléphone",
+            "Added", "Ajouté",
+            "Add", "Ajouter",
+            "Type your email, then tap Save shortcut", "Saisissez votre e-mail, puis touchez Enregistrer le raccourci",
+            "Type your phone number, then tap Save shortcut", "Saisissez votre numéro de téléphone, puis touchez Enregistrer le raccourci",
     };
 
     private static final String[] HI = {
@@ -925,6 +947,17 @@ final class SettingsText {
             "bkey borderless", "बिना बॉर्डर bkey",
             "Light outline", "हल्की आउटलाइन",
             "3D keycaps", "3D कुंजियाँ",
+            "Ready-made shortcuts", "तैयार शॉर्टकट",
+            "Off until you add them. The last letter is doubled so they never clash with a real word.", "जब तक आप इन्हें नहीं जोड़ते, ये बंद रहते हैं। आखिरी अक्षर दो बार है ताकि ये किसी असली शब्द से न टकराएँ।",
+            "Current time", "मौजूदा समय",
+            "Today's date", "आज की तारीख",
+            "Date and time", "तारीख और समय",
+            "Your email", "आपका ईमेल",
+            "Your phone number", "आपका फ़ोन नंबर",
+            "Added", "जोड़ा गया",
+            "Add", "जोड़ें",
+            "Type your email, then tap Save shortcut", "अपना ईमेल लिखें, फिर शॉर्टकट सहेजें दबाएँ",
+            "Type your phone number, then tap Save shortcut", "अपना फ़ोन नंबर लिखें, फिर शॉर्टकट सहेजें दबाएँ",
     };
 
     private static final String[] UR = {
@@ -1216,6 +1249,17 @@ final class SettingsText {
             "bkey borderless", "بغیر بارڈر bkey",
             "Light outline", "ہلکی آؤٹ لائن",
             "3D keycaps", "3D بٹن",
+            "Ready-made shortcuts", "تیار شارٹ کٹس",
+            "Off until you add them. The last letter is doubled so they never clash with a real word.", "جب تک آپ انہیں شامل نہ کریں یہ بند رہتے ہیں۔ آخری حرف دو بار ہے تاکہ یہ کسی اصل لفظ سے نہ ٹکرائیں۔",
+            "Current time", "موجودہ وقت",
+            "Today's date", "آج کی تاریخ",
+            "Date and time", "تاریخ اور وقت",
+            "Your email", "آپ کا ای میل",
+            "Your phone number", "آپ کا فون نمبر",
+            "Added", "شامل ہے",
+            "Add", "شامل کریں",
+            "Type your email, then tap Save shortcut", "اپنا ای میل لکھیں، پھر شارٹ کٹ محفوظ کریں دبائیں",
+            "Type your phone number, then tap Save shortcut", "اپنا فون نمبر لکھیں، پھر شارٹ کٹ محفوظ کریں دبائیں",
     };
 
     private static final String[] ID = {
@@ -1507,6 +1551,17 @@ final class SettingsText {
             "3D keycaps", "Tombol 3D",
             "Version %s", "Versi %s",
             "Version ", "Versi ",
-            "Auto", "Otomatis"
+            "Auto", "Otomatis",
+            "Ready-made shortcuts", "Pintasan siap pakai",
+            "Off until you add them. The last letter is doubled so they never clash with a real word.", "Nonaktif sampai Anda menambahkannya. Huruf terakhir dibuat ganda agar tidak pernah sama dengan kata sungguhan.",
+            "Current time", "Waktu sekarang",
+            "Today's date", "Tanggal hari ini",
+            "Date and time", "Tanggal dan waktu",
+            "Your email", "Email Anda",
+            "Your phone number", "Nomor telepon Anda",
+            "Added", "Ditambahkan",
+            "Add", "Tambah",
+            "Type your email, then tap Save shortcut", "Ketik email Anda, lalu ketuk Simpan pintasan",
+            "Type your phone number, then tap Save shortcut", "Ketik nomor telepon Anda, lalu ketuk Simpan pintasan",
     };
 }
