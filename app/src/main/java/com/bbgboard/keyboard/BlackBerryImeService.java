@@ -3710,7 +3710,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         updateTextEditSelectLook();
         if (clipListFrame != null) clipListFrame.setVisibility(show ? View.GONE : View.VISIBLE);
         if (textEditPanel != null) textEditPanel.setVisibility(show ? View.VISIBLE : View.GONE);
-        if (show) updateTextEditKeysState();
+        if (show) {
+            for (Object[] l : textEditLabels) {
+                ((TextView) l[0]).setText(uiText((String) l[1], (String) l[2], (String) l[3]));
+            }
+            updateTextEditKeysState();
+        }
         if (clipCountTv != null) {
             if (show) {
                 clipCountTv.setText(uiText("تحرير النص", "Text editing", "Edición de texto"));
@@ -3826,9 +3831,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         return key;
     }
 
-    private TextView textEditLabel(String text) {
+    /** Labels of the text-editing pad with their {ar, en, es} texts, re-read on every open
+     *  so they follow the keyboard's current language. */
+    private final List<Object[]> textEditLabels = new ArrayList<>();
+
+    private TextView textEditLabel(String ar, String en, String es) {
         TextView tv = new TextView(this);
-        tv.setText(text);
+        tv.setText(uiText(ar, en, es));
+        textEditLabels.add(new Object[]{tv, ar, en, es});
         tv.setTextColor(labelC());
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
         tv.setGravity(Gravity.CENTER);
@@ -3891,6 +3901,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         int g = dp(3);
         int keyC = keyBgC();
         textEditNeedsText.clear();
+        textEditLabels.clear();
         int sideC = (labelC() & 0x00FFFFFF) | 0x26000000;
 
         LinearLayout panel = new LinearLayout(this);
@@ -3909,7 +3920,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         LinearLayout middle = new LinearLayout(this);
         middle.setOrientation(LinearLayout.VERTICAL);
         middle.addView(needsText(textEditKey(textEditGlyph(2), keyC, true, () -> sendEditKey(KeyEvent.KEYCODE_DPAD_UP))), weighted(true, 1f, g));
-        textEditSelectBtn = textEditLabel(uiText("تحديد", "Select", "Seleccionar"));
+        textEditSelectBtn = textEditLabel("تحديد", "Select", "Seleccionar");
         View selectKey = textEditKey(textEditSelectBtn, Color.TRANSPARENT, false, () -> {
             textEditSelecting = !textEditSelecting;
             updateTextEditSelectLook();
@@ -3930,12 +3941,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
         LinearLayout right = new LinearLayout(this);
         right.setOrientation(LinearLayout.VERTICAL);
-        right.addView(needsText(textEditKey(textEditLabel(uiText("تحديد الكل", "Select all", "Seleccionar todo")), sideC, false,
+        right.addView(needsText(textEditKey(textEditLabel("تحديد الكل", "Select all", "Seleccionar todo"), sideC, false,
                 () -> editContextAction(android.R.id.selectAll))), weighted(true, 1f, g));
-        textEditCopyKey = textEditKey(textEditLabel(uiText("نسخ", "Copy", "Copiar")), sideC, false,
+        textEditCopyKey = textEditKey(textEditLabel("نسخ", "Copy", "Copiar"), sideC, false,
                 () -> editContextAction(android.R.id.copy));
         right.addView(textEditCopyKey, weighted(true, 1f, g));
-        right.addView(textEditKey(textEditLabel(uiText("لصق", "Paste", "Pegar")), sideC, false,
+        right.addView(textEditKey(textEditLabel("لصق", "Paste", "Pegar"), sideC, false,
                 () -> editContextAction(android.R.id.paste)), weighted(true, 1f, g));
         ModernIconView del = new ModernIconView(this, ModernIconView.ICON_BACKSPACE, labelC(), Color.TRANSPARENT);
         del.setStyle(0.55f, 1.8f);
