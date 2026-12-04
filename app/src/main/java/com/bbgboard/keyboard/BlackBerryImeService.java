@@ -185,6 +185,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private boolean textEditShowing = false;
     private boolean textEditSelecting = false;
     private TextView textEditSelectBtn;
+    // Pad keys that only make sense when the field has text, and Copy, which needs a selection.
+    private final List<View> textEditNeedsText = new ArrayList<>();
+    private View textEditCopyKey;
     private View privacyDot;
     private TextView privacyText;
     private android.animation.ObjectAnimator privacyPulse;
@@ -1509,6 +1512,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     public void onUpdateSelection(int oldSelStart, int oldSelEnd, int newSelStart, int newSelEnd, int candidatesStart, int candidatesEnd) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd);
         invalidateTextCache();
+        if (textEditShowing) updateTextEditKeysState();
         if (undoPending) {
             boolean collapsed = newSelStart == newSelEnd;
             boolean atUndo = collapsed && newSelStart == undoCursor;
@@ -3706,6 +3710,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         updateTextEditSelectLook();
         if (clipListFrame != null) clipListFrame.setVisibility(show ? View.GONE : View.VISIBLE);
         if (textEditPanel != null) textEditPanel.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) updateTextEditKeysState();
         if (clipCountTv != null) {
             if (show) {
                 clipCountTv.setText(uiText("تحرير النص", "Text editing", "Edición de texto"));
@@ -3713,6 +3718,41 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 refreshClipboardDrawerList();
             }
         }
+    }
+
+    /** Greys out the keys that can't do anything right now: everything but Paste in an empty
+     *  field, and Copy while nothing is selected. Fields that don't share their text (terminals)
+     *  keep every key on, since there is no way to know what is in them. */
+    private void updateTextEditKeysState() {
+        if (!textEditShowing) return;
+        boolean hasText = true;
+        boolean hasSelection = true;
+        InputConnection ic = getCurrentInputConnection();
+        EditorInfo info = getCurrentInputEditorInfo();
+        boolean knowable = ic != null && info != null && info.inputType != android.text.InputType.TYPE_NULL;
+        if (knowable) {
+            try {
+                CharSequence b = ic.getTextBeforeCursor(1, 0);
+                CharSequence a = ic.getTextAfterCursor(1, 0);
+                CharSequence sel = ic.getSelectedText(0);
+                if (b != null && a != null) {
+                    hasSelection = sel != null && sel.length() > 0;
+                    hasText = b.length() > 0 || a.length() > 0 || hasSelection;
+                }
+            } catch (Exception e) {
+                AppLogger.log("BlackBerryImeService", "updateTextEditKeysState()", e);
+            }
+        }
+        for (View v : textEditNeedsText) setTextEditKeyEnabled(v, hasText);
+        if (textEditCopyKey != null) setTextEditKeyEnabled(textEditCopyKey, hasText && hasSelection);
+    }
+
+    /** Like Gboard: the key keeps its background and only its label or arrow turns grey. */
+    private void setTextEditKeyEnabled(View key, boolean on) {
+        key.setEnabled(on);
+        View content = key instanceof ViewGroup && ((ViewGroup) key).getChildCount() > 0
+                ? ((ViewGroup) key).getChildAt(0) : key;
+        content.setAlpha(on ? 1f : 0.3f);
     }
 
     private void updateTextEditSelectLook() {
@@ -3768,6 +3808,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         key.setOnTouchListener((v, event) -> {
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
+                    if (!v.isEnabled()) return true;
                     v.setAlpha(0.6f);
                     soundController.playKeyClick();
                     action.run();
@@ -3830,6 +3871,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         };
     }
 
+    private View needsText(View key) {
+        textEditNeedsText.add(key);
+        return key;
+    }
+
     private LinearLayout.LayoutParams weighted(boolean vertical, float weight, int gap) {
         LinearLayout.LayoutParams lp = vertical
                 ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, weight)
@@ -3844,6 +3890,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private View buildTextEditPanel() {
         int g = dp(3);
         int keyC = keyBgC();
+        textEditNeedsText.clear();
         int sideC = (labelC() & 0x00FFFFFF) | 0x26000000;
 
         LinearLayout panel = new LinearLayout(this);
@@ -3857,41 +3904,42 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
         LinearLayout arrows = new LinearLayout(this);
         arrows.setOrientation(LinearLayout.HORIZONTAL);
-        arrows.addView(textEditKey(textEditGlyph(0), keyC, true, () -> sendEditKey(KeyEvent.KEYCODE_DPAD_LEFT)), weighted(false, 1f, g));
+        arrows.addView(needsText(textEditKey(textEditGlyph(0), keyC, true, () -> sendEditKey(KeyEvent.KEYCODE_DPAD_LEFT))), weighted(false, 1f, g));
 
         LinearLayout middle = new LinearLayout(this);
         middle.setOrientation(LinearLayout.VERTICAL);
-        middle.addView(textEditKey(textEditGlyph(2), keyC, true, () -> sendEditKey(KeyEvent.KEYCODE_DPAD_UP)), weighted(true, 1f, g));
+        middle.addView(needsText(textEditKey(textEditGlyph(2), keyC, true, () -> sendEditKey(KeyEvent.KEYCODE_DPAD_UP))), weighted(true, 1f, g));
         textEditSelectBtn = textEditLabel(uiText("تحديد", "Select", "Seleccionar"));
         View selectKey = textEditKey(textEditSelectBtn, Color.TRANSPARENT, false, () -> {
             textEditSelecting = !textEditSelecting;
             updateTextEditSelectLook();
         });
-        middle.addView(selectKey, weighted(true, 1f, g));
-        middle.addView(textEditKey(textEditGlyph(3), keyC, true, () -> sendEditKey(KeyEvent.KEYCODE_DPAD_DOWN)), weighted(true, 1f, g));
+        middle.addView(needsText(selectKey), weighted(true, 1f, g));
+        middle.addView(needsText(textEditKey(textEditGlyph(3), keyC, true, () -> sendEditKey(KeyEvent.KEYCODE_DPAD_DOWN))), weighted(true, 1f, g));
         arrows.addView(middle, weighted(false, 1f, 0));
 
-        arrows.addView(textEditKey(textEditGlyph(1), keyC, true, () -> sendEditKey(KeyEvent.KEYCODE_DPAD_RIGHT)), weighted(false, 1f, g));
+        arrows.addView(needsText(textEditKey(textEditGlyph(1), keyC, true, () -> sendEditKey(KeyEvent.KEYCODE_DPAD_RIGHT))), weighted(false, 1f, g));
         left.addView(arrows, weighted(true, 3f, 0));
 
         LinearLayout bottom = new LinearLayout(this);
         bottom.setOrientation(LinearLayout.HORIZONTAL);
-        bottom.addView(textEditKey(textEditGlyph(4), keyC, false, () -> sendEditKey(KeyEvent.KEYCODE_MOVE_HOME)), weighted(false, 1f, g));
-        bottom.addView(textEditKey(textEditGlyph(5), keyC, false, () -> sendEditKey(KeyEvent.KEYCODE_MOVE_END)), weighted(false, 1f, g));
+        bottom.addView(needsText(textEditKey(textEditGlyph(4), keyC, false, () -> sendEditKey(KeyEvent.KEYCODE_MOVE_HOME))), weighted(false, 1f, g));
+        bottom.addView(needsText(textEditKey(textEditGlyph(5), keyC, false, () -> sendEditKey(KeyEvent.KEYCODE_MOVE_END))), weighted(false, 1f, g));
         left.addView(bottom, weighted(true, 1f, 0));
         panel.addView(left, weighted(false, 3f, 0));
 
         LinearLayout right = new LinearLayout(this);
         right.setOrientation(LinearLayout.VERTICAL);
-        right.addView(textEditKey(textEditLabel(uiText("تحديد الكل", "Select all", "Seleccionar todo")), sideC, false,
-                () -> editContextAction(android.R.id.selectAll)), weighted(true, 1f, g));
-        right.addView(textEditKey(textEditLabel(uiText("نسخ", "Copy", "Copiar")), sideC, false,
-                () -> editContextAction(android.R.id.copy)), weighted(true, 1f, g));
+        right.addView(needsText(textEditKey(textEditLabel(uiText("تحديد الكل", "Select all", "Seleccionar todo")), sideC, false,
+                () -> editContextAction(android.R.id.selectAll))), weighted(true, 1f, g));
+        textEditCopyKey = textEditKey(textEditLabel(uiText("نسخ", "Copy", "Copiar")), sideC, false,
+                () -> editContextAction(android.R.id.copy));
+        right.addView(textEditCopyKey, weighted(true, 1f, g));
         right.addView(textEditKey(textEditLabel(uiText("لصق", "Paste", "Pegar")), sideC, false,
                 () -> editContextAction(android.R.id.paste)), weighted(true, 1f, g));
         ModernIconView del = new ModernIconView(this, ModernIconView.ICON_BACKSPACE, labelC(), Color.TRANSPARENT);
         del.setStyle(0.55f, 1.8f);
-        right.addView(textEditKey(del, sideC, true, this::onBackspaceSingle), weighted(true, 1f, g));
+        right.addView(needsText(textEditKey(del, sideC, true, this::onBackspaceSingle)), weighted(true, 1f, g));
         panel.addView(right, weighted(false, 1f, 0));
 
         updateTextEditSelectLook();
