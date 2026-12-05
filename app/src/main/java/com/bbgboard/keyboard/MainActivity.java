@@ -5006,25 +5006,19 @@ public class MainActivity extends Activity {
                 sw[0] = (ModernToggleSwitch) ((ViewGroup) btnTiles[i]).getChildAt(1);
             }
         }
-        // Folded by default: tap the blue title to show the switches.
-        final String iconsTitle = tr("الأيقونات اللي تظهر أعلى نافذة الحافظة (من 1 إلى 4)",
-                "Icons shown at the top of the clipboard panel (1 to 4)");
-        final LinearLayout iconsBox = new LinearLayout(this);
-        iconsBox.setOrientation(LinearLayout.VERTICAL);
-        addGroup(iconsBox, iconsTitle, btnTiles);
-        final TextView iconsHeader = (TextView) iconsBox.getChildAt(0);
-        iconsHeader.setText(iconsTitle + "  ▸");
-        iconsHeader.setClickable(true);
-        for (int i = 1; i < iconsBox.getChildCount(); i++) iconsBox.getChildAt(i).setVisibility(View.GONE);
-        iconsHeader.setOnClickListener(v -> {
-            boolean open = iconsBox.getChildAt(1).getVisibility() != View.VISIBLE;
-            for (int i = 1; i < iconsBox.getChildCount(); i++) {
-                iconsBox.getChildAt(i).setVisibility(open ? View.VISIBLE : View.GONE);
-            }
-            iconsHeader.setText(iconsTitle + (open ? "  ▾" : "  ▸"));
-        });
-        root.addView(iconsBox, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        // Folded card like "One-handed mode": tap it to show the switches.
+        final LinearLayout iconsTmp = new LinearLayout(this);
+        iconsTmp.setOrientation(LinearLayout.VERTICAL);
+        addGroup(iconsTmp, "", btnTiles);
+        iconsTmp.removeViewAt(0); // the blue title; the fold card carries the title instead
+        final View[] iconRows = new View[iconsTmp.getChildCount()];
+        for (int i = 0; i < iconRows.length; i++) iconRows[i] = iconsTmp.getChildAt(i);
+        iconsTmp.removeAllViews();
+        View gap = new View(this);
+        gap.setLayoutParams(new LinearLayout.LayoutParams(1, dp(14)));
+        root.addView(gap);
+        addFoldSection(root, tr("الأيقونات اللي تظهر أعلى نافذة الحافظة (من 1 إلى 4)",
+                "Icons shown at the top of the clipboard panel (1 to 4)"), iconRows);
     }
 
     private void openShortcutsScreen() {
