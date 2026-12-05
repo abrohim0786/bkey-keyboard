@@ -128,8 +128,7 @@ tailored experience for each.
 >
 > bkey Plus has internet access (for GIF search and the in-app update checker) and photo
 > access (for image-pasting and the screenshot-to-clipboard suggestion), and that's what gets it
-> flagged by Google Play Protect as a "Harmful app" — confirmed by our own testing. We've appealed
-> the false positive with Google; until resolved, this is expected behavior for a sideloaded app
+> flagged by Google Play Protect as a "Harmful app". This is expected behavior for a sideloaded app
 > with these permissions, not malware. Prefer not to see it? Install the standard bkey version instead.
 
 <details>

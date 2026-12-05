@@ -128,8 +128,7 @@ charge l'arabe, l'anglais, l'espagnol, l'hindi, le français, l'ourdou, l'indon�
 >
 > bkey Plus a accès à internet (pour la recherche de GIF et la vérification des mises à jour) et aux photos
 > (pour le collage d'images et la suggestion de capture d'écran), et c'est ce qui le fait
-> signaler par Google Play Protect comme « application dangereuse », ce que nos propres tests ont confirmé. Nous avons fait appel
-> de ce faux positif auprès de Google ; en attendant, c'est le comportement attendu pour une application installée manuellement
+> signaler par Google Play Protect comme « application dangereuse ». C'est le comportement attendu pour une application installée manuellement
 > avec ces autorisations, pas un logiciel malveillant. Vous préférez ne pas le voir ? Installez plutôt la version standard de bkey.
 
 <details>

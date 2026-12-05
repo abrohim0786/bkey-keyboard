@@ -128,8 +128,7 @@ totalmente compatible con árabe, inglés, español, hindi, francés, urdu, indo
 >
 > bkey Plus tiene acceso a internet (para la búsqueda de GIF y el buscador de actualizaciones) y acceso a fotos
 > (para pegar imágenes y la sugerencia de captura al portapapeles), y eso hace que Google Play Protect lo marque
-> como "aplicación dañina", algo que confirmamos con nuestras propias pruebas. Hemos apelado el falso positivo ante
-> Google; hasta que se resuelva, es un comportamiento esperado para una app instalada manualmente con estos permisos,
+> como "aplicación dañina". Es un comportamiento esperado para una app instalada manualmente con estos permisos,
 > no malware. ¿Prefieres no verla? Instala la versión estándar de bkey.
 
 <details>
