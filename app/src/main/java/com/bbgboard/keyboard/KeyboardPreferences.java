@@ -289,8 +289,8 @@ public class KeyboardPreferences {
         prefs.edit().putFloat("key_font_scale", clamped).apply();
     }
 
-    /** The keyboard size shown as the default (100%) in Settings; Reset in the resize popup returns to it. */
-    public static final float DEFAULT_KEYBOARD_SCALE = 1.0f;
+    /** The real default size. Settings shows it as 100%, so the slider maps shown % = scale / this. */
+    public static final float DEFAULT_KEYBOARD_SCALE = 1.04f;
 
     public float getKeyboardScale() {
         return prefs.getFloat("keyboard_scale", DEFAULT_KEYBOARD_SCALE);
