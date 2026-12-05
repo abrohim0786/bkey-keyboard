@@ -874,7 +874,9 @@ public class KeyboardPreferences {
     }
 
     /** Dark/light mode for the app's own settings screens (not the keyboard's color theme). */
+    /** Settings in dark: the moon button's choice, or the phone's dark theme until it's used. */
     public boolean isAppDarkMode() {
+        if (!prefs.contains("app_dark_mode")) return systemIsNight();
         return prefs.getBoolean("app_dark_mode", false);
     }
 
