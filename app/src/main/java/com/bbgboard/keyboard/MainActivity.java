@@ -653,17 +653,6 @@ public class MainActivity extends Activity {
 
         pageContainer.addView(titleRowTop);
 
-        LinearLayout quickSetupCard = new LinearLayout(this);
-        quickSetupCard.setOrientation(LinearLayout.VERTICAL);
-        quickSetupCard.setBackground(roundedCard(dm("#FFFFFF"), 20));
-        quickSetupCard.setPadding(dp(16), dp(14), dp(16), dp(14));
-        LinearLayout.LayoutParams lpSetup = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        lpSetup.bottomMargin = dp(16);
-        quickSetupCard.setLayoutParams(lpSetup);
-
         boolean imeEnabled = isOwnImeEnabled();
         boolean imeSelected = imeEnabled && isOwnImeSelected();
         homeImeState = (imeEnabled ? 1 : 0) + (imeSelected ? 2 : 0);
@@ -680,39 +669,19 @@ public class MainActivity extends Activity {
         }
         updateFloatingFab();
 
-        if (!imeEnabled) {
-            quickSetupCard.addView(createSetupStepRow(
-                    ModernIconView.ICON_POWER, dm("#059669"),
-                    tr("1. تفعيل الكيبورد", "1. Enable the keyboard"),
-                    tr("يفتح إعدادات لوحات المفاتيح في النظام", "Opens the system's keyboard list"),
-                    v -> startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
-            ));
-            LinearLayout.LayoutParams lpGap = (LinearLayout.LayoutParams) quickSetupCard.getChildAt(0).getLayoutParams();
-            lpGap.bottomMargin = dp(10);
+        // Not ready yet: a full setup page instead of the settings (step 1 enable, step 2 choose).
+        if (!imeSelected) {
+            showSetupPage(imeEnabled ? 2 : 1);
+            return;
         }
-
-        if (imeSelected) {
-            quickSetupCard.addView(createSetupStepRow(
-                    ModernIconView.ICON_KEYBOARD_CHECK, dm("#16A34A"),
-                    tr("مفعّل ومختار حالياً", "Enabled and currently selected"),
-                    "",
-                    null
-            ));
-        } else {
-            quickSetupCard.addView(createSetupStepRow(
-                    ModernIconView.ICON_SWITCH, dm("#2563EB"),
-                    imeEnabled ? tr("اختيار الكيبورد", "Switch to it") : tr("2. اختيار الكيبورد", "2. Switch to it"),
-                    tr("يفتح قائمة اختيار لوحة المفاتيح الحالية", "Opens the input method picker"),
-                    v -> {
-                        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                        if (imm != null) imm.showInputMethodPicker();
-                    }
-            ));
-        }
+        lastSetupStep = 0;
 
         // The in-page test field is gone: the floating button opens the tester instead.
         quickTestEdit = null;
-        root.addView(quickSetupCard);
+        // Set up already: no status card. The first group sits a little lower in its place.
+        View setupGap = new View(this);
+        setupGap.setLayoutParams(new LinearLayout.LayoutParams(1, dp(12)));
+        root.addView(setupGap);
 
         LinearLayout group1 = createGroupedWhiteCard();
         group1.addView(createMenuRow(
@@ -841,6 +810,216 @@ public class MainActivity extends Activity {
         restoreScroll(scroll);
     }
 
+    // The setup step shown last (0 = settings), so the page only plays its entrance once per step.
+    private int lastSetupStep = 0;
+
+    /** Full-screen setup page: step 1 turns bkey on, step 2 picks it as the keyboard. */
+    private void showSetupPage(final int step) {
+        final boolean entrance = lastSetupStep != step;
+        final boolean fromStep1 = lastSetupStep == 1 && step == 2;
+        lastSetupStep = step;
+        pendingScrollY = 0;
+        returningBack = false;
+        skipNavAnim = false;
+
+        FrameLayout page = new FrameLayout(this);
+        page.setBackgroundColor(Color.parseColor(dm("#F2F4F8")));
+        page.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        page.setLayoutDirection(isRtlUi() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setVerticalScrollBarEnabled(false);
+        page.addView(scroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(dp(22), dp(isEdgeToEdge() ? 18 : 26), dp(22), dp(28));
+        col.setLayoutDirection(isRtlUi() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        if (isRtlUi()) col.setTextDirection(View.TEXT_DIRECTION_RTL);
+        scroll.addView(col, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // Step label and a two-part progress bar.
+        TextView kicker = new TextView(this);
+        kicker.setText(step == 1 ? tr("الخطوة 1 من 2", "Step 1 of 2") : tr("الخطوة 2 من 2", "Step 2 of 2"));
+        kicker.setTextColor(Color.parseColor(dm("#2563EB")));
+        kicker.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        kicker.setTypeface(Typeface.DEFAULT_BOLD);
+        col.addView(kicker);
+
+        LinearLayout bars = new LinearLayout(this);
+        bars.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams lpBars = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6));
+        lpBars.topMargin = dp(10);
+        lpBars.bottomMargin = dp(22);
+        View[] fills = new View[2];
+        for (int i = 0; i < 2; i++) {
+            FrameLayout track = new FrameLayout(this);
+            track.setBackground(roundedCard(dm("#E5E7EB"), 3));
+            LinearLayout.LayoutParams lpT = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+            if (i == 0) lpT.setMarginEnd(dp(6));
+            View f = new View(this);
+            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{Color.parseColor("#2563EB"), Color.parseColor("#7C3AED")});
+            g.setCornerRadius(dp(3));
+            f.setBackground(g);
+            f.setVisibility(i < step ? View.VISIBLE : View.INVISIBLE);
+            track.addView(f, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            fills[i] = f;
+            bars.addView(track, lpT);
+        }
+        col.addView(bars, lpBars);
+
+        final SetupHeroView hero = new SetupHeroView(this, step);
+        LinearLayout.LayoutParams lpHero = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(300));
+        hero.setElevation(dp(6));
+        col.addView(hero, lpHero);
+
+        TextView title = new TextView(this);
+        title.setText(step == 1 ? tr("فعّل bkey", "Turn on bkey") : tr("اختر bkey", "Choose bkey"));
+        title.setTextColor(Color.parseColor(dm("#111827")));
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        LinearLayout.LayoutParams lpTitle = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpTitle.topMargin = dp(28);
+        col.addView(title, lpTitle);
+
+        TextView sub = new TextView(this);
+        sub.setText(step == 1
+                ? tr("شغّل bkey من قائمة لوحات المفاتيح في جهازك. لن يستغرق ذلك سوى لحظة.",
+                     "Switch bkey on in your phone's keyboard list. It only takes a moment.")
+                : tr("تم تفعيل bkey. اختره الآن كلوحة المفاتيح لتبدأ الكتابة به.",
+                     "bkey is on. Now pick it as your keyboard to start typing with it."));
+        sub.setTextColor(Color.parseColor(dm("#6B7280")));
+        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+        sub.setLineSpacing(dp(3), 1f);
+        LinearLayout.LayoutParams lpSub = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpSub.topMargin = dp(10);
+        col.addView(sub, lpSub);
+
+        View spacer = new View(this);
+        col.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1f));
+
+        final TextView cta = createSetupButton(step == 1 ? tr("تفعيل الكيبورد", "Enable keyboard") : tr("اختيار الكيبورد", "Choose keyboard"));
+        LinearLayout.LayoutParams lpCta = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(58));
+        lpCta.topMargin = dp(26);
+        col.addView(cta, lpCta);
+        // Same actions as the old setup card.
+        cta.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            if (step == 1) {
+                startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS));
+            } else {
+                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (imm != null) imm.showInputMethodPicker();
+            }
+        });
+
+        TextView note = new TextView(this);
+        note.setText(step == 1
+                ? tr("يعرض أندرويد تنبيهاً قياسياً عند تفعيل أي لوحة مفاتيح.", "Android shows a standard notice when you turn on any keyboard.")
+                : tr("يمكنك التبديل بين لوحات المفاتيح في أي وقت.", "You can switch keyboards anytime."));
+        note.setTextColor(Color.parseColor(dm("#9CA3AF")));
+        note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        note.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lpNote = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpNote.topMargin = dp(12);
+        col.addView(note, lpNote);
+
+        homeMenuView = page;
+        mainFrame.addView(page);
+        currentBack = null;
+
+        boolean animOn = true;
+        try {
+            animOn = Settings.Global.getFloat(getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f;
+        } catch (Exception ignored) {
+        }
+        if (!entrance || !animOn) return;
+
+        android.view.animation.Interpolator out = new android.view.animation.DecelerateInterpolator(2.2f);
+        if (fromStep1) {
+            // Coming from step 1: the second part of the bar fills in from the start.
+            final View f2 = fills[1];
+            f2.setPivotX(isRtlUi() ? Float.MAX_VALUE : 0f);
+            f2.setScaleX(0f);
+            f2.post(() -> {
+                f2.setPivotX(isRtlUi() ? f2.getWidth() : 0f);
+                f2.animate().scaleX(1f).setStartDelay(250).setDuration(650).setInterpolator(out).start();
+            });
+        }
+        hero.setAlpha(0f);
+        hero.setScaleX(0.9f);
+        hero.setScaleY(0.9f);
+        hero.setTranslationY(dp(18));
+        hero.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setStartDelay(60).setDuration(620)
+                .setInterpolator(new android.view.animation.OvershootInterpolator(1.1f)).start();
+        View[] rise = {kicker, bars, title, sub, cta, note};
+        long[] delays = {0, 40, 200, 270, 360, 430};
+        for (int i = 0; i < rise.length; i++) {
+            rise[i].setAlpha(0f);
+            rise[i].setTranslationY(dp(22));
+            rise[i].animate().alpha(1f).translationY(0f).setStartDelay(delays[i]).setDuration(520)
+                    .setInterpolator(out).start();
+        }
+    }
+
+    /** The big setup button: a blue-to-violet pill with a light that sweeps across it, and a
+     *  small press-in when touched. */
+    private TextView createSetupButton(String label) {
+        final float density = getResources().getDisplayMetrics().density;
+        TextView b = new TextView(this) {
+            private final android.graphics.Paint shine = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            private final android.graphics.Path clipPath = new android.graphics.Path();
+            private final android.graphics.RectF rect = new android.graphics.RectF();
+            private final long born = android.os.SystemClock.uptimeMillis();
+
+            @Override
+            protected void onDraw(android.graphics.Canvas c) {
+                super.onDraw(c);
+                float w = getWidth(), h = getHeight();
+                long period = 2600L;
+                float p = ((android.os.SystemClock.uptimeMillis() - born) % period) / (float) period;
+                if (p < 0.45f) {
+                    float x = -w * 0.4f + (w * 1.8f) * (p / 0.45f);
+                    shine.setShader(new android.graphics.LinearGradient(x - w * 0.18f, 0, x + w * 0.18f, h,
+                            new int[]{0x00FFFFFF, 0x55FFFFFF, 0x00FFFFFF}, null,
+                            android.graphics.Shader.TileMode.CLAMP));
+                    clipPath.reset();
+                    rect.set(0, 0, w, h);
+                    clipPath.addRoundRect(rect, h / 2f, h / 2f, android.graphics.Path.Direction.CW);
+                    c.save();
+                    c.clipPath(clipPath);
+                    c.drawRect(0, 0, w, h, shine);
+                    c.restore();
+                }
+                if (isShown()) postInvalidateOnAnimation();
+            }
+        };
+        b.setText(label);
+        b.setTextColor(Color.WHITE);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setGravity(Gravity.CENTER);
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.parseColor("#2563EB"), Color.parseColor("#7C3AED")});
+        g.setCornerRadius(dp(29));
+        b.setBackground(g);
+        b.setElevation(4f * density);
+        b.setClickable(true);
+        b.setOnTouchListener((v, e) -> {
+            if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                v.animate().scaleX(0.96f).scaleY(0.96f).setDuration(90).start();
+            } else if (e.getAction() == android.view.MotionEvent.ACTION_UP
+                    || e.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                v.animate().scaleX(1f).scaleY(1f).setDuration(160)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(2f)).start();
+            }
+            return false;
+        });
+        return b;
+    }
+
     private String getThemeAndStyleSummary() {
         String th = prefs.getRawThemeMode() == KeyboardPreferences.THEME_AUTO ? tr("السمة التلقائية", "Auto theme")
                 : prefs.getThemeMode() == KeyboardPreferences.THEME_GBOARD_WHITE ? tr("السمة البيضاء", "White theme")
@@ -858,56 +1037,6 @@ public class MainActivity extends Activity {
         int styleIdx = prefs.getKeyboardStyle();
         String st = (styleIdx >= 0 && styleIdx < styleSummaries.length) ? styleSummaries[styleIdx] : styleSummaries[0];
         return th + " • " + st;
-    }
-
-    private int shade(int color, float f) {
-        return Color.argb(Color.alpha(color),
-                Math.min(255, Math.round(Color.red(color) * f)),
-                Math.min(255, Math.round(Color.green(color) * f)),
-                Math.min(255, Math.round(Color.blue(color) * f)));
-    }
-
-    private View createSetupStepRow(int iconType, String colorHex, String title, String subtitle, View.OnClickListener onClick) {
-        int base = Color.parseColor(colorHex);
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{base, shade(base, 0.78f)});
-        bg.setCornerRadius(dp(22));
-        row.setBackground(bg);
-        row.setPadding(dp(15), dp(13), dp(15), dp(13));
-        row.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        row.setOnClickListener(onClick);
-
-        ModernIconView icon = new ModernIconView(this, iconType, Color.WHITE, Color.argb(48, 255, 255, 255));
-        icon.setStyle(0.7f, 2.0f);
-        LinearLayout.LayoutParams lpIcon = new LinearLayout.LayoutParams(dp(46), dp(46));
-        lpIcon.setMarginEnd(dp(14));
-        icon.setLayoutParams(lpIcon);
-
-        LinearLayout textCol = new LinearLayout(this);
-        textCol.setOrientation(LinearLayout.VERTICAL);
-        textCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        TextView titleTv = new TextView(this);
-        titleTv.setText(title);
-        titleTv.setTextColor(Color.WHITE);
-        titleTv.setTypeface(Typeface.DEFAULT_BOLD);
-        titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16.5f);
-
-        TextView subTv = new TextView(this);
-        subTv.setText(subtitle);
-        subTv.setTextColor(Color.argb(215, 255, 255, 255));
-        subTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        subTv.setPadding(0, dp(3), 0, 0);
-
-        textCol.addView(titleTv);
-        if (subtitle != null && !subtitle.isEmpty()) textCol.addView(subTv);
-
-        row.addView(icon);
-        row.addView(textCol);
-        return row;
     }
 
     /** Rounded input pill with a leading icon, shared by the training, shortcut and search fields. */
