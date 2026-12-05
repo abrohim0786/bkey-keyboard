@@ -21,6 +21,8 @@ public class KeyboardPreferences {
     public static final int THEME_FOREST_GREEN = 3;
     /** Follows Android's day/night: white by day, Matte black at night. */
     public static final int THEME_AUTO = 4;
+    /** Navy to plum gradient with see-through keys. */
+    public static final int THEME_GRADIENT = 5;
 
     public static final int STYLE_BLACKBERRY_FRETS = 0;
     public static final int STYLE_GBOARD_ROUNDED = 1;

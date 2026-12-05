@@ -12,6 +12,7 @@ final class KeyStylePreviewView extends View {
     private final int shell, keyBg, special, shadow, divider, outline, label;
     private final int enterColor;
     private final boolean light;
+    private final boolean gradient;
     private final float d;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
@@ -20,10 +21,15 @@ final class KeyStylePreviewView extends View {
     KeyStylePreviewView(Context c, int style, int themeMode, int enterColor) {
         super(c);
         this.style = style;
-        this.enterColor = enterColor;
+        this.gradient = themeMode == KeyboardPreferences.THEME_GRADIENT;
+        this.enterColor = enterColor == 0 && gradient ? BlackBerryKeyboardView.GRADIENT_ENTER : enterColor;
         this.d = c.getResources().getDisplayMetrics().density;
         light = themeMode == KeyboardPreferences.THEME_GBOARD_WHITE;
-        if (light) {
+        if (gradient) {
+            // See-through keys over the navy-to-plum background, a little stronger for this small tile.
+            shell = BlackBerryKeyboardView.GRADIENT_MID; keyBg = 0x33FFFFFF; special = 0x1FFFFFFF;
+            shadow = 0x00000000; divider = 0x2EFFFFFF; outline = 0x80FFFFFF; label = Color.WHITE;
+        } else if (light) {
             shell = col("#EAEEF3"); keyBg = col("#FFFFFF"); special = col("#DCE2EA");
             shadow = col("#C5CDD8"); divider = col("#DCE2EA"); outline = col("#94A3B8"); label = col("#1E293B");
         } else if (themeMode == KeyboardPreferences.THEME_MIDNIGHT_SLATE) {
@@ -51,7 +57,13 @@ final class KeyStylePreviewView extends View {
         float w = getWidth(), h = getHeight();
         p.setStyle(Paint.Style.FILL);
         p.setColor(shell);
+        if (gradient) {
+            p.setShader(new android.graphics.LinearGradient(0, 0, 0, h,
+                    new int[]{BlackBerryKeyboardView.GRADIENT_TOP, BlackBerryKeyboardView.GRADIENT_MID,
+                            BlackBerryKeyboardView.GRADIENT_BOTTOM}, null, android.graphics.Shader.TileMode.CLAMP));
+        }
         canvas.drawRoundRect(0, 0, w, h, 14 * d, 14 * d, p);
+        p.setShader(null);
 
         float pad = 7 * d, gap = 0;
         // The bkey shape has no gaps between keys, so it fills the tile edge to edge; pull it in
@@ -122,7 +134,7 @@ final class KeyStylePreviewView extends View {
             }
             case KeyboardPreferences.STYLE_GLASS: {
                 inset(raw, 2.8f * d * s, 3.8f * d * s); radius = 10f * d * s;
-                p.setColor(fill); p.setAlpha(190); c.drawRoundRect(r, radius, radius, p);
+                p.setColor(fill); p.setAlpha(Color.alpha(fill) * 190 / 255); c.drawRoundRect(r, radius, radius, p);
                 p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f, d * s));
                 p.setColor(light ? col("#94A3B8") : Color.WHITE); p.setAlpha(light ? 150 : 90); c.drawRoundRect(r, radius, radius, p);
                 p.setStrokeCap(Paint.Cap.ROUND); p.setColor(Color.WHITE); p.setAlpha(light ? 230 : 110);

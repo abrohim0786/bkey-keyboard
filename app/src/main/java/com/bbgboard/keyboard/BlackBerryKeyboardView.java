@@ -3,6 +3,8 @@ package com.bbgboard.keyboard;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
@@ -425,6 +427,9 @@ public class BlackBerryKeyboardView extends View {
         @Override
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
+            if (drawVoiceBubbles(canvas, getHeight())) {
+                postInvalidateOnAnimation();
+            }
             if (flyingWordText == null) return;
 
             long elapsed = SystemClock.uptimeMillis() - flyingStartTime;
@@ -878,6 +883,8 @@ public class BlackBerryKeyboardView extends View {
 
     private void applyEnterColor() {
         int c = prefs.getEnterColor();
+        // The gradient theme's own Enter is pink when no color is picked.
+        if (c == 0 && themeMode == KeyboardPreferences.THEME_GRADIENT) c = GRADIENT_ENTER;
         enterCustom = c != 0;
         if (enterCustom) {
             enterFillPaint.setColor(c);
@@ -885,8 +892,77 @@ public class BlackBerryKeyboardView extends View {
         }
     }
 
+    // Gradient theme: navy at the top to plum at the bottom, with see-through keys.
+    static final int GRADIENT_TOP = 0xFF1E3A70;
+    static final int GRADIENT_MID = 0xFF4A4A92;
+    static final int GRADIENT_BOTTOM = 0xFF7A3F86;
+    static final int GRADIENT_ENTER = 0xFFE58BE8;
+    private final Paint gradientGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private int gradientShaderHeight = -1;
+
+    public boolean isGradientTheme() {
+        return themeMode == KeyboardPreferences.THEME_GRADIENT;
+    }
+
+    /** The gradient theme's background for panels (clipboard, emoji) that cover the keyboard. */
+    public static android.graphics.drawable.GradientDrawable newGradientShellDrawable() {
+        return new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{GRADIENT_TOP, GRADIENT_MID, GRADIENT_BOTTOM});
+    }
+
+    /** Color for the navigation bar under the keyboard: the bottom of the gradient. */
+    public int getNavBarColor() {
+        return isGradientTheme() ? GRADIENT_BOTTOM : bgShellPaint.getColor();
+    }
+
+    private void drawShellBackground(Canvas canvas) {
+        if (!isGradientTheme()) {
+            bgShellPaint.setShader(null);
+            canvas.drawRect(0f, 0f, getWidth(), getHeight(), bgShellPaint);
+            return;
+        }
+        int h = Math.max(1, getHeight());
+        if (bgShellPaint.getShader() == null || gradientShaderHeight != h) {
+            gradientShaderHeight = h;
+            bgShellPaint.setShader(new LinearGradient(0f, 0f, 0f, h,
+                    new int[]{GRADIENT_TOP, GRADIENT_MID, GRADIENT_BOTTOM}, null, Shader.TileMode.CLAMP));
+        }
+        canvas.drawRect(0f, 0f, getWidth(), getHeight(), bgShellPaint);
+        // A large soft circle of light on the left, like a glow behind the keys.
+        gradientGlowPaint.setStyle(Paint.Style.FILL);
+        gradientGlowPaint.setColor(0x0FFFFFFF);
+        float r = Math.max(getWidth(), h) * 0.62f;
+        canvas.drawCircle(getWidth() * 0.86f, h * 0.55f, r, gradientGlowPaint);
+    }
+
     private void applyThemeColors() {
-        if (themeMode == KeyboardPreferences.THEME_GBOARD_WHITE) {
+        bgShellPaint.setShader(null);
+        if (themeMode == KeyboardPreferences.THEME_GRADIENT) {
+            bgShellPaint.setColor(GRADIENT_MID);
+            sugBarPaint.setColor(0xFF243C74);
+            sugCenterHighlightPaint.setColor(0x1FFFFFFF);
+            sugFlashPaint.setColor(0x40FFFFFF);
+            keyBgPaint.setColor(0x26FFFFFF);
+            keyShadowPaint.setColor(0x00000000);
+            keySpecialBgPaint.setColor(0x14FFFFFF);
+            keyPressedPaint.setColor(0x4DFFFFFF);
+            fretLinePaint.setColor(0x26FFFFFF);
+            keyDividerPaint.setColor(0x24FFFFFF);
+            mainTextPaint.setColor(Color.WHITE);
+            subTextPaint.setColor(Color.parseColor("#D8CFF2"));
+            sugTextPaint.setColor(Color.parseColor("#E9E4FF"));
+            sugPrimaryTextPaint.setColor(Color.WHITE);
+            flyingWordPaint.setColor(Color.WHITE);
+            flyingBadgeBgPaint.setColor(Color.parseColor("#3B3C7E"));
+            flyingBadgeBorderPaint.setColor(GRADIENT_ENTER);
+            popupCardBgPaint.setColor(Color.parseColor("#3B3C7E"));
+            popupCardBorderPaint.setColor(Color.parseColor("#8E7CC3"));
+            popupTextPaint.setColor(Color.WHITE);
+            popupEdgePaint.setColor(Color.parseColor("#5B4E9A"));
+            iconStrokePaint.setColor(Color.parseColor("#EDE9FE"));
+            enterArrowPaint.setColor(Color.WHITE);
+        } else if (themeMode == KeyboardPreferences.THEME_GBOARD_WHITE) {
             bgShellPaint.setColor(Color.parseColor("#EAEEF3"));
             sugBarPaint.setColor(Color.parseColor("#F5F7FA"));
             sugCenterHighlightPaint.setColor(Color.parseColor("#E8EEF5"));
@@ -1305,6 +1381,12 @@ public class BlackBerryKeyboardView extends View {
         flyingStartTime = SystemClock.uptimeMillis();
         animatingSlotIndex = slotIndex;
 
+        showTopOverlay();
+        postInvalidateOnAnimation();
+    }
+
+    /** Shows the see-through window above the keyboard that flying words and voice bubbles use. */
+    private void showTopOverlay() {
         try {
             int popupH = (int) (135f * density);
             int w = Math.max(getWidth(), getResources().getDisplayMetrics().widthPixels);
@@ -1332,10 +1414,8 @@ public class BlackBerryKeyboardView extends View {
             }
             topOverlayView.invalidate();
         } catch (Exception e) {
-            AppLogger.log("BlackBerryKeyboardView", "launchWordOutsideKeyboard()", e);
+            AppLogger.log("BlackBerryKeyboardView", "showTopOverlay()", e);
         }
-
-        postInvalidateOnAnimation();
     }
 
     private void openLongPressPopupForKey(KeyDef key) {
@@ -2203,7 +2283,7 @@ public class BlackBerryKeyboardView extends View {
             afterDrawAction = null;
             post(pending);
         }
-        canvas.drawRect(0f, 0f, getWidth(), getHeight(), bgShellPaint);
+        drawShellBackground(canvas);
 
         float baseLetterSp = isHindi && !isSymbols ? 21.0f : ((!isRtlScript() && !isSymbols) ? 23.0f : 22.5f);
         mainTextPaint.setTextSize(baseLetterSp * scaledDensity * keyFontScale);
@@ -2229,6 +2309,7 @@ public class BlackBerryKeyboardView extends View {
             }
             if (voiceListening || voiceFading) {
                 drawVoicePulse(canvas, micButtonRect, vNow);
+                spawnVoiceBubbles(vNow);
                 postInvalidateOnAnimation();
             }
             drawMicIcon(canvas, micButtonRect);
@@ -2734,7 +2815,7 @@ public class BlackBerryKeyboardView extends View {
             int fillColor = fillPaint.getColor();
             stylePaint.setStyle(Paint.Style.FILL);
             stylePaint.setColor(fillColor);
-            stylePaint.setAlpha(pressed ? 255 : 190);
+            stylePaint.setAlpha(pressed ? Color.alpha(fillColor) : Color.alpha(fillColor) * 190 / 255);
             canvas.drawRoundRect(r, radius, radius, stylePaint);
             stylePaint.setStyle(Paint.Style.STROKE);
             stylePaint.setStrokeWidth(1f * density);
@@ -3269,6 +3350,84 @@ public class BlackBerryKeyboardView extends View {
             by = arcCy - dist * k;
         }
         return new float[]{bx, by};
+    }
+
+    // Voice typing bubbles: while you speak, small bubbles in the theme's accent color rise from
+    // the mic a short way above the keyboard (never far, so they don't cover the app) and fade.
+    // Each is {x, startTime, radius, wobble phase, life ms, sideways drift}.
+    private final List<float[]> voiceBubbles = new ArrayList<>();
+    private final java.util.Random bubbleRandom = new java.util.Random();
+    private long lastBubbleSpawn = 0L;
+    private final Paint bubbleFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint bubbleRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint bubbleShinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final int MAX_VOICE_BUBBLES = 14;
+    private static final long BUBBLE_STOP_FADE_MS = 260L;
+
+    private void spawnVoiceBubbles(long now) {
+        if (!voiceListening || micButtonRect.isEmpty()) return;
+        float lvl = voiceLevelShown;
+        if (lvl < 0.12f) return; // only while speaking
+        long interval = (long) (260f - 170f * Math.min(1f, lvl));
+        if (now - lastBubbleSpawn < interval || voiceBubbles.size() >= MAX_VOICE_BUBBLES) return;
+        lastBubbleSpawn = now;
+        float x = micButtonRect.centerX() + (bubbleRandom.nextFloat() - 0.5f) * 16f * density;
+        float r = (3.5f + 3.5f * Math.min(1f, lvl) + bubbleRandom.nextFloat() * 2.5f) * density;
+        float phase = bubbleRandom.nextFloat() * 6.2832f;
+        float life = 1100f + bubbleRandom.nextFloat() * 450f;
+        float drift = (bubbleRandom.nextFloat() - 0.5f) * 28f * density;
+        voiceBubbles.add(new float[]{x, now, r, phase, life, drift});
+        showTopOverlay();
+    }
+
+    /** Draws the voice bubbles on the overlay above the keyboard. Returns true while any is left. */
+    private boolean drawVoiceBubbles(Canvas canvas, float overlayHeight) {
+        if (voiceBubbles.isEmpty()) return false;
+        long now = SystemClock.uptimeMillis();
+        float stopFade = 1f;
+        if (!voiceListening) {
+            stopFade = 1f - (now - voiceStopTime) / (float) BUBBLE_STOP_FADE_MS;
+            if (stopFade <= 0f) {
+                voiceBubbles.clear();
+                return false;
+            }
+        }
+        int accent = flyingBadgeBorderPaint.getColor();
+        float startY = overlayHeight - getSuggestionBarHeight() * 0.5f;
+        // Highest point: a little above the keyboard's top edge.
+        float rise = getSuggestionBarHeight() * 0.5f + 52f * density;
+        for (int i = voiceBubbles.size() - 1; i >= 0; i--) {
+            float[] b = voiceBubbles.get(i);
+            float t = (now - (long) b[1]) / b[4];
+            if (t >= 1f) {
+                voiceBubbles.remove(i);
+                continue;
+            }
+            float inv = 1f - t;
+            float eased = 1f - inv * inv;
+            float y = startY - eased * rise;
+            float x = b[0] + overlayOffsetX + b[5] * eased
+                    + (float) Math.sin(b[3] + t * 9.4f) * 3f * density;
+            float r = b[2] * (t < 0.2f ? 0.55f + 0.45f * (t / 0.2f) : 1f);
+            float a = t < 0.15f ? t / 0.15f : (t > 0.65f ? (1f - t) / 0.35f : 1f);
+            a *= stopFade;
+            int alpha = (int) (255 * Math.max(0f, Math.min(1f, a)));
+            // Soap-bubble look: clear middle, colored edge, a bright ring and a small shine.
+            bubbleFillPaint.setShader(new android.graphics.RadialGradient(x, y, r,
+                    new int[]{accent & 0x00FFFFFF | 0x14000000, accent & 0x00FFFFFF | 0x66000000},
+                    null, Shader.TileMode.CLAMP));
+            bubbleFillPaint.setAlpha(alpha);
+            canvas.drawCircle(x, y, r, bubbleFillPaint);
+            bubbleRingPaint.setStyle(Paint.Style.STROKE);
+            bubbleRingPaint.setStrokeWidth(1.3f * density);
+            bubbleRingPaint.setColor(accent);
+            bubbleRingPaint.setAlpha((int) (alpha * 0.85f));
+            canvas.drawCircle(x, y, r, bubbleRingPaint);
+            bubbleShinePaint.setColor(Color.WHITE);
+            bubbleShinePaint.setAlpha((int) (alpha * 0.85f));
+            canvas.drawCircle(x - r * 0.38f, y - r * 0.38f, Math.max(1f * density, r * 0.24f), bubbleShinePaint);
+        }
+        return !voiceBubbles.isEmpty();
     }
 
     public void setVoiceListening(boolean listening) {

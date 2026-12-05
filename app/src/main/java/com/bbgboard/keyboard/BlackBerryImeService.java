@@ -1278,7 +1278,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 // ("Not allowed to write file descriptors here") when that request is sent.
                 android.graphics.drawable.Icon chipBg = android.graphics.drawable.Icon
                         .createWithResource(this, R.drawable.inline_chip_bg)
-                        .setTint(keyboardView.getKeyBgColor());
+                        .setTint(keyboardView.isGradientTheme() ? Color.parseColor("#3B3C7E") : keyboardView.getKeyBgColor());
                 androidx.autofill.inline.common.ViewStyle chipStyle =
                         new androidx.autofill.inline.common.ViewStyle.Builder()
                                 .setBackground(chipBg)
@@ -1310,6 +1310,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                         fbBg = Color.parseColor("#1E293B"); fbText = Color.parseColor("#F8FAFC"); break;
                     case KeyboardPreferences.THEME_FOREST_GREEN:
                         fbBg = Color.parseColor("#1B3126"); fbText = Color.parseColor("#F0FDF4"); break;
+                    case KeyboardPreferences.THEME_GRADIENT:
+                        fbBg = Color.parseColor("#3B3C7E"); fbText = Color.WHITE; break;
                     default:
                         fbBg = Color.parseColor("#262626"); fbText = Color.WHITE;
                 }
@@ -1585,7 +1587,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private void applyNavigationBarColor() {
         if (keyboardView == null) return;
         try {
-            int color = keyboardView.getShellColor();
+            int color = keyboardView.getNavBarColor();
             // While the floating GIF search field is open, nothing is painted around the pill.
             int bg = gifSearchFocused ? Color.TRANSPARENT : color;
             if (rootContainer != null) rootContainer.setBackgroundColor(bg);
@@ -3293,6 +3295,15 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         return (int) (value * getResources().getDisplayMetrics().density);
     }
 
+    /** The keyboard's background on a panel that covers it: the gradient, or the plain color. */
+    private void setShellBackground(View v) {
+        if (keyboardView != null && keyboardView.isGradientTheme()) {
+            v.setBackground(BlackBerryKeyboardView.newGradientShellDrawable());
+        } else {
+            v.setBackgroundColor(shellC());
+        }
+    }
+
     private int shellC()      { return keyboardView != null ? keyboardView.getShellColor() : Color.parseColor("#111111"); }
     private int sugBarC()     { return keyboardView != null ? keyboardView.getSuggestionBarColor() : Color.parseColor("#171717"); }
     private int keyBgC()      { return keyboardView != null ? keyboardView.getKeyBgColor() : Color.parseColor("#262626"); }
@@ -3527,7 +3538,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private LinearLayout buildClipboardAndResizeDrawer() {
         LinearLayout container = new LinearLayout(this);
         container.setOrientation(LinearLayout.VERTICAL);
-        container.setBackgroundColor(shellC());
+        setShellBackground(container);
         container.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(304)));
         container.setVisibility(View.GONE);
 
@@ -3934,7 +3945,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         panel.setOrientation(LinearLayout.HORIZONTAL);
         panel.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         panel.setPadding(dp(5), dp(5), dp(5), dp(8));
-        panel.setBackgroundColor(shellC());
+        // Over the gradient the panel lets the clipboard panel's own gradient show through.
+        if (keyboardView != null && keyboardView.isGradientTheme()) panel.setBackgroundColor(Color.TRANSPARENT);
+        else panel.setBackgroundColor(shellC());
 
         LinearLayout left = new LinearLayout(this);
         left.setOrientation(LinearLayout.VERTICAL);
@@ -4402,7 +4415,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private LinearLayout buildCategorizedEmojiDrawer() {
         LinearLayout container = new LinearLayout(this);
         container.setOrientation(LinearLayout.VERTICAL);
-        container.setBackgroundColor(shellC());
+        setShellBackground(container);
         container.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(309)));
         container.setVisibility(View.GONE);
 
