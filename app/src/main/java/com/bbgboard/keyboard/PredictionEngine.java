@@ -137,6 +137,8 @@ public class PredictionEngine {
     // Untagged (anything learned before Spanish existed, or not yet re-typed since) defaults
     // to English -- the only Latin language that could have written it.
     private final Map<String, String> learnedWordLatinTag = new HashMap<>();
+    // How each saved word's first letter is typed mid-sentence: {lower, upper} (see LearnedCase).
+    private final Map<String, int[]> learnedWordCase = new HashMap<>();
 
     // A word can be learned in more than one language (e.g. "hotel" in English and Spanish, or a
     // word shared by Arabic and Urdu), so the tag is a comma-separated list of language codes
@@ -846,7 +848,14 @@ public class PredictionEngine {
         learnWordAndTransition(currentWordRaw, previousWordRaw, "", isArabic);
     }
 
-    public synchronized void learnWordAndTransition(String currentWordRaw, String previousWordRaw, String previousWord2Raw, boolean isArabic) {
+    public void learnWordAndTransition(String currentWordRaw, String previousWordRaw, String previousWord2Raw, boolean isArabic) {
+        learnWordAndTransition(currentWordRaw, previousWordRaw, previousWord2Raw, isArabic, true);
+    }
+
+    /** {@code sentenceStart}: the word began a sentence (or its case is unknown), so its first
+     *  letter isn't counted toward how the word is usually written. */
+    public synchronized void learnWordAndTransition(String currentWordRaw, String previousWordRaw, String previousWord2Raw,
+                                                    boolean isArabic, boolean sentenceStart) {
         if (!ready) return;
         if (!learningAllowed || !keyboardPrefs.isAutoLearnEnabled() || keyboardPrefs.isIncognitoMode()) return;
         String curr = normalize(currentWordRaw);
@@ -862,6 +871,10 @@ public class PredictionEngine {
         int oldCount = wasKnown ? learnedWords.get(key) : 0;
         learnedWords.put(key, oldCount + 1);
         tagLatinWord(key, isArabic, wasKnown);
+        if (!sentenceStart && !isArabic) {
+            int[] c = LearnedCase.count(learnedWordCase.get(key), curr);
+            if (c != null) learnedWordCase.put(key, c);
+        }
         if (existing == null) {
 
             String kf = fold(key);
@@ -966,6 +979,7 @@ public class PredictionEngine {
         learnedWords.clear();
         learnedWords.putAll(keep);
         learnedWordLatinTag.keySet().retainAll(keep.keySet());
+        learnedWordCase.keySet().retainAll(keep.keySet());
         rebuildLearnedIndex();
     }
 
@@ -1936,10 +1950,26 @@ public class PredictionEngine {
         return out;
     }
 
+    private Map<String, int[]> caseSnapshot() {
+        Map<String, int[]> copy = new HashMap<>();
+        for (Map.Entry<String, int[]> e : learnedWordCase.entrySet()) copy.put(e.getKey(), e.getValue().clone());
+        return copy;
+    }
+
+    /** A suggestion with its first letter in the case the saved word is usually typed with
+     *  mid-sentence; unchanged for words with no saved case yet. */
+    public synchronized String preferredCase(String word) {
+        if (word == null || word.isEmpty() || learnedWordCase.isEmpty()) return word;
+        String key = learnedWords.containsKey(word) ? word : findExistingKey(word);
+        if (key == null) return word;
+        return LearnedCase.apply(word, learnedWordCase.get(key));
+    }
+
     public synchronized void removeLearnedWord(String word) {
         String f = fold(word);
         learnedWords.remove(word);
         learnedWordLatinTag.remove(word);
+        learnedWordCase.remove(word);
         learnedBigrams.remove(f);
         learnedBigrams.remove(word);
         for (Map<String, Integer> t : learnedBigrams.values()) {
@@ -2048,6 +2078,7 @@ public class PredictionEngine {
     public synchronized void clearAllLearnedData() {
         learnedWords.clear();
         learnedWordLatinTag.clear();
+        learnedWordCase.clear();
         learnedBigrams.clear();
         learnedTrigrams.clear();
         learnedByFold.clear();
@@ -2058,7 +2089,7 @@ public class PredictionEngine {
 
     private void saveToPrefs() {
         writeSnapshotToPrefs(new HashMap<>(learnedWords), deepCopyBigrams(learnedBigrams), deepCopyBigrams(learnedTrigrams),
-                new HashMap<>(learnedWordLatinTag));
+                new HashMap<>(learnedWordLatinTag), caseSnapshot());
     }
 
     private Map<String, Map<String, Integer>> deepCopyBigrams(Map<String, Map<String, Integer>> source) {
@@ -2113,13 +2144,15 @@ public class PredictionEngine {
             final Map<String, Map<String, Integer>> bigramsSnapshot;
             final Map<String, Map<String, Integer>> trigramsSnapshot;
             final Map<String, String> tagsSnapshot;
+            final Map<String, int[]> caseSnap;
             synchronized (PredictionEngine.this) {
                 wordsSnapshot = new HashMap<>(learnedWords);
                 bigramsSnapshot = deepCopyBigrams(learnedBigrams);
                 trigramsSnapshot = deepCopyBigrams(learnedTrigrams);
                 tagsSnapshot = new HashMap<>(learnedWordLatinTag);
+                caseSnap = caseSnapshot();
             }
-            writeSnapshotToPrefs(wordsSnapshot, bigramsSnapshot, trigramsSnapshot, tagsSnapshot);
+            writeSnapshotToPrefs(wordsSnapshot, bigramsSnapshot, trigramsSnapshot, tagsSnapshot, caseSnap);
         });
     }
 
@@ -2136,7 +2169,8 @@ public class PredictionEngine {
     }
 
     private void writeSnapshotToPrefs(Map<String, Integer> words, Map<String, Map<String, Integer>> bigrams,
-                                       Map<String, Map<String, Integer>> trigrams, Map<String, String> wordLangTags) {
+                                       Map<String, Map<String, Integer>> trigrams, Map<String, String> wordLangTags,
+                                       Map<String, int[]> wordCase) {
         synchronized (SAVE_LOCK) {
         try {
             JSONObject wordsJson = new JSONObject();
@@ -2152,6 +2186,10 @@ public class PredictionEngine {
             String bs = bigramsToJson(bigrams).toString();
             String ts = bigramsToJson(trigrams).toString();
             String tgs = tagsJson.toString();
+            JSONObject caseJson = new JSONObject();
+            for (Map.Entry<String, int[]> e : wordCase.entrySet()) {
+                caseJson.put(e.getKey(), e.getValue()[0] + "," + e.getValue()[1]);
+            }
             lastSavedWords = ws;
             lastSavedBigrams = bs;
             lastSavedTrigrams = ts;
@@ -2160,6 +2198,7 @@ public class PredictionEngine {
                     .putString("bigrams_v1", bs)
                     .putString("trigrams_v1", ts)
                     .putString("word_lang_v1", tgs)
+                    .putString("word_case_v1", caseJson.toString())
                     .apply();
         } catch (Exception e) {
             AppLogger.log("PredictionEngine", "writeSnapshotToPrefs()", e);
@@ -2187,6 +2226,7 @@ public class PredictionEngine {
             learnedBigrams.clear();
             learnedTrigrams.clear();
             learnedWordLatinTag.clear();
+            learnedWordCase.clear();
             String wordsStr = prefs.getString("words_v1", null);
             if (wordsStr != null && !wordsStr.isEmpty()) {
                 JSONObject obj = new JSONObject(wordsStr);
@@ -2240,6 +2280,20 @@ public class PredictionEngine {
                     String k = keys.next();
                     String v = obj.optString(k, null);
                     if (v != null) learnedWordLatinTag.put(k, v);
+                }
+            }
+            String caseStr = prefs.getString("word_case_v1", null);
+            if (caseStr != null && !caseStr.isEmpty()) {
+                JSONObject obj = new JSONObject(caseStr);
+                Iterator<String> keys = obj.keys();
+                while (keys.hasNext()) {
+                    String k = keys.next();
+                    String[] v = obj.optString(k, "").split(",");
+                    if (v.length != 2 || !learnedWords.containsKey(k)) continue;
+                    try {
+                        learnedWordCase.put(k, new int[]{Integer.parseInt(v[0]), Integer.parseInt(v[1])});
+                    } catch (NumberFormatException ignored) {
+                    }
                 }
             }
         } catch (Exception e) {

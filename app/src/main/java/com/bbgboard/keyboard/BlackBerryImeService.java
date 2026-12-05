@@ -1158,10 +1158,33 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         // Decide now, in the field the word was typed in: the queued task can run after focus has
         // already moved on (Enter in a password field), when learning is allowed again.
         if (!predictionEngine.isLearningAllowed() || passwordFieldActive) return;
+        final boolean start = arabic || learnedWordAtSentenceStart(word);
         try {
-            predictionExecutor.execute(() -> predictionEngine.learnWordAndTransition(word, prev, prev2, arabic));
+            predictionExecutor.execute(() -> predictionEngine.learnWordAndTransition(word, prev, prev2, arabic, start));
         } catch (java.util.concurrent.RejectedExecutionException e) {
-            predictionEngine.learnWordAndTransition(word, prev, prev2, arabic);
+            predictionEngine.learnWordAndTransition(word, prev, prev2, arabic, start);
+        }
+    }
+
+    /**
+     * True when the word just typed begins a sentence (or that can't be told), so its first
+     * letter's case isn't counted as how the word is usually written. Also true in fields that
+     * capitalize every word (names), where the capital is automatic.
+     */
+    private boolean learnedWordAtSentenceStart(String word) {
+        try {
+            if (word == null || word.isEmpty() || !latinCaseLanguage()) return true;
+            int caps = fieldCapsFlags();
+            if (caps > 0 && (caps & (android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
+                    | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS)) != 0) return true;
+            InputConnection ic = getCurrentInputConnection();
+            if (ic == null) return true;
+            CharSequence cs = textBefore(ic, 200);
+            if (cs == null) return true;
+            return LearnedCase.startsSentence(cs.toString(), word);
+        } catch (Exception e) {
+            AppLogger.log("BlackBerryImeService", "learnedWordAtSentenceStart()", e);
+            return true;
         }
     }
     private long lastShotCheckTime = 0L;
@@ -2471,7 +2494,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (words == null || !latinCaseLanguage()) return words;
         boolean start = (typedPrefix == null || typedPrefix.isEmpty()) && suggestionsStartCapital();
         List<String> out = new ArrayList<>(words.size());
-        for (String w : words) out.add(SuggestionCase.apply(w, typedPrefix, start));
+        for (String w : words) {
+            String cased = predictionEngine != null ? predictionEngine.preferredCase(w) : w;
+            out.add(SuggestionCase.apply(cased, typedPrefix, start));
+        }
         return out;
     }
 
