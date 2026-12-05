@@ -4085,13 +4085,6 @@ public class MainActivity extends Activity {
             ));
         }
         appCard.addView(createMenuRow(
-                ModernIconView.ICON_SPARKLE,
-                tr("ما الجديد في v", "What's new in v") + ver,
-                null,
-                true,
-                this::openWhatsNewScreen
-        ));
-        appCard.addView(createMenuRow(
                 ModernIconView.ICON_CODE,
                 tr("الكود المصدري", "Source code"),
                 null,
@@ -4125,73 +4118,6 @@ public class MainActivity extends Activity {
                 this::openErrorLogScreen
         ));
         root.addView(dataCard);
-    }
-
-    // The exact line in RELEASE_NOTES.md that starts the Plus-only part of the notes. The standard
-    // build stops showing the notes at this line; keep the heading written exactly like this.
-    private static final String PLUS_ONLY_NOTES_MARKER = "**bkey Plus only**";
-
-    private void openWhatsNewScreen() {
-        LinearLayout root = createSubScreenTemplate(
-                tr("ما الجديد", "What's new"), this::openAboutScreen);
-        String notes = "";
-        try (java.io.InputStream in = getAssets().open("release_notes.md");
-             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
-            byte[] buf = new byte[2048];
-            int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-            notes = out.toString("UTF-8");
-        } catch (Exception e) {
-            AppLogger.log("MainActivity", "openWhatsNewScreen() read", e);
-        }
-
-        LinearLayout card = createGroupedWhiteCard();
-        card.setPadding(dp(16), dp(14), dp(16), dp(10));
-        boolean any = false;
-        for (String line : notes.split("\n")) {
-            line = line.trim();
-            if (!BuildConfig.OTP_FEATURES_ENABLED && line.equals(PLUS_ONLY_NOTES_MARKER)) break;
-            if (line.isEmpty() || line.startsWith("<!--")) continue;
-            // Shown as a heading: the plain bold line would lose its first "*" to the bullet stripping below.
-            if (line.equals(PLUS_ONLY_NOTES_MARKER)) line = "### bkey Plus only";
-            TextView tv = new TextView(this);
-            tv.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
-            tv.setTextColor(Color.parseColor(dm("#374151")));
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
-            tv.setLineSpacing(dp(2), 1f);
-            if (line.startsWith("#")) {
-                tv.setText(line.replaceFirst("^#+\\s*", ""));
-                tv.setTextColor(Color.parseColor(dm("#111827")));
-                tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
-                tv.setTypeface(Typeface.DEFAULT_BOLD);
-                tv.setPadding(0, 0, 0, dp(8));
-            } else {
-                String body = line.replaceFirst("^[-*]\\s*", "");
-                SpannableStringBuilder sb = new SpannableStringBuilder();
-                String[] parts = body.split("\\*\\*", -1);
-                for (int i = 0; i < parts.length; i++) {
-                    int st = sb.length();
-                    sb.append(parts[i]);
-                    if (i % 2 == 1) {
-                        sb.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), st, sb.length(),
-                                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-                        sb.setSpan(new ForegroundColorSpan(Color.parseColor(dm("#111827"))), st, sb.length(),
-                                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    }
-                }
-                tv.setText(sb);
-                tv.setPadding(0, 0, 0, dp(10));
-            }
-            card.addView(tv);
-            any = true;
-        }
-        if (!any) {
-            TextView empty = new TextView(this);
-            empty.setText(tr("لا توجد ملاحظات لهذا الإصدار", "No notes for this version"));
-            empty.setTextColor(Color.parseColor(dm("#6B7280")));
-            card.addView(empty);
-        }
-        root.addView(card);
     }
 
     private void openBackupScreen() {
@@ -5080,7 +5006,25 @@ public class MainActivity extends Activity {
                 sw[0] = (ModernToggleSwitch) ((ViewGroup) btnTiles[i]).getChildAt(1);
             }
         }
-        addGroup(root, tr("أزرار نافذة الحافظة (من 1 إلى 4)", "Clipboard panel buttons (1 to 4)"), btnTiles);
+        // Folded by default: tap the blue title to show the switches.
+        final String iconsTitle = tr("الأيقونات اللي تظهر أعلى نافذة الحافظة (من 1 إلى 4)",
+                "Icons shown at the top of the clipboard panel (1 to 4)");
+        final LinearLayout iconsBox = new LinearLayout(this);
+        iconsBox.setOrientation(LinearLayout.VERTICAL);
+        addGroup(iconsBox, iconsTitle, btnTiles);
+        final TextView iconsHeader = (TextView) iconsBox.getChildAt(0);
+        iconsHeader.setText(iconsTitle + "  ▸");
+        iconsHeader.setClickable(true);
+        for (int i = 1; i < iconsBox.getChildCount(); i++) iconsBox.getChildAt(i).setVisibility(View.GONE);
+        iconsHeader.setOnClickListener(v -> {
+            boolean open = iconsBox.getChildAt(1).getVisibility() != View.VISIBLE;
+            for (int i = 1; i < iconsBox.getChildCount(); i++) {
+                iconsBox.getChildAt(i).setVisibility(open ? View.VISIBLE : View.GONE);
+            }
+            iconsHeader.setText(iconsTitle + (open ? "  ▾" : "  ▸"));
+        });
+        root.addView(iconsBox, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     private void openShortcutsScreen() {

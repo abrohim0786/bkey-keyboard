@@ -105,14 +105,6 @@ android {
     }
 }
 
-// Bundles RELEASE_NOTES.md into the app so "What's new" works offline (no INTERNET needed).
-// Copied at configuration time into the assets folder (git-ignored), so no task wiring is needed.
-def notesSrc = rootProject.file('RELEASE_NOTES.md')
-def notesDst = file('src/main/assets/release_notes.md')
-if (notesSrc.exists()) {
-    notesDst.text = notesSrc.getText('UTF-8')
-}
-
 configurations.all {
     // بعض الاعتمادات تجر نسخة قديمة منفصلة من kotlin-stdlib-jdk7/jdk8 بينما
     // androidx.core الحديثة تحتوي نفس الدوال مدمجة داخل kotlin-stdlib نفسها،

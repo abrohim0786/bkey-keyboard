@@ -282,13 +282,10 @@ final class SettingsText {
             "Version ", "Versión ",
             "Update the app", "Actualizar la app",
             "Tap to download the latest update", "Toca para descargar la última actualización",
-            "What's new in v", "Novedades de la v",
             "Source code", "Código fuente",
             "Backup & restore", "Copia de seguridad y restauración",
             "Save your words and shortcuts to a file and restore them on any device", "Guarda tus palabras y atajos en un archivo y restáuralos en cualquier dispositivo",
             "View any error the app ran into and send it straight to the developer's email", "Mira cualquier error que haya tenido la app y envíalo directamente al correo del desarrollador",
-            "What's new", "Novedades",
-            "No notes for this version", "No hay notas para esta versión",
             "Words in your backup", "Palabras en tu copia",
             "These words will be saved to the file", "Estas palabras se guardarán en el archivo",
             "Saved in the same file", "Se guardan en el mismo archivo",
@@ -378,7 +375,7 @@ final class SettingsText {
             "Arrows, select, copy and paste to move the cursor and edit text", "Flechas, seleccionar, copiar y pegar para mover el cursor y editar el texto",
             "Up to 4 buttons. Turn one off first", "Hasta 4 botones. Desactiva uno primero",
             "Keep at least one button", "Deja al menos un botón",
-            "Clipboard panel buttons (1 to 4)", "Botones del panel del portapapeles (1 a 4)",
+            "Icons shown at the top of the clipboard panel (1 to 4)", "Iconos de la parte superior del panel del portapapeles (1 a 4)",
     };
 
     private static final String[] FR = {
@@ -603,13 +600,10 @@ final class SettingsText {
             "Hold the space bar and drag to move the cursor. A quick swipe still switches the language", "Maintenez la barre d'espace et faites glisser pour déplacer le curseur. Un balayage rapide change toujours la langue",
             "Update the app", "Mettre à jour l'application",
             "Tap to download the latest update", "Appuyez pour télécharger la dernière mise à jour",
-            "What's new in v", "Nouveautés de la v",
             "Source code", "Code source",
             "Backup & restore", "Sauvegarde et restauration",
             "Save your words and shortcuts to a file and restore them on any device", "Enregistrez vos mots et raccourcis dans un fichier et restaurez-les sur n'importe quel appareil",
             "View any error the app ran into and send it straight to the developer's email", "Consultez les erreurs rencontrées par l'application et envoyez-les directement au développeur par e-mail",
-            "What's new", "Nouveautés",
-            "No notes for this version", "Aucune note pour cette version",
             "Words in your backup", "Mots dans votre sauvegarde",
             "These words will be saved to the file", "Ces mots seront enregistrés dans le fichier",
             "Saved in the same file", "Enregistrés dans le même fichier",
@@ -699,7 +693,7 @@ final class SettingsText {
             "Arrows, select, copy and paste to move the cursor and edit text", "Flèches, sélection, copier et coller pour déplacer le curseur et modifier le texte",
             "Up to 4 buttons. Turn one off first", "4 boutons au maximum. Désactivez-en un d'abord",
             "Keep at least one button", "Gardez au moins un bouton",
-            "Clipboard panel buttons (1 to 4)", "Boutons du panneau du presse-papiers (1 à 4)",
+            "Icons shown at the top of the clipboard panel (1 to 4)", "Icônes en haut du panneau du presse-papiers (1 à 4)",
     };
 
     private static final String[] HI = {
@@ -927,13 +921,10 @@ final class SettingsText {
             "Version ", "संस्करण ",
             "Update the app", "ऐप अपडेट करें",
             "Tap to download the latest update", "नवीनतम अपडेट डाउनलोड करने के लिए टैप करें",
-            "What's new in v", "नया क्या है — v",
             "Source code", "सोर्स कोड",
             "Backup & restore", "बैकअप और रीस्टोर",
             "Save your words and shortcuts to a file and restore them on any device", "अपने शब्द और शॉर्टकट एक फ़ाइल में सहेजें और किसी भी डिवाइस पर वापस लाएँ",
             "View any error the app ran into and send it straight to the developer's email", "ऐप में आई कोई भी त्रुटि देखें और उसे सीधे डेवलपर के ईमेल पर भेजें",
-            "What's new", "नया क्या है",
-            "No notes for this version", "इस संस्करण के लिए कोई नोट नहीं",
             "Words in your backup", "आपके बैकअप में शब्द",
             "These words will be saved to the file", "ये शब्द फ़ाइल में सहेजे जाएँगे",
             "Saved in the same file", "उसी फ़ाइल में सहेजे जाते हैं",
@@ -1023,7 +1014,7 @@ final class SettingsText {
             "Arrows, select, copy and paste to move the cursor and edit text", "कर्सर हिलाने और टेक्स्ट बदलने के लिए तीर, चुनें, कॉपी और पेस्ट",
             "Up to 4 buttons. Turn one off first", "ज़्यादा से ज़्यादा 4 बटन। पहले एक बंद करें",
             "Keep at least one button", "कम से कम एक बटन रखें",
-            "Clipboard panel buttons (1 to 4)", "क्लिपबोर्ड पैनल के बटन (1 से 4)",
+            "Icons shown at the top of the clipboard panel (1 to 4)", "क्लिपबोर्ड पैनल के ऊपर दिखने वाले आइकन (1 से 4)",
     };
 
     private static final String[] UR = {
@@ -1251,13 +1242,10 @@ final class SettingsText {
             "Version ", "ورژن ",
             "Update the app", "ایپ اپ ڈیٹ کریں",
             "Tap to download the latest update", "تازہ ترین اپ ڈیٹ ڈاؤن لوڈ کرنے کے لیے ٹیپ کریں",
-            "What's new in v", "نیا کیا ہے — v",
             "Source code", "سورس کوڈ",
             "Backup & restore", "بیک اپ اور بحالی",
             "Save your words and shortcuts to a file and restore them on any device", "اپنے الفاظ اور شارٹ کٹ ایک فائل میں محفوظ کریں اور کسی بھی ڈیوائس پر بحال کریں",
             "View any error the app ran into and send it straight to the developer's email", "ایپ میں آنے والی کوئی بھی غلطی دیکھیں اور اسے سیدھا ڈویلپر کی ای میل پر بھیجیں",
-            "What's new", "نیا کیا ہے",
-            "No notes for this version", "اس ورژن کے لیے کوئی نوٹ نہیں",
             "Words in your backup", "آپ کے بیک اپ میں الفاظ",
             "These words will be saved to the file", "یہ الفاظ فائل میں محفوظ ہوں گے",
             "Saved in the same file", "اسی فائل میں محفوظ ہوتے ہیں",
@@ -1347,7 +1335,7 @@ final class SettingsText {
             "Arrows, select, copy and paste to move the cursor and edit text", "کرسر ہلانے اور متن بدلنے کے لیے تیر، منتخب کریں، کاپی اور پیسٹ",
             "Up to 4 buttons. Turn one off first", "زیادہ سے زیادہ 4 بٹن۔ پہلے ایک بند کریں",
             "Keep at least one button", "کم از کم ایک بٹن رکھیں",
-            "Clipboard panel buttons (1 to 4)", "کلپ بورڈ پینل کے بٹن (1 سے 4)",
+            "Icons shown at the top of the clipboard panel (1 to 4)", "کلپ بورڈ پینل کے اوپر نظر آنے والے آئیکن (1 سے 4)",
     };
 
     private static final String[] ID = {
@@ -1573,13 +1561,10 @@ final class SettingsText {
             "Hold the space bar and drag to move the cursor. A quick swipe still switches the language", "Tahan tombol spasi lalu seret untuk memindahkan kursor. Geser cepat tetap mengganti bahasa",
             "Update the app", "Perbarui aplikasi",
             "Tap to download the latest update", "Ketuk untuk mengunduh pembaruan terbaru",
-            "What's new in v", "Yang baru di v",
             "Source code", "Kode sumber",
             "Backup & restore", "Cadangkan & pulihkan",
             "Save your words and shortcuts to a file and restore them on any device", "Simpan kata dan pintasan Anda ke file dan pulihkan di perangkat mana pun",
             "View any error the app ran into and send it straight to the developer's email", "Lihat kesalahan yang dialami aplikasi dan kirim langsung ke email pengembang",
-            "What's new", "Yang baru",
-            "No notes for this version", "Tidak ada catatan untuk versi ini",
             "Words in your backup", "Kata dalam cadangan Anda",
             "These words will be saved to the file", "Kata-kata ini akan disimpan ke file",
             "Saved in the same file", "Disimpan di file yang sama",
@@ -1672,6 +1657,6 @@ final class SettingsText {
             "Arrows, select, copy and paste to move the cursor and edit text", "Panah, pilih, salin, dan tempel untuk memindahkan kursor dan mengedit teks",
             "Up to 4 buttons. Turn one off first", "Maksimal 4 tombol. Matikan satu dulu",
             "Keep at least one button", "Sisakan minimal satu tombol",
-            "Clipboard panel buttons (1 to 4)", "Tombol panel papan klip (1 sampai 4)",
+            "Icons shown at the top of the clipboard panel (1 to 4)", "Ikon di bagian atas panel papan klip (1 sampai 4)",
     };
 }
