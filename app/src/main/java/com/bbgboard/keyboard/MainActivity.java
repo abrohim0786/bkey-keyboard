@@ -1386,7 +1386,7 @@ public class MainActivity extends Activity {
                     final float fStartX = startX, fStartY = startY, fScale0 = scale0;
                     final boolean fRtl = rtl;
                     android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(0f, 1f);
-                    va.setDuration(380);
+                    va.setDuration(340);
                     va.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0f, 0.4f, 1f));
                     final int[] liveT = new int[2];
                     final int[] liveM = new int[2];
