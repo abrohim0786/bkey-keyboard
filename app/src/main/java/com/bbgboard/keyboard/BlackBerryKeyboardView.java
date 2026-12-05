@@ -3372,7 +3372,7 @@ public class BlackBerryKeyboardView extends View {
         if (now - lastBubbleSpawn < interval || voiceBubbles.size() >= MAX_VOICE_BUBBLES) return;
         lastBubbleSpawn = now;
         float x = micButtonRect.centerX() + (bubbleRandom.nextFloat() - 0.5f) * 16f * density;
-        float r = (3.5f + 3.5f * Math.min(1f, lvl) + bubbleRandom.nextFloat() * 2.5f) * density;
+        float r = (3f + 3f * Math.min(1f, lvl) + bubbleRandom.nextFloat() * 2f) * density;
         float phase = bubbleRandom.nextFloat() * 6.2832f;
         float life = 1100f + bubbleRandom.nextFloat() * 450f;
         float drift = (bubbleRandom.nextFloat() - 0.5f) * 28f * density;
@@ -3392,7 +3392,10 @@ public class BlackBerryKeyboardView extends View {
                 return false;
             }
         }
-        int accent = flyingBadgeBorderPaint.getColor();
+        // Matte black: grey like the letter keys (the ring a little lighter so it shows on dark apps).
+        boolean matte = themeMode == KeyboardPreferences.THEME_BLACKBERRY_DARK;
+        int accent = matte ? keyBgPaint.getColor() : flyingBadgeBorderPaint.getColor();
+        int ring = matte ? Color.parseColor("#8A8A8A") : accent;
         float startY = overlayHeight - getSuggestionBarHeight() * 0.5f;
         // Highest point: a little above the keyboard's top edge.
         float rise = getSuggestionBarHeight() * 0.5f + 52f * density;
@@ -3414,13 +3417,14 @@ public class BlackBerryKeyboardView extends View {
             int alpha = (int) (255 * Math.max(0f, Math.min(1f, a)));
             // Soap-bubble look: clear middle, colored edge, a bright ring and a small shine.
             bubbleFillPaint.setShader(new android.graphics.RadialGradient(x, y, r,
-                    new int[]{accent & 0x00FFFFFF | 0x14000000, accent & 0x00FFFFFF | 0x66000000},
+                    new int[]{accent & 0x00FFFFFF | (matte ? 0x55000000 : 0x14000000),
+                            accent & 0x00FFFFFF | (matte ? 0xCC000000 : 0x66000000)},
                     null, Shader.TileMode.CLAMP));
             bubbleFillPaint.setAlpha(alpha);
             canvas.drawCircle(x, y, r, bubbleFillPaint);
             bubbleRingPaint.setStyle(Paint.Style.STROKE);
             bubbleRingPaint.setStrokeWidth(1.3f * density);
-            bubbleRingPaint.setColor(accent);
+            bubbleRingPaint.setColor(ring);
             bubbleRingPaint.setAlpha((int) (alpha * 0.85f));
             canvas.drawCircle(x, y, r, bubbleRingPaint);
             bubbleShinePaint.setColor(Color.WHITE);
