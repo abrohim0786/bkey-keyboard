@@ -3525,19 +3525,6 @@ public class MainActivity extends Activity {
         }));
         }
 
-        final TextView[] learnedCountSubtitleHolder = new TextView[1];
-
-        trainCard.addView(createGradientButton(ModernIconView.ICON_TRASH,
-                tr("مسح جميع الكلمات المتعلمة", "Clear all learned words"),
-                Color.parseColor("#EF4444"), Color.parseColor("#B91C1C"), v -> {
-            predictionEngine.clearAllLearnedData();
-            prefs.clearAutoCorrectExceptions();
-            if (learnedCountSubtitleHolder[0] != null) {
-                learnedCountSubtitleHolder[0].setText(learnedWordsCountSubtitle());
-            }
-            showCoolToast(tr("تم مسح جميع الكلمات المتعلمة", "All learned words were cleared"), false);
-        }));
-
         root.addView(trainCard);
         trainScreenView = mainFrame.getChildAt(0);
         trainScreenImeOn = isOwnImeSelected();
@@ -3546,8 +3533,7 @@ public class MainActivity extends Activity {
                 tr("الكلمات المتعلمة", "Learned words"),
                 learnedWordsCountSubtitle(),
                 false,
-                this::openLearnedWordsScreen,
-                learnedCountSubtitleHolder));
+                this::openLearnedWordsScreen));
     }
 
     private String learnedWordsCountSubtitle() {
@@ -3787,6 +3773,18 @@ public class MainActivity extends Activity {
                 tr("كلمات تعلّمها الكيبورد", "Words learned"),
                 tr("اضغط × بجانب أي كلمة لحذفها من القاموس", "Tap × next to any word to remove it from the dictionary"),
                 learned, Color.parseColor("#0EA5E9"), Color.parseColor("#2563EB"), 0L));
+
+        // Moved here from the training card, same look.
+        View clearAll = createGradientButton(ModernIconView.ICON_TRASH,
+                tr("مسح جميع الكلمات المتعلمة", "Clear all learned words"),
+                Color.parseColor("#EF4444"), Color.parseColor("#B91C1C"), v -> {
+            predictionEngine.clearAllLearnedData();
+            prefs.clearAutoCorrectExceptions();
+            showCoolToast(tr("تم مسح جميع الكلمات المتعلمة", "All learned words were cleared"), false);
+            reopenKeepingScroll(this::openLearnedWordsScreen);
+        });
+        ((LinearLayout.LayoutParams) clearAll.getLayoutParams()).bottomMargin = dp(12);
+        root.addView(clearAll);
 
         final LinearLayout learnedListMount = new LinearLayout(this);
         learnedListMount.setOrientation(LinearLayout.VERTICAL);
