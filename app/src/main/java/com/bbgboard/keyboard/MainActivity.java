@@ -3543,15 +3543,16 @@ public class MainActivity extends Activity {
         }));
         }
 
-        root.addView(trainCard);
         trainScreenView = mainFrame.getChildAt(0);
         trainScreenImeOn = isOwnImeSelected();
-        root.addView(createMenuRow(
+        View learnedRow = createMenuRow(
                 ModernIconView.ICON_DICTIONARY_BOOK,
                 tr("الكلمات المتعلمة", "Learned words"),
                 learnedWordsCountSubtitle(),
                 false,
-                this::openLearnedWordsScreen));
+                this::openLearnedWordsScreen);
+        // One card under a blue heading, like the other groups: training on top, learned words below.
+        addGroup(root, tr("التدريب والكلمات المتعلمة", "Training & learned words"), trainCard, learnedRow);
     }
 
     private String learnedWordsCountSubtitle() {
