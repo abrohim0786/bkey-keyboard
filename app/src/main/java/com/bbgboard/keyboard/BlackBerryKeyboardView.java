@@ -3372,7 +3372,7 @@ public class BlackBerryKeyboardView extends View {
         if (now - lastBubbleSpawn < interval || voiceBubbles.size() >= MAX_VOICE_BUBBLES) return;
         lastBubbleSpawn = now;
         float x = micButtonRect.centerX() + (bubbleRandom.nextFloat() - 0.5f) * 16f * density;
-        float r = (3f + 3f * Math.min(1f, lvl) + bubbleRandom.nextFloat() * 2f) * density;
+        float r = (3f + 3f * Math.min(1f, lvl) + bubbleRandom.nextFloat() * 2f) * 0.98f * density;
         float phase = bubbleRandom.nextFloat() * 6.2832f;
         float life = 1100f + bubbleRandom.nextFloat() * 450f;
         float drift = (bubbleRandom.nextFloat() - 0.5f) * 28f * density;

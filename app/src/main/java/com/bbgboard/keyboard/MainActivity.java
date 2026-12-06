@@ -3448,12 +3448,7 @@ public class MainActivity extends Activity {
         corrTiles.add(strongTile);
         addGroup(root, tr("الاقتراحات", "Suggestions"), corrTiles.get(0), corrTiles.get(1));
         addGroup(root, tr("التصحيح التلقائي", "Auto-correct"), corrTiles.get(2), corrTiles.get(3));
-        // A tile on its own after a group gets a little room above it.
-        View voiceGap = new View(this);
-        voiceGap.setLayoutParams(new LinearLayout.LayoutParams(1, dp(8)));
-        root.addView(voiceGap);
-
-        root.addView(createSwitchTile(
+        addGroup(root, tr("الكتابة بالصوت", "Voice typing"), createSwitchTile(
                 tr("زر الكتابة بالصوت (المايك)", "Voice typing button (mic)"),
                 tr("زر مايك يمين شريط الاقتراحات: اضغطه وتكلم. إذا أطفأته ينتقل المايك إلى نافذة الحافظة",
                         "Mic on the right of the suggestion row: tap and speak. When off, the mic moves to the clipboard panel"),
@@ -4217,11 +4212,7 @@ public class MainActivity extends Activity {
         addGroup(root, tr("السحب للمسح", "Swipe to delete"), gestTiles.get(3), fastDeleteTile, dirCard);
         addGroup(root, tr("السحب للتحديد", "Swipe to select"), selectCard);
         addGroup(root, tr("السحب للأسفل", "Swipe down"), copyPasteTile, symbolsTile);
-        View spaceGap = new View(this);
-        spaceGap.setLayoutParams(new LinearLayout.LayoutParams(1, dp(8)));
-        root.addView(spaceGap);
-
-        root.addView(createSwitchTile(
+        addGroup(root, tr("تحريك المؤشر", "Cursor movement"), createSwitchTile(
                 tr("تحريك المؤشر بالضغط المستمر على زر المسافة", "Move the cursor by holding and dragging the space bar"),
                 tr("اضغط مطولاً على المسافة واسحب لتحريك المؤشر. السحبة السريعة تبقى لتبديل اللغة",
                         "Hold the space bar and drag to move the cursor. A quick swipe still switches the language"),
