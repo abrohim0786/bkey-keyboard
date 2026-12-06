@@ -2224,7 +2224,38 @@ public class MainActivity extends Activity {
     }
 
     private void styleLayoutPill(TextView pill, String name, boolean selected) {
-        pill.setText((selected ? "✓   " : "◯   ") + name);
+        pill.setText(name);
+        // The check is drawn the same way as on the settings switches (two round-capped strokes).
+        final int iconColor = selected ? Color.WHITE : Color.parseColor(dm("#6B7280"));
+        final float d = getResources().getDisplayMetrics().density;
+        android.graphics.drawable.Drawable icon = new android.graphics.drawable.Drawable() {
+            private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            @Override public void draw(android.graphics.Canvas c) {
+                android.graphics.Rect b = getBounds();
+                float cx = b.exactCenterX(), cy = b.exactCenterY();
+                p.setStyle(android.graphics.Paint.Style.STROKE);
+                p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+                p.setColor(iconColor);
+                if (selected) {
+                    float r = 7f * d;
+                    p.setStrokeWidth(2.6f * d);
+                    c.drawLine(cx - r, cy + r * 0.05f, cx - r * 0.1f, cy + r * 0.85f, p);
+                    c.drawLine(cx - r * 0.1f, cy + r * 0.85f, cx + r, cy - r * 0.6f, p);
+                } else {
+                    p.setStrokeWidth(1.8f * d);
+                    c.drawCircle(cx, cy, 8.5f * d, p);
+                }
+            }
+            @Override public void setAlpha(int a) {}
+            @Override public void setColorFilter(android.graphics.ColorFilter f) {}
+            @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+            @Override public int getIntrinsicWidth() { return Math.round(22 * d); }
+            @Override public int getIntrinsicHeight() { return Math.round(22 * d); }
+        };
+        icon.setBounds(0, 0, icon.getIntrinsicWidth(), icon.getIntrinsicHeight());
+        pill.setCompoundDrawablesRelative(icon, null, null, null);
+        pill.setCompoundDrawablePadding(dp(10));
+        pill.setPaddingRelative(dp(18), 0, dp(18), 0);
         pill.setTextColor(selected ? Color.WHITE : Color.parseColor(dm("#1F2937")));
         pill.setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         pill.setBackground(selected ? roundedCard("#2563EB", 23) : borderedBox(dm("#FFFFFF"), dm("#9CA3AF"), 23));
