@@ -2683,6 +2683,12 @@ public class MainActivity extends Activity {
 
     /** A folded group: a title row that slides the given views open or closed (starts closed). */
     private void addFoldSection(LinearLayout root, String title, View... items) {
+        addFoldSectionWithValue(root, title, null, items);
+    }
+
+    /** A folded card like {@link #addFoldSection}, with an optional line under the title (e.g. the
+     *  current choice) that the caller can update. */
+    private void addFoldSectionWithValue(LinearLayout root, String title, TextView valueLine, View... items) {
         final LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         for (View v : items) box.addView(v);
@@ -2703,11 +2709,22 @@ public class MainActivity extends Activity {
         titleView.setText(title);
         titleView.setTextColor(Color.parseColor(dm("#1F2937")));
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-        card.addView(titleView);
-
-        View spacer = new View(this);
-        spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
-        card.addView(spacer);
+        if (valueLine == null) {
+            card.addView(titleView);
+            View spacer = new View(this);
+            spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
+            card.addView(spacer);
+        } else {
+            LinearLayout texts = new LinearLayout(this);
+            texts.setOrientation(LinearLayout.VERTICAL);
+            texts.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            texts.addView(titleView);
+            valueLine.setTextColor(Color.parseColor(dm("#2563EB")));
+            valueLine.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            valueLine.setPadding(0, dp(2), 0, 0);
+            texts.addView(valueLine);
+            card.addView(texts);
+        }
 
         final View chevron = new View(this) {
             private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
@@ -5246,25 +5263,7 @@ public class MainActivity extends Activity {
         swipeVolCard.addView(swipeVolSeek);
         root.addView(swipeVolCard);
 
-        // Both tone lists in one card: typing tones, then swipe/delete tones.
-        LinearLayout toneCard = createGroupedWhiteCard();
-        toneCard.setPadding(dp(16), dp(14), dp(16), dp(10));
-
-        TextView toneHint = new TextView(this);
-        toneHint.setText(tr("اضغط أي نغمة للتجربة", "Tap a tone to preview it"));
-        toneHint.setTextColor(Color.parseColor(dm("#6B7280")));
-        toneHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        toneHint.setPadding(0, 0, 0, dp(8));
-        toneCard.addView(toneHint);
-
-        TextView pHeader = new TextView(this);
-        pHeader.setText(tr("نغمة الكتابة", "Typing tone"));
-        pHeader.setTextColor(Color.parseColor(dm("#111827")));
-        pHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-        pHeader.setTypeface(Typeface.DEFAULT_BOLD);
-        pHeader.setPadding(0, 0, 0, dp(6));
-        toneCard.addView(pHeader);
-
+        // Each tone list folds into a card showing the current tone; tap it to choose and preview.
         final int[] soundOrder = {10, 0, 1, 2, 3, 4, 5};
         String[] keySoundOptions = new String[soundOrder.length];
         int keySel = 0;
@@ -5272,25 +5271,19 @@ public class MainActivity extends Activity {
             keySoundOptions[i] = SoundController.getProfileDisplayName(soundOrder[i]);
             if (soundOrder[i] == prefs.getSoundProfile()) keySel = i;
         }
-        toneCard.addView(createExclusiveRadioList(keySoundOptions, keySel, idx -> {
+        final TextView keyValue = new TextView(this);
+        keyValue.setText(keySoundOptions[keySel]);
+        final String[] keyNames = keySoundOptions;
+        LinearLayout keyCard = createToneListCard();
+        keyCard.addView(createExclusiveRadioList(keySoundOptions, keySel, idx -> {
             prefs.setSoundProfile(soundOrder[idx]);
+            keyValue.setText(keyNames[idx]);
             soundController.playKeyClick();
         }, true));
-
-        View toneDivider = new View(this);
-        toneDivider.setBackgroundColor(Color.parseColor(dm("#E5E7EB")));
-        LinearLayout.LayoutParams lpDiv = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1));
-        lpDiv.topMargin = dp(6);
-        lpDiv.bottomMargin = dp(12);
-        toneCard.addView(toneDivider, lpDiv);
-
-        TextView swHeader = new TextView(this);
-        swHeader.setText(tr("نغمة السحب والمسح", "Swipe/delete tone"));
-        swHeader.setTextColor(Color.parseColor(dm("#111827")));
-        swHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-        swHeader.setTypeface(Typeface.DEFAULT_BOLD);
-        swHeader.setPadding(0, 0, 0, dp(6));
-        toneCard.addView(swHeader);
+        View gap = new View(this);
+        gap.setLayoutParams(new LinearLayout.LayoutParams(1, dp(6)));
+        root.addView(gap);
+        addFoldSectionWithValue(root, tr("نغمة الكتابة", "Typing tone"), keyValue, keyCard);
 
         final int[] swipeSoundOrder = {10, 0, 1, 4, 7, 8, 9, 5};
         String[] swipeSoundOptions = new String[swipeSoundOrder.length];
@@ -5299,11 +5292,29 @@ public class MainActivity extends Activity {
             swipeSoundOptions[i] = SoundController.getSwipeProfileDisplayName(swipeSoundOrder[i]);
             if (swipeSoundOrder[i] == prefs.getSwipeSoundProfile()) swSel = i;
         }
-        toneCard.addView(createExclusiveRadioList(swipeSoundOptions, swSel, idx -> {
+        final TextView swValue = new TextView(this);
+        swValue.setText(swipeSoundOptions[swSel]);
+        final String[] swNames = swipeSoundOptions;
+        LinearLayout swCard = createToneListCard();
+        swCard.addView(createExclusiveRadioList(swipeSoundOptions, swSel, idx -> {
             prefs.setSwipeSoundProfile(swipeSoundOrder[idx]);
+            swValue.setText(swNames[idx]);
             soundController.playSwipeUpSound();
         }, true));
-        root.addView(toneCard);
+        addFoldSectionWithValue(root, tr("نغمة السحب والمسح", "Swipe/delete tone"), swValue, swCard);
+    }
+
+    /** The white card a tone list sits in when its fold card is open, with the preview hint. */
+    private LinearLayout createToneListCard() {
+        LinearLayout card = createGroupedWhiteCard();
+        card.setPadding(dp(16), dp(12), dp(16), dp(10));
+        TextView hint = new TextView(this);
+        hint.setText(tr("اضغط أي نغمة للتجربة", "Tap a tone to preview it"));
+        hint.setTextColor(Color.parseColor(dm("#6B7280")));
+        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        hint.setPadding(0, 0, 0, dp(6));
+        card.addView(hint);
+        return card;
     }
 
     private void openClipboardScreen() {
