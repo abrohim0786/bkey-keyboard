@@ -1267,6 +1267,66 @@ public class MainActivity extends Activity {
         return wrapper;
     }
 
+    /** A group tile that opens another screen: title, optional grey line, and a chevron. */
+    private View createNavTile(String title, String subtitle, final Runnable onClick) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(16), dp(14), dp(16), dp(14));
+
+        LinearLayout textCol = new LinearLayout(this);
+        textCol.setOrientation(LinearLayout.VERTICAL);
+        textCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        final TextView titleTv = new TextView(this);
+        titleTv.setText(title);
+        titleTv.setTextColor(Color.parseColor(dm("#1F2937")));
+        titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+        textCol.addView(titleTv);
+        if (subtitle != null && !subtitle.isEmpty()) {
+            TextView sub = new TextView(this);
+            sub.setText(subtitle);
+            sub.setTextColor(Color.parseColor(dm("#6B7280")));
+            sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            sub.setPadding(0, dp(4), 0, 0);
+            textCol.addView(sub);
+        }
+        card.addView(textCol);
+
+        View chevron = new View(this) {
+            private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            private final android.graphics.Path path = new android.graphics.Path();
+            @Override protected void onDraw(android.graphics.Canvas canvas) {
+                paint.setStyle(android.graphics.Paint.Style.STROKE);
+                paint.setStrokeWidth(dp(2));
+                paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+                paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+                paint.setColor(Color.parseColor(dm("#6B7280")));
+                float w = getWidth(), h = getHeight();
+                path.reset();
+                path.moveTo(w * 0.25f, h * 0.38f);
+                path.lineTo(w * 0.5f, h * 0.62f);
+                path.lineTo(w * 0.75f, h * 0.38f);
+                canvas.drawPath(path, paint);
+            }
+        };
+        boolean rtl = getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        chevron.setRotation(rtl ? 90f : -90f);
+        chevron.setLayoutParams(new LinearLayout.LayoutParams(dp(24), dp(24)));
+        card.addView(chevron);
+
+        TypedValue ripple = new TypedValue();
+        getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
+        card.setForeground(getDrawable(ripple.resourceId));
+        card.setClipToOutline(true);
+        card.setClickable(true);
+        card.setFocusable(true);
+        card.setOnClickListener(v -> {
+            captureTitleForTransition(titleTv);
+            onClick.run();
+        });
+        return card;
+    }
+
     private LinearLayout createSubScreenTemplate(String screenTitle) {
         return createSubScreenTemplate(screenTitle, this::showHomeGboardSettingsMenu);
     }
@@ -3469,7 +3529,18 @@ public class MainActivity extends Activity {
         strongTile.setLayoutParams(strongLp);
         autoCorrectStrongTile[0] = strongTile;
         corrTiles.add(strongTile);
-        addGroup(root, tr("الاقتراحات", "Suggestions"), corrTiles.get(0), corrTiles.get(1));
+        if (BuildConfig.OTP_FEATURES_ENABLED) {
+            // OTP suggestions need notification access, which the
+            // bkey (lite) build doesn't request at all -- hidden entirely
+            // there instead of showing a row that leads nowhere.
+            addGroup(root, tr("الاقتراحات", "Suggestions"), corrTiles.get(0), corrTiles.get(1),
+                    createNavTile(
+                            tr("اقتراح رمز التحقق (OTP)", "Verification code (OTP) suggestions"),
+                            tr("من واتساب والرسائل", "From WhatsApp & messages"),
+                            this::openOtpSettingsScreen));
+        } else {
+            addGroup(root, tr("الاقتراحات", "Suggestions"), corrTiles.get(0), corrTiles.get(1));
+        }
         addGroup(root, tr("التصحيح التلقائي", "Auto-correct"), corrTiles.get(2), corrTiles.get(3));
         addGroup(root, tr("الكتابة بالصوت", "Voice typing"), createSwitchTile(
                 tr("زر الكتابة بالصوت (المايك)", "Voice typing button (mic)"),
@@ -3478,21 +3549,6 @@ public class MainActivity extends Activity {
                 prefs.isVoiceButtonEnabled(),
                 checked -> prefs.setVoiceButtonEnabled(checked)
         ));
-
-        if (BuildConfig.OTP_FEATURES_ENABLED) {
-            // OTP suggestions need notification access, which the
-            // bkey (lite) build doesn't request at all -- hidden entirely
-            // there instead of showing a row that leads nowhere.
-            LinearLayout otpEntryCard = createGroupedWhiteCard();
-            otpEntryCard.addView(createMenuRow(
-                    ModernIconView.ICON_MESSAGE_TEXT,
-                    tr("اقتراح رمز التحقق (OTP)", "Verification code (OTP) suggestions"),
-                    tr("من واتساب والرسائل", "From WhatsApp & messages"),
-                    false,
-                    this::openOtpSettingsScreen
-            ));
-            root.addView(otpEntryCard);
-        }
 
         LinearLayout trainCard = createGroupedWhiteCard();
         trainCard.setPadding(dp(16), dp(16), dp(16), dp(16));
