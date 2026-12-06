@@ -1341,9 +1341,11 @@ public class MainActivity extends Activity {
                 final android.view.animation.Interpolator decel = new android.view.animation.DecelerateInterpolator(1.6f);
                 for (int i = 1; i < root.getChildCount(); i++) {
                     View c = root.getChildAt(i);
+                    // Fade back to the card's own alpha, so a greyed-out (disabled) card stays grey.
+                    float target = c.getAlpha();
                     c.setAlpha(0f);
                     c.setTranslationY(dp(26));
-                    c.animate().alpha(1f).translationY(0f)
+                    c.animate().alpha(target).translationY(0f)
                             .setStartDelay(70L + 45L * Math.min(i - 1, 7))
                             .setDuration(300).setInterpolator(decel).start();
                 }
