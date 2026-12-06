@@ -1342,7 +1342,8 @@ public class MainActivity extends Activity {
                 for (int i = 1; i < root.getChildCount(); i++) {
                     View c = root.getChildAt(i);
                     // Fade back to the card's own alpha, so a greyed-out (disabled) card stays grey.
-                    float target = c.getAlpha();
+                    // A card at 0 is waiting for its own fade-in, which this one replaces: show it fully.
+                    float target = c.getAlpha() > 0f ? c.getAlpha() : 1f;
                     c.setAlpha(0f);
                     c.setTranslationY(dp(26));
                     c.animate().alpha(target).translationY(0f)
