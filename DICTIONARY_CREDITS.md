@@ -103,3 +103,27 @@ the rules were unsure about was dropped:
 These lists were used only as filters and are not included. Russian is not silently auto-corrected
 except for the certain misspellings in RussianTypos.java (for example "здраствуйте" ->
 "здравствуйте"); other words show as suggestions.
+
+dict_de.txt (German) is derived from the German (de) list of the same FrequencyWords project
+(CC-BY-SA-4.0), in frequency order, limited to the 30,000 most common words, and cleaned with the
+same three rules as Indonesian; any word the rules were unsure about was dropped:
+1. Form: German letters only (a-z, ä, ö, ü and ß), 2 to 20 letters, seen at least 5 times, at
+   least one vowel, no letter three times in a row.
+2. Validity: accepted by the LibreOffice de_DE Hunspell dictionary (igerman98 by Björn Jacke and
+   frami, GPL-2.0/GPL-3.0) and also present in the German data of wordfreq. Nouns get their capital
+   back: a word Hunspell only accepts with a capital is stored that way ("Haus"). For a word that is
+   right both ways ("Leben", "leben"), the capital is kept only when the Universal Dependencies
+   German treebanks (UD_German-HDT and UD_German-GSD, CC-BY-SA-4.0) write it with a capital in the
+   middle of a sentence nearly every time; spoken verb forms and adverbs were checked by hand.
+3. Safety: vulgar, sexual and offensive words and the words built on them were dropped, using the
+   German list of https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words
+   (CC-BY-4.0) as a starting point plus a hand-made list of stems; ordinary words that only contain
+   such a stem by chance (for example "Warschau", "Haarschnitt", "mitunter") were checked and kept.
+   English words that are clearly more common in English, two-letter abbreviations and names of
+   people (checked with the Hunspell entries, the treebanks and
+   https://github.com/dominictarr/random-name) were removed.
+These dictionaries, treebanks and lists were used only as filters and are not included. German is
+not silently auto-corrected except for the certain misspellings in GermanTypos.java (for example
+"standart" -> "Standard", "daß" -> "dass"); each was checked twice, with Hunspell (de_DE, de_AT,
+de_CH and en_US) and again with a second spell-checker engine, so Swiss and Austrian spellings
+are never changed. Other words show as suggestions.

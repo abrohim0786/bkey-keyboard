@@ -490,6 +490,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_PT_BR.equals(code)) return PortugueseUi.EMOJI_CATEGORIES_BRAZIL;
         if (KeyboardPreferences.LANG_BN.equals(code)) return BanglaUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_RU.equals(code)) return RussianUi.EMOJI_CATEGORIES;
+        if (KeyboardPreferences.LANG_DE.equals(code)) return GermanUi.EMOJI_CATEGORIES;
         return EMOJI_CAT_TITLES_EN;
     }
 
@@ -1132,7 +1133,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 : KeyboardPreferences.LANG_PT.equals(voiceLang) ? "pt-PT"
                 : KeyboardPreferences.LANG_PT_BR.equals(voiceLang) ? "pt-BR"
                 : KeyboardPreferences.LANG_BN.equals(voiceLang) ? "bn-BD"
-                : KeyboardPreferences.LANG_RU.equals(voiceLang) ? "ru-RU" : "en-US");
+                : KeyboardPreferences.LANG_RU.equals(voiceLang) ? "ru-RU"
+                : KeyboardPreferences.LANG_DE.equals(voiceLang) ? "de-DE" : "en-US");
     }
 
     private final ExecutorService predictionExecutor = Executors.newSingleThreadExecutor(r -> {
@@ -2246,6 +2248,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_PT_BR.equals(code)) return PortugueseUi.get(en, true);
         if (KeyboardPreferences.LANG_BN.equals(code)) return BanglaUi.get(en);
         if (KeyboardPreferences.LANG_RU.equals(code)) return RussianUi.get(en);
+        if (KeyboardPreferences.LANG_DE.equals(code)) return GermanUi.get(en);
         return en;
     }
 

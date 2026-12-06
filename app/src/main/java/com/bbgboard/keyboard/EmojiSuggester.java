@@ -16,6 +16,7 @@ final class EmojiSuggester {
     private static final Map<String, String> UR_MAP = new HashMap<>();
     private static final Map<String, String> ID_MAP = new HashMap<>();
     private static final Map<String, String> RU_MAP = new HashMap<>();
+    private static final Map<String, String> DE_MAP = new HashMap<>();
     // Portuguese (Portugal and Brazil), used only while one of them is active.
     private static final Map<String, String> PT_MAP = new HashMap<>();
     static {
@@ -262,6 +263,17 @@ final class EmojiSuggester {
         addAllTo(MAP, chunks);
     }
 
+    static {
+        addAllTo(DE_MAP,
+            "liebe|❤️ ich liebe dich|❤️ hab dich lieb|❤️ vermisse dich|🥺 umarmung|🤗 kuss|😘 küsschen|😘 glücklich|😊 froh|😊 lächeln|😊 lustig|😂 haha|😂 hahaha|😂 traurig|😢 weinen|😭 wütend|😠 sauer|😠 angst|😨 müde|😴 schlafen|😴 krank|🤒 cool|😎 super|👍 toll|🤩 perfekt|👌 okay|👌 ok|👌 einverstanden|👍 vorsicht|⚠️ ",
+            "danke|🙏 dankeschön|🙏 bitte|🙏 entschuldigung|🙏 sorry|🙏 hallo|👋 hi|👋 tschüss|👋 guten morgen|☀️ guten tag|🌞 guten abend|🌆 gute nacht|🌙 glückwunsch|🎉 herzlichen glückwunsch|🎉 geburtstag|🎂 alles gute|🎉 feier|🎉 party|🥳 torte|🎂 kuchen|🍰 geschenk|🎁 weihnachten|🎄 frohe weihnachten|🎄 silvester|🎆 freund|🤝 freundin|🤝 freunde|🤝 familie|👨‍👩‍👧 mama|👩 papa|👨 baby|👶 hochzeit|💒 ",
+            "essen|🍽️ hunger|🍽️ frühstück|🍳 mittagessen|🍽️ abendessen|🍽️ kaffee|☕ tee|🍵 brot|🍞 brötchen|🥐 ei|🥚 milch|🥛 reis|🍚 hähnchen|🍗 fleisch|🥩 fisch|🐟 pizza|🍕 eis|🍦 schokolade|🍫 obst|🍎 apfel|🍎 banane|🍌 orange|🍊 bier|🍺 wein|🍷 brezel|🥨 wurst|🌭 ",
+            "zuhause|🏠 haus|🏠 schule|🏫 uni|🎓 arbeit|💼 büro|🏢 termin|📅 krankenhaus|🏥 arzt|👨‍⚕️ ärztin|👩‍⚕️ medikament|💊 einkaufen|🛍️ geld|💰 handy|📱 nachricht|💬 auto|🚗 bus|🚌 zug|🚆 bahn|🚆 flugzeug|✈️ urlaub|🏖️ strand|🏖️ meer|🌊 berge|⛰️ stadt|🏙️ ",
+            "sonne|☀️ heiß|🥵 warm|☀️ kalt|🥶 regen|🌧️ wind|💨 schnee|❄️ stern|⭐ mond|🌙 fußball|⚽ ball|⚽ musik|🎵 lied|🎶 film|🎬 buch|📚 lernen|📚 prüfung|📝 foto|📸 ",
+            "hund|🐶 katze|🐱 pferd|🐴 kuh|🐄 vogel|🐦 löwe|🦁 bär|🐻 affe|🐒 hase|🐰 blumen|💐 blume|🌸 rose|🌹 baum|🌳 feuer|🔥 sieg|🏆 stark|💪 deutschland|🇩🇪 österreich|🇦🇹 schweiz|🇨🇭 "
+        );
+    }
+
     private static void addAllTo(Map<String, String> target, String... chunks) {
         java.util.regex.Pattern p = java.util.regex.Pattern.compile("([^|]+?)\\|(\\S+)(?:\\s+|$)");
         for (String chunk : chunks) {
@@ -299,6 +311,10 @@ final class EmojiSuggester {
         if (KeyboardPreferences.LANG_RU.equals(langCode)) {
             // Russian words only: the other lists never match Cyrillic anyway.
             return RU_MAP.get(k);
+        }
+        if (KeyboardPreferences.LANG_DE.equals(langCode)) {
+            // German words only: many look like English words with another meaning ("gift", "rat").
+            return DE_MAP.get(k);
         }
         if (KeyboardPreferences.LANG_ID.equals(langCode)) {
             // Indonesian words only: many look like English words with another meaning ("air").

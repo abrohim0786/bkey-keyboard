@@ -62,11 +62,18 @@ public class PredictionEngine {
     private final Map<String, Integer> baseRuWords = new HashMap<>();
     private final Map<String, Map<String, Integer>> baseRuBigrams = new HashMap<>();
     private final java.util.TreeMap<String, List<String>> baseRuByFold = new java.util.TreeMap<>();
+    // German: nouns are stored with their capital (Haus), other words in lower case.
+    private final Map<String, Integer> baseDeWords = new HashMap<>();
+    private final Map<String, Map<String, Integer>> baseDeBigrams = new HashMap<>();
+    private final java.util.TreeMap<String, List<String>> baseDeByFold = new java.util.TreeMap<>();
     private final java.util.TreeMap<String, List<String>> learnedByFold = new java.util.TreeMap<>();
     // Spanish and French only: accented dictionary words keyed by their form without accents
     // (ñ is kept as its own letter), so "despues" or "garcon" can find "después" / "garçon".
     private final java.util.TreeMap<String, List<String>> baseEsByBare = new java.util.TreeMap<>();
     private final java.util.TreeMap<String, List<String>> baseFrByBare = new java.util.TreeMap<>();
+    // German: umlaut words keyed by their form without umlauts, so typing "fur" also offers "für"
+    // as a suggestion (German is never silently auto-corrected this way).
+    private final java.util.TreeMap<String, List<String>> baseDeByBare = new java.util.TreeMap<>();
 
     // Which Latin-script language is active right now (everything above is keyed on isArabic
     // vs not-Arabic; this picks which non-Arabic dataset "not Arabic" actually means).
@@ -90,6 +97,9 @@ public class PredictionEngine {
     // Russian (Cyrillic) rides the same branch, with its own dictionary, learned-word tag and
     // certain-typo list. Its own script keeps its words apart from every other language.
     private volatile boolean latinIsRussian = false;
+    // German: Latin letters, kept apart from every other language by its own word list,
+    // learned-word tag and certain-typo list.
+    private volatile boolean latinIsGerman = false;
 
     public void setActiveLatinLanguage(String languageCode) {
         activeLangCode = languageCode;
@@ -110,6 +120,7 @@ public class PredictionEngine {
         latinIsBrazil = KeyboardPreferences.LANG_PT_BR.equals(languageCode);
         latinIsBangla = KeyboardPreferences.LANG_BN.equals(languageCode);
         latinIsRussian = KeyboardPreferences.LANG_RU.equals(languageCode);
+        latinIsGerman = KeyboardPreferences.LANG_DE.equals(languageCode);
     }
 
     /** The language code of the active non-Arabic language (en / es / hi). */
@@ -117,6 +128,7 @@ public class PredictionEngine {
         return latinIsHindi ? KeyboardPreferences.LANG_HI
                 : latinIsBangla ? KeyboardPreferences.LANG_BN
                 : latinIsRussian ? KeyboardPreferences.LANG_RU
+                : latinIsGerman ? KeyboardPreferences.LANG_DE
                 : latinIsUrdu ? KeyboardPreferences.LANG_UR
                 : latinIsFrench ? KeyboardPreferences.LANG_FR
                 : latinIsIndonesian ? KeyboardPreferences.LANG_ID
@@ -125,9 +137,9 @@ public class PredictionEngine {
                 : (latinIsSpanish ? KeyboardPreferences.LANG_ES : KeyboardPreferences.LANG_EN);
     }
 
-    private Map<String, Integer> currentLatinWords() { return latinIsHindi ? baseHiWords : latinIsBangla ? baseBnWords : latinIsRussian ? baseRuWords : latinIsUrdu ? baseUrWords : latinIsFrench ? baseFrWords : latinIsIndonesian ? baseIdWords : latinIsPortugal ? basePtWords : latinIsBrazil ? basePtBrWords : (latinIsSpanish ? baseEsWords : baseEnWords); }
-    private Map<String, Map<String, Integer>> currentLatinBigrams() { return latinIsHindi ? baseHiBigrams : latinIsBangla ? baseBnBigrams : latinIsRussian ? baseRuBigrams : latinIsUrdu ? baseUrBigrams : latinIsFrench ? baseFrBigrams : latinIsIndonesian ? baseIdBigrams : latinIsPortugal ? basePtBigrams : latinIsBrazil ? basePtBrBigrams : (latinIsSpanish ? baseEsBigrams : baseEnBigrams); }
-    private java.util.TreeMap<String, List<String>> currentLatinByFold() { return latinIsHindi ? baseHiByFold : latinIsBangla ? baseBnByFold : latinIsRussian ? baseRuByFold : latinIsUrdu ? baseUrByFold : latinIsFrench ? baseFrByFold : latinIsIndonesian ? baseIdByFold : latinIsPortugal ? basePtByFold : latinIsBrazil ? basePtBrByFold : (latinIsSpanish ? baseEsByFold : baseEnByFold); }
+    private Map<String, Integer> currentLatinWords() { return latinIsHindi ? baseHiWords : latinIsBangla ? baseBnWords : latinIsRussian ? baseRuWords : latinIsGerman ? baseDeWords : latinIsUrdu ? baseUrWords : latinIsFrench ? baseFrWords : latinIsIndonesian ? baseIdWords : latinIsPortugal ? basePtWords : latinIsBrazil ? basePtBrWords : (latinIsSpanish ? baseEsWords : baseEnWords); }
+    private Map<String, Map<String, Integer>> currentLatinBigrams() { return latinIsHindi ? baseHiBigrams : latinIsBangla ? baseBnBigrams : latinIsRussian ? baseRuBigrams : latinIsGerman ? baseDeBigrams : latinIsUrdu ? baseUrBigrams : latinIsFrench ? baseFrBigrams : latinIsIndonesian ? baseIdBigrams : latinIsPortugal ? basePtBigrams : latinIsBrazil ? basePtBrBigrams : (latinIsSpanish ? baseEsBigrams : baseEnBigrams); }
+    private java.util.TreeMap<String, List<String>> currentLatinByFold() { return latinIsHindi ? baseHiByFold : latinIsBangla ? baseBnByFold : latinIsRussian ? baseRuByFold : latinIsGerman ? baseDeByFold : latinIsUrdu ? baseUrByFold : latinIsFrench ? baseFrByFold : latinIsIndonesian ? baseIdByFold : latinIsPortugal ? basePtByFold : latinIsBrazil ? basePtBrByFold : (latinIsSpanish ? baseEsByFold : baseEnByFold); }
 
     // learnedWords/learnedBigrams/learnedByFold below are shared across every language --
     // that's fine between Arabic and Latin (different Unicode ranges keep them apart
@@ -244,6 +256,9 @@ public class PredictionEngine {
             java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
     private final java.util.Set<String> knownFoldedPtBr =
             java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
+    // Same for German: its words never stop an English/Spanish/French typo from being fixed.
+    private final java.util.Set<String> knownFoldedDe =
+            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
     private volatile boolean learningAllowed = true;
     private volatile boolean dirty = true;
     private volatile String lastSavedWords = "";
@@ -330,6 +345,7 @@ public class PredictionEngine {
         else if (KeyboardPreferences.LANG_PT.equals(lang)) { asset = "dict_pt.txt"; words = basePtWords; idx = basePtByFold; }
         else if (KeyboardPreferences.LANG_PT_BR.equals(lang)) { asset = "dict_pt_br.txt"; words = basePtBrWords; idx = basePtBrByFold; }
         else if (KeyboardPreferences.LANG_RU.equals(lang)) { asset = "dict_ru.txt"; words = baseRuWords; idx = baseRuByFold; }
+        else if (KeyboardPreferences.LANG_DE.equals(lang)) { asset = "dict_de.txt"; words = baseDeWords; idx = baseDeByFold; }
         else return;
         if (!loadedLangs.add(lang)) return;
         try {
@@ -339,7 +355,8 @@ public class PredictionEngine {
             java.util.TreeMap<String, List<String>> tmpIdx = new java.util.TreeMap<>();
             buildFoldIndex(copy, tmpIdx);
             java.util.TreeMap<String, List<String>> bareIdx = KeyboardPreferences.LANG_ES.equals(lang) ? baseEsByBare
-                    : KeyboardPreferences.LANG_FR.equals(lang) ? baseFrByBare : null;
+                    : KeyboardPreferences.LANG_FR.equals(lang) ? baseFrByBare
+                    : KeyboardPreferences.LANG_DE.equals(lang) ? baseDeByBare : null;
             java.util.TreeMap<String, List<String>> tmpBare = new java.util.TreeMap<>();
             if (bareIdx != null) {
                 for (Map.Entry<String, List<String>> e : tmpIdx.entrySet()) {
@@ -364,6 +381,7 @@ public class PredictionEngine {
             if (KeyboardPreferences.LANG_ID.equals(lang)) knownFoldedId.addAll(tmpIdx.keySet());
             else if (KeyboardPreferences.LANG_PT.equals(lang)) knownFoldedPt.addAll(tmpIdx.keySet());
             else if (KeyboardPreferences.LANG_PT_BR.equals(lang)) knownFoldedPtBr.addAll(tmpIdx.keySet());
+            else if (KeyboardPreferences.LANG_DE.equals(lang)) knownFoldedDe.addAll(tmpIdx.keySet());
             else knownFolded.addAll(tmpIdx.keySet());
         } catch (Throwable t) {
             loadedLangs.remove(lang);
@@ -483,6 +501,7 @@ public class PredictionEngine {
         if (latinIsIndonesian && knownFoldedId.contains(fold(w))) return true;
         if (latinIsPortugal && knownFoldedPt.contains(fold(w))) return true;
         if (latinIsBrazil && knownFoldedPtBr.contains(fold(w))) return true;
+        if (latinIsGerman && knownFoldedDe.contains(fold(w))) return true;
         Integer c = learnedWords.get(w);
         return c != null && c >= 2;
     }
@@ -557,6 +576,7 @@ public class PredictionEngine {
 
     private java.util.TreeMap<String, List<String>> currentBareIndex() {
         if (latinIsSpanish) return baseEsByBare;
+        if (latinIsGerman) return baseDeByBare;
         if (latinIsFrench && !latinIsHindi && !latinIsUrdu && !latinIsBangla && !latinIsIndonesian) return baseFrByBare;
         return null;
     }
@@ -565,6 +585,8 @@ public class PredictionEngine {
     private String accentRestoration(String wordLower) {
         java.util.TreeMap<String, List<String>> bare = currentBareIndex();
         if (bare == null || !stripLatinAccents(wordLower).equals(wordLower)) return null;
+        // German umlauts are only offered as suggestions, never put in silently.
+        if (latinIsGerman) return null;
         // Unaccented forms that are real words of their own ("acabare", "abonne") are never changed.
         if (latinIsSpanish ? AccentExceptions.isRealSpanish(wordLower) : AccentExceptions.isRealFrench(wordLower)) return null;
         List<String> forms = bare.get(wordLower);
@@ -1353,6 +1375,8 @@ public class PredictionEngine {
                 : latinIsSpanish ? COMMON_ES_TYPOS.get(wordLower)
                 : latinIsBangla ? BanglaTypos.get(wordLower)
                 : latinIsRussian ? RussianTypos.get(wordLower)
+                // German has its own certain-typo list: English fixes must never touch its words.
+                : latinIsGerman ? GermanTypos.get(wordLower)
                 // Indonesian has its own certain-typo list: English fixes must never touch its words.
                 : latinIsIndonesian ? IndonesianTypos.get(wordLower)
                 // Portuguese: only a word typed without its accents ("nao" -> "não"); English fixes never apply.
@@ -1363,14 +1387,14 @@ public class PredictionEngine {
         // Hindi, Urdu, Bangla and Indonesian: their bundled lists leave out many real words, so a
         // real word they don't know must never be silently swapped for a "close" one. Only the
         // certain-typo map above corrects them on its own; everything else stays a suggestion.
-        if ((latinIsHindi || latinIsUrdu || latinIsBangla || latinIsIndonesian || latinIsPortugal || latinIsBrazil || latinIsRussian) && !isArabic) return null;
+        if ((latinIsHindi || latinIsUrdu || latinIsBangla || latinIsIndonesian || latinIsPortugal || latinIsBrazil || latinIsRussian || latinIsGerman) && !isArabic) return null;
         if (!isArabic) {
             // Spanish/French typed without accents ("despues", "garcon"): a real word is never
             // touched (checked above); only a clear accented form is used.
             String accented = accentRestoration(wordLower);
             if (accented != null) return matchCase(word, accented);
         }
-        if (!isArabic && !latinIsSpanish && !latinIsHindi && !latinIsFrench && !latinIsIndonesian && !latinIsRussian) {
+        if (!isArabic && !latinIsSpanish && !latinIsHindi && !latinIsFrench && !latinIsIndonesian && !latinIsRussian && !latinIsGerman) {
             String fixed = COMMON_EN_TYPOS.get(wordLower);
             if (fixed != null) return matchCase(word, fixed);
         }
@@ -1830,6 +1854,8 @@ public class PredictionEngine {
                     ? Arrays.asList("আমি", "আপনি", "নমস্কার", "ধন্যবাদ", "কি", "ঠিক")
                 : latinIsRussian
                     ? Arrays.asList("Я", "Привет", "Спасибо", "Как", "Это", "Да")
+                : latinIsGerman
+                    ? Arrays.asList("Ich", "Hallo", "Danke", "Das", "Ja", "Wie")
                 : latinIsUrdu
                     ? Arrays.asList("میں", "آپ", "السلام", "شکریہ", "کیا", "ٹھیک")
                 : latinIsFrench

@@ -27,7 +27,9 @@ final class OtpDetector {
             "কোড", "কোডটি", "ওটিপি", "ও.টি.পি", "ভেরিফিকেশন", "সত্যায়ন",
             "পিন", "পাসওয়ার্ড", "নিরাপত্তা কোড", "এক্সেস কোড", "কনফার্মেশন",
             // Russian (Cyrillic, so no other language's message changes)
-            "код", "пароль", "подтвержд", "проверочн"
+            "код", "пароль", "подтвержд", "проверочн",
+            // German ("Code", "Bestätigungscode" already match "code")
+            "passwort", "kennwort"
     };
 
     private static final String[] NOT_CODE_HINTS = {
@@ -52,7 +54,9 @@ final class OtpDetector {
             // Bangla
             "কার্ড", "টাকা", "ব্যালেন্স", "হিসাব", "ফোন", "মিনিট", "সেকেন্ড", "৳",
             // Russian
-            "карт", "сумм", "баланс", "счёт", "счет", "телефон", "минут", "секунд", "руб", "₽"
+            "карт", "сумм", "баланс", "счёт", "счет", "телефон", "минут", "секунд", "руб", "₽",
+            // German ("Minute", "€", "eur" are covered above)
+            "karte", "endet auf", "betrag", "konto", "guthaben", "telefon", "sekunde"
     };
 
     private static final Pattern DIGIT_RUN = Pattern.compile("\\d+(?:[ \\-]\\d+)*");

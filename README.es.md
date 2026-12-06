@@ -15,7 +15,7 @@
 ![Release](https://img.shields.io/github/v/release/snooptiger9/bkey-keyboard)
 ![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsnooptiger9%2Fbkey-keyboard%2Fmain%2Fstats%2Fdownloads-badge.json)
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-3DDC84?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/Languages-English%20%2B9-blue)
+![Languages](https://img.shields.io/badge/Languages-English%20%2B10-blue)
 ![License](https://img.shields.io/github/license/snooptiger9/bkey-keyboard)
 ![Last Commit](https://img.shields.io/github/last-commit/snooptiger9/bkey-keyboard)
 [![APKPure](https://img.shields.io/badge/APKPure-v316.0-blue)](https://apkpure.com/p/com.snooptiger9.bkey)
@@ -35,7 +35,7 @@ Si te resulta útil, una <img src="docs/icons/star.svg" width="22" height="22" a
 Keyboard - Classic**, con más personalización y funciones extra: desliza hacia arriba sobre cualquier
 sugerencia para aceptarla al instante, y desliza hacia los lados sobre la fila de letras (dirección
 configurable) para borrar rápido en lugar de pulsar la tecla de retroceso una y otra vez. Es
-totalmente compatible con árabe, inglés, español, hindi, francés, urdu, indonesio, bengalí, portugués (Portugal y Brasil) y ruso, con una experiencia cuidada para cada idioma.
+totalmente compatible con árabe, inglés, español, hindi, francés, urdu, indonesio, bengalí, portugués (Portugal y Brasil), ruso y alemán, con una experiencia cuidada para cada idioma.
 <br>
 
 <a id="es-features"></a>
@@ -56,7 +56,7 @@ totalmente compatible con árabe, inglés, español, hindi, francés, urdu, indo
 - Mantén pulsada la barra espaciadora y arrastra: mueve el cursor carácter a carácter.
 
   ![Mantén pulsada y arrastra la barra espaciadora para mover el cursor](docs/gifs/cursor_move.gif?v=2)
-- Desliza la barra espaciadora a izquierda/derecha: cambia entre tus idiomas activados (árabe/inglés/español/hindi/francés/urdu/indonesio/bengalí/portugués/ruso) sin un botón de idioma aparte.
+- Desliza la barra espaciadora a izquierda/derecha: cambia entre tus idiomas activados (árabe/inglés/español/hindi/francés/urdu/indonesio/bengalí/portugués/ruso/alemán) sin un botón de idioma aparte.
 - El francés usa la distribución AZERTY por defecto; QWERTY se elige en Ajustes → Idiomas.
 - Mantén pulsada cualquier tecla: ventana con caracteres alternativos (mayúsculas, acentos y símbolos según el idioma activo).
 
@@ -71,7 +71,7 @@ totalmente compatible con árabe, inglés, español, hindi, francés, urdu, indo
 
   ![Sugerencia automática de emojis](docs/gifs/emoji_suggest.gif?v=2)
 - Atajos de texto: escribe un atajo (p. ej. "omw") y se expande a la frase completa al pulsar espacio.
-- Doble toque en espacio para punto + espacio, y mayúscula automática al inicio de frase (inglés/español/francés/portugués/ruso).
+- Doble toque en espacio para punto + espacio, y mayúscula automática al inicio de frase (inglés/español/francés/portugués/ruso/alemán).
 - Sugerencias automáticas de códigos de verificación (OTP) desde las notificaciones de WhatsApp y de la app de mensajes — todo se procesa en el dispositivo. *(solo bkey Plus)*
 
 <br>
