@@ -1706,93 +1706,6 @@ public class MainActivity extends Activity {
         prefs.setEnabledLanguages(enabled);
     }
 
-    // "Other languages" starts folded each time the screen opens; it stays open while the
-    // screen is rebuilt after a switch is flipped.
-    private boolean langOthersExpanded = false;
-
-    private void openLanguagesScreen() {
-        langOthersExpanded = false;
-        LinearLayout root = createSubScreenTemplate(tr("اللغة", "Language"));
-        fillLanguagesScreen(root);
-    }
-
-    private void refreshLanguagesScreen(LinearLayout root) {
-        // clearFocus() first works around a known Android framework bug: bulk-removing
-        // children with removeViews() while one of them (e.g. a just-touched language
-        // card, or one of the enable/disable Switches above it) still holds input focus
-        // throws a NullPointerException inside ViewGroup.removeViewsInternal. Left
-        // uncaught that bug would re-fire on every redraw frame while this screen stays
-        // in its half-rebuilt state, which is exactly what made this freeze for ~3
-        // seconds in practice -- so this is also guarded with a one-at-a-time fallback,
-        // just in case clearFocus() isn't enough on some device/Android version.
-        root.clearFocus();
-        try {
-            root.removeViews(1, root.getChildCount() - 1);
-        } catch (Exception e) {
-            AppLogger.log("MainActivity", "refreshLanguagesScreen() removeViews", e);
-            while (root.getChildCount() > 1) {
-                try {
-                    root.removeViewAt(root.getChildCount() - 1);
-                } catch (Exception e2) {
-                    AppLogger.log("MainActivity", "refreshLanguagesScreen() removeViewAt fallback", e2);
-                    break;
-                }
-            }
-        }
-        fillLanguagesScreen(root);
-    }
-
-    /** One language switch, plus its layout card (French, Bangla) while it is on. */
-    private void addLanguageTile(final LinearLayout root, final LinearLayout parent, final String code,
-                                 final List<String> enabled) {
-        parent.addView(createSwitchTile(
-                languageDisplayName(code),
-                tr("", ""),
-                enabled.contains(code),
-                checked -> {
-                    setLanguageEnabled(code, checked);
-                    // A language just turned off may move into the folded list: keep it in view.
-                    if (!checked) langOthersExpanded = true;
-                    refreshLanguagesScreen(root);
-                }));
-        if (KeyboardPreferences.LANG_FR.equals(code) && enabled.contains(code)) {
-            // Shown only while French is on, right under its switch.
-            LinearLayout frCard = createGroupedWhiteCard();
-            frCard.setPadding(dp(16), dp(14), dp(16), dp(14));
-            TextView frHeader = new TextView(this);
-            frHeader.setText(tr("تخطيط لوحة الفرنسية:", "French keyboard layout:"));
-            frHeader.setTextColor(Color.parseColor(dm("#111827")));
-            frHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-            frHeader.setTypeface(Typeface.DEFAULT_BOLD);
-            frHeader.setPadding(0, 0, 0, dp(8));
-            frCard.addView(frHeader);
-            frCard.addView(createExclusiveRadioList(
-                    tr(new String[]{"AZERTY (فرنسا وبلجيكا)", "QWERTY"},
-                            new String[]{"AZERTY (France, Belgium)", "QWERTY"}),
-                    prefs.getFrenchLayout(),
-                    idx -> prefs.setFrenchLayout(idx)));
-            parent.addView(frCard);
-        }
-        if (KeyboardPreferences.LANG_BN.equals(code) && enabled.contains(code)) {
-            // Shown only while Bangla is on, right under its switch.
-            LinearLayout bnCard = createGroupedWhiteCard();
-            bnCard.setPadding(dp(16), dp(14), dp(16), dp(14));
-            TextView bnHeader = new TextView(this);
-            bnHeader.setText(tr("تخطيط لوحة البنغالية:", "Bangla layout:"));
-            bnHeader.setTextColor(Color.parseColor(dm("#111827")));
-            bnHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-            bnHeader.setTypeface(Typeface.DEFAULT_BOLD);
-            bnHeader.setPadding(0, 0, 0, dp(8));
-            bnCard.addView(bnHeader);
-            bnCard.addView(createExclusiveRadioList(
-                    tr(new String[]{"صوتي (بالحروف اللاتينية)", "BSTI (BDS 1738:2018)"},
-                            new String[]{"Phonetic", "BSTI (BDS 1738:2018)"}),
-                    prefs.getBanglaLayout(),
-                    idx -> prefs.setBanglaLayout(idx)));
-            parent.addView(bnCard);
-        }
-    }
-
     private TextView languageSectionLabel(String text) {
         TextView label = new TextView(this);
         label.setText(text);
@@ -1859,74 +1772,6 @@ public class MainActivity extends Activity {
         return null;
     }
 
-    /** "Other languages (n)" row: one tap folds or unfolds the switches under it. */
-    private View createOtherLanguagesHeader(int count, final LinearLayout box) {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setBackground(roundedCard(dm("#FFFFFF"), 16));
-        card.setPadding(dp(16), dp(14), dp(16), dp(14));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(4);
-        lp.bottomMargin = dp(6);
-        card.setLayoutParams(lp);
-
-        TextView title = new TextView(this);
-        title.setText(tr("لغات أخرى", "Other languages"));
-        title.setTextColor(Color.parseColor(dm("#1F2937")));
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-        card.addView(title);
-
-        TextView badge = new TextView(this);
-        badge.setText(String.valueOf(count));
-        badge.setTextColor(Color.parseColor(dm("#2563EB")));
-        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
-        badge.setTypeface(Typeface.DEFAULT_BOLD);
-        badge.setGravity(Gravity.CENTER);
-        badge.setMinWidth(dp(24));
-        badge.setPadding(dp(8), dp(2), dp(8), dp(2));
-        badge.setBackground(roundedCard(dm("#EFF6FF"), 10));
-        LinearLayout.LayoutParams lpB = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpB.setMarginStart(dp(8));
-        badge.setLayoutParams(lpB);
-        card.addView(badge);
-
-        View spacer = new View(this);
-        spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
-        card.addView(spacer);
-
-        final View chevron = new View(this) {
-            private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-            private final android.graphics.Path path = new android.graphics.Path();
-            @Override protected void onDraw(android.graphics.Canvas canvas) {
-                paint.setStyle(android.graphics.Paint.Style.STROKE);
-                paint.setStrokeWidth(dp(2));
-                paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
-                paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
-                paint.setColor(Color.parseColor(dm("#6B7280")));
-                float w = getWidth(), h = getHeight();
-                path.reset();
-                path.moveTo(w * 0.25f, h * 0.38f);
-                path.lineTo(w * 0.5f, h * 0.62f);
-                path.lineTo(w * 0.75f, h * 0.38f);
-                canvas.drawPath(path, paint);
-            }
-        };
-        chevron.setLayoutParams(new LinearLayout.LayoutParams(dp(24), dp(24)));
-        chevron.setRotation(langOthersExpanded ? 180f : 0f);
-        card.addView(chevron);
-
-        card.setOnClickListener(v -> {
-            langOthersExpanded = !langOthersExpanded;
-            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-            chevron.animate().rotation(langOthersExpanded ? 180f : 0f).setDuration(220).start();
-            animateFold(box, langOthersExpanded);
-        });
-        return card;
-    }
-
     /** Slides a block open or closed by animating its height, with a light fade. */
     private void animateFold(final View box, final boolean open) {
         View parent = (View) box.getParent();
@@ -1965,68 +1810,158 @@ public class MainActivity extends Activity {
         anim.start();
     }
 
+    private void openLanguagesScreen() {
+        LinearLayout root = createSubScreenTemplate(tr("اللغة", "Language"));
+        fillLanguagesScreen(root);
+    }
+
+    private void refreshLanguagesScreen(LinearLayout root) {
+        // clearFocus() first works around a known Android framework bug: bulk-removing
+        // children with removeViews() while one of them still holds input focus throws a
+        // NullPointerException inside ViewGroup.removeViewsInternal; guarded with a
+        // one-at-a-time fallback too.
+        root.clearFocus();
+        try {
+            root.removeViews(1, root.getChildCount() - 1);
+        } catch (Exception e) {
+            AppLogger.log("MainActivity", "refreshLanguagesScreen() removeViews", e);
+            while (root.getChildCount() > 1) {
+                try {
+                    root.removeViewAt(root.getChildCount() - 1);
+                } catch (Exception e2) {
+                    AppLogger.log("MainActivity", "refreshLanguagesScreen() removeViewAt fallback", e2);
+                    break;
+                }
+            }
+        }
+        fillLanguagesScreen(root);
+    }
+
+    // ---- Keyboard layouts per language (names, and three letter rows for the preview) ----
+
+    private String[] layoutNames(String code) {
+        if (KeyboardPreferences.LANG_FR.equals(code)) {
+            return tr(new String[]{"AZERTY", "QWERTY"}, new String[]{"AZERTY", "QWERTY"});
+        }
+        if (KeyboardPreferences.LANG_BN.equals(code)) {
+            return tr(new String[]{"صوتي", "BSTI"}, new String[]{"Phonetic", "BSTI"});
+        }
+        if (KeyboardPreferences.LANG_AR.equals(code)) return new String[]{"العربية"};
+        if (KeyboardPreferences.LANG_HI.equals(code)) return new String[]{"InScript"};
+        if (KeyboardPreferences.LANG_UR.equals(code)) return new String[]{tr("صوتي", "Phonetic")};
+        if (KeyboardPreferences.LANG_RU.equals(code)) return new String[]{"ЙЦУКЕН"};
+        return new String[]{"QWERTY"};
+    }
+
+    private int layoutIndex(String code) {
+        if (KeyboardPreferences.LANG_FR.equals(code)) return prefs.getFrenchLayout();
+        if (KeyboardPreferences.LANG_BN.equals(code)) return prefs.getBanglaLayout();
+        return 0;
+    }
+
+    private void setLayoutIndex(String code, int idx) {
+        if (KeyboardPreferences.LANG_FR.equals(code)) prefs.setFrenchLayout(idx);
+        else if (KeyboardPreferences.LANG_BN.equals(code)) prefs.setBanglaLayout(idx);
+    }
+
+    private static String[][] layoutRows(String code, int idx) {
+        if (KeyboardPreferences.LANG_FR.equals(code) && idx == 0) {
+            return new String[][]{"azertyuiop".split(""), "qsdfghjklm".split(""), "wxcvbn".split("")};
+        }
+        if (KeyboardPreferences.LANG_BN.equals(code) && idx == 1) {
+            return new String[][]{{"ঙ", "য", "ড", "প", "ট", "চ", "জ", "হ", "গ", "ড়"},
+                    {"◌ৃ", "◌ু", "◌ি", "◌া", "◌্", "ব", "ক", "ত", "দ"},
+                    {"◌ো", "◌ে", "র", "ন", "স", "ম"}};
+        }
+        if (KeyboardPreferences.LANG_AR.equals(code)) {
+            return new String[][]{{"ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج"},
+                    {"ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"},
+                    {"ذ", "ء", "ؤ", "ر", "ى", "ة", "و", "ز", "ظ", "د"}};
+        }
+        if (KeyboardPreferences.LANG_HI.equals(code)) {
+            return new String[][]{{"◌ौ", "◌ै", "◌ा", "◌ी", "◌ू", "ब", "ह", "ग", "द", "ज", "ड"},
+                    {"◌ो", "◌े", "◌्", "◌ि", "◌ु", "प", "र", "क", "त", "च", "ट"},
+                    {"◌ं", "म", "न", "व", "ल", "स", "य"}};
+        }
+        if (KeyboardPreferences.LANG_UR.equals(code)) {
+            return new String[][]{{"ق", "و", "ع", "ر", "ت", "ے", "ء", "ی", "ہ", "پ"},
+                    {"ا", "س", "د", "ف", "گ", "ح", "ج", "ک", "ل"},
+                    {"ز", "ش", "چ", "ط", "ب", "ن", "م"}};
+        }
+        if (KeyboardPreferences.LANG_RU.equals(code)) {
+            return new String[][]{"йцукенгшщзх".split(""), "фывапролджэ".split(""), "ячсмитьбю".split("")};
+        }
+        return new String[][]{"qwertyuiop".split(""), "asdfghjkl".split(""), "zxcvbnm".split("")};
+    }
+
+    /** Layout name shown under a language in the list. */
+    private String layoutLabel(String code) {
+        String[] names = layoutNames(code);
+        int i = layoutIndex(code);
+        return names[Math.max(0, Math.min(names.length - 1, i))];
+    }
+
     private void fillLanguagesScreen(final LinearLayout root) {
-
-        TextView langModeNote = new TextView(this);
-        langModeNote.setText(tr(
-                "فعّل لغتين أو أكثر للتبديل بسحب المسافة أو زر 🌐.",
-                "Enable two or more languages to switch via space-bar swipe or the 🌐 button."));
-        langModeNote.setTextColor(Color.parseColor(dm("#6B7280")));
-        langModeNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        langModeNote.setPadding(dp(4), 0, dp(4), dp(12));
-        root.addView(langModeNote);
-
         final List<String> enabled = prefs.getEnabledLanguages();
-        final List<String> suggested = suggestedLanguages(enabled);
 
-        // On: always shown. Suggested (phone or SIM country): shown, off. The rest: folded.
-        for (final String code : KeyboardPreferences.ALL_LANGUAGES) {
-            if (enabled.contains(code)) addLanguageTile(root, root, code, enabled);
-        }
-        if (!suggested.isEmpty()) {
-            root.addView(languageSectionLabel(tr("مقترحة لك", "Suggested for you")));
-            for (String code : suggested) addLanguageTile(root, root, code, enabled);
-        }
-        List<String> others = new ArrayList<>();
-        for (String code : KeyboardPreferences.ALL_LANGUAGES) {
-            if (!enabled.contains(code) && !suggested.contains(code)) others.add(code);
-        }
-        if (!others.isEmpty()) {
-            final LinearLayout othersBox = new LinearLayout(this);
-            othersBox.setOrientation(LinearLayout.VERTICAL);
-            for (String code : others) addLanguageTile(root, othersBox, code, enabled);
-            root.addView(createOtherLanguagesHeader(others.size(), othersBox));
-            othersBox.setVisibility(langOthersExpanded ? View.VISIBLE : View.GONE);
-            root.addView(othersBox);
-        }
+        TextView header = new TextView(this);
+        header.setText(tr("لغات وتخطيطات لوحة المفاتيح", "Keyboard languages & layouts"));
+        header.setTextColor(Color.parseColor(dm("#2563EB")));
+        header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        header.setPaddingRelative(dp(16), dp(4), dp(16), dp(8));
+        root.addView(header);
 
-        boolean multiLangOn = enabled.size() >= 2;
-
-        if (multiLangOn) {
-            TextView orderLabel = new TextView(this);
-            orderLabel.setText(tr("ترتيب التبديل", "Switch order"));
-            orderLabel.setTextColor(Color.parseColor(dm("#1F2937")));
-            orderLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
-            orderLabel.setPadding(dp(4), dp(10), dp(4), dp(2));
-            root.addView(orderLabel);
-
+        // The languages that are on, in switching order. Hold one and drag to reorder.
+        LinearLayout orderContainer = new LinearLayout(this);
+        orderContainer.setOrientation(LinearLayout.VERTICAL);
+        root.addView(orderContainer);
+        for (int i = 0; i < enabled.size(); i++) {
+            orderContainer.addView(createLanguageOrderRow(root, orderContainer, enabled.get(i), i));
+        }
+        if (enabled.size() >= 2) {
             TextView orderHint = new TextView(this);
             orderHint.setText(tr("اضغط مطولاً على بطاقة اللغة ثم اسحبها لتغيير ترتيبها",
                     "Press and hold a language card, then drag to reorder it"));
             orderHint.setTextColor(Color.parseColor(dm("#9CA3AF")));
             orderHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
-            orderHint.setPadding(dp(4), 0, dp(4), dp(8));
+            orderHint.setPaddingRelative(dp(16), dp(2), dp(16), dp(4));
             root.addView(orderHint);
-
-            LinearLayout orderContainer = new LinearLayout(this);
-            orderContainer.setOrientation(LinearLayout.VERTICAL);
-            root.addView(orderContainer);
-
-            for (int i = 0; i < enabled.size(); i++) {
-                orderContainer.addView(createLanguageOrderRow(root, orderContainer, enabled.get(i), i));
-            }
         }
 
+        // "+ Add keyboard" on its own, under the list.
+        boolean anyLeft = enabled.size() < KeyboardPreferences.ALL_LANGUAGES.length;
+        if (anyLeft) {
+            LinearLayout add = new LinearLayout(this);
+            add.setOrientation(LinearLayout.HORIZONTAL);
+            add.setGravity(Gravity.CENTER_VERTICAL);
+            add.setBackground(roundedCard(prefs.isAppDarkMode() ? "#2A2C34" : "#E3E7EF", 28));
+            add.setPadding(dp(20), dp(14), dp(26), dp(14));
+            TextView plus = new TextView(this);
+            plus.setText("+");
+            plus.setTextColor(Color.parseColor(dm("#374151")));
+            plus.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f);
+            plus.setIncludeFontPadding(false);
+            add.addView(plus);
+            TextView addTv = new TextView(this);
+            addTv.setText(tr("إضافة لغة", "Add keyboard"));
+            addTv.setTextColor(Color.parseColor(dm("#374151")));
+            addTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+            LinearLayout.LayoutParams lpAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lpAt.setMarginStart(dp(14));
+            add.addView(addTv, lpAt);
+            LinearLayout.LayoutParams lpAdd = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lpAdd.topMargin = dp(14);
+            lpAdd.bottomMargin = dp(18);
+            add.setLayoutParams(lpAdd);
+            add.setOnClickListener(v -> {
+                soundController.playKeyClick();
+                captureTitleForTransition(addTv);
+                openAddLanguageScreen();
+            });
+            root.addView(add);
+        }
+
+        boolean multiLangOn = enabled.size() >= 2;
         root.addView(createSwitchTile(
                 tr("التبديل بسحب زر المسافة", "Switch by swiping the space bar"),
                 multiLangOn
@@ -2044,42 +1979,323 @@ public class MainActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setBackground(roundedCard(dm("#FFFFFF"), 16));
-        row.setPadding(dp(16), dp(10), dp(12), dp(10));
+        row.setPadding(dp(18), dp(14), dp(6), dp(14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.bottomMargin = dp(6);
         row.setLayoutParams(lp);
         row.setTag(code);
-        // Not focusable: the custom OnTouchListener already handles everything this row
-        // needs, and an unfocusable view can't pick up a lingering OS-drawn focus/pressed
-        // highlight after a rapid rebuild like the one a drop triggers.
+        // Not focusable: the drag OnTouchListener handles everything this row needs.
         row.setFocusable(false);
         row.setFocusableInTouchMode(false);
 
-        TextView order = new TextView(this);
-        order.setText((initialIndex + 1) + "-");
-        order.setTextColor(Color.parseColor(dm("#9CA3AF")));
-        order.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
-        order.setPadding(0, 0, dp(10), 0);
-        row.addView(order);
-
-        TextView name = new TextView(this);
+        // Name and layout. (A layout, not a TextView, first: the drag code renumbers a first
+        // TextView child, and this list shows no numbers.)
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        final TextView name = new TextView(this);
         name.setText(languageDisplayName(code));
         name.setTextColor(Color.parseColor(dm("#1F2937")));
-        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-        name.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        row.addView(name);
+        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16.5f);
+        texts.addView(name);
+        TextView layout = new TextView(this);
+        layout.setText(layoutLabel(code));
+        layout.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        layout.setTextColor(Color.parseColor(dm("#6B7280")));
+        layout.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        layout.setPadding(0, dp(2), 0, 0);
+        texts.addView(layout);
+        row.addView(texts);
 
-        TextView handle = new TextView(this);
-        handle.setText("☰");
-        handle.setTextColor(Color.parseColor(dm("#9CA3AF")));
-        handle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
-        handle.setPadding(dp(10), dp(4), dp(2), dp(4));
-        row.addView(handle);
+        // ⋮ : change layout (when there's a choice) or remove the language.
+        final boolean manyLayouts = layoutNames(code).length > 1;
+        final boolean canRemove = prefs.getEnabledLanguages().size() > 1;
+        if (manyLayouts || canRemove) {
+            TextView more = new TextView(this);
+            more.setText("⋮");
+            more.setTextColor(Color.parseColor(dm("#6B7280")));
+            more.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f);
+            more.setGravity(Gravity.CENTER);
+            more.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
+            more.setBackground(roundedCard(dm("#FFFFFF"), 22));
+            more.setClickable(true);
+            more.setOnClickListener(v -> {
+                android.widget.PopupMenu menu = new android.widget.PopupMenu(this, v);
+                if (manyLayouts) menu.getMenu().add(0, 1, 0, tr("تغيير التخطيط", "Change layout"));
+                if (canRemove) menu.getMenu().add(0, 2, 1, tr("إزالة", "Remove"));
+                menu.setOnMenuItemClickListener(item -> {
+                    if (item.getItemId() == 1) {
+                        captureTitleForTransition(name);
+                        openLayoutScreen(code, false);
+                    } else if (item.getItemId() == 2) {
+                        setLanguageEnabled(code, false);
+                        refreshLanguagesScreen(root);
+                    }
+                    return true;
+                });
+                menu.show();
+            });
+            row.addView(more);
+        }
 
         setupLanguageOrderDrag(root, container, row);
-
         return row;
+    }
+
+    /** "Add keyboard": a search field and every language not added yet (suggested ones first). */
+    private void openAddLanguageScreen() {
+        final LinearLayout root = createSubScreenTemplate(tr("إضافة لغة", "Add keyboard"), this::openLanguagesScreen);
+        final List<String> enabled = prefs.getEnabledLanguages();
+        final List<String> suggested = suggestedLanguages(enabled);
+        final List<String> rest = new ArrayList<>();
+        for (String code : KeyboardPreferences.ALL_LANGUAGES) {
+            if (!enabled.contains(code) && !suggested.contains(code)) rest.add(code);
+        }
+
+        EditText[] searchOut = new EditText[1];
+        LinearLayout search = createFieldPill(ModernIconView.ICON_SEARCH, tr("ابحث عن لغة", "Search language"),
+                Color.parseColor(dm("#6B7280")), searchOut);
+        search.setBackground(roundedCard(dm("#FFFFFF"), 26));
+        LinearLayout.LayoutParams lpS = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpS.bottomMargin = dp(10);
+        search.setLayoutParams(lpS);
+        root.addView(search);
+
+        final LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        root.addView(list);
+
+        final Runnable[] fill = new Runnable[1];
+        fill[0] = () -> {
+            String q = searchOut[0].getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
+            list.removeAllViews();
+            List<String> sug = new ArrayList<>(), others = new ArrayList<>();
+            for (String c : suggested) if (matchesLanguage(c, q)) sug.add(c);
+            for (String c : rest) if (matchesLanguage(c, q)) others.add(c);
+            if (!sug.isEmpty()) {
+                list.addView(languageSectionLabel(tr("مقترحة لك", "Suggested for you")));
+                for (String c : sug) list.addView(createAddLanguageRow(c));
+            }
+            if (!others.isEmpty()) {
+                if (!sug.isEmpty()) list.addView(languageSectionLabel(tr("كل اللغات", "All languages")));
+                for (String c : others) list.addView(createAddLanguageRow(c));
+            }
+            if (sug.isEmpty() && others.isEmpty()) {
+                TextView none = languageSectionLabel(q.isEmpty()
+                        ? tr("كل اللغات المدعومة مضافة بالفعل", "All supported languages are already added")
+                        : tr("لا توجد نتائج", "No languages found"));
+                none.setGravity(Gravity.CENTER);
+                none.setPadding(dp(4), dp(24), dp(4), dp(24));
+                list.addView(none);
+            }
+        };
+        fill[0].run();
+        searchOut[0].addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void afterTextChanged(android.text.Editable s) { fill[0].run(); }
+        });
+    }
+
+    private boolean matchesLanguage(String code, String q) {
+        if (q.isEmpty()) return true;
+        String shown = languageDisplayName(code).toLowerCase(java.util.Locale.ROOT);
+        return shown.contains(q) || code.toLowerCase(java.util.Locale.ROOT).startsWith(q);
+    }
+
+    private View createAddLanguageRow(final String code) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackground(roundedCard(dm("#FFFFFF"), 16));
+        row.setPadding(dp(18), dp(18), dp(18), dp(18));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(6);
+        row.setLayoutParams(lp);
+        final TextView name = new TextView(this);
+        name.setText(languageDisplayName(code));
+        name.setTextColor(Color.parseColor(dm("#1F2937")));
+        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16.5f);
+        row.addView(name);
+        row.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            captureTitleForTransition(name);
+            openLayoutScreen(code, true);
+        });
+        return row;
+    }
+
+    /**
+     * The layouts of one language, each as a small keyboard picture with a choice under it, and
+     * Done/Cancel at the bottom. Adding: Done turns the language on with that layout. Changing:
+     * Done just saves the layout.
+     */
+    private void openLayoutScreen(final String code, final boolean adding) {
+        final Runnable back = adding ? this::openAddLanguageScreen : this::openLanguagesScreen;
+        final LinearLayout root = createSubScreenTemplate(languageDisplayName(code), back);
+        root.setPadding(root.getPaddingLeft(), root.getPaddingTop(), root.getPaddingRight(), dp(120));
+        final String[] names = layoutNames(code);
+        final int[] sel = {Math.max(0, Math.min(names.length - 1, layoutIndex(code)))};
+
+        LinearLayout card = createGroupedWhiteCard();
+        card.setPadding(dp(14), dp(18), dp(14), dp(18));
+        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.setClipToPadding(false);
+        LinearLayout strip = new LinearLayout(this);
+        strip.setOrientation(LinearLayout.HORIZONTAL);
+        hs.addView(strip);
+        card.addView(hs);
+        root.addView(card);
+
+        final TextView[] pills = new TextView[names.length];
+        for (int i = 0; i < names.length; i++) {
+            final int idx = i;
+            LinearLayout item = new LinearLayout(this);
+            item.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams lpItem = new LinearLayout.LayoutParams(dp(names.length == 1 ? 290 : 232), ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (i > 0) lpItem.setMarginStart(dp(12));
+            item.setLayoutParams(lpItem);
+
+            item.addView(createLayoutPreview(code, i, languageDisplayName(code)),
+                    new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(names.length == 1 ? 168 : 136)));
+
+            TextView pill = new TextView(this);
+            pill.setText(names[i]);
+            pill.setGravity(Gravity.CENTER);
+            pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+            LinearLayout.LayoutParams lpP = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46));
+            lpP.topMargin = dp(14);
+            item.addView(pill, lpP);
+            pills[i] = pill;
+            item.setOnClickListener(v -> {
+                sel[0] = idx;
+                soundController.playKeyClick();
+                for (int k = 0; k < pills.length; k++) styleLayoutPill(pills[k], names[k], k == sel[0]);
+            });
+            strip.addView(item);
+        }
+        for (int k = 0; k < pills.length; k++) styleLayoutPill(pills[k], names[k], k == sel[0]);
+
+        // Done / Cancel bar fixed at the bottom of the page.
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+        bar.setBackgroundColor(Color.parseColor(dm("#F2F4F8")));
+        bar.setPadding(dp(16), dp(12), dp(16), dp(16));
+        bar.setLayoutDirection(isRtlUi() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        TextView cancel = new TextView(this);
+        cancel.setText(tr("إلغاء", "Cancel"));
+        cancel.setGravity(Gravity.CENTER);
+        cancel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+        cancel.setTextColor(Color.parseColor(dm("#2563EB")));
+        cancel.setBackground(borderedBox(dm("#F2F4F8"), dm("#9CA3AF"), 26));
+        LinearLayout.LayoutParams lpC = new LinearLayout.LayoutParams(dp(120), dp(50));
+        lpC.setMarginEnd(dp(12));
+        bar.addView(cancel, lpC);
+        TextView done = new TextView(this);
+        done.setText(tr("تم", "Done"));
+        done.setGravity(Gravity.CENTER);
+        done.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+        done.setTypeface(Typeface.DEFAULT_BOLD);
+        done.setTextColor(Color.WHITE);
+        done.setBackground(roundedCard("#2563EB", 26));
+        bar.addView(done, new LinearLayout.LayoutParams(dp(120), dp(50)));
+        FrameLayout.LayoutParams lpBar = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+        mainFrame.addView(bar, lpBar);
+        bar.setTranslationY(dp(90));
+        bar.animate().translationY(0f).setDuration(320).setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
+
+        cancel.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            goBack(back);
+        });
+        done.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            setLayoutIndex(code, sel[0]);
+            if (adding) {
+                setLanguageEnabled(code, true);
+                // Back to the list, past the "Add keyboard" page.
+                if (!scrollStack.isEmpty()) scrollStack.pop();
+            }
+            goBack(this::openLanguagesScreen);
+        });
+    }
+
+    private void styleLayoutPill(TextView pill, String name, boolean selected) {
+        pill.setText((selected ? "✓   " : "◯   ") + name);
+        pill.setTextColor(selected ? Color.WHITE : Color.parseColor(dm("#1F2937")));
+        pill.setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        pill.setBackground(selected ? roundedCard("#2563EB", 23) : borderedBox(dm("#FFFFFF"), dm("#9CA3AF"), 23));
+    }
+
+    /** A small picture of a keyboard layout: three letter rows and the bottom row. */
+    private View createLayoutPreview(final String code, final int idx, final String spaceLabel) {
+        final String[][] rows = layoutRows(code, idx);
+        final boolean dark = prefs.isAppDarkMode();
+        final int frameC = Color.parseColor(dark ? "#24252B" : "#EEF0F4");
+        final int keyC = Color.parseColor(dark ? "#3A3B44" : "#FFFFFF");
+        final int specialC = Color.parseColor(dark ? "#2E2F37" : "#DCE2EA");
+        final int textC = Color.parseColor(dm("#1F2937"));
+        return new View(this) {
+            private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            private final android.graphics.RectF r = new android.graphics.RectF();
+            @Override protected void onDraw(android.graphics.Canvas c) {
+                float w = getWidth(), h = getHeight(), d = getResources().getDisplayMetrics().density;
+                p.setStyle(android.graphics.Paint.Style.FILL);
+                p.setColor(frameC);
+                r.set(0, 0, w, h);
+                c.drawRoundRect(r, 12 * d, 12 * d, p);
+                float pad = 5 * d, gap = 3 * d;
+                float top = h * 0.12f;
+                float rowH = (h - top - pad - gap * 3) / 4f;
+                int maxN = 10;
+                for (String[] row : rows) maxN = Math.max(maxN, row.length);
+                float keyW = (w - pad * 2 - gap * (maxN - 1)) / maxN;
+                p.setTextAlign(android.graphics.Paint.Align.CENTER);
+                p.setTextSize(Math.min(rowH * 0.55f, keyW * 0.75f));
+                for (int ri = 0; ri < 3; ri++) {
+                    String[] row = rows[ri];
+                    float extra = ri == 2 ? 1.4f : 0f; // shift and backspace on the third row
+                    float rowW = (row.length + extra * 2) * keyW + (row.length + (ri == 2 ? 1 : -1)) * gap;
+                    float x = (w - rowW) / 2f;
+                    float y = top + ri * (rowH + gap);
+                    if (ri == 2) {
+                        p.setColor(specialC);
+                        r.set(x, y, x + keyW * extra, y + rowH);
+                        c.drawRoundRect(r, 4 * d, 4 * d, p);
+                        x += keyW * extra + gap;
+                    }
+                    for (String k : row) {
+                        p.setColor(keyC);
+                        r.set(x, y, x + keyW, y + rowH);
+                        c.drawRoundRect(r, 4 * d, 4 * d, p);
+                        p.setColor(textC);
+                        c.drawText(k, x + keyW / 2f, y + rowH * 0.70f, p);
+                        x += keyW + gap;
+                    }
+                    if (ri == 2) {
+                        p.setColor(specialC);
+                        r.set(x, y, x + keyW * extra, y + rowH);
+                        c.drawRoundRect(r, 4 * d, 4 * d, p);
+                    }
+                }
+                // Bottom row: ?123, space with the language name, Enter.
+                float y = top + 3 * (rowH + gap);
+                p.setColor(specialC);
+                r.set(pad, y, pad + keyW * 1.6f, y + rowH);
+                c.drawRoundRect(r, 4 * d, 4 * d, p);
+                r.set(w - pad - keyW * 1.6f, y, w - pad, y + rowH);
+                c.drawRoundRect(r, 4 * d, 4 * d, p);
+                p.setColor(keyC);
+                r.set(pad + keyW * 1.6f + gap, y, w - pad - keyW * 1.6f - gap, y + rowH);
+                c.drawRoundRect(r, 4 * d, 4 * d, p);
+                p.setColor(Color.argb(160, Color.red(textC), Color.green(textC), Color.blue(textC)));
+                p.setTextSize(rowH * 0.42f);
+                c.drawText(spaceLabel, w / 2f, y + rowH * 0.66f, p);
+            }
+        };
     }
 
     private static void setAncestorsDisallowIntercept(View v, boolean disallow) {
