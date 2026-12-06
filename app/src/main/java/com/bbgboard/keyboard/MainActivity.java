@@ -430,8 +430,11 @@ public class MainActivity extends Activity {
     private void updateFloatingFab() {
         if (floatingTestFab == null || floatingTestEdit == null) return;
         if (floatingTestEdit.getVisibility() == View.VISIBLE) return;
-        floatingTestFab.setVisibility(isOwnImeEnabled() && isOwnImeSelected() ? View.VISIBLE : View.GONE);
+        floatingTestFab.setVisibility(!layoutScreenOpen && isOwnImeEnabled() && isOwnImeSelected() ? View.VISIBLE : View.GONE);
     }
+
+    // The layout page has Done/Cancel in the corner where the floating button sits: hidden there.
+    private boolean layoutScreenOpen = false;
 
     private void closeFloatingTester() {
         InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
@@ -581,6 +584,7 @@ public class MainActivity extends Activity {
 
     private void showHomeGboardSettingsMenu() {
         mainFrame.removeAllViews();
+        layoutScreenOpen = false;
 
         // The title row is a fixed header outside the ScrollView (like Gboard's own
         // "Gboard settings" header), so it stays in place while the list below scrolls.
@@ -1261,6 +1265,10 @@ public class MainActivity extends Activity {
         if (!returningBack) scrollStack.push(currentScrollY());
         currentBack = onBack;
         mainFrame.removeAllViews();
+        if (layoutScreenOpen) {
+            layoutScreenOpen = false;
+            updateFloatingFab();
+        }
 
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(Color.parseColor(dm("#F2F4F8")));
@@ -2137,6 +2145,8 @@ public class MainActivity extends Activity {
         root.setPadding(root.getPaddingLeft(), root.getPaddingTop(), root.getPaddingRight(), dp(120));
         final String[] names = layoutNames(code);
         final int[] sel = {Math.max(0, Math.min(names.length - 1, layoutIndex(code)))};
+        layoutScreenOpen = true;
+        updateFloatingFab();
 
         LinearLayout card = createGroupedWhiteCard();
         card.setPadding(dp(14), dp(18), dp(14), dp(18));
