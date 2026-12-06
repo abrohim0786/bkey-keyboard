@@ -2873,18 +2873,19 @@ public class MainActivity extends Activity {
         enterCard.setPadding(dp(14), dp(12), dp(14), dp(12));
         enterCard.addView(sectionHeader(tr("لون زر الإدخال", "Enter key color")));
         String[] enterNames = tr(
-                new String[]{"افتراضي", "أزرق", "أخضر", "أحمر", "عنابي"},
-                new String[]{"Default", "Blue", "Green", "Red", "Burgundy"});
-        String[] enterHex = {"#4B5563", "#8AB4F8", "#16A34A", "#DC2626", "#7F1D3F"};
+                new String[]{"افتراضي", "أزرق", "أخضر", "أحمر", "عنابي", "برتقالي غامق"},
+                new String[]{"Default", "Blue", "Green", "Red", "Burgundy", "Dark orange"});
+        String[] enterHex = {"#4B5563", "#8AB4F8", "#16A34A", "#DC2626", "#7F1D3F", "#C2410C"};
         List<View> enterTiles = new ArrayList<>();
         final int curTheme = prefs.getThemeMode();
         for (int i = 0; i < enterNames.length; i++) {
             final int color = i == 0 ? 0 : Color.parseColor(enterHex[i]);
             enterTiles.add(createPreviewTile(enterNames[i], curTheme, color != 0 ? color : swatchDefaultEnter(curTheme),
                     prefs.getEnterColor() == color,
-                    v -> { prefs.setEnterColor(color); refreshThemeScreen(root); }));
+                    v -> { prefs.setEnterColor(color); refreshThemeScreen(root); }, false, true));
         }
-        addFirstAloneThenGrid(enterCard, enterTiles);
+        // Three per row and the same size as the theme tiles.
+        addTileGrid(enterCard, enterTiles, 3);
         root.addView(enterCard);
 
         root.addView(buildSizerCard(
@@ -3369,23 +3370,6 @@ public class MainActivity extends Activity {
         tile.addView(selectionFrameWrap(holder, selected));
         tile.addView(labelTv);
         return tile;
-    }
-
-    /** First tile alone and centered on its own row (one cell wide), the rest four per row beneath it. */
-    private void addFirstAloneThenGrid(LinearLayout container, List<View> tiles) {
-        LinearLayout firstRow = new LinearLayout(this);
-        firstRow.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams lpRow = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpRow.topMargin = dp(8);
-        firstRow.setLayoutParams(lpRow);
-        View first = tiles.get(0);
-        first.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        // Centered: half-cell spacers on both sides keep it one cell wide like the rows below.
-        firstRow.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1.5f));
-        firstRow.addView(first);
-        firstRow.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1.5f));
-        container.addView(firstRow);
-        addTileGrid(container, new ArrayList<>(tiles.subList(1, tiles.size())), 4);
     }
 
     private void addTileGrid(LinearLayout container, List<View> tiles, int perRow) {
