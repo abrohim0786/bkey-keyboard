@@ -1,17 +1,15 @@
-<!-- versionCode: 329 -->
-### Release v329.0
+<!-- versionCode: 330 -->
+### Release v330.0
 
-- **Russian:** Russian keyboard (ЙЦУКЕН) with word suggestions, auto-correct for common typos and a Russian dictionary. Keyboard typing only, the settings stay in English.
-- **Text editing pad:** A new panel with arrow keys, Select, Select all, Copy, Paste, Backspace and line start/end. Keys that can't be used are greyed out, and the labels follow the keyboard language. Open it from the clipboard panel.
-- **Clipboard panel buttons:** Choose which buttons show at the top of the clipboard panel (up to 4) in Settings.
-- **Ready-made shortcuts:** Add shortcuts for the date, time, email and phone number in one tap. Shortcuts can also use {date}, {time} and {datetime}.
-- **Faster swipe-delete:** New option to delete more words the longer you keep swiping.
-- **Settings:** Options are now grouped under blue headings, and swipe to select has its own group.
-- **Password managers:** Fixed a crash in Firefox when Bitwarden asked to unlock.
-- **Copied text in Gemini:** The copy chip now pastes in apps that don't allow suggestions, like Gemini.
-- **Typos:** More verified common misspellings for Arabic, Urdu, Hindi and Bangla.
-- **Height editor:** The area above the keyboard is clear while resizing, and the Done and Reset labels are centered.
-- **Stability:** The keyboard keeps running if a background task or a clipboard read fails.
-
-**bkey Plus only**
-- **Screenshot chip:** The screenshot chip now also pastes in fields that don't allow suggestions, like Gemini.
+- **German:** German keyboard (QWERTZ) with word suggestions, auto-correct for common typos and a German dictionary. Keyboard typing only, the settings stay in English.
+- **Smaller app:** Unused library code is now removed from the release build, so the app is smaller.
+- **Gradient theme:** A new gradient theme.
+- **Voice typing bubbles:** Bubbles float up while you speak. They are smaller, lower and more numerous, and grey on the Matte black theme.
+- **Enter key color:** New dark orange option, and the three colors now sit in one row.
+- **Saved words:** Words you save now follow the case you usually type them in.
+- **Setup pages:** New pages for enabling and choosing the keyboard.
+- **Languages page:** Add a language and pick its layout from one page.
+- **Settings:** Sound tone lists, clipboard panel icons, swipe-to-delete direction and swipe-select choice are now folded inside their cards. Training and learned words have their own blue heading, and the clear learned words button moved to the Learned words page.
+- **Dark mode:** Settings follow the phone's dark theme by default.
+- **Keyboard height:** The default is now shown as 100%.
+- **Fixes:** Settings cards stay greyed out when disabled and no longer disappear after the opening animation. The What's new screen was removed.
