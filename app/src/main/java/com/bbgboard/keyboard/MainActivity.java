@@ -1131,6 +1131,16 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Rounds a group row's top and/or bottom corners like {@link #addGroup} does. */
+    private void setGroupTileCorners(View t, boolean roundTop, boolean roundBottom) {
+        float top = roundTop ? dp(16) : dp(4);
+        float bottom = roundBottom ? dp(16) : dp(4);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.parseColor(dm("#FFFFFF")));
+        bg.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});
+        t.setBackground(bg);
+    }
+
     private LinearLayout createGroupedWhiteCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -2703,16 +2713,37 @@ public class MainActivity extends Activity {
         for (View v : items) box.addView(v);
         box.setVisibility(View.GONE);
 
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout card = createFoldHeaderRow(title, valueLine, box);
         card.setBackground(roundedCard(dm("#FFFFFF"), 16));
-        card.setPadding(dp(16), dp(14), dp(16), dp(14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(4);
         lp.bottomMargin = dp(6);
         card.setLayoutParams(lp);
+        root.addView(card);
+        root.addView(box);
+    }
+
+    /** A folded row that sits inside a group card (see {@link #addGroup}): the title row, and
+     *  under it, in the same card, the given views slide open or closed (starts closed). */
+    private LinearLayout createGroupFoldTile(String title, TextView valueLine, View... items) {
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        final LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        for (View v : items) box.addView(v);
+        box.setVisibility(View.GONE);
+        tile.addView(createFoldHeaderRow(title, valueLine, box));
+        tile.addView(box, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return tile;
+    }
+
+    /** The tappable title row of a fold: title, optional value line in blue, and a chevron. */
+    private LinearLayout createFoldHeaderRow(String title, TextView valueLine, final View box) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(16), dp(14), dp(16), dp(14));
 
         TextView titleView = new TextView(this);
         titleView.setText(title);
@@ -2762,8 +2793,7 @@ public class MainActivity extends Activity {
             chevron.animate().rotation(open[0] ? 180f : 0f).setDuration(220).start();
             animateFold(box, open[0]);
         });
-        root.addView(card);
-        root.addView(box);
+        return card;
     }
 
     private void openThemeAndStyleScreen() {
@@ -4116,21 +4146,20 @@ public class MainActivity extends Activity {
                 checked -> prefs.setSwipeDeleteWordEnabled(checked)
         ));
 
-        // The select swipe on/off, and under it a folded card with what it selects (like the tones).
+        // The select swipe on/off, and under it, in the same card, a folded row with what it selects.
         final String[] selectNames = tr(new String[]{"كل النص", "الفقرة الحالية"}, new String[]{"All text", "Current paragraph"});
         final int selectSel = prefs.getSwipeSelectMode() == 1 ? 1 : 0;
         final TextView selectValue = new TextView(this);
         selectValue.setText(selectNames[selectSel]);
-        LinearLayout selectListCard = createGroupedWhiteCard();
-        selectListCard.setPadding(dp(16), dp(8), dp(16), dp(8));
+        LinearLayout selectListCard = new LinearLayout(this);
+        selectListCard.setOrientation(LinearLayout.VERTICAL);
+        selectListCard.setPadding(dp(16), 0, dp(16), dp(10));
         selectListCard.addView(createExclusiveRadioList(selectNames, selectSel, idx -> {
             prefs.setSwipeSelectMode(idx);
             selectValue.setText(selectNames[idx]);
         }));
-        final LinearLayout selectFold = new LinearLayout(this);
-        selectFold.setOrientation(LinearLayout.VERTICAL);
-        addFoldSectionWithValue(selectFold, tr("ماذا تحدد السحبة", "What the swipe selects"), selectValue, selectListCard);
-        selectFold.setVisibility(prefs.isSwipeSelectAllEnabled() ? View.VISIBLE : View.GONE);
+        final LinearLayout selectFold = createGroupFoldTile(tr("ماذا تحدد السحبة", "What the swipe selects"), selectValue, selectListCard);
+        final View[] selectTileRef = new View[1];
         View selectTile = createSwitchTile(
                 tr("السحب الأفقي للتحديد", "Horizontal swipe to select"),
                 tr("اسحب عكس اتجاه سحبة المسح لتحديد النص",
@@ -4139,6 +4168,8 @@ public class MainActivity extends Activity {
                 checked -> {
                     prefs.setSwipeSelectAllEnabled(checked);
                     selectFold.setVisibility(checked ? View.VISIBLE : View.GONE);
+                    // The switch row is the card's bottom edge while the choice row is hidden.
+                    if (selectTileRef[0] != null) setGroupTileCorners(selectTileRef[0], true, !checked);
                 });
 
         // Swipe down can only do one job: copy/paste OR open/close the symbols layout. Turning one
@@ -4173,14 +4204,15 @@ public class MainActivity extends Activity {
             downSwitches[1] = (ModernToggleSwitch) ((ViewGroup) symbolsTile).getChildAt(1);
         }
 
-        // Swipe-to-delete direction: a folded card showing the current direction (like the tones).
+        // Swipe-to-delete direction: a folded row in the swipe-to-delete card, showing the current direction.
         final String[] dirNames = tr(new String[]{"من اليسار لليمين  ▶", "من اليمين لليسار  ◀"},
                 new String[]{"Left to right  ▶", "Right to left  ◀"});
         final int dirSel = prefs.getSwipeDeleteDirection() == 1 ? 1 : 0;
         final TextView dirValue = new TextView(this);
         dirValue.setText(dirNames[dirSel]);
-        LinearLayout dirCard = createGroupedWhiteCard();
-        dirCard.setPadding(dp(16), dp(8), dp(16), dp(12));
+        LinearLayout dirCard = new LinearLayout(this);
+        dirCard.setOrientation(LinearLayout.VERTICAL);
+        dirCard.setPadding(dp(16), 0, dp(16), dp(14));
         dirCard.addView(createExclusiveRadioList(dirNames, dirSel, idx -> {
             prefs.setSwipeDeleteDirection(idx);
             dirValue.setText(dirNames[idx]);
@@ -4201,10 +4233,14 @@ public class MainActivity extends Activity {
                         "Several quick swipes in a row start deleting two words, then three. It goes back to one word when you pause"),
                 prefs.isFastSwipeDelete(),
                 checked -> prefs.setFastSwipeDelete(checked));
-        addGroup(root, tr("السحب للمسح", "Swipe to delete"), gestTiles.get(3), fastDeleteTile);
-        addFoldSectionWithValue(root, tr("اتجاه السحب للمسح", "Swipe-to-delete direction"), dirValue, dirCard);
-        addGroup(root, tr("السحب للتحديد", "Swipe to select"), selectTile);
-        root.addView(selectFold);
+        addGroup(root, tr("السحب للمسح", "Swipe to delete"), gestTiles.get(3), fastDeleteTile,
+                createGroupFoldTile(tr("اتجاه السحب للمسح", "Swipe-to-delete direction"), dirValue, dirCard));
+        selectTileRef[0] = selectTile;
+        addGroup(root, tr("السحب للتحديد", "Swipe to select"), selectTile, selectFold);
+        if (!prefs.isSwipeSelectAllEnabled()) {
+            selectFold.setVisibility(View.GONE);
+            setGroupTileCorners(selectTile, true, true);
+        }
         addGroup(root, tr("السحب للأسفل", "Swipe down"), copyPasteTile, symbolsTile);
         addGroup(root, tr("تحريك المؤشر", "Cursor movement"), createSwitchTile(
                 tr("تحريك المؤشر بالضغط المستمر على زر المسافة", "Move the cursor by holding and dragging the space bar"),
