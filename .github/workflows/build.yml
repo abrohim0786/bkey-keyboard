@@ -100,6 +100,7 @@ jobs:
           path: |
             app/build/outputs/apk/lite/release/*.apk
             app/build/outputs/apk/full/release/*.apk
+            app/build/outputs/mapping/*Release/mapping.txt
 
       # Google Play takes an app bundle (.aab), not an APK. Only the play flavor goes to Play:
       # the lite build plus the "Support bkey" purchases. It is uploaded as a workflow
@@ -115,7 +116,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bkey-play-aab
-          path: app/build/outputs/bundle/playRelease/*.aab
+          path: |
+            app/build/outputs/bundle/playRelease/*.aab
+            app/build/outputs/mapping/playRelease/mapping.txt
           if-no-files-found: warn
 
       - name: Check whether the app version changed

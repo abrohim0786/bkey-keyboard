@@ -3429,18 +3429,18 @@ public class BlackBerryKeyboardView extends View {
     private final Paint bubbleFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bubbleRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bubbleShinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private static final int MAX_VOICE_BUBBLES = 14;
+    private static final int MAX_VOICE_BUBBLES = 17;
     private static final long BUBBLE_STOP_FADE_MS = 260L;
 
     private void spawnVoiceBubbles(long now) {
         if (!voiceListening || micButtonRect.isEmpty()) return;
         float lvl = voiceLevelShown;
         if (lvl < 0.12f) return; // only while speaking
-        long interval = (long) (260f - 170f * Math.min(1f, lvl));
+        long interval = (long) ((260f - 170f * Math.min(1f, lvl)) * 0.85f);
         if (now - lastBubbleSpawn < interval || voiceBubbles.size() >= MAX_VOICE_BUBBLES) return;
         lastBubbleSpawn = now;
         float x = micButtonRect.centerX() + (bubbleRandom.nextFloat() - 0.5f) * 16f * density;
-        float r = (3f + 3f * Math.min(1f, lvl) + bubbleRandom.nextFloat() * 2f) * 0.98f * density;
+        float r = (3f + 3f * Math.min(1f, lvl) + bubbleRandom.nextFloat() * 2f) * 0.93f * density;
         float phase = bubbleRandom.nextFloat() * 6.2832f;
         float life = 1100f + bubbleRandom.nextFloat() * 450f;
         float drift = (bubbleRandom.nextFloat() - 0.5f) * 28f * density;
@@ -3466,7 +3466,7 @@ public class BlackBerryKeyboardView extends View {
         int ring = matte ? Color.parseColor("#8A8A8A") : accent;
         float startY = overlayHeight - getSuggestionBarHeight() * 0.5f;
         // Highest point: a little above the keyboard's top edge.
-        float rise = getSuggestionBarHeight() * 0.5f + 52f * density;
+        float rise = getSuggestionBarHeight() * 0.5f + 42f * density;
         for (int i = voiceBubbles.size() - 1; i >= 0; i--) {
             float[] b = voiceBubbles.get(i);
             float t = (now - (long) b[1]) / b[4];
