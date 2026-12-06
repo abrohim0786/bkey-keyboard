@@ -4132,14 +4132,21 @@ public class MainActivity extends Activity {
                 checked -> prefs.setSwipeDeleteWordEnabled(checked)
         ));
 
-        // One card: the select swipe on/off, and under it what it selects.
-        LinearLayout selectCard = createGroupedWhiteCard();
-        final LinearLayout selectModes = createExclusiveRadioList(
-                tr(new String[]{"كل النص", "الفقرة الحالية"}, new String[]{"All text", "Current paragraph"}),
-                prefs.getSwipeSelectMode() == 1 ? 1 : 0,
-                idx -> prefs.setSwipeSelectMode(idx));
-        selectModes.setPadding(dp(16), 0, dp(16), dp(8));
-        selectModes.setVisibility(prefs.isSwipeSelectAllEnabled() ? View.VISIBLE : View.GONE);
+        // The select swipe on/off, and under it a folded card with what it selects (like the tones).
+        final String[] selectNames = tr(new String[]{"كل النص", "الفقرة الحالية"}, new String[]{"All text", "Current paragraph"});
+        final int selectSel = prefs.getSwipeSelectMode() == 1 ? 1 : 0;
+        final TextView selectValue = new TextView(this);
+        selectValue.setText(selectNames[selectSel]);
+        LinearLayout selectListCard = createGroupedWhiteCard();
+        selectListCard.setPadding(dp(16), dp(8), dp(16), dp(8));
+        selectListCard.addView(createExclusiveRadioList(selectNames, selectSel, idx -> {
+            prefs.setSwipeSelectMode(idx);
+            selectValue.setText(selectNames[idx]);
+        }));
+        final LinearLayout selectFold = new LinearLayout(this);
+        selectFold.setOrientation(LinearLayout.VERTICAL);
+        addFoldSectionWithValue(selectFold, tr("ماذا تحدد السحبة", "What the swipe selects"), selectValue, selectListCard);
+        selectFold.setVisibility(prefs.isSwipeSelectAllEnabled() ? View.VISIBLE : View.GONE);
         View selectTile = createSwitchTile(
                 tr("السحب الأفقي للتحديد", "Horizontal swipe to select"),
                 tr("اسحب عكس اتجاه سحبة المسح لتحديد النص",
@@ -4147,13 +4154,8 @@ public class MainActivity extends Activity {
                 prefs.isSwipeSelectAllEnabled(),
                 checked -> {
                     prefs.setSwipeSelectAllEnabled(checked);
-                    selectModes.setVisibility(checked ? View.VISIBLE : View.GONE);
+                    selectFold.setVisibility(checked ? View.VISIBLE : View.GONE);
                 });
-        if (selectTile.getLayoutParams() instanceof LinearLayout.LayoutParams) {
-            ((LinearLayout.LayoutParams) selectTile.getLayoutParams()).bottomMargin = 0;
-        }
-        selectCard.addView(selectTile);
-        selectCard.addView(selectModes);
 
         // Swipe down can only do one job: copy/paste OR open/close the symbols layout. Turning one
         // on switches the other one off (the preference setters do it, these switches mirror it).
@@ -4187,21 +4189,18 @@ public class MainActivity extends Activity {
             downSwitches[1] = (ModernToggleSwitch) ((ViewGroup) symbolsTile).getChildAt(1);
         }
 
+        // Swipe-to-delete direction: a folded card showing the current direction (like the tones).
+        final String[] dirNames = tr(new String[]{"من اليسار لليمين  ▶", "من اليمين لليسار  ◀"},
+                new String[]{"Left to right  ▶", "Right to left  ◀"});
+        final int dirSel = prefs.getSwipeDeleteDirection() == 1 ? 1 : 0;
+        final TextView dirValue = new TextView(this);
+        dirValue.setText(dirNames[dirSel]);
         LinearLayout dirCard = createGroupedWhiteCard();
-        dirCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-        TextView dirHeader = new TextView(this);
-        dirHeader.setText(tr("اتجاه السحب للمسح:", "Swipe-to-delete direction:"));
-        dirHeader.setTextColor(Color.parseColor(dm("#111827")));
-        dirHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
-        dirHeader.setTypeface(Typeface.DEFAULT_BOLD);
-        dirHeader.setPadding(0, 0, 0, dp(8));
-        dirCard.addView(dirHeader);
-
-        dirCard.addView(createExclusiveRadioList(
-                tr(new String[]{"من اليسار لليمين  ▶", "من اليمين لليسار  ◀"},
-                   new String[]{"Left to right  ▶", "Right to left  ◀"}),
-                prefs.getSwipeDeleteDirection(),
-                idx -> prefs.setSwipeDeleteDirection(idx)));
+        dirCard.setPadding(dp(16), dp(8), dp(16), dp(12));
+        dirCard.addView(createExclusiveRadioList(dirNames, dirSel, idx -> {
+            prefs.setSwipeDeleteDirection(idx);
+            dirValue.setText(dirNames[idx]);
+        }));
         TextView dirNote = new TextView(this);
         dirNote.setText(tr("سحبة تحديد الكل تاخذ تلقائياً الاتجاه المعاكس لهذا الاختيار",
                 "The select-all swipe automatically takes the opposite direction of this choice"));
@@ -4218,8 +4217,10 @@ public class MainActivity extends Activity {
                         "Several quick swipes in a row start deleting two words, then three. It goes back to one word when you pause"),
                 prefs.isFastSwipeDelete(),
                 checked -> prefs.setFastSwipeDelete(checked));
-        addGroup(root, tr("السحب للمسح", "Swipe to delete"), gestTiles.get(3), fastDeleteTile, dirCard);
-        addGroup(root, tr("السحب للتحديد", "Swipe to select"), selectCard);
+        addGroup(root, tr("السحب للمسح", "Swipe to delete"), gestTiles.get(3), fastDeleteTile);
+        addFoldSectionWithValue(root, tr("اتجاه السحب للمسح", "Swipe-to-delete direction"), dirValue, dirCard);
+        addGroup(root, tr("السحب للتحديد", "Swipe to select"), selectTile);
+        root.addView(selectFold);
         addGroup(root, tr("السحب للأسفل", "Swipe down"), copyPasteTile, symbolsTile);
         addGroup(root, tr("تحريك المؤشر", "Cursor movement"), createSwitchTile(
                 tr("تحريك المؤشر بالضغط المستمر على زر المسافة", "Move the cursor by holding and dragging the space bar"),
