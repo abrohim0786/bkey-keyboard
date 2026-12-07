@@ -95,6 +95,7 @@ public class TurkishTyposTest {
         assertEquals("ırmak", TurkishCase.fixFirstLetter("Irmak", "irmak"));
         assertEquals("İyi", SuggestionCase.apply("iyi", "İ", false, true));
         assertEquals("Iyi", SuggestionCase.apply("iyi", "I", false, false));
-        assertEquals("ışık", PredictionEngine.stripTurkishLetters("ışık").equals("isik") ? "ışık" : "x");
+        assertEquals("isik", PredictionEngine.stripTurkishLetters("ışık"));
+        assertEquals("simdi", PredictionEngine.stripTurkishLetters("şimdi"));
     }
 }
