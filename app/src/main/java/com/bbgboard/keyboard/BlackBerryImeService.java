@@ -491,6 +491,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_BN.equals(code)) return BanglaUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_RU.equals(code)) return RussianUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_DE.equals(code)) return GermanUi.EMOJI_CATEGORIES;
+        if (KeyboardPreferences.LANG_FA.equals(code)) return FarsiUi.EMOJI_CATEGORIES;
         return EMOJI_CAT_TITLES_EN;
     }
 
@@ -1134,7 +1135,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 : KeyboardPreferences.LANG_PT_BR.equals(voiceLang) ? "pt-BR"
                 : KeyboardPreferences.LANG_BN.equals(voiceLang) ? "bn-BD"
                 : KeyboardPreferences.LANG_RU.equals(voiceLang) ? "ru-RU"
-                : KeyboardPreferences.LANG_DE.equals(voiceLang) ? "de-DE" : "en-US");
+                : KeyboardPreferences.LANG_DE.equals(voiceLang) ? "de-DE"
+                : KeyboardPreferences.LANG_FA.equals(voiceLang) ? "fa-IR" : "en-US");
     }
 
     private final ExecutorService predictionExecutor = Executors.newSingleThreadExecutor(r -> {
@@ -2249,6 +2251,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_BN.equals(code)) return BanglaUi.get(en);
         if (KeyboardPreferences.LANG_RU.equals(code)) return RussianUi.get(en);
         if (KeyboardPreferences.LANG_DE.equals(code)) return GermanUi.get(en);
+        if (KeyboardPreferences.LANG_FA.equals(code)) return FarsiUi.get(en);
         return en;
     }
 
@@ -2270,7 +2273,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private String lettersKeyLabel(boolean isArabic) {
         if (isArabic) return "أبجد";
-        if (keyboardView != null && keyboardView.isUrdu()) return "ابپ";
+        if (keyboardView != null && (keyboardView.isUrdu() || keyboardView.isFarsi())) return "ابپ";
         if (keyboardView != null && keyboardView.isHindi()) return "अआइ";
         // Phonetic Bangla types on Latin keys; BSTI mode returns to Bengali letters.
         if (keyboardView != null && keyboardView.isBangla() && keyboardPrefs.getBanglaLayout() == 1) return "অআই";
@@ -2423,7 +2426,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private void applyAutoCapitalizeAtStart() {
         try {
             if (keyboardView == null || keyboardView.isArabic() || keyboardView.isHindi() || keyboardView.isUrdu()
-                    || keyboardView.isBangla() || numericFieldActive) return;
+                    || keyboardView.isFarsi() || keyboardView.isBangla() || numericFieldActive) return;
             EditorInfo ei = getCurrentInputEditorInfo();
             if (ei != null) {
                 int type = ei.inputType;
@@ -2491,7 +2494,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     /** The Latin-letter languages and Russian: the languages whose letters have capitals. */
     private boolean latinCaseLanguage() {
         return keyboardView != null && !keyboardView.isArabic() && !keyboardView.isHindi()
-                && !keyboardView.isUrdu() && !keyboardView.isBangla();
+                && !keyboardView.isUrdu() && !keyboardView.isFarsi() && !keyboardView.isBangla();
     }
 
     /** The suggestions as they are shown and inserted: same words, first letter cased by SuggestionCase. */

@@ -17,6 +17,8 @@ final class EmojiSuggester {
     private static final Map<String, String> ID_MAP = new HashMap<>();
     private static final Map<String, String> RU_MAP = new HashMap<>();
     private static final Map<String, String> DE_MAP = new HashMap<>();
+    // Persian words (Arabic script, Persian spellings with ی ک), used only on the Persian keyboard.
+    private static final Map<String, String> FA_MAP = new HashMap<>();
     // Portuguese (Portugal and Brazil), used only while one of them is active.
     private static final Map<String, String> PT_MAP = new HashMap<>();
     static {
@@ -264,6 +266,17 @@ final class EmojiSuggester {
     }
 
     static {
+        addAllTo(FA_MAP,
+            "عشق|❤️ دوستت|❤️ قلب|❤️ عزیزم|😘 بوس|😘 بغل|🤗 خوشحال|😊 شاد|😊 لبخند|😊 خنده|😂 جوک|😂 هههه|😂 غمگین|😢 ناراحت|😢 گریه|😭 عصبانی|😠 ترس|😨 تعجب|😮 خسته|😴 خواب|😴 مریض|🤒 بیمار|🤒 تب|🤒 عالی|🤩 باحال|😎 آفرین|👏 قشنگ|😍 زیبا|😍 خوشگل|😍",
+            "ممنون|🙏 مرسی|🙏 سپاس|🙏 متشکرم|🙏 ببخشید|🙏 لطفا|🙏 سلام|👋 درود|👋 خداحافظ|👋 صبح|☀️ شب|🌙 تبریک|🎉 مبارک|🎉 تولد|🎂 جشن|🎉 کادو|🎁 هدیه|🎁 نوروز|🌸 یلدا|🍉 عید|🎉 رمضان|🌙 نماز|🤲 دعا|🤲 دوست|🤝 رفیق|🤝 خانواده|👨‍👩‍👧 مامان|👩 مادر|👩 بابا|👨 پدر|👨 بچه|👶 نوزاد|👶 عروسی|💒",
+            "غذا|🍽️ گرسنه|🍽️ صبحانه|🍳 ناهار|🍽️ شام|🍽️ چای|🍵 قهوه|☕ آب|💧 نان|🍞 برنج|🍚 کباب|🍢 مرغ|🍗 گوشت|🥩 ماهی|🐟 پیتزا|🍕 بستنی|🍦 شکلات|🍫 کیک|🎂 میوه|🍎 سیب|🍎 موز|🍌 پرتقال|🍊 هندوانه|🍉",
+            "خانه|🏠 خونه|🏠 مدرسه|🏫 دانشگاه|🎓 کار|💼 دفتر|🏢 بیمارستان|🏥 دکتر|👨‍⚕️ دارو|💊 خرید|🛍️ پول|💰 گوشی|📱 موبایل|📱 پیام|💬 ماشین|🚗 اتوبوس|🚌 قطار|🚆 هواپیما|✈️ سفر|🧳 دریا|🌊 کوه|⛰️ شهر|🏙️",
+            "آفتاب|☀️ خورشید|☀️ گرم|🥵 گرما|🥵 سرد|🥶 سرما|🥶 باران|🌧️ برف|❄️ باد|💨 ستاره|⭐ فوتبال|⚽ توپ|⚽ موسیقی|🎵 آهنگ|🎶 فیلم|🎬 کتاب|📚 درس|📚 امتحان|📝 عکس|📸",
+            "سگ|🐶 گربه|🐱 اسب|🐴 گاو|🐄 پرنده|🐦 خرس|🐻 میمون|🐒 خرگوش|🐰 گل|🌸 رز|🌹 درخت|🌳 آتش|🔥 برنده|🏆 قوی|💪 ایران|🇮🇷"
+        );
+    }
+
+    static {
         addAllTo(DE_MAP,
             "liebe|❤️ ich liebe dich|❤️ hab dich lieb|❤️ vermisse dich|🥺 umarmung|🤗 kuss|😘 küsschen|😘 glücklich|😊 froh|😊 lächeln|😊 lustig|😂 haha|😂 hahaha|😂 traurig|😢 weinen|😭 wütend|😠 sauer|😠 angst|😨 müde|😴 schlafen|😴 krank|🤒 cool|😎 super|👍 toll|🤩 perfekt|👌 okay|👌 ok|👌 einverstanden|👍 vorsicht|⚠️ ",
             "danke|🙏 dankeschön|🙏 bitte|🙏 entschuldigung|🙏 sorry|🙏 hallo|👋 hi|👋 tschüss|👋 guten morgen|☀️ guten tag|🌞 guten abend|🌆 gute nacht|🌙 glückwunsch|🎉 herzlichen glückwunsch|🎉 geburtstag|🎂 alles gute|🎉 feier|🎉 party|🥳 torte|🎂 kuchen|🍰 geschenk|🎁 weihnachten|🎄 frohe weihnachten|🎄 silvester|🎆 freund|🤝 freundin|🤝 freunde|🤝 familie|👨‍👩‍👧 mama|👩 papa|👨 baby|👶 hochzeit|💒 ",
@@ -315,6 +328,10 @@ final class EmojiSuggester {
         if (KeyboardPreferences.LANG_DE.equals(langCode)) {
             // German words only: many look like English words with another meaning ("gift", "rat").
             return DE_MAP.get(k);
+        }
+        if (KeyboardPreferences.LANG_FA.equals(langCode)) {
+            // Persian words only: the Arabic and Urdu lists spell words differently and would match by accident.
+            return FA_MAP.get(k);
         }
         if (KeyboardPreferences.LANG_ID.equals(langCode)) {
             // Indonesian words only: many look like English words with another meaning ("air").

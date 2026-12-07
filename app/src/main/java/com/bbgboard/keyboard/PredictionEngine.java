@@ -66,6 +66,12 @@ public class PredictionEngine {
     private final Map<String, Integer> baseDeWords = new HashMap<>();
     private final Map<String, Map<String, Integer>> baseDeBigrams = new HashMap<>();
     private final java.util.TreeMap<String, List<String>> baseDeByFold = new java.util.TreeMap<>();
+    // Persian: Arabic script like Arabic and Urdu, kept apart from both by its own word list,
+    // learned-word tag and certain-typo list. Words keep their half-space (می‌خواهم); fold() drops
+    // it, so a word typed without it still finds the dictionary form.
+    private final Map<String, Integer> baseFaWords = new HashMap<>();
+    private final Map<String, Map<String, Integer>> baseFaBigrams = new HashMap<>();
+    private final java.util.TreeMap<String, List<String>> baseFaByFold = new java.util.TreeMap<>();
     private final java.util.TreeMap<String, List<String>> learnedByFold = new java.util.TreeMap<>();
     // Spanish and French only: accented dictionary words keyed by their form without accents
     // (ñ is kept as its own letter), so "despues" or "garcon" can find "después" / "garçon".
@@ -100,6 +106,8 @@ public class PredictionEngine {
     // German: Latin letters, kept apart from every other language by its own word list,
     // learned-word tag and certain-typo list.
     private volatile boolean latinIsGerman = false;
+    // Persian rides the same "not Arabic" branch as Urdu, with its own dictionary and tag.
+    private volatile boolean latinIsFarsi = false;
 
     public void setActiveLatinLanguage(String languageCode) {
         activeLangCode = languageCode;
@@ -121,6 +129,7 @@ public class PredictionEngine {
         latinIsBangla = KeyboardPreferences.LANG_BN.equals(languageCode);
         latinIsRussian = KeyboardPreferences.LANG_RU.equals(languageCode);
         latinIsGerman = KeyboardPreferences.LANG_DE.equals(languageCode);
+        latinIsFarsi = KeyboardPreferences.LANG_FA.equals(languageCode);
     }
 
     /** The language code of the active non-Arabic language (en / es / hi). */
@@ -129,6 +138,7 @@ public class PredictionEngine {
                 : latinIsBangla ? KeyboardPreferences.LANG_BN
                 : latinIsRussian ? KeyboardPreferences.LANG_RU
                 : latinIsGerman ? KeyboardPreferences.LANG_DE
+                : latinIsFarsi ? KeyboardPreferences.LANG_FA
                 : latinIsUrdu ? KeyboardPreferences.LANG_UR
                 : latinIsFrench ? KeyboardPreferences.LANG_FR
                 : latinIsIndonesian ? KeyboardPreferences.LANG_ID
@@ -137,9 +147,9 @@ public class PredictionEngine {
                 : (latinIsSpanish ? KeyboardPreferences.LANG_ES : KeyboardPreferences.LANG_EN);
     }
 
-    private Map<String, Integer> currentLatinWords() { return latinIsHindi ? baseHiWords : latinIsBangla ? baseBnWords : latinIsRussian ? baseRuWords : latinIsGerman ? baseDeWords : latinIsUrdu ? baseUrWords : latinIsFrench ? baseFrWords : latinIsIndonesian ? baseIdWords : latinIsPortugal ? basePtWords : latinIsBrazil ? basePtBrWords : (latinIsSpanish ? baseEsWords : baseEnWords); }
-    private Map<String, Map<String, Integer>> currentLatinBigrams() { return latinIsHindi ? baseHiBigrams : latinIsBangla ? baseBnBigrams : latinIsRussian ? baseRuBigrams : latinIsGerman ? baseDeBigrams : latinIsUrdu ? baseUrBigrams : latinIsFrench ? baseFrBigrams : latinIsIndonesian ? baseIdBigrams : latinIsPortugal ? basePtBigrams : latinIsBrazil ? basePtBrBigrams : (latinIsSpanish ? baseEsBigrams : baseEnBigrams); }
-    private java.util.TreeMap<String, List<String>> currentLatinByFold() { return latinIsHindi ? baseHiByFold : latinIsBangla ? baseBnByFold : latinIsRussian ? baseRuByFold : latinIsGerman ? baseDeByFold : latinIsUrdu ? baseUrByFold : latinIsFrench ? baseFrByFold : latinIsIndonesian ? baseIdByFold : latinIsPortugal ? basePtByFold : latinIsBrazil ? basePtBrByFold : (latinIsSpanish ? baseEsByFold : baseEnByFold); }
+    private Map<String, Integer> currentLatinWords() { return latinIsHindi ? baseHiWords : latinIsBangla ? baseBnWords : latinIsRussian ? baseRuWords : latinIsGerman ? baseDeWords : latinIsFarsi ? baseFaWords : latinIsUrdu ? baseUrWords : latinIsFrench ? baseFrWords : latinIsIndonesian ? baseIdWords : latinIsPortugal ? basePtWords : latinIsBrazil ? basePtBrWords : (latinIsSpanish ? baseEsWords : baseEnWords); }
+    private Map<String, Map<String, Integer>> currentLatinBigrams() { return latinIsHindi ? baseHiBigrams : latinIsBangla ? baseBnBigrams : latinIsRussian ? baseRuBigrams : latinIsGerman ? baseDeBigrams : latinIsFarsi ? baseFaBigrams : latinIsUrdu ? baseUrBigrams : latinIsFrench ? baseFrBigrams : latinIsIndonesian ? baseIdBigrams : latinIsPortugal ? basePtBigrams : latinIsBrazil ? basePtBrBigrams : (latinIsSpanish ? baseEsBigrams : baseEnBigrams); }
+    private java.util.TreeMap<String, List<String>> currentLatinByFold() { return latinIsHindi ? baseHiByFold : latinIsBangla ? baseBnByFold : latinIsRussian ? baseRuByFold : latinIsGerman ? baseDeByFold : latinIsFarsi ? baseFaByFold : latinIsUrdu ? baseUrByFold : latinIsFrench ? baseFrByFold : latinIsIndonesian ? baseIdByFold : latinIsPortugal ? basePtByFold : latinIsBrazil ? basePtBrByFold : (latinIsSpanish ? baseEsByFold : baseEnByFold); }
 
     // learnedWords/learnedBigrams/learnedByFold below are shared across every language --
     // that's fine between Arabic and Latin (different Unicode ranges keep them apart
@@ -214,7 +224,7 @@ public class PredictionEngine {
     }
 
     private int expectedScript(boolean isArabic) {
-        if (isArabic || latinIsUrdu) return SC_ARABIC;
+        if (isArabic || latinIsUrdu || latinIsFarsi) return SC_ARABIC;
         if (latinIsHindi) return SC_DEVA;
         if (latinIsBangla) return SC_BANGLA;
         if (latinIsRussian) return SC_CYRILLIC;
@@ -258,6 +268,9 @@ public class PredictionEngine {
             java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
     // Same for German: its words never stop an English/Spanish/French typo from being fixed.
     private final java.util.Set<String> knownFoldedDe =
+            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
+    // Same for Persian: its words never stop an Arabic or Urdu typo from being fixed.
+    private final java.util.Set<String> knownFoldedFa =
             java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
     private volatile boolean learningAllowed = true;
     private volatile boolean dirty = true;
@@ -346,6 +359,7 @@ public class PredictionEngine {
         else if (KeyboardPreferences.LANG_PT_BR.equals(lang)) { asset = "dict_pt_br.txt"; words = basePtBrWords; idx = basePtBrByFold; }
         else if (KeyboardPreferences.LANG_RU.equals(lang)) { asset = "dict_ru.txt"; words = baseRuWords; idx = baseRuByFold; }
         else if (KeyboardPreferences.LANG_DE.equals(lang)) { asset = "dict_de.txt"; words = baseDeWords; idx = baseDeByFold; }
+        else if (KeyboardPreferences.LANG_FA.equals(lang)) { asset = "dict_fa.txt"; words = baseFaWords; idx = baseFaByFold; }
         else return;
         if (!loadedLangs.add(lang)) return;
         try {
@@ -382,6 +396,7 @@ public class PredictionEngine {
             else if (KeyboardPreferences.LANG_PT.equals(lang)) knownFoldedPt.addAll(tmpIdx.keySet());
             else if (KeyboardPreferences.LANG_PT_BR.equals(lang)) knownFoldedPtBr.addAll(tmpIdx.keySet());
             else if (KeyboardPreferences.LANG_DE.equals(lang)) knownFoldedDe.addAll(tmpIdx.keySet());
+            else if (KeyboardPreferences.LANG_FA.equals(lang)) knownFoldedFa.addAll(tmpIdx.keySet());
             else knownFolded.addAll(tmpIdx.keySet());
         } catch (Throwable t) {
             loadedLangs.remove(lang);
@@ -502,6 +517,7 @@ public class PredictionEngine {
         if (latinIsPortugal && knownFoldedPt.contains(fold(w))) return true;
         if (latinIsBrazil && knownFoldedPtBr.contains(fold(w))) return true;
         if (latinIsGerman && knownFoldedDe.contains(fold(w))) return true;
+        if (latinIsFarsi && knownFoldedFa.contains(fold(w))) return true;
         Integer c = learnedWords.get(w);
         return c != null && c >= 2;
     }
@@ -733,6 +749,7 @@ public class PredictionEngine {
         addHiBigram("मुझे", "नहीं", 75); addHiBigram("जन्मदिन", "की", 90); addHiBigram("की", "हार्दिक", 60);
         addHiBigram("हार्दिक", "शुभकामनाएँ", 95); addHiBigram("हार्दिक", "बधाई", 90);
         addUrBigrams();
+        addFaBigrams();
     }
 
     // Urdu next-word seeds: everyday phrases, then the most common pairs of the Makhzan corpus.
@@ -792,6 +809,61 @@ public class PredictionEngine {
             "دنیا","میں","76", "دنیا","کے","74", "دنیا","کی","72", "کبھی","بھی","66", "لوگ","اس","67", "لوگ","ہیں","66",
             "وجہ","سے","80", "وجہ","ہے","72", "وجہ","یہ","69", "رہی","ہے","78", "رہی","ہیں","73", "رہی","تھی","71"
     };
+
+    // Persian next-word seeds: everyday phrases, then the most common pairs of the Persian
+    // Universal Dependencies treebanks (PerDT, Seraji) whose two words are both in dict_fa.txt.
+    private static final String[] FA_BIGRAMS = {
+            "سلام","علیکم","95", "خیلی","ممنون","95", "خیلی","خوب","88", "خیلی","خوشحال","85", "صبح","بخیر","98",
+            "شب","بخیر","98", "روز","بخیر","95", "تولدت","مبارک","98", "خدا","حافظ","98", "دوستت","دارم","98",
+            "دست","شما","80", "حال","شما","85", "چطور","هستی","90", "چطور","هستید","88", "ممنون","از","85",
+            "به","امید","70", "سال","نو","90", "نوروز","مبارک","98", "شب","یلدا","85", "خسته","نباشید","95",
+            "چه","خبر","92", "کجا","هستی","88", "الان","کجایی","85", "مرسی","عزیزم","85", "خواهش","می‌کنم","98",
+            "خوش","آمدید","92", "موفق","باشید","95", "موفق","باشی","90", "را","به","82", "را","در","79",
+            "را","از","76", "که","در","82", "که","به","79", "که","از","76", "کرده","است","82",
+            "کرده","بود","79", "کرده","بودند","76", "در","این","82", "در","آن","79", "در","مورد","76",
+            "است","که","82", "است","در","79", "است","به","76", "خود","را","82", "خود","به","79",
+            "خود","در","76", "از","این","82", "از","آن","79", "از","یک","76", "خواهد","کرد","82",
+            "خواهد","شد","79", "خواهد","داد","76", "به","این","82", "به","عنوان","79", "به","طور","76",
+            "این","که","82", "این","است","79", "این","کار","76", "آن","را","82", "آن","که","79",
+            "آن","است","76", "خواهند","کرد","82", "خواهند","داد","79", "خواهند","زد","76", "شده","است","82",
+            "شده","بود","79", "شده","که","76", "او","را","82", "او","در","79", "او","به","76",
+            "بود","که","82", "بود","به","79", "بود","در","76", "با","این","82", "با","هم","79",
+            "با","آن","76", "بر","اساس","82", "بر","روی","79", "بر","این","76", "پس","از","82",
+            "پس","این","79", "پس","به","76", "ما","را","82", "ما","در","79", "ما","به","76",
+            "یکی","از","82", "یکی","دو","79", "یکی","را","76", "خواهم","کرد","82", "خواهم","داد","79",
+            "خواهم","زد","76", "بعد","از","82", "بعد","هم","79", "بعد","در","76", "بیش","از","82",
+            "بیش","نبود","79", "بیش","نبوده","76", "داشته","باشد","82", "داشته","است","79", "داشته","باشند","76",
+            "شما","را","82", "شما","در","79", "شما","به","76", "هم","به","82", "هم","در","79",
+            "هم","از","76", "خواهیم","کرد","82", "خواهیم","داد","79", "خواهیم","داشت","76", "ایران","را","82",
+            "ایران","در","79", "ایران","به","76", "هر","چه","82", "هر","دو","79", "هر","روز","76",
+            "باید","در","82", "باید","به","79", "باید","از","76", "کرد","که","82", "کرد","تا","79",
+            "کرد","به","76", "داده","است","82", "داده","بود","79", "داده","شد","76", "کسی","که","82",
+            "کسی","را","79", "کسی","است","76", "من","در","82", "من","از","79", "من","به","76",
+            "پیدا","می‌کند","82", "پیدا","کرده","79", "پیدا","کرد","76", "نیز","در","82", "نیز","به","79",
+            "نیز","از","76", "مردم","را","82", "مردم","به","79", "مردم","در","76", "نسبت","به","82",
+            "نسبت","داده","79", "نسبت","می‌دهند","76", "کسانی","که","82", "کسانی","را","79", "کسانی","هستند","76",
+            "قبل","از","82", "قبل","به","79", "قبل","با","76", "تا","به","82", "تا","از","79",
+            "تا","در","76", "برای","این","82", "برای","خود","79", "برای","آن","76", "یک","بار","82",
+            "یک","از","79", "یک","روز","76", "سال","پیش","82", "سال","گذشته","79", "سال","جاری","76",
+            "ممکن","است","82", "ممکن","بود","79", "ممکن","نیست","76", "پیش","از","82", "پیش","در","79",
+            "پیش","به","76", "اگر","به","82", "اگر","در","79", "اگر","کسی","76", "تو","را","82",
+            "تو","در","79", "تو","از","76", "استفاده","از","82", "استفاده","کنند","79", "استفاده","کرد","76",
+            "امام","حسین","82", "امام","زمان","79", "امام","را","76", "بسیاری","از","82", "بسیاری","را","79",
+            "بسیاری","در","76", "کشور","را","82", "کشور","در","79", "کشور","به","76", "حالی","که","82",
+            "حالی","است","79", "حالی","به","76", "چه","کسی","82", "چه","در","79", "چه","کسانی","76",
+            "زده","بود","82", "زده","است","79", "زده","باشد","76", "اسلامی","ایران","82", "اسلامی","را","79",
+            "اسلامی","در","76", "بار","دیگر","82", "بار","در","79", "بار","به","76", "بوده","است","82",
+            "بوده","که","79", "بوده","باشد","76", "شد","که","82", "شد","تا","79", "شد","در","76"
+    };
+
+    private void addFaBigrams() {
+        for (int i = 0; i + 2 < FA_BIGRAMS.length; i += 3) {
+            String prev = fold(FA_BIGRAMS[i]);
+            Map<String, Integer> m = baseFaBigrams.get(prev);
+            if (m == null) { m = new HashMap<>(); baseFaBigrams.put(prev, m); }
+            m.put(FA_BIGRAMS[i + 1], Integer.parseInt(FA_BIGRAMS[i + 2]));
+        }
+    }
 
     private void addUrBigrams() {
         for (int i = 0; i + 2 < UR_BIGRAMS.length; i += 3) {
@@ -1018,7 +1090,8 @@ public class PredictionEngine {
     public synchronized void learnFullSentence(String sentence) {
         if (sentence == null || !ready) return;
         boolean urduSentence = hasUrduOnlyLetters(sentence);
-        if (urduSentence && !latinIsUrdu) return;
+        // Persian shares those letters (پ چ ژ ک گ ی), so a Persian sentence is learned while Persian is active.
+        if (urduSentence && !latinIsUrdu && !latinIsFarsi) return;
         String[] rawTokens = sentence.trim().split("\\s+");
         List<String> tokens = new ArrayList<>();
         for (String r : rawTokens) {
@@ -1029,7 +1102,7 @@ public class PredictionEngine {
             String curr = tokens.get(i);
             String prev = i > 0 ? tokens.get(i - 1) : "";
             boolean arabicScript = scriptOf(curr) == SC_ARABIC;
-            learnWordAndTransition(curr, prev, arabicScript && !urduSentence);
+            learnWordAndTransition(curr, prev, arabicScript && !urduSentence && !latinIsFarsi);
         }
     }
 
@@ -1377,6 +1450,8 @@ public class PredictionEngine {
                 : latinIsRussian ? RussianTypos.get(wordLower)
                 // German has its own certain-typo list: English fixes must never touch its words.
                 : latinIsGerman ? GermanTypos.get(wordLower)
+                // Persian has its own certain-typo list; the Arabic and English ones never apply.
+                : latinIsFarsi ? FarsiTypos.get(wordLower)
                 // Indonesian has its own certain-typo list: English fixes must never touch its words.
                 : latinIsIndonesian ? IndonesianTypos.get(wordLower)
                 // Portuguese: only a word typed without its accents ("nao" -> "não"); English fixes never apply.
@@ -1387,14 +1462,14 @@ public class PredictionEngine {
         // Hindi, Urdu, Bangla and Indonesian: their bundled lists leave out many real words, so a
         // real word they don't know must never be silently swapped for a "close" one. Only the
         // certain-typo map above corrects them on its own; everything else stays a suggestion.
-        if ((latinIsHindi || latinIsUrdu || latinIsBangla || latinIsIndonesian || latinIsPortugal || latinIsBrazil || latinIsRussian || latinIsGerman) && !isArabic) return null;
+        if ((latinIsHindi || latinIsUrdu || latinIsBangla || latinIsIndonesian || latinIsPortugal || latinIsBrazil || latinIsRussian || latinIsGerman || latinIsFarsi) && !isArabic) return null;
         if (!isArabic) {
             // Spanish/French typed without accents ("despues", "garcon"): a real word is never
             // touched (checked above); only a clear accented form is used.
             String accented = accentRestoration(wordLower);
             if (accented != null) return matchCase(word, accented);
         }
-        if (!isArabic && !latinIsSpanish && !latinIsHindi && !latinIsFrench && !latinIsIndonesian && !latinIsRussian && !latinIsGerman) {
+        if (!isArabic && !latinIsSpanish && !latinIsHindi && !latinIsFrench && !latinIsIndonesian && !latinIsRussian && !latinIsGerman && !latinIsFarsi) {
             String fixed = COMMON_EN_TYPOS.get(wordLower);
             if (fixed != null) return matchCase(word, fixed);
         }
@@ -1858,6 +1933,8 @@ public class PredictionEngine {
                     ? Arrays.asList("Ich", "Hallo", "Danke", "Das", "Ja", "Wie")
                 : latinIsUrdu
                     ? Arrays.asList("میں", "آپ", "السلام", "شکریہ", "کیا", "ٹھیک")
+                : latinIsFarsi
+                    ? Arrays.asList("سلام", "من", "ممنون", "خیلی", "این", "مرسی")
                 : latinIsFrench
                     ? Arrays.asList("Le", "Je", "Et", "Bonjour", "Merci", "Salut")
                 : latinIsIndonesian

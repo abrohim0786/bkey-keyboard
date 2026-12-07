@@ -127,3 +127,27 @@ not silently auto-corrected except for the certain misspellings in GermanTypos.j
 "standart" -> "Standard", "daß" -> "dass"); each was checked twice, with Hunspell (de_DE, de_AT,
 de_CH and en_US) and again with a second spell-checker engine, so Swiss and Austrian spellings
 are never changed. Other words show as suggestions.
+
+dict_fa.txt (Persian) is ranked by the Persian (fa) frequencies of wordfreq (by Robyn Speer,
+data CC-BY-SA-4.0) together with the Persian list of the same FrequencyWords project
+(CC-BY-SA-4.0), limited to the 25,000 most common words, and cleaned with the same three rules as
+Indonesian; any word the rules were unsure about was dropped:
+1. Form: Persian letters only (Arabic ي and ك written as ی and ک), 2 to 20 letters, seen at least 5
+   times, no letter three times in a row. Words keep their half-space (می‌خواهم, کتاب‌ها) where
+   that is the standard spelling.
+2. Validity: accepted by the Lilak Persian Hunspell dictionary (by Mostafa Sedaghat Joo,
+   Apache-2.0) and also present in both frequency lists; a word found in only one list was kept
+   only when it is a known word plus a common Persian ending.
+3. Safety: vulgar, sexual and offensive words and the words built on them were dropped, using the
+   Persian list of https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words
+   (CC-BY-4.0) and https://github.com/amirshnll/Persian-Swear-Words (Apache-2.0) as a starting
+   point; ordinary words that only contain such a stem by chance (for example "مسکونی", "تخمین",
+   "چسب") were checked and kept. Names of people were removed with the Universal Dependencies
+   Persian treebanks (UD_Persian-PerDT, CC-BY-SA-4.0, and UD_Persian-Seraji, CC-BY-SA-4.0);
+   countries, cities, months and common words those treebanks tag as names were kept.
+The Persian next-word pairs in PredictionEngine.java are everyday phrases plus the most common word
+pairs of the same two treebanks. These dictionaries, treebanks and lists were used only as filters
+and are not included. Persian is not silently auto-corrected except for the certain misspellings
+in FarsiTypos.java (for example "خاهش" -> "خواهش", "گزشته" -> "گذشته"); each was checked twice,
+with Lilak, wordfreq and every dictionary of the keyboard, then again by reading each pair. Other
+words show as suggestions.

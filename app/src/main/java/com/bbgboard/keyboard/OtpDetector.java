@@ -29,7 +29,11 @@ final class OtpDetector {
             // Russian (Cyrillic, so no other language's message changes)
             "код", "пароль", "подтвержд", "проверочн",
             // German ("Code", "Bestätigungscode" already match "code")
-            "passwort", "kennwort"
+            "passwort", "kennwort",
+            // Persian (Persian letters ک ی; "رمز" is above). "کد" only with the word after it, so an
+            // Urdu word that happens to contain those two letters never counts.
+            "کد تایید", "کد تأیید", "کد ورود", "کد امنیتی", "کد فعال", "کد یکبار", "کد یک‌بار",
+            "تایید", "تأیید", "یکبار مصرف", "یک‌بار مصرف", "گذرواژه"
     };
 
     private static final String[] NOT_CODE_HINTS = {
@@ -56,7 +60,9 @@ final class OtpDetector {
             // Russian
             "карт", "сумм", "баланс", "счёт", "счет", "телефон", "минут", "секунд", "руб", "₽",
             // German ("Minute", "€", "eur" are covered above)
-            "karte", "endet auf", "betrag", "konto", "guthaben", "telefon", "sekunde"
+            "karte", "endet auf", "betrag", "konto", "guthaben", "telefon", "sekunde",
+            // Persian
+            "کارت", "مبلغ", "موجودی", "حساب", "تلفن", "دقیقه", "ثانیه", "ریال", "تومان", "irr"
     };
 
     private static final Pattern DIGIT_RUN = Pattern.compile("\\d+(?:[ \\-]\\d+)*");
@@ -67,6 +73,8 @@ final class OtpDetector {
         String normalized = body;
         for (int d = 0; d < 10; d++) {
             normalized = normalized.replace((char) (0x09E6 + d), (char) ('0' + d));
+            // Persian/Urdu digits ۰-۹, one character each like the ASCII digits they become.
+            normalized = normalized.replace((char) (0x06F0 + d), (char) ('0' + d));
         }
         String lower = normalized.toLowerCase(Locale.ROOT);
         if (!containsAny(lower, CODE_HINTS)) return null;
