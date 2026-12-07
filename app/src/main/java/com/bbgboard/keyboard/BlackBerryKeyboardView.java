@@ -3440,7 +3440,7 @@ public class BlackBerryKeyboardView extends View {
         if (now - lastBubbleSpawn < interval || voiceBubbles.size() >= MAX_VOICE_BUBBLES) return;
         lastBubbleSpawn = now;
         float x = micButtonRect.centerX() + (bubbleRandom.nextFloat() - 0.5f) * 16f * density;
-        float r = (3f + 3f * Math.min(1f, lvl) + bubbleRandom.nextFloat() * 2f) * 0.93f * density;
+        float r = (3f + 3f * Math.min(1f, lvl) + bubbleRandom.nextFloat() * 2f) * 0.8835f * density;
         float phase = bubbleRandom.nextFloat() * 6.2832f;
         float life = 1100f + bubbleRandom.nextFloat() * 450f;
         float drift = (bubbleRandom.nextFloat() - 0.5f) * 28f * density;
@@ -3465,8 +3465,8 @@ public class BlackBerryKeyboardView extends View {
         int accent = matte ? keyBgPaint.getColor() : flyingBadgeBorderPaint.getColor();
         int ring = matte ? Color.parseColor("#8A8A8A") : accent;
         float startY = overlayHeight - getSuggestionBarHeight() * 0.5f;
-        // Highest point: a little above the keyboard's top edge.
-        float rise = getSuggestionBarHeight() * 0.5f + 42f * density;
+        // Highest point: bubbles never rise more than 35dp from where they start.
+        float rise = 35f * density;
         for (int i = voiceBubbles.size() - 1; i >= 0; i--) {
             float[] b = voiceBubbles.get(i);
             float t = (now - (long) b[1]) / b[4];
