@@ -33,7 +33,9 @@ final class OtpDetector {
             // Persian (Persian letters ک ی; "رمز" is above). "کد" only with the word after it, so an
             // Urdu word that happens to contain those two letters never counts.
             "کد تایید", "کد تأیید", "کد ورود", "کد امنیتی", "کد فعال", "کد یکبار", "کد یک‌بار",
-            "تایید", "تأیید", "یکبار مصرف", "یک‌بار مصرف", "گذرواژه"
+            "تایید", "تأیید", "یکبار مصرف", "یک‌بار مصرف", "گذرواژه",
+            // Turkish
+            "doğrulama", "dogrulama", "kodunuz", "şifre", "sifre", "tek kullanımlık"
     };
 
     private static final String[] NOT_CODE_HINTS = {
@@ -62,7 +64,9 @@ final class OtpDetector {
             // German ("Minute", "€", "eur" are covered above)
             "karte", "endet auf", "betrag", "konto", "guthaben", "telefon", "sekunde",
             // Persian
-            "کارت", "مبلغ", "موجودی", "حساب", "تلفن", "دقیقه", "ثانیه", "ریال", "تومان", "irr"
+            "کارت", "مبلغ", "موجودی", "حساب", "تلفن", "دقیقه", "ثانیه", "ریال", "تومان", "irr",
+            // Turkish
+            "kartın", "kartı", "tutar", "bakiye", "hesab", "hesap", "dakika", "saniye", "₺"
     };
 
     private static final Pattern DIGIT_RUN = Pattern.compile("\\d+(?:[ \\-]\\d+)*");

@@ -19,6 +19,8 @@ final class EmojiSuggester {
     private static final Map<String, String> DE_MAP = new HashMap<>();
     // Persian words (Arabic script, Persian spellings with ی ک), used only on the Persian keyboard.
     private static final Map<String, String> FA_MAP = new HashMap<>();
+    // Turkish, used only on the Turkish keyboard (many look like English words: "su", "at").
+    private static final Map<String, String> TR_MAP = new HashMap<>();
     // Portuguese (Portugal and Brazil), used only while one of them is active.
     private static final Map<String, String> PT_MAP = new HashMap<>();
     static {
@@ -287,6 +289,17 @@ final class EmojiSuggester {
         );
     }
 
+    static {
+        addAllTo(TR_MAP,
+            "aşk|❤️ seviyorum|❤️ sevgilim|❤️ kalp|❤️ canım|😘 öpücük|😘 sarıl|🤗 mutlu|😊 gülümse|😊 komik|😂 haha|😂 hahaha|😂 üzgün|😢 ağla|😭 ağlıyorum|😭 kızgın|😠 sinirli|😠 korku|😨 yorgun|😴 uyku|😴 hasta|🤒 havalı|😎 süper|👍 harika|🤩 mükemmel|👌 tamam|👌 dikkat|⚠️ ",
+            "teşekkürler|🙏 teşekkür|🙏 sağol|🙏 lütfen|🙏 özür|🙏 pardon|🙏 merhaba|👋 selam|👋 görüşürüz|👋 günaydın|☀️ iyi geceler|🌙 tebrikler|🎉 kutlu|🎉 doğum günü|🎂 parti|🥳 pasta|🎂 hediye|🎁 bayram|🎉 ramazan|🌙 dua|🤲 arkadaş|🤝 aile|👨‍👩‍👧‍👦 ",
+            "yemek|🍽️ açım|🍽️ kahvaltı|🍳 akşam yemeği|🍽️ çay|🍵 kahve|☕ su|💧 ekmek|🍞 pilav|🍚 kebap|🍢 tavuk|🍗 balık|🐟 pizza|🍕 dondurma|🍦 çikolata|🍫 meyve|🍎 elma|🍎 muz|🍌 portakal|🍊 karpuz|🍉 ",
+            "ev|🏠 okul|🏫 üniversite|🎓 iş|💼 ofis|🏢 hastane|🏥 doktor|👨‍⚕️ ilaç|💊 alışveriş|🛍️ para|💰 telefon|📱 mesaj|💬 araba|🚗 otobüs|🚌 tren|🚆 uçak|✈️ tatil|🏖️ deniz|🌊 dağ|⛰️ şehir|🏙️ ",
+            "güneş|☀️ sıcak|🥵 soğuk|🥶 yağmur|🌧️ kar|❄️ rüzgar|💨 yıldız|⭐ futbol|⚽ top|⚽ müzik|🎵 şarkı|🎶 film|🎬 kitap|📚 ders|📚 sınav|📝 fotoğraf|📸 ",
+            "köpek|🐶 kedi|🐱 inek|🐄 kuş|🐦 aslan|🦁 ayı|🐻 maymun|🐒 tavşan|🐰 çiçek|🌸 ağaç|🌳 ateş|🔥 zafer|🏆 güçlü|💪 türkiye|🇹🇷 "
+        );
+    }
+
     private static void addAllTo(Map<String, String> target, String... chunks) {
         java.util.regex.Pattern p = java.util.regex.Pattern.compile("([^|]+?)\\|(\\S+)(?:\\s+|$)");
         for (String chunk : chunks) {
@@ -328,6 +341,10 @@ final class EmojiSuggester {
         if (KeyboardPreferences.LANG_DE.equals(langCode)) {
             // German words only: many look like English words with another meaning ("gift", "rat").
             return DE_MAP.get(k);
+        }
+        if (KeyboardPreferences.LANG_TR.equals(langCode)) {
+            // Turkish words only: many look like English words with another meaning ("su", "at").
+            return TR_MAP.get(fold(TurkishCase.lowerIs(word)));
         }
         if (KeyboardPreferences.LANG_FA.equals(langCode)) {
             // Persian words only: the Arabic and Urdu lists spell words differently and would match by accident.

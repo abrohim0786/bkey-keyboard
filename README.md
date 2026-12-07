@@ -15,7 +15,7 @@
 ![Release](https://img.shields.io/github/v/release/snooptiger9/bkey-keyboard)
 ![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsnooptiger9%2Fbkey-keyboard%2Fmain%2Fstats%2Fdownloads-badge.json)
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-3DDC84?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/Languages-English%20%2B11-blue)
+![Languages](https://img.shields.io/badge/Languages-English%20%2B12-blue)
 ![License](https://img.shields.io/github/license/snooptiger9/bkey-keyboard)
 ![Last Commit](https://img.shields.io/github/last-commit/snooptiger9/bkey-keyboard)
 [![APKPure](https://img.shields.io/badge/APKPure-v316.0-blue)](https://apkpure.com/p/com.snooptiger9.bkey)
@@ -40,7 +40,7 @@ If you find this useful, a <img src="docs/icons/star.svg" width="22" height="22"
 **bkey** is an Android keyboard (IME) built on the swipe gestures of the **BlackBerry Keyboard -
 Classic** app, with more customization and extra features: swipe up on any suggestion to accept it
 instantly, and swipe sideways across the letter row (direction configurable) for quick deletion
-instead of repeated backspace taps. Fully supports Arabic, English, Spanish, Hindi, French, Urdu, Indonesian, Bangla, Portuguese (Portugal and Brazil), Russian, German and Persian with a carefully
+instead of repeated backspace taps. Fully supports Arabic, English, Spanish, Hindi, French, Urdu, Indonesian, Bangla, Portuguese (Portugal and Brazil), Russian, German, Persian and Turkish with a carefully
 tailored experience for each.
 <br>
 
@@ -62,7 +62,7 @@ tailored experience for each.
 - Press-and-hold + drag the space bar: move the cursor character by character.
 
   ![Press-and-hold + drag the space bar to move the cursor](docs/gifs/cursor_move.gif?v=2)
-- Swipe the space bar left/right: cycle through your enabled languages (Arabic/English/Spanish/Hindi/French/Urdu/Indonesian/Bangla/Portuguese/Russian/German/Persian) without a separate language button.
+- Swipe the space bar left/right: cycle through your enabled languages (Arabic/English/Spanish/Hindi/French/Urdu/Indonesian/Bangla/Portuguese/Russian/German/Persian/Turkish) without a separate language button.
 - French uses the AZERTY layout by default; QWERTY is one tap away in Settings → Languages.
 - Hindi is typed with English letters by default (abc → हिन्दी: "kaise ho" becomes "कैसे हो", with the other spellings in the suggestion bar); InScript is in Settings → Languages. Urdu has an alphabetical layout there too.
 - Long-press any key: popup with alternate characters (capitals, accents and symbols that fit the active language).

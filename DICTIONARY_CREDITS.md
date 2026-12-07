@@ -151,3 +151,21 @@ and are not included. Persian is not silently auto-corrected except for the cert
 in FarsiTypos.java (for example "خاهش" -> "خواهش", "گزشته" -> "گذشته"); each was checked twice,
 with Lilak, wordfreq and every dictionary of the keyboard, then again by reading each pair. Other
 words show as suggestions.
+
+dict_tr.txt (Turkish) comes from the Turkish list of the same FrequencyWords project (CC-BY-SA-4.0),
+limited to the 25,000 most common words, and cleaned with the same three rules as Indonesian; any
+word the rules were unsure about was dropped:
+1. Form: Turkish letters only, 2 to 20 letters, seen at least 5 times, no letter three times in a
+   row. Capital İ and I were lowered the Turkish way (İ → i, I → ı) before counting.
+2. Validity: accepted by the Turkish Hunspell dictionary (by Harun Reşit Zafer, MIT) and also found
+   in the Turkish frequencies of wordfreq (by Robyn Speer, data CC-BY-SA-4.0). Spellings without
+   ç ğ ı ö ş ü ("simdi") were dropped when the Turkish spelling is far more common.
+3. Safety: vulgar, sexual and offensive words and the words built on them were dropped (ordinary
+   words that only contain such a stem by chance, like "eksiktir", were kept), along with English
+   words that are more common in English than in Turkish and first names. Country, city and
+   language names are kept with their capital (Türkiye, İstanbul, Türkçe).
+These lists were used only as filters and are not included. Turkish is not silently auto-corrected
+except for the certain misspellings in TurkishTypos.java (for example "herkez" -> "herkes",
+"yanlız" -> "yalnız"); each was checked twice, with Hunspell and every dictionary of the keyboard,
+then again by reading each pair. Words typed without ç ğ ı ö ş ü show the Turkish spelling as a
+suggestion.

@@ -13,6 +13,11 @@ final class SuggestionCase {
      * Words that already start with a capital, non-letters, emails and links are returned as is.
      */
     static String apply(String word, String typedPrefix, boolean sentenceStart) {
+        return apply(word, typedPrefix, sentenceStart, false);
+    }
+
+    /** Same, with Turkish capitals (i → İ) when {@code turkish} is true. */
+    static String apply(String word, String typedPrefix, boolean sentenceStart, boolean turkish) {
         if (word == null || word.isEmpty()) return word;
         if (word.indexOf('@') >= 0 || word.contains("://") || word.startsWith("www.")) return word;
         int first = word.codePointAt(0);
@@ -24,6 +29,7 @@ final class SuggestionCase {
             capital = Character.isUpperCase(typedPrefix.codePointAt(0));
         }
         if (!capital) return word;
+        if (turkish) return TurkishCase.capitalizeFirst(word);
         int n = Character.charCount(first);
         return new String(Character.toChars(Character.toTitleCase(first))) + word.substring(n);
     }

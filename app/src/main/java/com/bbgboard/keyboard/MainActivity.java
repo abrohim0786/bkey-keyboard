@@ -1775,6 +1775,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_RU.equals(code)) return tr("الروسية", "Russian");
         if (KeyboardPreferences.LANG_DE.equals(code)) return tr("الألمانية", "German");
         if (KeyboardPreferences.LANG_FA.equals(code)) return tr("الفارسية", "Persian");
+        if (KeyboardPreferences.LANG_TR.equals(code)) return tr("التركية", "Turkish");
         return tr("الإنجليزية", "English");
     }
 
@@ -1852,6 +1853,7 @@ public class MainActivity extends Activity {
         if (java.util.Arrays.asList("RU", "BY", "KZ", "KG").contains(c)) return KeyboardPreferences.LANG_RU;
         if (java.util.Arrays.asList("DE", "AT", "CH", "LI").contains(c)) return KeyboardPreferences.LANG_DE;
         if ("IR".equals(c)) return KeyboardPreferences.LANG_FA;
+        if ("TR".equals(c)) return KeyboardPreferences.LANG_TR;
         if (java.util.Arrays.asList("PT", "AO", "MZ", "CV", "GW", "ST", "TL").contains(c)) return KeyboardPreferences.LANG_PT;
         if (java.util.Arrays.asList("US", "GB", "CA", "AU", "NZ", "IE").contains(c)) return KeyboardPreferences.LANG_EN;
         return null;
@@ -1939,6 +1941,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_RU.equals(code)) return new String[]{"ЙЦУКЕН"};
         if (KeyboardPreferences.LANG_DE.equals(code)) return new String[]{"QWERTZ"};
         if (KeyboardPreferences.LANG_FA.equals(code)) return new String[]{"فارسی"};
+        if (KeyboardPreferences.LANG_TR.equals(code)) return new String[]{"QWERTY", "Türkçe-Q"};
         return new String[]{"QWERTY"};
     }
 
@@ -1947,6 +1950,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_BN.equals(code)) return prefs.getBanglaLayout();
         if (KeyboardPreferences.LANG_UR.equals(code)) return prefs.getUrduLayout();
         if (KeyboardPreferences.LANG_HI.equals(code)) return prefs.getHindiLayout();
+        if (KeyboardPreferences.LANG_TR.equals(code)) return prefs.getTurkishLayout();
         return 0;
     }
 
@@ -1955,6 +1959,7 @@ public class MainActivity extends Activity {
         else if (KeyboardPreferences.LANG_BN.equals(code)) prefs.setBanglaLayout(idx);
         else if (KeyboardPreferences.LANG_UR.equals(code)) prefs.setUrduLayout(idx);
         else if (KeyboardPreferences.LANG_HI.equals(code)) prefs.setHindiLayout(idx);
+        else if (KeyboardPreferences.LANG_TR.equals(code)) prefs.setTurkishLayout(idx);
     }
 
     private static String[][] layoutRows(String code, int idx) {
@@ -1992,6 +1997,9 @@ public class MainActivity extends Activity {
         }
         if (KeyboardPreferences.LANG_DE.equals(code)) {
             return new String[][]{"qwertzuiopü".split(""), "asdfghjklöä".split(""), "yxcvbnm".split("")};
+        }
+        if (KeyboardPreferences.LANG_TR.equals(code) && idx == 1) {
+            return new String[][]{"qwertyuıopğü".split(""), "asdfghjklşi".split(""), "zxcvbnmöç".split("")};
         }
         if (KeyboardPreferences.LANG_FA.equals(code)) {
             return new String[][]{{"ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج"},
@@ -5093,18 +5101,18 @@ public class MainActivity extends Activity {
                 KeyboardPreferences.LANG_HI, KeyboardPreferences.LANG_FR, KeyboardPreferences.LANG_UR,
                 KeyboardPreferences.LANG_ID, KeyboardPreferences.LANG_BN,
                 KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE,
-                KeyboardPreferences.LANG_FA));
+                KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR));
         java.util.List<String> nameList = new java.util.ArrayList<>(java.util.Arrays.asList(tr(
                 new String[]{"العربية", "الإنجليزية", "الإسبانية", "الهندية", "الفرنسية", "الأردية", "الإندونيسية", "البنغالية",
-                        "البرتغالية (البرتغال)", "البرتغالية (البرازيل)", "الروسية", "الألمانية", "الفارسية"},
+                        "البرتغالية (البرتغال)", "البرتغالية (البرازيل)", "الروسية", "الألمانية", "الفارسية", "التركية"},
                 new String[]{"Arabic", "English", "Spanish", "Hindi", "French", "Urdu", "Indonesian", "Bangla",
-                        "Portuguese (Portugal)", "Portuguese (Brazil)", "Russian", "German", "Persian"})));
+                        "Portuguese (Portugal)", "Portuguese (Brazil)", "Russian", "German", "Persian", "Turkish"})));
         java.util.List<Integer> colorList = new java.util.ArrayList<>(java.util.Arrays.asList(
                 Color.parseColor("#10B981"), Color.parseColor("#3B82F6"), Color.parseColor("#F59E0B"),
                 Color.parseColor("#EC4899"), Color.parseColor("#8B5CF6"), Color.parseColor("#14B8A6"),
                 Color.parseColor("#EF4444"), Color.parseColor("#F97316"),
                 Color.parseColor("#0EA5E9"), Color.parseColor("#84CC16"), Color.parseColor("#6366F1"), Color.parseColor("#A16207"),
-                Color.parseColor("#BE185D")));
+                Color.parseColor("#BE185D"), Color.parseColor("#DC2626")));
         // New languages get a bar only once enabled or used, so the other languages keep their chart.
         if (!prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_BN)
                 && prefs.getStat("stat_lang_" + KeyboardPreferences.LANG_BN) == 0) {
@@ -5114,7 +5122,7 @@ public class MainActivity extends Activity {
                 && prefs.getStat("stat_lang_" + KeyboardPreferences.LANG_ID) == 0) {
             removeChartLanguage(codeList, nameList, colorList, KeyboardPreferences.LANG_ID);
         }
-        for (String pt : new String[]{KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE, KeyboardPreferences.LANG_FA}) {
+        for (String pt : new String[]{KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE, KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR}) {
             if (!prefs.getEnabledLanguages().contains(pt) && prefs.getStat("stat_lang_" + pt) == 0) {
                 removeChartLanguage(codeList, nameList, colorList, pt);
             }

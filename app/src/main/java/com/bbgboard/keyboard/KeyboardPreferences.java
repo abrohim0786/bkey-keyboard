@@ -62,8 +62,9 @@ public class KeyboardPreferences {
     public static final String LANG_RU = "ru";
     public static final String LANG_DE = "de";
     public static final String LANG_FA = "fa";
+    public static final String LANG_TR = "tr";
     // Every language the keyboard knows how to type in, in the order they're offered in settings.
-    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA};
+    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR};
 
     public static final int SWIPE_SOUND_BB_AIR_FLICK = 0;
     public static final int SWIPE_SOUND_VELVET_BRUSH = 1;
@@ -947,6 +948,15 @@ public class KeyboardPreferences {
 
     public void setUrduLayout(int mode) {
         prefs.edit().putInt("urdu_layout", mode == 1 ? 1 : 0).apply();
+    }
+
+    /** Turkish: 0 = QWERTY (default, as on Gboard), 1 = Türkçe-Q. */
+    public int getTurkishLayout() {
+        return prefs.getInt("turkish_layout", 0);
+    }
+
+    public void setTurkishLayout(int mode) {
+        prefs.edit().putInt("turkish_layout", mode == 1 ? 1 : 0).apply();
     }
 
     /** 0 = automatic (wide screens), 1 = always split, 2 = never split. */

@@ -112,6 +112,9 @@ public class BlackBerryKeyboardView extends View {
     private boolean isGerman = false;
     // Persian: Arabic script (right-to-left, ، ؛ ؟) with its own Gboard layout and words.
     private boolean isFarsi = false;
+    // Turkish: QWERTY (or Türkçe-Q) with Turkish capitals: i ↔ İ and ı ↔ I.
+    private boolean isTurkish = false;
+    private static final Locale TURKISH = new Locale("tr", "TR");
     // The single source of truth for which language is active; isArabic above is just
     // "== LANG_AR", kept as its own field since almost all RTL/UI logic already keys off it.
     private String currentLangCode = KeyboardPreferences.LANG_AR;
@@ -567,6 +570,7 @@ public class BlackBerryKeyboardView extends View {
                     : KeyboardPreferences.LANG_PT_BR.equals(currentLangCode) ? "Redefinir"
                     : KeyboardPreferences.LANG_RU.equals(currentLangCode) ? "Сбросить"
                     : KeyboardPreferences.LANG_DE.equals(currentLangCode) ? "Zurücksetzen"
+                    : KeyboardPreferences.LANG_TR.equals(currentLangCode) ? "Sıfırla"
                     : KeyboardPreferences.LANG_BN.equals(currentLangCode) ? "রিসেট"
                     : "Reset";
             drawResizePill(canvas, resizeResetButtonRect, resizeResetButtonPressed ? resizeResetBarPressedPaint : resizeResetBarPaint,
@@ -583,6 +587,7 @@ public class BlackBerryKeyboardView extends View {
                     : KeyboardPreferences.LANG_PT_BR.equals(currentLangCode) ? "Concluído"
                     : KeyboardPreferences.LANG_RU.equals(currentLangCode) ? "Готово"
                     : KeyboardPreferences.LANG_DE.equals(currentLangCode) ? "Fertig"
+                    : KeyboardPreferences.LANG_TR.equals(currentLangCode) ? "Bitti"
                     : KeyboardPreferences.LANG_BN.equals(currentLangCode) ? "হয়ে গেছে"
                     : "Done";
             drawResizePill(canvas, resizeDoneButtonRect, resizeDoneButtonPressed ? resizeBarPressedPaint : resizeBarPaint,
@@ -1162,6 +1167,10 @@ public class BlackBerryKeyboardView extends View {
         return isRussian;
     }
 
+    public boolean isTurkish() {
+        return isTurkish;
+    }
+
     public int getActiveKeyboardStyle() {
         return keyboardStyle;
     }
@@ -1549,6 +1558,8 @@ public class BlackBerryKeyboardView extends View {
                 rows.addAll(buildRussianRows());
             } else if (isGerman) {
                 rows.addAll(buildGermanRows());
+            } else if (isTurkish) {
+                rows.addAll(prefs.getTurkishLayout() == 1 ? buildTurkishQRows() : buildTurkishQwertyRows());
             } else if (KeyboardPreferences.LANG_FR.equals(currentLangCode) && prefs.isFrenchAzerty()) {
                 rows.addAll(buildFrenchAzertyRows());
             } else {
@@ -1947,6 +1958,68 @@ public class BlackBerryKeyboardView extends View {
         return Arrays.asList(row1, row2, row3);
     }
 
+    // Turkish long-press letters. Digits stay on the numbers/symbols page.
+    private static final Map<String, String> TURKISH_QWERTY_ALTS = new HashMap<>();
+    static {
+        TURKISH_QWERTY_ALTS.put("a", "â");
+        TURKISH_QWERTY_ALTS.put("c", "ç");
+        TURKISH_QWERTY_ALTS.put("g", "ğ");
+        TURKISH_QWERTY_ALTS.put("i", "ı,î");
+        TURKISH_QWERTY_ALTS.put("o", "ö");
+        TURKISH_QWERTY_ALTS.put("s", "ş");
+        TURKISH_QWERTY_ALTS.put("u", "ü,û");
+    }
+    private static final Map<String, String> TURKISH_Q_ALTS = new HashMap<>();
+    static {
+        TURKISH_Q_ALTS.put("a", "â");
+        TURKISH_Q_ALTS.put("i", "î");
+        TURKISH_Q_ALTS.put("u", "û");
+    }
+
+    /** A Turkish letter as typed now: with Shift, i → İ and ı → I. */
+    private String turkishCase(String letter) {
+        return (isShift || isCapsLock) ? letter.toUpperCase(TURKISH) : letter;
+    }
+
+    private KeyDef turkishKey(String letter, Map<String, String> altsMap) {
+        List<String> alts = new ArrayList<>();
+        String list = altsMap.get(letter);
+        if (list != null) {
+            for (String a : list.split(",")) alts.add(turkishCase(a));
+        }
+        // With Shift off, the capital is offered last (as on the English keys).
+        if (!isShift && !isCapsLock) alts.add(letter.toUpperCase(TURKISH));
+        return new KeyDef(turkishCase(letter), "", alts);
+    }
+
+    /** Turkish QWERTY, the Gboard default for Turkish: the English letters, with ç ğ ı ö ş ü on
+     *  the long-press of c g i o s u. */
+    private List<List<KeyDef>> buildTurkishQwertyRows() {
+        List<KeyDef> row1 = new ArrayList<>();
+        for (char c : "qwertyuiop".toCharArray()) row1.add(turkishKey(String.valueOf(c), TURKISH_QWERTY_ALTS));
+        List<KeyDef> row2 = new ArrayList<>();
+        for (char c : "asdfghjkl".toCharArray()) row2.add(turkishKey(String.valueOf(c), TURKISH_QWERTY_ALTS));
+        List<KeyDef> row3 = new ArrayList<>();
+        row3.add(new KeyDef("⬆", "", Collections.<String>emptyList(), KeyType.SHIFT, 1.35f));
+        for (char c : "zxcvbnm".toCharArray()) row3.add(turkishKey(String.valueOf(c), TURKISH_QWERTY_ALTS));
+        row3.add(new KeyDef("⌫", "", Collections.<String>emptyList(), KeyType.BACKSPACE, 1.35f));
+        return Arrays.asList(row1, row2, row3);
+    }
+
+    /** Türkçe-Q as on Gboard: q w e r t y u ı o p ğ ü / a s d f g h j k l ş i / Shift, z x c v b
+     *  n m ö ç, Backspace. */
+    private List<List<KeyDef>> buildTurkishQRows() {
+        List<KeyDef> row1 = new ArrayList<>();
+        for (char c : "qwertyuıopğü".toCharArray()) row1.add(turkishKey(String.valueOf(c), TURKISH_Q_ALTS));
+        List<KeyDef> row2 = new ArrayList<>();
+        for (char c : "asdfghjklşi".toCharArray()) row2.add(turkishKey(String.valueOf(c), TURKISH_Q_ALTS));
+        List<KeyDef> row3 = new ArrayList<>();
+        row3.add(new KeyDef("⬆", "", Collections.<String>emptyList(), KeyType.SHIFT, 1.5f));
+        for (char c : "zxcvbnmöç".toCharArray()) row3.add(turkishKey(String.valueOf(c), TURKISH_Q_ALTS));
+        row3.add(new KeyDef("⌫", "", Collections.<String>emptyList(), KeyType.BACKSPACE, 1.5f));
+        return Arrays.asList(row1, row2, row3);
+    }
+
     /** Russian ЙЦУКЕН as on Gboard: 11 + 11 letters, then Shift, 9 letters and Backspace.
      *  ё is on е's long-press and ъ on ь's; the top row's long-press gives the digits. */
     private List<List<KeyDef>> buildRussianRows() {
@@ -2134,6 +2207,7 @@ public class BlackBerryKeyboardView extends View {
         if (isBangla) alts.add("৳");
         if (isUrdu) alts.add("₨");
         if (isRussian) alts.add("₽");
+        if (isTurkish) alts.add("₺");
         // ﷼ is the Iranian rial too.
         if (isArabic || isFarsi) alts.add("﷼");
         alts.add("€"); alts.add("£"); alts.add("¥");
@@ -2663,7 +2737,7 @@ public class BlackBerryKeyboardView extends View {
                     }
                     String displayLabel = hindiDisplay(k.main);
                     if (!isArabic && !isHindi && !isUrdu && !isFarsi && !isBangla && !isRussian && !isSymbols && k.type == KeyType.CHAR && prefs.isAlwaysShowUppercaseKeycapsEn()) {
-                        displayLabel = k.main.toUpperCase(Locale.ROOT);
+                        displayLabel = k.main.toUpperCase(isTurkish ? TURKISH : Locale.ROOT);
                     }
                     float textY = k.rect.centerY() - (mainTextPaint.descent() + mainTextPaint.ascent()) / 2f + 1.5f * density;
                     canvas.drawText(displayLabel, k.rect.centerX(), textY, mainTextPaint);
@@ -2690,7 +2764,7 @@ public class BlackBerryKeyboardView extends View {
             float prevSize = mainTextPaint.getTextSize();
             String displayLabel = hindiDisplay(dup.main);
             if (!isArabic && !isHindi && !isUrdu && !isFarsi && !isBangla && !isRussian && !isSymbols && prefs.isAlwaysShowUppercaseKeycapsEn()) {
-                displayLabel = dup.main.toUpperCase(Locale.ROOT);
+                displayLabel = dup.main.toUpperCase(isTurkish ? TURKISH : Locale.ROOT);
             }
             float textY = dup.rect.centerY() - (mainTextPaint.descent() + mainTextPaint.ascent()) / 2f + 1.5f * density;
             canvas.drawText(displayLabel, dup.rect.centerX(), textY, mainTextPaint);
@@ -3216,6 +3290,7 @@ public class BlackBerryKeyboardView extends View {
         if (KeyboardPreferences.LANG_RU.equals(code)) return "Русский";
         if (KeyboardPreferences.LANG_DE.equals(code)) return "Deutsch";
         if (KeyboardPreferences.LANG_FA.equals(code)) return "فارسی";
+        if (KeyboardPreferences.LANG_TR.equals(code)) return "Türkçe";
         return "English";
     }
 
@@ -3228,6 +3303,7 @@ public class BlackBerryKeyboardView extends View {
         isRussian = KeyboardPreferences.LANG_RU.equals(code);
         isGerman = KeyboardPreferences.LANG_DE.equals(code);
         isFarsi = KeyboardPreferences.LANG_FA.equals(code);
+        isTurkish = KeyboardPreferences.LANG_TR.equals(code);
     }
 
     private void toggleLanguage() {

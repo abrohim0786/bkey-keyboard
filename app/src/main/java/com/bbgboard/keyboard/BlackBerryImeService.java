@@ -181,7 +181,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private final SharedPreferences.OnSharedPreferenceChangeListener appearanceChangeListener = (sp, key) -> {
         if ("enabled_languages".equals(key) || "hide_emoji_key".equals(key) || "emoji_key_line_icon".equals(key) || "space_swipe_lang_enabled".equals(key)
                 || "split_keyboard_mode".equals(key) || "french_layout".equals(key)
-                || "bangla_layout".equals(key) || "urdu_layout".equals(key) || "hindi_layout".equals(key)) {
+                || "bangla_layout".equals(key) || "urdu_layout".equals(key) || "hindi_layout".equals(key) || "turkish_layout".equals(key)) {
             // Languages turned on/off or reordered in Settings apply to the open keyboard at once.
             if (keyboardView == null) return;
             keyboardView.post(() -> {
@@ -535,6 +535,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_RU.equals(code)) return RussianUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_DE.equals(code)) return GermanUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_FA.equals(code)) return FarsiUi.EMOJI_CATEGORIES;
+        if (KeyboardPreferences.LANG_TR.equals(code)) return TurkishUi.EMOJI_CATEGORIES;
         return EMOJI_CAT_TITLES_EN;
     }
 
@@ -1180,7 +1181,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 : KeyboardPreferences.LANG_BN.equals(voiceLang) ? "bn-BD"
                 : KeyboardPreferences.LANG_RU.equals(voiceLang) ? "ru-RU"
                 : KeyboardPreferences.LANG_DE.equals(voiceLang) ? "de-DE"
-                : KeyboardPreferences.LANG_FA.equals(voiceLang) ? "fa-IR" : "en-US");
+                : KeyboardPreferences.LANG_FA.equals(voiceLang) ? "fa-IR"
+                : KeyboardPreferences.LANG_TR.equals(voiceLang) ? "tr-TR" : "en-US");
     }
 
     private final ExecutorService predictionExecutor = Executors.newSingleThreadExecutor(r -> {
@@ -2315,6 +2317,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_RU.equals(code)) return RussianUi.get(en);
         if (KeyboardPreferences.LANG_DE.equals(code)) return GermanUi.get(en);
         if (KeyboardPreferences.LANG_FA.equals(code)) return FarsiUi.get(en);
+        if (KeyboardPreferences.LANG_TR.equals(code)) return TurkishUi.get(en);
         return en;
     }
 
@@ -2567,7 +2570,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         List<String> out = new ArrayList<>(words.size());
         for (String w : words) {
             String cased = predictionEngine != null ? predictionEngine.preferredCase(w) : w;
-            out.add(SuggestionCase.apply(cased, typedPrefix, start));
+            out.add(SuggestionCase.apply(cased, typedPrefix, start, keyboardView.isTurkish()));
         }
         return out;
     }
