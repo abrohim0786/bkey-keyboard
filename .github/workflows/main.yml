@@ -1,0 +1,258 @@
+name: Build signed APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # actions/checkout does NOT fetch tags by default, even with fetch-depth: 0 --
+          # only commits on the ref being built. Without this, the changelog step below
+          # can never find the previous "v*" release tag, silently falls back to listing
+          # the ENTIRE app/ history instead of just what's new since the last release, and
+          # every release's notes end up showing the whole project history. Explicit opt-in
+          # fetches every tag so the previous-release lookup actually works.
+          fetch-tags: true
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Point Gradle at the runner's preinstalled Android SDK
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+      - name: Write keystore.properties from secret
+        env:
+          BKEY_KEYSTORE_PASSWORD: ${{ secrets.BKEY_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$BKEY_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Secret BKEY_KEYSTORE_PASSWORD غير موجود — أضفه من Settings > Secrets and variables > Actions"
+            exit 1
+          fi
+          cat > app/keystore.properties <<EOF
+          storePassword=$BKEY_KEYSTORE_PASSWORD
+          keyAlias=bkeyalias
+          keyPassword=$BKEY_KEYSTORE_PASSWORD
+          EOF
+
+      - name: Write signing keystore from secret
+        env:
+          BKEY_KEYSTORE_B64: ${{ secrets.BKEY_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$BKEY_KEYSTORE_B64" ]; then
+            echo "::error::Secret BKEY_KEYSTORE_B64 غير موجود — أضفه من Settings > Secrets and variables > Actions"
+            exit 1
+          fi
+          echo "$BKEY_KEYSTORE_B64" | base64 -d > app/bkey_release.keystore
+
+      # Unlike the keystore secrets above, a missing key here only disables GIF search --
+      # it doesn't fail the build, so a build still works before this secret is first added.
+      - name: Write klipy.properties from secret
+        env:
+          BKEY_KLIPY_API_KEY: ${{ secrets.BKEY_KLIPY_API_KEY }}
+        run: |
+          if [ -z "$BKEY_KLIPY_API_KEY" ]; then
+            echo "::warning::Secret BKEY_KLIPY_API_KEY غير موجود — GIF search بيكون معطّل بهذا البناء. أضفه من Settings > Secrets and variables > Actions"
+          fi
+          echo "KLIPY_API_KEY=$BKEY_KLIPY_API_KEY" > app/klipy.properties
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run unit tests
+        run: ./gradlew testLiteDebugUnitTest --no-daemon
+
+      # Only lite and full go to GitHub (and IzzyOnDroid). The play flavor, which has the
+      # Play Billing library and the "Support bkey" screen, is never built as an APK here.
+      - name: Build release APKs (lite + full)
+        run: |
+          set -o pipefail
+          ./gradlew assembleLiteRelease assembleFullRelease --no-daemon 2>&1 | tee build_output.log
+
+      - name: Commit build log on failure
+        if: failure()
+        run: |
+          mkdir -p release
+          tail -c 200000 build_output.log > release/build_error.log
+          git config user.name "bkey-ci"
+          git config user.email "ci@bkey.local"
+          git add release/build_error.log
+          git commit -m "ci: build error log [skip ci]" || true
+          git push || true
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: bkey-release-apks
+          path: |
+            app/build/outputs/apk/lite/release/*.apk
+            app/build/outputs/apk/full/release/*.apk
+            app/build/outputs/mapping/*Release/mapping.txt
+
+      # Google Play takes an app bundle (.aab), not an APK. Only the play flavor goes to Play:
+      # the lite build plus the "Support bkey" purchases. It is uploaded as a workflow
+      # artifact only, never attached to the GitHub Release.
+      # continue-on-error so a bundle problem can never block the normal release steps.
+      - name: Build Google Play app bundle
+        continue-on-error: true
+        run: |
+          # Same versionCode as the GitHub release, so Play and GitHub stay on one number.
+          ./gradlew bundlePlayRelease --no-daemon -PplayTargetSdk=36 || true
+
+      - name: Upload Google Play app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: bkey-play-aab
+          path: |
+            app/build/outputs/bundle/playRelease/*.aab
+            app/build/outputs/mapping/playRelease/mapping.txt
+          if-no-files-found: warn
+
+      - name: Check whether the app version changed
+        id: verdiff
+        run: |
+          OLD_VERSION=""
+          if [ -f release/bkey-latest.version ]; then
+            OLD_VERSION=$(cat release/bkey-latest.version)
+          fi
+          NEW_VERSION=$(grep -oP 'versionCode\s+\K[0-9]+' app/build.gradle)
+          echo "old=$OLD_VERSION" >> "$GITHUB_OUTPUT"
+          echo "new=$NEW_VERSION" >> "$GITHUB_OUTPUT"
+          if [ "$OLD_VERSION" != "$NEW_VERSION" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Stage built APKs and commit the version files
+        run: |
+          mkdir -p release
+          cp app/build/outputs/apk/lite/release/*.apk release/bkey-latest.apk
+          cp app/build/outputs/apk/full/release/*.apk release/bkey-full-latest.apk
+          grep -oP 'versionCode\s+\K[0-9]+' app/build.gradle > release/bkey-latest.version
+          cp release/bkey-latest.version release/bkey-full-latest.version
+          git config user.name "bkey-ci"
+          git config user.email "ci@bkey.local"
+          git add release/bkey-latest.version release/bkey-full-latest.version
+          if ! git diff --cached --quiet; then
+            git commit -m "ci: update version files [skip ci]"
+            git push
+          else
+            echo "No version change to commit."
+          fi
+
+      - name: Read app version name
+        id: appver
+        run: echo "name=$(grep -oP 'versionName\s+"\K[^"]+' app/build.gradle)" >> "$GITHUB_OUTPUT"
+
+      # Lists what actually changed in the APP since the previous release, so
+      # people reading the Release page see what's new for them to use --
+      # not every commit in the repo. Only commits that touched app/ (real
+      # source code) are listed; commits that only touched README.md, docs,
+      # the CI workflow itself, etc. never affected the installed app, so
+      # they'd just be noise here even though they're legitimate commits.
+      # Needs the full git history (fetch-depth: 0 above) to find the
+      # previous "v*" tag and everything committed after it.
+      - name: Build changelog since the previous release
+        id: changelog
+        if: steps.verdiff.outputs.changed == 'true'
+        run: |
+          PREV_TAG=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          RANGE="HEAD"
+          if [ -n "$PREV_TAG" ]; then
+            RANGE="$PREV_TAG..HEAD"
+          fi
+
+          LOG=""
+          while IFS= read -r sha; do
+            if git diff-tree --no-commit-id --name-only -r "$sha" | grep -q '^app/'; then
+              subject=$(git log -1 --pretty=format:'%s' "$sha")
+              LOG="${LOG}- ${subject}"$'\n'
+            fi
+          done < <(git log $RANGE --no-merges --pretty=format:'%H')
+          if [ -z "$LOG" ]; then
+            LOG="- Minor fixes and improvements"
+          fi
+
+          # A hand-written RELEASE_NOTES.md wins when its first line is the marker
+          # "<!-- versionCode: N -->" for THIS release, so stale notes from an earlier
+          # release can never be reused by accident.
+          if [ -f RELEASE_NOTES.md ] && [ "$(head -n 1 RELEASE_NOTES.md)" = "<!-- versionCode: ${{ steps.verdiff.outputs.new }} -->" ]; then
+            LOG="$(tail -n +2 RELEASE_NOTES.md)"$'\n'
+          fi
+          {
+            echo "body<<CHANGELOG_EOF"
+            printf '%s' "$LOG"
+            echo "CHANGELOG_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      # The APKs in release/ exist only inside this CI run (they are git-ignored and
+      # never committed). Only the tiny .version files live in the repo, for the in-app
+      # updater; the APKs themselves are downloaded from the GitHub Release. The Release
+      # ships only the two version-named copies made below.
+      - name: Create version-named copies of the APKs for this release
+        if: steps.verdiff.outputs.changed == 'true'
+        run: |
+          cp release/bkey-latest.apk "release/bkey-v${{ steps.verdiff.outputs.new }}.apk"
+          cp release/bkey-full-latest.apk "release/bkey-plus-v${{ steps.verdiff.outputs.new }}.apk"
+
+      # Only cuts a new GitHub Release when versionCode actually changed, so the
+      # per-asset download counters build up over time instead of resetting on
+      # every ordinary commit (uploading new assets to an existing release would
+      # reset their counts to zero).
+      - name: Publish a new versioned GitHub Release
+        if: steps.verdiff.outputs.changed == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "v${{ steps.appver.outputs.name }}"
+          name: "v${{ steps.appver.outputs.name }}"
+          body: ${{ steps.changelog.outputs.body }}
+          make_latest: true
+          files: |
+            release/bkey-v${{ steps.verdiff.outputs.new }}.apk
+            release/bkey-plus-v${{ steps.verdiff.outputs.new }}.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Since the Release no longer ships a fixed-name asset, the README's
+      # download buttons have to be repointed at THIS release's exact
+      # versioned filename every time -- otherwise "releases/latest/
+      # download/bkey-v<old>.apk" would 404 the moment a newer release
+      # replaces "latest" with different filenames.
+      - name: Point README download links at this release
+        if: steps.verdiff.outputs.changed == 'true'
+        run: |
+          NEW_VERSION="${{ steps.verdiff.outputs.new }}"
+          sed -i -E "s#releases/latest/download/bkey-(clean-)?v[0-9]+\.apk#releases/latest/download/bkey-v${NEW_VERSION}.apk#g" README.md
+          sed -i -E "s#releases/latest/download/bkey-plus-v[0-9]+\.apk#releases/latest/download/bkey-plus-v${NEW_VERSION}.apk#g" README.md
+          sed -i -E "s#releases/latest/download/bkey-(clean-)?v[0-9]+\.apk#releases/latest/download/bkey-v${NEW_VERSION}.apk#g" README.ar.md
+          sed -i -E "s#releases/latest/download/bkey-plus-v[0-9]+\.apk#releases/latest/download/bkey-plus-v${NEW_VERSION}.apk#g" README.ar.md
+          sed -i -E "s#releases/latest/download/bkey-(clean-)?v[0-9]+\.apk#releases/latest/download/bkey-v${NEW_VERSION}.apk#g" README.es.md
+          sed -i -E "s#releases/latest/download/bkey-plus-v[0-9]+\.apk#releases/latest/download/bkey-plus-v${NEW_VERSION}.apk#g" README.es.md
+          sed -i -E "s#releases/latest/download/bkey-(clean-)?v[0-9]+\.apk#releases/latest/download/bkey-v${NEW_VERSION}.apk#g" README.hi.md
+          sed -i -E "s#releases/latest/download/bkey-plus-v[0-9]+\.apk#releases/latest/download/bkey-plus-v${NEW_VERSION}.apk#g" README.hi.md
+          sed -i -E "s#releases/latest/download/bkey-(clean-)?v[0-9]+\.apk#releases/latest/download/bkey-v${NEW_VERSION}.apk#g" README.fr.md
+          sed -i -E "s#releases/latest/download/bkey-plus-v[0-9]+\.apk#releases/latest/download/bkey-plus-v${NEW_VERSION}.apk#g" README.fr.md
+          git config user.name "bkey-ci"
+          git config user.email "ci@bkey.local"
+          git add README.md README.ar.md README.es.md README.fr.md README.hi.md
+          if ! git diff --cached --quiet; then
+            git commit -m "ci: point README download links to v${NEW_VERSION} [skip ci]"
+            git push
+          else
+            echo "No README link changes to commit."
+          fi
+          
