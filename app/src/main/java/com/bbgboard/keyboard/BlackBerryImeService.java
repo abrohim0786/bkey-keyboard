@@ -90,7 +90,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         String code = keyboardView.getActiveLanguageCode();
         predictionEngine.setActiveLatinLanguage(code);
         if (keyboardPrefs != null) keyboardPrefs.setCurrentKeyboardLanguage(code);
-        if (KeyboardPreferences.LANG_BN.equals(code)) loadBanglaPhoneticCorrections();
+        if (KeyboardPreferences.LANG_BN.equals(code) || KeyboardPreferences.LANG_BN_IN.equals(code)) loadBanglaPhoneticCorrections();
         if (KeyboardPreferences.LANG_HI.equals(code)) loadHindiTransliterator();
     }
 
@@ -531,7 +531,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_ID.equals(code)) return IndonesianUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_PT.equals(code)) return PortugueseUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_PT_BR.equals(code)) return PortugueseUi.EMOJI_CATEGORIES_BRAZIL;
-        if (KeyboardPreferences.LANG_BN.equals(code)) return BanglaUi.EMOJI_CATEGORIES;
+        if (KeyboardPreferences.LANG_BN.equals(code) || KeyboardPreferences.LANG_BN_IN.equals(code)) return BanglaUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_RU.equals(code)) return RussianUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_DE.equals(code)) return GermanUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_FA.equals(code)) return FarsiUi.EMOJI_CATEGORIES;
@@ -1179,6 +1179,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 : KeyboardPreferences.LANG_PT.equals(voiceLang) ? "pt-PT"
                 : KeyboardPreferences.LANG_PT_BR.equals(voiceLang) ? "pt-BR"
                 : KeyboardPreferences.LANG_BN.equals(voiceLang) ? "bn-BD"
+                : KeyboardPreferences.LANG_BN_IN.equals(voiceLang) ? "bn-IN"
                 : KeyboardPreferences.LANG_RU.equals(voiceLang) ? "ru-RU"
                 : KeyboardPreferences.LANG_DE.equals(voiceLang) ? "de-DE"
                 : KeyboardPreferences.LANG_FA.equals(voiceLang) ? "fa-IR"
@@ -2313,7 +2314,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_ID.equals(code)) return IndonesianUi.get(en);
         if (KeyboardPreferences.LANG_PT.equals(code)) return PortugueseUi.get(en, false);
         if (KeyboardPreferences.LANG_PT_BR.equals(code)) return PortugueseUi.get(en, true);
-        if (KeyboardPreferences.LANG_BN.equals(code)) return BanglaUi.get(en);
+        if (KeyboardPreferences.LANG_BN.equals(code) || KeyboardPreferences.LANG_BN_IN.equals(code)) return BanglaUi.get(en);
         if (KeyboardPreferences.LANG_RU.equals(code)) return RussianUi.get(en);
         if (KeyboardPreferences.LANG_DE.equals(code)) return GermanUi.get(en);
         if (KeyboardPreferences.LANG_FA.equals(code)) return FarsiUi.get(en);

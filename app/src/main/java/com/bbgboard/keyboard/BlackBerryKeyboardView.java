@@ -571,7 +571,7 @@ public class BlackBerryKeyboardView extends View {
                     : KeyboardPreferences.LANG_RU.equals(currentLangCode) ? "Сбросить"
                     : KeyboardPreferences.LANG_DE.equals(currentLangCode) ? "Zurücksetzen"
                     : KeyboardPreferences.LANG_TR.equals(currentLangCode) ? "Sıfırla"
-                    : KeyboardPreferences.LANG_BN.equals(currentLangCode) ? "রিসেট"
+                    : (KeyboardPreferences.LANG_BN.equals(currentLangCode) || KeyboardPreferences.LANG_BN_IN.equals(currentLangCode)) ? "রিসেট"
                     : "Reset";
             drawResizePill(canvas, resizeResetButtonRect, resizeResetButtonPressed ? resizeResetBarPressedPaint : resizeResetBarPaint,
                     resetLabel);
@@ -588,7 +588,7 @@ public class BlackBerryKeyboardView extends View {
                     : KeyboardPreferences.LANG_RU.equals(currentLangCode) ? "Готово"
                     : KeyboardPreferences.LANG_DE.equals(currentLangCode) ? "Fertig"
                     : KeyboardPreferences.LANG_TR.equals(currentLangCode) ? "Bitti"
-                    : KeyboardPreferences.LANG_BN.equals(currentLangCode) ? "হয়ে গেছে"
+                    : (KeyboardPreferences.LANG_BN.equals(currentLangCode) || KeyboardPreferences.LANG_BN_IN.equals(currentLangCode)) ? "হয়ে গেছে"
                     : "Done";
             drawResizePill(canvas, resizeDoneButtonRect, resizeDoneButtonPressed ? resizeBarPressedPaint : resizeBarPaint,
                     doneLabel);
@@ -2138,7 +2138,7 @@ public class BlackBerryKeyboardView extends View {
         final boolean hindiOn = isHindi || prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_HI);
         final boolean urduOn = isUrdu || prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_UR);
         final boolean farsiOn = isFarsi || prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_FA);
-        final boolean banglaOn = isBangla || prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_BN);
+        final boolean banglaOn = isBangla || prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_BN) || prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_BN_IN);
         // Long-press digits follow the language being typed: ١٢٣ for Arabic, १२३ for Hindi, ۱۲۳ for
         // Urdu, ১২৩ for Bangla. A Latin language shows the digits of whichever of those is also
         // turned on.
@@ -2204,7 +2204,8 @@ public class BlackBerryKeyboardView extends View {
     private KeyDef currencyKey(boolean arabicEnabled, boolean hindiOn, boolean urduOn) {
         List<String> alts = new ArrayList<>();
         if (isHindi) alts.add("₹");
-        if (isBangla) alts.add("৳");
+        if (KeyboardPreferences.LANG_BN_IN.equals(currentLangCode)) { alts.add("₹"); alts.add("৳"); }
+        else if (isBangla) alts.add("৳");
         if (isUrdu) alts.add("₨");
         if (isRussian) alts.add("₽");
         if (isTurkish) alts.add("₺");
@@ -3285,6 +3286,7 @@ public class BlackBerryKeyboardView extends View {
         if (KeyboardPreferences.LANG_UR.equals(code)) return "اردو";
         if (KeyboardPreferences.LANG_ID.equals(code)) return "Indonesia";
         if (KeyboardPreferences.LANG_BN.equals(code)) return "বাংলা";
+        if (KeyboardPreferences.LANG_BN_IN.equals(code)) return "Benglish";
         if (KeyboardPreferences.LANG_PT.equals(code)) return "Português (P)";
         if (KeyboardPreferences.LANG_PT_BR.equals(code)) return "Português (B)";
         if (KeyboardPreferences.LANG_RU.equals(code)) return "Русский";
@@ -3299,7 +3301,7 @@ public class BlackBerryKeyboardView extends View {
         isArabic = KeyboardPreferences.LANG_AR.equals(code);
         isHindi = KeyboardPreferences.LANG_HI.equals(code);
         isUrdu = KeyboardPreferences.LANG_UR.equals(code);
-        isBangla = KeyboardPreferences.LANG_BN.equals(code);
+        isBangla = KeyboardPreferences.LANG_BN.equals(code) || KeyboardPreferences.LANG_BN_IN.equals(code);
         isRussian = KeyboardPreferences.LANG_RU.equals(code);
         isGerman = KeyboardPreferences.LANG_DE.equals(code);
         isFarsi = KeyboardPreferences.LANG_FA.equals(code);

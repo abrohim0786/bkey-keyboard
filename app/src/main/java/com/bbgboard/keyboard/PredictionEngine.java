@@ -108,6 +108,7 @@ public class PredictionEngine {
     // Bangla (Bengali script) rides the same "not Arabic" branch as Hindi, with its own
     // dictionary, learned-word tag and default words. Its own script keeps it apart from Latin.
     private volatile boolean latinIsBangla = false;
+    private volatile boolean latinIsBanglaIndia = false;
     // Russian (Cyrillic) rides the same branch, with its own dictionary, learned-word tag and
     // certain-typo list. Its own script keeps its words apart from every other language.
     private volatile boolean latinIsRussian = false;
@@ -122,8 +123,9 @@ public class PredictionEngine {
     public void setActiveLatinLanguage(String languageCode) {
         activeLangCode = languageCode;
         // A language that was not loaded at start (turned on later) loads in the background now.
-        if (ready && languageCode != null && !loadedLangs.contains(languageCode)) {
-            final String lang = languageCode;
+        String dictLang = KeyboardPreferences.LANG_BN_IN.equals(languageCode) ? KeyboardPreferences.LANG_BN : languageCode;
+        if (ready && dictLang != null && !loadedLangs.contains(dictLang)) {
+            final String lang = dictLang;
             Thread t = new Thread(() -> loadLanguage(lang), "bkey-dict-load");
             t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
             t.setPriority(Thread.NORM_PRIORITY - 1);
@@ -136,7 +138,8 @@ public class PredictionEngine {
         latinIsIndonesian = KeyboardPreferences.LANG_ID.equals(languageCode);
         latinIsPortugal = KeyboardPreferences.LANG_PT.equals(languageCode);
         latinIsBrazil = KeyboardPreferences.LANG_PT_BR.equals(languageCode);
-        latinIsBangla = KeyboardPreferences.LANG_BN.equals(languageCode);
+        latinIsBanglaIndia = KeyboardPreferences.LANG_BN_IN.equals(languageCode);
+        latinIsBangla = KeyboardPreferences.LANG_BN.equals(languageCode) || latinIsBanglaIndia;
         latinIsRussian = KeyboardPreferences.LANG_RU.equals(languageCode);
         latinIsGerman = KeyboardPreferences.LANG_DE.equals(languageCode);
         latinIsFarsi = KeyboardPreferences.LANG_FA.equals(languageCode);
@@ -146,6 +149,7 @@ public class PredictionEngine {
     /** The language code of the active non-Arabic language (en / es / hi). */
     private String activeLatinTag() {
         return latinIsHindi ? KeyboardPreferences.LANG_HI
+                : latinIsBanglaIndia ? KeyboardPreferences.LANG_BN_IN
                 : latinIsBangla ? KeyboardPreferences.LANG_BN
                 : latinIsRussian ? KeyboardPreferences.LANG_RU
                 : latinIsGerman ? KeyboardPreferences.LANG_DE
@@ -361,6 +365,7 @@ public class PredictionEngine {
      *  private copy and is swapped in under the engine lock, so suggestions never see half a list. */
     private void loadLanguage(String lang) {
         if (appContext == null || lang == null) return;
+        if (KeyboardPreferences.LANG_BN_IN.equals(lang)) lang = KeyboardPreferences.LANG_BN;
         String asset; Map<String, Integer> words; java.util.TreeMap<String, List<String>> idx;
         if (KeyboardPreferences.LANG_AR.equals(lang)) { asset = "dict_ar.txt"; words = baseArWords; idx = baseArByFold; }
         else if (KeyboardPreferences.LANG_EN.equals(lang)) { asset = "dict_en.txt"; words = baseEnWords; idx = baseEnByFold; }
