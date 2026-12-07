@@ -429,9 +429,6 @@ public class BlackBerryKeyboardView extends View {
         @Override
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
-            if (drawVoiceBubbles(canvas, getHeight())) {
-                postInvalidateOnAnimation();
-            }
             if (flyingWordText == null) return;
 
             long elapsed = SystemClock.uptimeMillis() - flyingStartTime;
@@ -1389,7 +1386,7 @@ public class BlackBerryKeyboardView extends View {
         postInvalidateOnAnimation();
     }
 
-    /** Shows the see-through window above the keyboard that flying words and voice bubbles use. */
+    /** Shows the see-through window above the keyboard that flying words use. */
     private void showTopOverlay() {
         try {
             int popupH = (int) (135f * density);
@@ -2374,8 +2371,7 @@ public class BlackBerryKeyboardView extends View {
                 canvas.drawRect(micButtonRect, sugFlashPaint);
             }
             if (voiceListening || voiceFading) {
-                drawVoicePulse(canvas, micButtonRect, vNow);
-                spawnVoiceBubbles(vNow);
+                drawVoiceBars(canvas, micButtonRect, vNow);
                 postInvalidateOnAnimation();
             }
             drawMicIcon(canvas, micButtonRect);
@@ -3420,88 +3416,6 @@ public class BlackBerryKeyboardView extends View {
         return new float[]{bx, by};
     }
 
-    // Voice typing bubbles: while you speak, small bubbles in the theme's accent color rise from
-    // the mic a short way above the keyboard (never far, so they don't cover the app) and fade.
-    // Each is {x, startTime, radius, wobble phase, life ms, sideways drift}.
-    private final List<float[]> voiceBubbles = new ArrayList<>();
-    private final java.util.Random bubbleRandom = new java.util.Random();
-    private long lastBubbleSpawn = 0L;
-    private final Paint bubbleFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint bubbleRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint bubbleShinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private static final int MAX_VOICE_BUBBLES = 17;
-    private static final long BUBBLE_STOP_FADE_MS = 260L;
-
-    private void spawnVoiceBubbles(long now) {
-        if (!voiceListening || micButtonRect.isEmpty()) return;
-        float lvl = voiceLevelShown;
-        if (lvl < 0.12f) return; // only while speaking
-        long interval = (long) ((260f - 170f * Math.min(1f, lvl)) * 0.85f);
-        if (now - lastBubbleSpawn < interval || voiceBubbles.size() >= MAX_VOICE_BUBBLES) return;
-        lastBubbleSpawn = now;
-        float x = micButtonRect.centerX() + (bubbleRandom.nextFloat() - 0.5f) * 16f * density;
-        float r = (3f + 3f * Math.min(1f, lvl) + bubbleRandom.nextFloat() * 2f) * 0.8835f * density;
-        float phase = bubbleRandom.nextFloat() * 6.2832f;
-        float life = 1100f + bubbleRandom.nextFloat() * 450f;
-        float drift = (bubbleRandom.nextFloat() - 0.5f) * 28f * density;
-        voiceBubbles.add(new float[]{x, now, r, phase, life, drift});
-        showTopOverlay();
-    }
-
-    /** Draws the voice bubbles on the overlay above the keyboard. Returns true while any is left. */
-    private boolean drawVoiceBubbles(Canvas canvas, float overlayHeight) {
-        if (voiceBubbles.isEmpty()) return false;
-        long now = SystemClock.uptimeMillis();
-        float stopFade = 1f;
-        if (!voiceListening) {
-            stopFade = 1f - (now - voiceStopTime) / (float) BUBBLE_STOP_FADE_MS;
-            if (stopFade <= 0f) {
-                voiceBubbles.clear();
-                return false;
-            }
-        }
-        // Matte black: grey like the letter keys (the ring a little lighter so it shows on dark apps).
-        boolean matte = themeMode == KeyboardPreferences.THEME_BLACKBERRY_DARK;
-        int accent = matte ? keyBgPaint.getColor() : flyingBadgeBorderPaint.getColor();
-        int ring = matte ? Color.parseColor("#8A8A8A") : accent;
-        float startY = overlayHeight - getSuggestionBarHeight() * 0.5f;
-        // Highest point: bubbles never rise more than 35dp from where they start.
-        float rise = 35f * density;
-        for (int i = voiceBubbles.size() - 1; i >= 0; i--) {
-            float[] b = voiceBubbles.get(i);
-            float t = (now - (long) b[1]) / b[4];
-            if (t >= 1f) {
-                voiceBubbles.remove(i);
-                continue;
-            }
-            float inv = 1f - t;
-            float eased = 1f - inv * inv;
-            float y = startY - eased * rise;
-            float x = b[0] + overlayOffsetX + b[5] * eased
-                    + (float) Math.sin(b[3] + t * 9.4f) * 3f * density;
-            float r = b[2] * (t < 0.2f ? 0.55f + 0.45f * (t / 0.2f) : 1f);
-            float a = t < 0.15f ? t / 0.15f : (t > 0.65f ? (1f - t) / 0.35f : 1f);
-            a *= stopFade;
-            int alpha = (int) (255 * Math.max(0f, Math.min(1f, a)));
-            // Soap-bubble look: clear middle, colored edge, a bright ring and a small shine.
-            bubbleFillPaint.setShader(new android.graphics.RadialGradient(x, y, r,
-                    new int[]{accent & 0x00FFFFFF | (matte ? 0x55000000 : 0x14000000),
-                            accent & 0x00FFFFFF | (matte ? 0xCC000000 : 0x66000000)},
-                    null, Shader.TileMode.CLAMP));
-            bubbleFillPaint.setAlpha(alpha);
-            canvas.drawCircle(x, y, r, bubbleFillPaint);
-            bubbleRingPaint.setStyle(Paint.Style.STROKE);
-            bubbleRingPaint.setStrokeWidth(1.3f * density);
-            bubbleRingPaint.setColor(ring);
-            bubbleRingPaint.setAlpha((int) (alpha * 0.85f));
-            canvas.drawCircle(x, y, r, bubbleRingPaint);
-            bubbleShinePaint.setColor(Color.WHITE);
-            bubbleShinePaint.setAlpha((int) (alpha * 0.85f));
-            canvas.drawCircle(x - r * 0.38f, y - r * 0.38f, Math.max(1f * density, r * 0.24f), bubbleShinePaint);
-        }
-        return !voiceBubbles.isEmpty();
-    }
-
     public void setVoiceListening(boolean listening) {
         if (voiceListening == listening) return;
         voiceListening = listening;
@@ -3509,6 +3423,7 @@ public class BlackBerryKeyboardView extends View {
         if (listening) {
             voiceStartTime = now;
             voiceLevelShown = 0f;
+            java.util.Arrays.fill(voiceBarShown, 0f);
         } else {
             voiceStopTime = now;
             voiceLevelTarget = 0f;
@@ -3520,21 +3435,50 @@ public class BlackBerryKeyboardView extends View {
         voiceLevelTarget = level;
     }
 
-    /** A soft circle behind the mic that breathes while listening and grows with the voice. */
-    private void drawVoicePulse(Canvas canvas, RectF rect, long now) {
+    // Voice typing: equalizer bars either side of the mic icon. They rise and fall with the
+    // voice, ease toward their target so they never jitter, and never get taller than the
+    // suggestion bar minus 4dp top and bottom (so they don't touch the keyboard's edges).
+    private static final float[] VOICE_BAR_ENVELOPE = {0.55f, 0.8f, 1f, 1f, 0.8f, 0.55f};
+    private static final float[] VOICE_BAR_SPEED = {5.1f, 6.3f, 7.4f, 6.7f, 5.6f, 4.8f};
+    private final float[] voiceBarShown = new float[6];
+    private final RectF voiceBarRect = new RectF();
+
+    /** Bar color per theme: the theme's accent; grey like the letter keys on Matte black. */
+    private int voiceBarColor() {
+        if (themeMode == KeyboardPreferences.THEME_BLACKBERRY_DARK) return Color.parseColor("#8A8A8A");
+        return flyingBadgeBorderPaint.getColor();
+    }
+
+    private void drawVoiceBars(Canvas canvas, RectF rect, long now) {
         voiceLevelShown += (voiceLevelTarget - voiceLevelShown) * 0.25f;
-        double phase = (now - voiceStartTime) / 1300.0 * Math.PI * 2.0;
-        float breath = (float) (0.5 + 0.5 * Math.sin(phase));
-        float lvl = Math.max(voiceLevelShown, breath * 0.22f);
-        float maxR = Math.min(rect.width(), rect.height()) / 2f - 2f * density;
-        float baseR = Math.min(12f * density, maxR * 0.7f);
-        float r = baseR + (maxR - baseR) * lvl;
+        float t = (now - voiceStartTime) / 1000f;
+        float breath = (float) (0.5 + 0.5 * Math.sin(t * 4.83f));
+        float lvl = Math.max(voiceLevelShown, breath * 0.18f);
         float a;
         if (voiceListening) a = Math.min(1f, (now - voiceStartTime) / 150f);
         else a = Math.max(0f, 1f - (now - voiceStopTime) / (float) VOICE_FADE_MS);
-        voicePulsePaint.setColor(sugFlashPaint.getColor());
-        voicePulsePaint.setAlpha((int) (Color.alpha(sugFlashPaint.getColor()) * a));
-        canvas.drawCircle(rect.centerX(), rect.centerY(), r, voicePulsePaint);
+        if (a <= 0f) return;
+
+        float barW = 2.5f * density;
+        float gap = 4.5f * density;
+        float firstOffset = 8f * density;
+        float minH = 3f * density;
+        float maxH = Math.max(minH, rect.height() - 8f * density);
+        float cx = rect.centerX(), cy = rect.centerY();
+
+        voicePulsePaint.setColor(voiceBarColor());
+        voicePulsePaint.setAlpha((int) (255 * a));
+        for (int i = 0; i < 6; i++) {
+            boolean left = i < 3;
+            int k = left ? 2 - i : i - 3; // 0 = closest to the mic
+            float wobble = 0.6f + 0.4f * (float) Math.sin(t * VOICE_BAR_SPEED[i] + i * 1.7f);
+            float target = Math.min(1f, lvl * wobble * 1.15f) * VOICE_BAR_ENVELOPE[i];
+            voiceBarShown[i] += (target - voiceBarShown[i]) * 0.3f;
+            float h = minH + (maxH - minH) * voiceBarShown[i];
+            float x = left ? cx - firstOffset - k * gap : cx + firstOffset + k * gap;
+            voiceBarRect.set(x - barW / 2f, cy - h / 2f, x + barW / 2f, cy + h / 2f);
+            canvas.drawRoundRect(voiceBarRect, barW / 2f, barW / 2f, voicePulsePaint);
+        }
     }
 
     private void applyLanguageMode() {
