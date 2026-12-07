@@ -64,6 +64,7 @@ charge l'arabe, l'anglais, l'espagnol, l'hindi, le français, l'ourdou, l'indon�
   ![Appui long + glisser sur la barre d'espace pour déplacer le curseur](docs/gifs/cursor_move.gif?v=2)
 - Glisser la barre d'espace à gauche/droite : passer d'une langue activée à l'autre (arabe/anglais/espagnol/hindi/français/ourdou/indonésien/bengali/portugais/russe/allemand/persan) sans bouton de langue séparé.
 - Le français utilise la disposition AZERTY par défaut ; QWERTY se choisit dans Réglages → Langues.
+- L'hindi se tape avec des lettres anglaises par défaut (abc → हिन्दी : « kaise ho » devient « कैसे हो », les autres graphies dans la barre de suggestions) ; InScript se choisit dans Réglages → Langues, où l'ourdou a aussi une disposition alphabétique.
 - Appui long sur une touche : fenêtre avec des caractères alternatifs (majuscules, accents et symboles adaptés à la langue active).
 
 <br>

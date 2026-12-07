@@ -930,6 +930,16 @@ public class KeyboardPreferences {
         prefs.edit().putInt("bangla_layout", mode).apply();
     }
 
+    /** Hindi key layout: 0 = Hindi typed with English letters, "abc → हिन्दी" (default, as on
+     *  Gboard), 1 = InScript. */
+    public int getHindiLayout() {
+        return prefs.getInt("hindi_layout", 0);
+    }
+
+    public void setHindiLayout(int mode) {
+        prefs.edit().putInt("hindi_layout", mode == 1 ? 1 : 0).apply();
+    }
+
     /** Urdu key layout: 0 = phonetic (default), 1 = alphabetical in four rows, as on Gboard. */
     public int getUrduLayout() {
         return prefs.getInt("urdu_layout", 0);

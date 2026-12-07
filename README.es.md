@@ -64,6 +64,7 @@ totalmente compatible con árabe, inglés, español, hindi, francés, urdu, indo
   ![Mantén pulsada y arrastra la barra espaciadora para mover el cursor](docs/gifs/cursor_move.gif?v=2)
 - Desliza la barra espaciadora a izquierda/derecha: cambia entre tus idiomas activados (árabe/inglés/español/hindi/francés/urdu/indonesio/bengalí/portugués/ruso/alemán/persa) sin un botón de idioma aparte.
 - El francés usa la distribución AZERTY por defecto; QWERTY se elige en Ajustes → Idiomas.
+- El hindi se escribe con letras inglesas por defecto (abc → हिन्दी: "kaise ho" se convierte en "कैसे हो", con las otras grafías en la barra de sugerencias); InScript se elige en Ajustes → Idiomas, donde el urdu también tiene una distribución alfabética.
 - Mantén pulsada cualquier tecla: ventana con caracteres alternativos (mayúsculas, acentos y símbolos según el idioma activo).
 
 <br>

@@ -1932,7 +1932,7 @@ public class MainActivity extends Activity {
             return tr(new String[]{"صوتي", "BSTI"}, new String[]{"Phonetic", "BSTI"});
         }
         if (KeyboardPreferences.LANG_AR.equals(code)) return new String[]{"العربية"};
-        if (KeyboardPreferences.LANG_HI.equals(code)) return new String[]{"InScript"};
+        if (KeyboardPreferences.LANG_HI.equals(code)) return new String[]{"abc → हिन्दी", "InScript"};
         if (KeyboardPreferences.LANG_UR.equals(code)) {
             return tr(new String[]{"صوتي", "أبجدي"}, new String[]{"Phonetic", "Alphabetical"});
         }
@@ -1946,6 +1946,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_FR.equals(code)) return prefs.getFrenchLayout();
         if (KeyboardPreferences.LANG_BN.equals(code)) return prefs.getBanglaLayout();
         if (KeyboardPreferences.LANG_UR.equals(code)) return prefs.getUrduLayout();
+        if (KeyboardPreferences.LANG_HI.equals(code)) return prefs.getHindiLayout();
         return 0;
     }
 
@@ -1953,6 +1954,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_FR.equals(code)) prefs.setFrenchLayout(idx);
         else if (KeyboardPreferences.LANG_BN.equals(code)) prefs.setBanglaLayout(idx);
         else if (KeyboardPreferences.LANG_UR.equals(code)) prefs.setUrduLayout(idx);
+        else if (KeyboardPreferences.LANG_HI.equals(code)) prefs.setHindiLayout(idx);
     }
 
     private static String[][] layoutRows(String code, int idx) {
@@ -1969,7 +1971,7 @@ public class MainActivity extends Activity {
                     {"ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"},
                     {"ذ", "ء", "ؤ", "ر", "ى", "ة", "و", "ز", "ظ", "د"}};
         }
-        if (KeyboardPreferences.LANG_HI.equals(code)) {
+        if (KeyboardPreferences.LANG_HI.equals(code) && idx == 1) {
             return new String[][]{{"◌ौ", "◌ै", "◌ा", "◌ी", "◌ू", "ब", "ह", "ग", "द", "ज", "ड"},
                     {"◌ो", "◌े", "◌्", "◌ि", "◌ु", "प", "र", "क", "त", "च", "ट"},
                     {"◌ं", "म", "न", "व", "ल", "स", "य"}};

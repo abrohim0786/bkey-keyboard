@@ -1539,7 +1539,7 @@ public class BlackBerryKeyboardView extends View {
                 rows.addAll(buildArabicGboardRows());
             } else if (isBangla && prefs.getBanglaLayout() == 1) {
                 rows.addAll(BstiLayout.rows(isShift || isCapsLock));
-            } else if (isHindi) {
+            } else if (isHindi && prefs.getHindiLayout() == 1) {
                 rows.addAll(buildHindiInscriptRows());
             } else if (isUrdu) {
                 rows.addAll(prefs.getUrduLayout() == 1 ? buildUrduAlphabeticRows() : buildUrduRows());
@@ -1552,8 +1552,8 @@ public class BlackBerryKeyboardView extends View {
             } else if (KeyboardPreferences.LANG_FR.equals(currentLangCode) && prefs.isFrenchAzerty()) {
                 rows.addAll(buildFrenchAzertyRows());
             } else {
-                // English, Spanish and Bangla share the plain Latin QWERTY -- Bangla is typed
-                // phonetically in Latin and the service maps it to Bangla.
+                // English, Spanish, Bangla and Hindi share the plain Latin QWERTY -- Bangla and
+                // Hindi ("abc → हिन्दी") are typed in Latin and the service turns them into their script.
                 rows.addAll(buildEnglishQwertyRows());
             }
             if (isNumberRowActive() && !isSymbols) {
@@ -2160,7 +2160,7 @@ public class BlackBerryKeyboardView extends View {
     }
 
     private List<KeyDef> buildBottomRow() {
-        String symLabel = isSymbols ? (isArabic ? "أبجد" : (isHindi ? "अआइ" : ((isUrdu || isFarsi) ? "ابپ"
+        String symLabel = isSymbols ? (isArabic ? "أبجد" : (isHindi && prefs.getHindiLayout() == 1 ? "अआइ" : ((isUrdu || isFarsi) ? "ابپ"
                 : (isBangla && prefs.getBanglaLayout() == 1 ? "অআই" : isRussian ? "АБВ" : "ABC")))) : (isRtlScript() ? "؟123" : "?123");
 
         boolean showSwipeArrows = prefs.isSpaceSwipeLangEnabled()

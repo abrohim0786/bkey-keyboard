@@ -57,6 +57,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private ClipboardRepository clipboardRepo;
     // Latin-to-Bangla composing while the keyboard is in Bangla mode (see BanglaComposer).
     private BanglaComposer banglaComposer;
+    // Hindi typed with English letters ("abc → हिन्दी"), the default Hindi layout (see HindiComposer).
+    private HindiComposer hindiComposer;
     // True while the settings training field has focus: nothing may be pasted into it.
     private boolean noPasteField = false;
 
@@ -89,6 +91,41 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         predictionEngine.setActiveLatinLanguage(code);
         if (keyboardPrefs != null) keyboardPrefs.setCurrentKeyboardLanguage(code);
         if (KeyboardPreferences.LANG_BN.equals(code)) loadBanglaPhoneticCorrections();
+        if (KeyboardPreferences.LANG_HI.equals(code)) loadHindiTransliterator();
+    }
+
+    private void loadHindiTransliterator() {
+        HindiTransliterator.loadAsync(() -> {
+            try {
+                return getAssets().open("dict_hi.txt");
+            } catch (Exception e) {
+                AppLogger.log("BlackBerryImeService", "loadHindiTransliterator()", e);
+                return null;
+            }
+        });
+    }
+
+    private HindiComposer hindiComposer() {
+        if (hindiComposer == null) hindiComposer = new HindiComposer(this::getCurrentInputConnection);
+        return hindiComposer;
+    }
+
+    /** Ends any word still being typed in English letters (Bangla phonetic or Hindi), keeping it. */
+    private void finishRomanComposing() {
+        composer().finish();
+        if (hindiComposer != null) hindiComposer.finish();
+    }
+
+    /** Forgets any word being typed in English letters without touching the text on screen. */
+    private void resetRomanComposing() {
+        composer().reset();
+        if (hindiComposer != null) hindiComposer.reset();
+    }
+
+    /** True when typed letters are Hindi written with English letters (the default Hindi layout). */
+    private boolean hindiTranslitActive() {
+        return keyboardView != null && keyboardView.isHindi() && keyboardPrefs.getHindiLayout() == 0
+                && phoneticFieldOk();
     }
 
     /** Loads the phonetic correction table for Bangla mode; reloading per switch is cheap. */
@@ -114,6 +151,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     /** True when typed letters go through the Latin-to-Bangla phonetic engine instead of plain text. */
     private boolean banglaPhoneticActive() {
         if (keyboardView == null || !keyboardView.isBangla()) return false;
+        return phoneticFieldOk();
+    }
+
+    /** A plain text field where letters may be turned into another script (not a password,
+     *  email or number field). */
+    private boolean phoneticFieldOk() {
         if (passwordFieldActive || numericFieldActive) return false;
         android.view.inputmethod.EditorInfo ei = getCurrentInputEditorInfo();
         if (ei == null) return false;
@@ -138,7 +181,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private final SharedPreferences.OnSharedPreferenceChangeListener appearanceChangeListener = (sp, key) -> {
         if ("enabled_languages".equals(key) || "hide_emoji_key".equals(key) || "emoji_key_line_icon".equals(key) || "space_swipe_lang_enabled".equals(key)
                 || "split_keyboard_mode".equals(key) || "french_layout".equals(key)
-                || "bangla_layout".equals(key) || "urdu_layout".equals(key)) {
+                || "bangla_layout".equals(key) || "urdu_layout".equals(key) || "hindi_layout".equals(key)) {
             // Languages turned on/off or reordered in Settings apply to the open keyboard at once.
             if (keyboardView == null) return;
             keyboardView.post(() -> {
@@ -987,6 +1030,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         // A Bangla word left composing (e.g. the app cleared the field after its own Send
         // button) must not come back with the next key.
         if (banglaComposer != null) banglaComposer.finish();
+        if (hindiComposer != null) hindiComposer.finish();
 
         if (orientationJustChanged) {
             // Just a screen rotation, not a real close/reopen or field switch -- keep
@@ -1451,7 +1495,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public void onFinishInputView(boolean finishingInput) {
-        composer().finish();
+        finishRomanComposing();
         dismissClipMenu();
         clearUndo();
         // An address typed into a field and left by tapping Next/Login or switching app never
@@ -1569,6 +1613,25 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 composer().finish();
             } else if (action == BanglaComposerSelection.Action.RESET) {
                 composer().reset();
+            }
+        }
+        // Same for a Hindi word being typed in English letters.
+        if (hindiComposer != null && hindiComposer.isComposing()) {
+            InputConnection ic = getCurrentInputConnection();
+            CharSequence before = textBefore(ic, hindiComposer.composingLength());
+            BanglaComposerSelection.Action action = BanglaComposerSelection.decide(
+                    true,
+                    candidatesStart,
+                    candidatesEnd,
+                    newSelStart,
+                    newSelEnd,
+                    hindiComposer.composingLength(),
+                    before,
+                    hindiComposer.lastRendered());
+            if (action == BanglaComposerSelection.Action.FINISH) {
+                hindiComposer.finish();
+            } else if (action == BanglaComposerSelection.Action.RESET) {
+                hindiComposer.reset();
             }
         }
 
@@ -2207,7 +2270,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public void onLanguageChanged(boolean isArabic) {
-        composer().finish();
+        finishRomanComposing();
         // A word half-typed in the old language is not learned or auto-corrected in the new one.
         try {
             String inProgress = getTypingContext()[0];
@@ -2274,7 +2337,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private String lettersKeyLabel(boolean isArabic) {
         if (isArabic) return "أبجد";
         if (keyboardView != null && (keyboardView.isUrdu() || keyboardView.isFarsi())) return "ابپ";
-        if (keyboardView != null && keyboardView.isHindi()) return "अआइ";
+        if (keyboardView != null && keyboardView.isHindi() && keyboardPrefs.getHindiLayout() == 1) return "अआइ";
         // Phonetic Bangla types on Latin keys; BSTI mode returns to Bengali letters.
         if (keyboardView != null && keyboardView.isBangla() && keyboardPrefs.getBanglaLayout() == 1) return "অআই";
         if (keyboardView != null && keyboardView.isRussian()) return "АБВ";
@@ -2556,6 +2619,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private void refreshPredictionsNow() {
         if (keyboardView == null) return;
         final int gen = ++predictionGen;
+        if (hindiComposer != null && hindiComposer.isComposing() && keyboardView.isHindi()) {
+            keyboardView.setToolbarIdleMode(false);
+            keyboardView.setSuggestions(hindiComposer.barSuggestions());
+            keyboardView.setEmojiKeySuggestion(null);
+            return;
+        }
         String[] ctx = getTypingContext();
 
         // Auto-capitalization used to run only at the very end of this method, so every early
@@ -2702,6 +2771,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (ic == null) return;
         final String acceptedWord = lastSuggestionWord;
         lastSuggestionWord = null;
+        if (hindiTranslitActive()) {
+            if (hindiComposer().handleCharacter(text)) {
+                refreshPredictions();
+                return;
+            } else if (hindiComposer().isComposing()) {
+                hindiComposer().finish();   // space or punctuation keeps the Hindi word
+            }
+        }
         if (banglaPhoneticActive()) {
             composer().setFixedLayout(keyboardPrefs.getBanglaLayout() == 1);
             if (" ".equals(text) || "।".equals(text) || ".".equals(text)) {
@@ -2845,6 +2922,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return false;
         if (!held) clearUndo();
+        if (hindiComposer != null && hindiComposer.isComposing() && hindiComposer.handleBackspace()) {
+            lastAutoCorrectOriginal = null;
+            lastAutoCorrectResult = null;
+            refreshPredictions();
+            return true;
+        }
         if (banglaPhoneticActive() && composer().isComposing() && composer().handleBackspace()) {
             // The normal delete path clears these on its way out; do the same here so a stale
             // autocorrect/undo state cannot show an Undo chip instead of Bangla suggestions.
@@ -2970,7 +3053,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     public boolean onSwipeLeftDeleteWord() {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return false;
-        composer().reset();
+        resetRomanComposing();
 
         android.view.inputmethod.ExtractedTextRequest selReq = new android.view.inputmethod.ExtractedTextRequest();
         android.view.inputmethod.ExtractedText selEt = ic.getExtractedText(selReq, 0);
@@ -3140,6 +3223,20 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         composer().finish();
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
+        // A Hindi word being typed in English letters: the slots are its own choices.
+        if (hindiComposer != null && hindiComposer.isComposing()) {
+            List<String> bar = hindiComposer.barSuggestions();
+            String chosen = zoneIndex >= 0 && zoneIndex < bar.size() ? bar.get(zoneIndex) : "";
+            if (chosen.isEmpty()) chosen = bar.get(1);
+            String[] hctx = getTypingContext();
+            hindiComposer.commit(chosen);
+            ic.commitText(" ", 1);
+            learnInBackground(chosen, hctx[1], hctx[2], false);
+            keyboardPrefs.recordWord(keyboardView.getCurrentLangCode());
+            lastSuggestionWord = chosen;
+            refreshPredictions();
+            return;
+        }
         if (undoChipShowing()) {
             if (zoneIndex == 1) {
                 String back = undoText.toString();
@@ -3269,7 +3366,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         // Enter ends voice typing: the words heard so far stay in the field, then Enter
         // does what it normally does there (send, search, new line...).
         if (voiceController != null && voiceController.isListening()) voiceController.cancel();
-        composer().finish();
+        finishRomanComposing();
         if (gifSearchFocused) {
             closeGifSearchKeyboard(true);
             return;
@@ -3815,7 +3912,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private void sendEditKey(int keyCode) {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
-        composer().finish();
+        finishRomanComposing();
         long t = SystemClock.uptimeMillis();
         int meta = textEditSelecting ? (KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON) : 0;
         if (textEditSelecting) {
@@ -3833,7 +3930,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
         if (id == android.R.id.paste && noPasteField) return;
-        composer().finish();
+        finishRomanComposing();
         try {
             ic.performContextMenuAction(id);
         } catch (Exception e) {
