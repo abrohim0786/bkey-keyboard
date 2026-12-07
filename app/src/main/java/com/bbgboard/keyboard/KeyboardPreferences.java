@@ -930,6 +930,15 @@ public class KeyboardPreferences {
         prefs.edit().putInt("bangla_layout", mode).apply();
     }
 
+    /** Urdu key layout: 0 = phonetic (default), 1 = alphabetical in four rows, as on Gboard. */
+    public int getUrduLayout() {
+        return prefs.getInt("urdu_layout", 0);
+    }
+
+    public void setUrduLayout(int mode) {
+        prefs.edit().putInt("urdu_layout", mode == 1 ? 1 : 0).apply();
+    }
+
     /** 0 = automatic (wide screens), 1 = always split, 2 = never split. */
     public int getSplitKeyboardMode() {
         return prefs.getInt("split_keyboard_mode", 0);

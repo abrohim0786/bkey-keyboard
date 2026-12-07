@@ -1933,7 +1933,9 @@ public class MainActivity extends Activity {
         }
         if (KeyboardPreferences.LANG_AR.equals(code)) return new String[]{"العربية"};
         if (KeyboardPreferences.LANG_HI.equals(code)) return new String[]{"InScript"};
-        if (KeyboardPreferences.LANG_UR.equals(code)) return new String[]{tr("صوتي", "Phonetic")};
+        if (KeyboardPreferences.LANG_UR.equals(code)) {
+            return tr(new String[]{"صوتي", "أبجدي"}, new String[]{"Phonetic", "Alphabetical"});
+        }
         if (KeyboardPreferences.LANG_RU.equals(code)) return new String[]{"ЙЦУКЕН"};
         if (KeyboardPreferences.LANG_DE.equals(code)) return new String[]{"QWERTZ"};
         if (KeyboardPreferences.LANG_FA.equals(code)) return new String[]{"فارسی"};
@@ -1943,12 +1945,14 @@ public class MainActivity extends Activity {
     private int layoutIndex(String code) {
         if (KeyboardPreferences.LANG_FR.equals(code)) return prefs.getFrenchLayout();
         if (KeyboardPreferences.LANG_BN.equals(code)) return prefs.getBanglaLayout();
+        if (KeyboardPreferences.LANG_UR.equals(code)) return prefs.getUrduLayout();
         return 0;
     }
 
     private void setLayoutIndex(String code, int idx) {
         if (KeyboardPreferences.LANG_FR.equals(code)) prefs.setFrenchLayout(idx);
         else if (KeyboardPreferences.LANG_BN.equals(code)) prefs.setBanglaLayout(idx);
+        else if (KeyboardPreferences.LANG_UR.equals(code)) prefs.setUrduLayout(idx);
     }
 
     private static String[][] layoutRows(String code, int idx) {
@@ -1969,6 +1973,12 @@ public class MainActivity extends Activity {
             return new String[][]{{"◌ौ", "◌ै", "◌ा", "◌ी", "◌ू", "ब", "ह", "ग", "द", "ज", "ड"},
                     {"◌ो", "◌े", "◌्", "◌ि", "◌ु", "प", "र", "क", "त", "च", "ट"},
                     {"◌ं", "म", "न", "व", "ल", "स", "य"}};
+        }
+        if (KeyboardPreferences.LANG_UR.equals(code) && idx == 1) {
+            return new String[][]{{"ح", "چ", "ج", "ث", "ٹ", "ت", "پ", "ب", "ا", "آ"},
+                    {"ص", "ش", "س", "ز", "ڑ", "ر", "ذ", "ڈ", "د", "خ"},
+                    {"ل", "گ", "ک", "ق", "ف", "غ", "ع", "ظ", "ط", "ض"},
+                    {"ے", "ی", "ء", "ھ", "ہ", "و", "ں", "ن", "م"}};
         }
         if (KeyboardPreferences.LANG_UR.equals(code)) {
             return new String[][]{{"ق", "و", "ع", "ر", "ت", "ے", "ء", "ی", "ہ", "پ"},
@@ -2358,7 +2368,7 @@ public class MainActivity extends Activity {
         pill.setBackground(selected ? roundedCard("#2563EB", 23) : borderedBox(dm("#FFFFFF"), dm("#9CA3AF"), 23));
     }
 
-    /** A small picture of a keyboard layout: three letter rows and the bottom row. */
+    /** A small picture of a keyboard layout: its letter rows and the bottom row. */
     private View createLayoutPreview(final String code, final int idx, final String spaceLabel) {
         final String[][] rows = layoutRows(code, idx);
         final boolean dark = prefs.isAppDarkMode();
@@ -2377,19 +2387,25 @@ public class MainActivity extends Activity {
                 c.drawRoundRect(r, 12 * d, 12 * d, p);
                 float pad = 5 * d, gap = 3 * d;
                 float top = h * 0.12f;
-                float rowH = (h - top - pad - gap * 3) / 4f;
+                // Letter rows plus the bottom row. A four-row layout (Urdu alphabetical) has no
+                // Shift, only Backspace at the end of its last row.
+                final int n = rows.length;
+                float rowH = (h - top - pad - gap * n) / (n + 1f);
                 int maxN = 10;
                 for (String[] row : rows) maxN = Math.max(maxN, row.length);
                 float keyW = (w - pad * 2 - gap * (maxN - 1)) / maxN;
                 p.setTextAlign(android.graphics.Paint.Align.CENTER);
                 p.setTextSize(Math.min(rowH * 0.55f, keyW * 0.75f));
-                for (int ri = 0; ri < 3; ri++) {
+                for (int ri = 0; ri < n; ri++) {
                     String[] row = rows[ri];
-                    float extra = ri == 2 ? 1.4f : 0f; // shift and backspace on the third row
-                    float rowW = (row.length + extra * 2) * keyW + (row.length + (ri == 2 ? 1 : -1)) * gap;
+                    boolean last = ri == n - 1;
+                    boolean shiftKey = last && n == 3;
+                    float extra = last ? 1.4f : 0f; // shift (3-row layouts) and backspace on the last row
+                    float rowW = (row.length + extra * (shiftKey ? 2 : 1)) * keyW
+                            + (row.length + (last ? (shiftKey ? 1 : 0) : -1)) * gap;
                     float x = (w - rowW) / 2f;
                     float y = top + ri * (rowH + gap);
-                    if (ri == 2) {
+                    if (shiftKey) {
                         p.setColor(specialC);
                         r.set(x, y, x + keyW * extra, y + rowH);
                         c.drawRoundRect(r, 4 * d, 4 * d, p);
@@ -2403,14 +2419,14 @@ public class MainActivity extends Activity {
                         c.drawText(k, x + keyW / 2f, y + rowH * 0.70f, p);
                         x += keyW + gap;
                     }
-                    if (ri == 2) {
+                    if (last) {
                         p.setColor(specialC);
                         r.set(x, y, x + keyW * extra, y + rowH);
                         c.drawRoundRect(r, 4 * d, 4 * d, p);
                     }
                 }
                 // Bottom row: ?123, space with the language name, Enter.
-                float y = top + 3 * (rowH + gap);
+                float y = top + n * (rowH + gap);
                 p.setColor(specialC);
                 r.set(pad, y, pad + keyW * 1.6f, y + rowH);
                 c.drawRoundRect(r, 4 * d, 4 * d, p);

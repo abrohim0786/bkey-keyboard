@@ -1542,7 +1542,7 @@ public class BlackBerryKeyboardView extends View {
             } else if (isHindi) {
                 rows.addAll(buildHindiInscriptRows());
             } else if (isUrdu) {
-                rows.addAll(buildUrduRows());
+                rows.addAll(prefs.getUrduLayout() == 1 ? buildUrduAlphabeticRows() : buildUrduRows());
             } else if (isFarsi) {
                 rows.addAll(buildFarsiRows());
             } else if (isRussian) {
@@ -1823,6 +1823,34 @@ public class BlackBerryKeyboardView extends View {
         }
         row3.add(new KeyDef("⌫", "", Collections.<String>emptyList(), KeyType.BACKSPACE, 1.35f));
         return Arrays.asList(row1, row2, row3);
+    }
+
+    /**
+     * Urdu alphabetical layout, where Gboard puts the letters: all of them in alphabetical order
+     * (right to left) over four rows, so there is no Shift layer. Digits stay on the numbers page.
+     */
+    private List<List<KeyDef>> buildUrduAlphabeticRows() {
+        final String[][] rows = {
+                {"ح", "چ", "ج", "ث", "ٹ", "ت", "پ", "ب", "ا", "آ"},
+                {"ص", "ش", "س", "ز", "ڑ", "ر", "ذ", "ڈ", "د", "خ"},
+                {"ل", "گ", "ک", "ق", "ف", "غ", "ع", "ظ", "ط", "ض"},
+                {"ے", "ی", "ء", "ھ", "ہ", "و", "ں", "ن", "م"}};
+        final java.util.Map<String, List<String>> extra = new java.util.HashMap<>();
+        extra.put("و", hi("ؤ")); extra.put("ی", hi("ئ")); extra.put("ہ", hi("ۂ", "ۃ"));
+        extra.put("ء", hi("ئ", "ؤ")); extra.put("ے", hi("ۓ"));
+        List<List<KeyDef>> out = new ArrayList<>();
+        for (int r = 0; r < rows.length; r++) {
+            List<KeyDef> row = new ArrayList<>();
+            for (String k : rows[r]) {
+                List<String> more = extra.get(k);
+                row.add(new KeyDef(k, "", more != null ? more : Collections.<String>emptyList()));
+            }
+            if (r == rows.length - 1) {
+                row.add(new KeyDef("⌫", "", Collections.<String>emptyList(), KeyType.BACKSPACE, 1.35f));
+            }
+            out.add(row);
+        }
+        return out;
     }
 
     /**
