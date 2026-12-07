@@ -8,4 +8,6 @@
     <locale android:name="hi" />
     <locale android:name="ur" />
     <locale android:name="id" />
+    <locale android:name="bn-BD" />
+    <locale android:name="bn-IN" />
 </locale-config>
