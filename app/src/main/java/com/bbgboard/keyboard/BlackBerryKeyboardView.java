@@ -2557,6 +2557,8 @@ public class BlackBerryKeyboardView extends View {
                     drawShiftKeyIcon(canvas, k.rect);
                 } else if (k.type == KeyType.LANGUAGE) {
                     drawGlobeIcon(canvas, k.rect);
+                } else if (k.type == KeyType.EMOJI && emojiKeySuggestion == null && prefs.isEmojiKeyLineIcon()) {
+                    drawEmojiLineIcon(canvas, k.rect);
                 } else if (k.type == KeyType.EMOJI) {
 
                     float prevSize = mainTextPaint.getTextSize();
@@ -3198,6 +3200,30 @@ public class BlackBerryKeyboardView extends View {
 
         iconStrokePaint.setStrokeWidth(prevW);
         iconStrokePaint.setStyle(prevStyle);
+    }
+
+    /** A simple outlined smiley for the emoji key: ring, two dot eyes and a smile. */
+    private void drawEmojiLineIcon(Canvas canvas, RectF rect) {
+        float cx = rect.centerX();
+        float cy = rect.centerY();
+        float r = 8.2f * density;
+        float prevW = iconStrokePaint.getStrokeWidth();
+        Paint.Style prevStyle = iconStrokePaint.getStyle();
+        Paint.Cap prevCap = iconStrokePaint.getStrokeCap();
+        iconStrokePaint.setStrokeWidth(1.7f * density);
+        iconStrokePaint.setStyle(Paint.Style.STROKE);
+        iconStrokePaint.setStrokeCap(Paint.Cap.ROUND);
+        canvas.drawCircle(cx, cy, r, iconStrokePaint);
+        RectF smile = drawRectA;
+        smile.set(cx - r * 0.5f, cy - r * 0.42f, cx + r * 0.5f, cy + r * 0.5f);
+        canvas.drawArc(smile, 25f, 130f, false, iconStrokePaint);
+        iconStrokePaint.setStyle(Paint.Style.FILL);
+        float eyeR = 1.1f * density;
+        canvas.drawCircle(cx - r * 0.36f, cy - r * 0.26f, eyeR, iconStrokePaint);
+        canvas.drawCircle(cx + r * 0.36f, cy - r * 0.26f, eyeR, iconStrokePaint);
+        iconStrokePaint.setStrokeWidth(prevW);
+        iconStrokePaint.setStyle(prevStyle);
+        iconStrokePaint.setStrokeCap(prevCap);
     }
 
     /** Centre of a corner mark of the given radius, following each key style's own corner curve. */

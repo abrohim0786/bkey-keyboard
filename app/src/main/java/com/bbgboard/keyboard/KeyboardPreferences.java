@@ -996,6 +996,15 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("hide_emoji_key", hide).apply();
     }
 
+    /** Draw the emoji key as a simple outlined smiley instead of the colored emoji (off by default). */
+    public boolean isEmojiKeyLineIcon() {
+        return prefs.getBoolean("emoji_key_line_icon", false);
+    }
+
+    public void setEmojiKeyLineIcon(boolean on) {
+        prefs.edit().putBoolean("emoji_key_line_icon", on).apply();
+    }
+
     public boolean isSpaceSwipeLangEnabled() {
         return prefs.getBoolean("space_swipe_lang_enabled", true);
     }
