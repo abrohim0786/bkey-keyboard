@@ -296,10 +296,12 @@ public class KeyboardPreferences {
     }
 
     /** The real default size. Settings shows it as 100%, so the slider maps shown % = scale / this. */
-    public static final float DEFAULT_KEYBOARD_SCALE = 1.04f;
+    public static final float DEFAULT_KEYBOARD_SCALE = 1.07f;
 
     public float getKeyboardScale() {
-        return prefs.getFloat("keyboard_scale", DEFAULT_KEYBOARD_SCALE);
+        float v = prefs.getFloat("keyboard_scale", DEFAULT_KEYBOARD_SCALE);
+        // 1.04 was the old default (shown as 100%): keep those users on the default, now 1.07.
+        return Math.abs(v - 1.04f) < 0.0005f ? DEFAULT_KEYBOARD_SCALE : v;
     }
 
     public void setKeyboardScale(float scale) {
