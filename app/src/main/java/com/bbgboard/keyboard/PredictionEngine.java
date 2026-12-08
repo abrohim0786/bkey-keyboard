@@ -1547,6 +1547,47 @@ public class PredictionEngine {
     }
 
     /** True when some dictionary or learned word starts with this folded prefix. */
+    /**
+     * The letters (folded) that can come right after the typed prefix in a dictionary word or a
+     * learned word of the active language. Used for touches on the edge between two letter keys.
+     * Null when the prefix is empty or is not a plain word (link, number, apostrophe...).
+     */
+    public synchronized java.util.Set<String> possibleNextLetters(String prefixRaw, boolean isArabic) {
+        if (!ready || prefixRaw == null) return null;
+        String raw = prefixRaw.trim();
+        String p = normalize(raw);
+        if (p.isEmpty() || p.length() != raw.length() || looksLikeLinkOrHasNoLetters(p)) return null;
+        for (int i = 0; i < p.length(); i++) {
+            char c = p.charAt(i);
+            if (!Character.isLetter(c) && Character.getType(c) != Character.NON_SPACING_MARK
+                    && Character.getType(c) != Character.COMBINING_SPACING_MARK) return null;
+        }
+        String f = isArabic ? fold(p) : foldTyped(p);
+        java.util.Set<String> out = new java.util.HashSet<>();
+        collectNextLetters(isArabic ? baseArByFold : currentLatinByFold(), f, out);
+        if (!personalOff()) collectNextLetters(learnedByFold, f, out);
+        return out;
+    }
+
+    /** One typed letter folded the same way as the words in possibleNextLetters. */
+    public String foldLetter(String letter, boolean isArabic) {
+        return isArabic ? fold(letter) : foldTyped(letter);
+    }
+
+    private static void collectNextLetters(java.util.TreeMap<String, List<String>> m, String f, java.util.Set<String> out) {
+        String k = m.ceilingKey(f);
+        int guard = 0;
+        while (k != null && k.startsWith(f) && guard++ < 400) {
+            if (k.length() > f.length()) {
+                int cp = k.codePointAt(f.length());
+                out.add(new String(Character.toChars(cp)));
+                k = m.ceilingKey(f + new String(Character.toChars(cp + 1)));
+            } else {
+                k = m.higherKey(k);
+            }
+        }
+    }
+
     private boolean hasWordStartingWith(String foldedPrefix) {
         String k = currentLatinByFold().ceilingKey(foldedPrefix);
         if (k != null && k.startsWith(foldedPrefix)) return true;

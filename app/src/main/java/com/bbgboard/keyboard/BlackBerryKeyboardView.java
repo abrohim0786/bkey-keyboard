@@ -3970,6 +3970,58 @@ public class BlackBerryKeyboardView extends View {
         enterArrowPaint.setStyle(prevStyle);
     }
 
+    // Letters that can follow the word being typed (folded), and how to fold a key's letter the
+    // same way. Set by the service after each prediction; cleared on every key tap.
+    private volatile java.util.Set<String> touchHintLetters;
+    private volatile java.util.function.Function<String, String> touchHintFold;
+    // A touch this close to the edge shared with the next key (part of the key width) can go to
+    // that key when only its letter continues a known word.
+    private static final float SMART_TOUCH_EDGE = 0.25f;
+
+    public void setTouchHint(java.util.Set<String> letters, java.util.function.Function<String, String> fold) {
+        touchHintFold = fold;
+        touchHintLetters = letters;
+    }
+
+    public void clearTouchHint() {
+        touchHintLetters = null;
+    }
+
+    private static String singleLetter(KeyDef k) {
+        if (k == null || k.type != KeyType.CHAR || k.main == null || k.main.isEmpty()) return null;
+        int cp = k.main.codePointAt(0);
+        if (Character.charCount(cp) != k.main.length() || !Character.isLetter(cp)) return null;
+        return k.main;
+    }
+
+    /**
+     * A touch on the edge between two letter keys goes to the neighbour only when the touched
+     * letter continues no known word and the neighbour's letter does (e.g. "th" + a touch on the
+     * edge of r and e gives "the"). Every other touch is left exactly where it landed.
+     */
+    private KeyDef smartTouch(KeyDef k, float x) {
+        java.util.Set<String> ok = touchHintLetters;
+        java.util.function.Function<String, String> fold = touchHintFold;
+        if (ok == null || ok.isEmpty() || fold == null || isSymbols || splitDuplicateKeys.contains(k)) return k;
+        String kl = singleLetter(k);
+        if (kl == null || ok.contains(fold.apply(kl))) return k;
+        float w = k.rect.width();
+        if (w <= 0f) return k;
+        float rel = (x - k.rect.left) / w;
+        int dir = rel < SMART_TOUCH_EDGE ? -1 : rel > 1f - SMART_TOUCH_EDGE ? 1 : 0;
+        if (dir == 0) return k;
+        for (List<KeyDef> row : rows) {
+            int i = row.indexOf(k);
+            if (i < 0) continue;
+            int j = i + dir;
+            if (j < 0 || j >= row.size()) return k;
+            KeyDef n = row.get(j);
+            String nl = singleLetter(n);
+            return nl != null && ok.contains(fold.apply(nl)) ? n : k;
+        }
+        return k;
+    }
+
     private KeyDef findKeyAt(float x, float y) {
         for (KeyDef dup : splitDuplicateKeys) {
             if (dup.rect.contains(x, y)) return dup;
@@ -4084,6 +4136,7 @@ public class BlackBerryKeyboardView extends View {
                 }
 
                 touchDownKey = findKeyAt(x, y);
+                if (touchDownKey != null) touchDownKey = smartTouch(touchDownKey, x);
                 if (touchDownKey != null && forgivingLongPress(touchDownKey) && gestureInsideDp > 0f
                         && y > getHeight() - gestureInsideDp * density) {
                     // Inside the system's gesture zone a held press never reaches us (the system
@@ -4459,6 +4512,7 @@ public class BlackBerryKeyboardView extends View {
     }
 
     private void handleKeyTap(KeyDef key) {
+        touchHintLetters = null;   // the word changes; the service sends new letters after predicting
         if (listener == null) return;
         switch (key.type) {
             case CHAR:
