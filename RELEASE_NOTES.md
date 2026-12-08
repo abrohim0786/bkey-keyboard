@@ -1,15 +1,16 @@
-<!-- versionCode: 330 -->
-### Release v330.0
+<!-- versionCode: 331 -->
+### Release v331.0
 
-- **German:** German keyboard (QWERTZ) with word suggestions, auto-correct for common typos and a German dictionary. Keyboard typing only, the settings stay in English.
-- **Smaller app:** Unused library code is now removed from the release build, so the app is smaller.
-- **Gradient theme:** A new gradient theme.
-- **Voice typing bubbles:** Bubbles float up while you speak. They are smaller, lower and more numerous, and grey on the Matte black theme.
-- **Enter key color:** New dark orange option, and the three colors now sit in one row.
-- **Saved words:** Words you save now follow the case you usually type them in.
-- **Setup pages:** New pages for enabling and choosing the keyboard.
-- **Languages page:** Add a language and pick its layout from one page.
-- **Settings:** Sound tone lists, clipboard panel icons, swipe-to-delete direction and swipe-select choice are now folded inside their cards. Training and learned words have their own blue heading, and the clear learned words button moved to the Learned words page.
-- **Dark mode:** Settings follow the phone's dark theme by default.
-- **Keyboard height:** The default is now shown as 100%.
-- **Fixes:** Settings cards stay greyed out when disabled and no longer disappear after the opening animation. The What's new screen was removed.
+- **Persian:** Persian keyboard with word suggestions, auto-correct for common typos and a Persian dictionary, plus a half-space (ZWNJ) key. Keyboard typing only, the settings stay in English.
+- **Turkish:** Turkish keyboard with word suggestions, auto-correct for common typos and a Turkish dictionary. QWERTY by default, with Türkçe-Q as a second layout. ç ğ ı ö ş ü are on long-press, and Shift gives İ and I correctly. Keyboard typing only, the settings stay in English.
+- **Filipino:** Filipino keyboard (QWERTY with an Ñ key) with word suggestions and a Filipino dictionary. Keyboard typing only, the settings stay in English.
+- **Hindi typing:** Type Hindi with English letters (abc → हिन्दी) and pick from word suggestions. InScript is still available as a second layout. If you used Hindi InScript before, the keyboard now starts on abc → हिन्दी, and you can switch back in the Languages page.
+- **Urdu layout:** New Alphabetical layout for Urdu next to Phonetic.
+- **Dictionaries:** Dialect words were removed from the Arabic dictionary, and names and misspellings were removed from the English one. Your own words are still learned as you type.
+- **Voice typing:** Equalizer bars replace the bubbles while you speak, and their color follows the theme.
+- **Emoji key:** New optional white line icon, off by default. Turn it on under the hide emoji setting in Emoji settings.
+- **Setup pages:** The picture, text and button now sit in the middle of the page and are a little smaller.
+
+**bkey Plus only**
+
+- **Suggestions:** The OTP option now sits in the Suggestions card.
