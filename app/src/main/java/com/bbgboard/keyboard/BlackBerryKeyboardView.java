@@ -391,7 +391,6 @@ public class BlackBerryKeyboardView extends View {
                 long nowUp = SystemClock.uptimeMillis();
                 if (nowUp - lastBackspaceFeedbackUptime >= BACKSPACE_FEEDBACK_MIN_MS) {
                     lastBackspaceFeedbackUptime = nowUp;
-                    vibrateTap(false);
                     // 0 at the normal pace, 1 at full speed.
                     float speed = (BACKSPACE_REPEAT_BASE_MS - backspaceRepeatDelayMs)
                             / (float) (BACKSPACE_REPEAT_BASE_MS - BACKSPACE_REPEAT_FLOOR_MS);
@@ -4183,8 +4182,9 @@ public class BlackBerryKeyboardView extends View {
                     }
                     invalidate();
                     // Vibration and click the moment the finger lands, like other keyboards;
-                    // the letter itself is still typed when the finger lifts.
-                    vibrateTap(false);
+                    // the letter itself is still typed when the finger lifts. Deleting only
+                    // clicks: no vibration.
+                    if (touchDownKey.type != KeyType.BACKSPACE) vibrateTap(false);
                     if (touchDownKey.type == KeyType.BACKSPACE) {
                         soundController.playBackspaceClick();
                     } else {
@@ -4225,7 +4225,7 @@ public class BlackBerryKeyboardView extends View {
                         if (newKey != null) {
                             bounceKey = newKey;
                             bounceStartTime = SystemClock.uptimeMillis();
-                            vibrateTap(false);
+                            if (newKey.type != KeyType.BACKSPACE) vibrateTap(false);
                             if (newKey.type == KeyType.BACKSPACE) {
                                 soundController.playBackspaceClick();
                             } else {
@@ -4266,7 +4266,7 @@ public class BlackBerryKeyboardView extends View {
                     if (secondaryKey != null) {
                         bounceKey = secondaryKey;
                         bounceStartTime = SystemClock.uptimeMillis();
-                        vibrateTap(false);
+                        if (secondaryKey.type != KeyType.BACKSPACE) vibrateTap(false);
                         if (secondaryKey.type == KeyType.BACKSPACE) {
                             soundController.playBackspaceClick();
                         } else {
