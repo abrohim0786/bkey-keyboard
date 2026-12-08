@@ -2755,7 +2755,15 @@ public class BlackBerryKeyboardView extends View {
                 if (k.type == KeyType.SPACE) {
                     subTextPaint.setTextAlign(Paint.Align.CENTER);
                     subTextPaint.setTextSize(11.5f * scaledDensity);
-                    float spaceY = k.rect.centerY() - 1f * density;
+                    // Text centred on the drawn key (the Material styles leave more room above
+                    // the bottom-row keys than below them).
+                    float bodyCenterY = k.rect.centerY();
+                    if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL
+                            || keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND) {
+                        boolean soft = keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND;
+                        bodyCenterY += (materialTopInsetDp(k.type, soft) - materialBottomInsetDp(k.type, soft)) * density / 2f;
+                    }
+                    float spaceY = bodyCenterY - (subTextPaint.descent() + subTextPaint.ascent()) / 2f;
                     long slideEl = now - langSlideStart;
                     if (langSlideOld != null && slideEl >= 0 && slideEl < LANG_SLIDE_MS) {
                         float sp = slideEl / (float) LANG_SLIDE_MS;
