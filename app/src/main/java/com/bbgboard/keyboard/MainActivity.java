@@ -415,6 +415,15 @@ public class MainActivity extends Activity {
         });
     }
 
+    // Turning the phone resizes the window, and for a moment the keyboard looks closed: the try-it
+    // box would close itself and take the keyboard with it. After a turn it waits to see the
+    // keyboard open again before it closes on its own.
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        floatingTesterKeyboardConfirmedOpen = false;
+    }
+
     private void openFloatingTester() {
         InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
         floatingTesterKeyboardConfirmedOpen = false;
