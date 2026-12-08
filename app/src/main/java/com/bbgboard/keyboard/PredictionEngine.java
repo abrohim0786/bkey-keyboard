@@ -750,7 +750,7 @@ public class PredictionEngine {
         addArWord("شاء", 105); addArWord("ما", 95); addArWord("تبارك", 85);
         addArWord("جزاك", 88); addArWord("خيرا", 85); addArWord("شكرا", 95);
         addArWord("لك", 90); addArWord("جزيلا", 85); addArWord("يعطيك", 92);
-        addArWord("العافية", 92); addArWord("ابغا", 90); addArWord("كيبورد", 85);
+        addArWord("العافية", 92); addArWord("كيبورد", 85);
         addArWord("بلاك", 80); addArWord("بيري", 80); addArWord("اليوم", 88);
         addArWord("غدا", 82); addArWord("أنا", 95); addArWord("أنت", 85);
         addArWord("نحن", 80); addArWord("هذا", 92); addArWord("هذه", 88);
@@ -767,7 +767,7 @@ public class PredictionEngine {
         addArBigram("السلام", "عليكم", 95); addArBigram("السلام", "الداخلي", 25); addArBigram("السلام", "في", 15);
         addArBigram("عليكم", "ورحمة", 90); addArBigram("عليكم", "جميعا", 45); addArBigram("عليكم", "كيف", 35);
         addArBigram("ورحمة", "الله", 98); addArBigram("ورحمة", "ربك", 25); addArBigram("ورحمة", "واسعة", 15);
-        addArBigram("الله", "وبركاته", 85); addArBigram("الله", "يعطيك", 70); addArBigram("الله", "يجزاك", 65);
+        addArBigram("الله", "وبركاته", 85); addArBigram("الله", "يعطيك", 70);
         addArBigram("بسم", "الله", 98); addArBigram("بسم", "ربك", 20);
         addArBigram("الرحمن", "الرحيم", 98); addArBigram("الرحمن", "على", 20);
         addArBigram("الحمد", "لله", 98); addArBigram("الحمد", "رب", 35);
