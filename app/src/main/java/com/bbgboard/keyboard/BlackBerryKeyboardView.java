@@ -2914,8 +2914,10 @@ public class BlackBerryKeyboardView extends View {
     }
 
     private void drawKeyPreviewBubble(Canvas canvas, KeyDef key) {
-        float bubbleW = key.rect.width() - 5f * density;
-        float bubbleH = key.rect.height() - 5f * density;
+        // A little smaller than the key, with soft corners (between a rectangle and a circle).
+        float bubbleW = key.rect.width() * 0.80f;
+        float bubbleH = key.rect.height() * 0.80f;
+        float bubbleR = Math.min(bubbleW, bubbleH) * 0.38f;
         float cx = key.rect.centerX();
         float left = cx - bubbleW / 2f;
         if (left < 4f * density) left = 4f * density;
@@ -2925,11 +2927,11 @@ public class BlackBerryKeyboardView extends View {
         RectF bubbleRect = drawRectA;
         bubbleRect.set(left, top, left + bubbleW, top + bubbleH);
 
-        canvas.drawRoundRect(bubbleRect, 10f * density, 10f * density, popupCardBgPaint);
-        canvas.drawRoundRect(bubbleRect, 10f * density, 10f * density, popupEdgePaint);
+        canvas.drawRoundRect(bubbleRect, bubbleR, bubbleR, popupCardBgPaint);
+        canvas.drawRoundRect(bubbleRect, bubbleR, bubbleR, popupEdgePaint);
 
         float prevSize = popupTextPaint.getTextSize();
-        popupTextPaint.setTextSize(19f * scaledDensity);
+        popupTextPaint.setTextSize(18f * scaledDensity);
         float ty = bubbleRect.centerY() - (popupTextPaint.descent() + popupTextPaint.ascent()) / 2f;
         canvas.drawText(hindiDisplay(key.main), bubbleRect.centerX(), ty, popupTextPaint);
         popupTextPaint.setTextSize(prevSize);
