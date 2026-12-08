@@ -169,3 +169,14 @@ except for the certain misspellings in TurkishTypos.java (for example "herkez" -
 "yanlız" -> "yalnız"); each was checked twice, with Hunspell and every dictionary of the keyboard,
 then again by reading each pair. Words typed without ç ğ ı ö ş ü show the Turkish spelling as a
 suggestion.
+
+dict_fil.txt (Filipino) is ranked by the Filipino frequencies of wordfreq (by Robyn Speer, data
+CC-BY-SA-4.0), because the Tagalog subtitle list of FrequencyWords is too small. A word is kept only
+if it is also in the Tagalog word list of aspell-tl / hunspell-tl (by Ramil Sagum and Kevin P.
+Scannell, GPL, from jmalonzo/tl-wordlist), written there in small letters (names are capitalised
+there and were left out). The list then had vulgar and offensive words and their forms removed,
+English words that are more common in English than in Filipino removed, and Spanish words that are
+not used in Filipino or first names dropped. Any word the rules were unsure about was dropped, so
+the list is about 11,800 words. A few country and place names are kept with their capital
+(Pilipinas, Maynila, Cebu). Both lists were used only as filters and are not included. Filipino is
+never silently auto-corrected: spellings vary a lot ("kasi/kase"), and English words are mixed in.

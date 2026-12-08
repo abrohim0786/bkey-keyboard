@@ -15,10 +15,10 @@
 ![Release](https://img.shields.io/github/v/release/snooptiger9/bkey-keyboard)
 ![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsnooptiger9%2Fbkey-keyboard%2Fmain%2Fstats%2Fdownloads-badge.json)
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-3DDC84?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/Languages-English%20%2B12-blue)
+![Languages](https://img.shields.io/badge/Languages-English%20%2B13-blue)
 ![License](https://img.shields.io/github/license/snooptiger9/bkey-keyboard)
 ![Last Commit](https://img.shields.io/github/last-commit/snooptiger9/bkey-keyboard)
-[![APKPure](https://img.shields.io/badge/APKPure-v316.0-blue)](https://apkpure.com/p/com.snooptiger9.bkey)
+[![APKPure](https://img.shields.io/badge/APKPure-v327.0-blue)](https://apkpure.com/p/com.snooptiger9.bkey)
 [![IzzyOnDroid](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapt.izzysoft.de%2Ffdroid%2Fapi%2Fv1%2Fshield%2Fcom.snooptiger9.bkey&query=%24.message&prefix=v&label=IzzyOnDroid&color=blue)](https://apt.izzysoft.de/packages/com.snooptiger9.bkey)
 
 <p align="center">
@@ -41,7 +41,7 @@ Si ce projet vous est utile, une <img src="docs/icons/star.svg" width="22" heigh
 Classic**, avec plus de personnalisation et des fonctions en plus : glissez vers le haut sur une
 suggestion pour l'accepter aussitôt, et glissez sur le côté le long des lettres (direction
 configurable) pour effacer vite, au lieu de taper plusieurs fois sur retour arrière. Il prend en
-charge l'arabe, l'anglais, l'espagnol, l'hindi, le français, l'ourdou, l'indonésien, le bengali, le portugais (Portugal et Brésil), le russe, l'allemand, le persan et le turc, avec une expérience soignée pour chaque langue.
+charge 14 langues, avec une expérience soignée pour chaque langue.
 <br>
 
 <a id="fr-features"></a>
@@ -62,7 +62,7 @@ charge l'arabe, l'anglais, l'espagnol, l'hindi, le français, l'ourdou, l'indon�
 - Appui long + glisser sur la barre d'espace : déplacer le curseur caractère par caractère.
 
   ![Appui long + glisser sur la barre d'espace pour déplacer le curseur](docs/gifs/cursor_move.gif?v=2)
-- Glisser la barre d'espace à gauche/droite : passer d'une langue activée à l'autre (arabe/anglais/espagnol/hindi/français/ourdou/indonésien/bengali/portugais/russe/allemand/persan/turc) sans bouton de langue séparé.
+- Glisser la barre d'espace à gauche/droite : passer d'une langue activée à l'autre (arabe/anglais/espagnol/hindi/français/ourdou/indonésien/bengali/portugais/russe/allemand/persan/turc/philippin) sans bouton de langue séparé.
 - Le français utilise la disposition AZERTY par défaut ; QWERTY se choisit dans Réglages → Langues.
 - L'hindi se tape avec des lettres anglaises par défaut (abc → हिन्दी : « kaise ho » devient « कैसे हो », les autres graphies dans la barre de suggestions) ; InScript se choisit dans Réglages → Langues, où l'ourdou a aussi une disposition alphabétique.
 - Appui long sur une touche : fenêtre avec des caractères alternatifs (majuscules, accents et symboles adaptés à la langue active).
@@ -98,7 +98,7 @@ charge l'arabe, l'anglais, l'espagnol, l'hindi, le français, l'ourdou, l'indon�
 <br>
 
 <img src="docs/icons/palette.svg" width="22" height="22" align="absmiddle" alt=""> **Personnalisation complète**
-- 4 thèmes de couleur plus **Auto** (suit le mode clair/sombre d'Android).
+- 5 thèmes de couleur plus **Auto** (suit le mode clair/sombre d'Android).
 - 9 formes de touches et plusieurs polices.
 - Réglage de la taille des lettres, du clavier et des suggestions.
 - Couleur de la touche Entrée, animations de rebond des touches et de mots volants (chacune activable).
@@ -175,7 +175,7 @@ Deux versions, choisissez celle qui vous convient :
 #### <img src="docs/icons/dot-green.svg" width="18" height="18" align="absmiddle" alt=""> bkey (recommandé)
 
 <p>
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v330.apk"><img src="docs/images/badges/dl_bkey_fr.png" alt="Télécharger bkey (APK)" width="300"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v331.apk"><img src="docs/images/badges/dl_bkey_fr.png" alt="Télécharger bkey (APK)" width="300"></a>
 &nbsp;
 <a href="https://apkpure.com/p/com.snooptiger9.bkey"><img src="docs/images/badges/ap_bkey_fr.png" alt="Obtenir bkey sur APKPure" width="300"></a>
 &nbsp;
@@ -187,7 +187,7 @@ Deux versions, choisissez celle qui vous convient :
 #### <img src="docs/icons/dot-blue.svg" width="18" height="18" align="absmiddle" alt=""> bkey Plus
 
 <p>
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v330.apk"><img src="docs/images/badges/dl_plus_fr.png" alt="Télécharger bkey Plus (APK)" width="300"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v331.apk"><img src="docs/images/badges/dl_plus_fr.png" alt="Télécharger bkey Plus (APK)" width="300"></a>
 &nbsp;
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.snooptiger9.bkey%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fsnooptiger9%2Fbkey-keyboard%22%2C%22author%22%3A%22snooptiger9%22%2C%22name%22%3A%22bkey%20Plus%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ebkey-plus-v%5B0-9%5D%2B%5C%5C%5C%5C.apk%24%5C%22%7D%22%7D"><img src="docs/images/badges/ob_plus_fr.png" alt="Ajouter bkey Plus à Obtainium" width="300"></a>
 </p>

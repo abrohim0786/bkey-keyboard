@@ -293,6 +293,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         AppLogger.init(this);
         prefs = new KeyboardPreferences(this);
+        prefs.syncSoundWithSystem();
         prefs.autoSetupLanguagesOnFirstRun(this);
         soundController = new SoundController(this, prefs);
         predictionEngine = new PredictionEngine(this, prefs);
@@ -381,7 +382,7 @@ public class MainActivity extends Activity {
         fab.addView(fabIcon, lpFabIcon);
         FrameLayout.LayoutParams lpFab = new FrameLayout.LayoutParams((int) (dp(56) * 0.99f), (int) (dp(56) * 0.99f));
         lpFab.gravity = Gravity.BOTTOM | (isRtlUi() ? Gravity.START : Gravity.END);
-        lpFab.setMargins(dp(16), 0, dp(16), dp(16));
+        lpFab.setMargins(dp(16), 0, dp(16), dp(10));
         fab.setLayoutParams(lpFab);
         fab.setOnClickListener(v -> openFloatingTester());
         root.addView(fab);
@@ -414,6 +415,15 @@ public class MainActivity extends Activity {
         });
     }
 
+    // Turning the phone resizes the window, and for a moment the keyboard looks closed: the try-it
+    // box would close itself and take the keyboard with it. After a turn it waits to see the
+    // keyboard open again before it closes on its own.
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        floatingTesterKeyboardConfirmedOpen = false;
+    }
+
     private void openFloatingTester() {
         InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
         floatingTesterKeyboardConfirmedOpen = false;
@@ -433,7 +443,8 @@ public class MainActivity extends Activity {
         floatingTestFab.setVisibility(!layoutScreenOpen && isOwnImeEnabled() && isOwnImeSelected() ? View.VISIBLE : View.GONE);
     }
 
-    // The layout page has Done/Cancel in the corner where the floating button sits: hidden there.
+    // The layout page has Done/Cancel in the corner where the floating button sits, and the stats
+    // and About pages have nothing to type: the button is hidden on those pages.
     private boolean layoutScreenOpen = false;
 
     private void closeFloatingTester() {
@@ -495,6 +506,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        prefs.syncSoundWithSystem();
 
         if (prefs.isPendingReturnToOtpScreen()) {
             prefs.setPendingReturnToOtpScreen(false);
@@ -585,6 +597,7 @@ public class MainActivity extends Activity {
     private void showHomeGboardSettingsMenu() {
         mainFrame.removeAllViews();
         layoutScreenOpen = false;
+        updateFloatingFab();
 
         // The title row is a fixed header outside the ScrollView (like Gboard's own
         // "Gboard settings" header), so it stays in place while the list below scrolls.
@@ -874,18 +887,21 @@ public class MainActivity extends Activity {
         }
         col.addView(bars, lpBars);
 
+        // The picture, text and button sit together in the middle of the page, as on Gboard.
+        col.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
+
         final SetupHeroView hero = new SetupHeroView(this, step);
-        LinearLayout.LayoutParams lpHero = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(300));
+        LinearLayout.LayoutParams lpHero = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(250));
         hero.setElevation(dp(6));
         col.addView(hero, lpHero);
 
         TextView title = new TextView(this);
         title.setText(step == 1 ? tr("فعّل bkey", "Turn on bkey") : tr("اختر bkey", "Choose bkey"));
         title.setTextColor(Color.parseColor(dm("#111827")));
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 25f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         LinearLayout.LayoutParams lpTitle = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpTitle.topMargin = dp(28);
+        lpTitle.topMargin = dp(22);
         col.addView(title, lpTitle);
 
         TextView sub = new TextView(this);
@@ -895,18 +911,15 @@ public class MainActivity extends Activity {
                 : tr("تم تفعيل bkey. اختره الآن كلوحة المفاتيح لتبدأ الكتابة به.",
                      "bkey is on. Now pick it as your keyboard to start typing with it."));
         sub.setTextColor(Color.parseColor(dm("#6B7280")));
-        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         sub.setLineSpacing(dp(3), 1f);
         LinearLayout.LayoutParams lpSub = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpSub.topMargin = dp(10);
+        lpSub.topMargin = dp(8);
         col.addView(sub, lpSub);
 
-        View spacer = new View(this);
-        col.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1f));
-
         final TextView cta = createSetupButton(step == 1 ? tr("تفعيل الكيبورد", "Enable keyboard") : tr("اختيار الكيبورد", "Choose keyboard"));
-        LinearLayout.LayoutParams lpCta = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(58));
-        lpCta.topMargin = dp(26);
+        LinearLayout.LayoutParams lpCta = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52));
+        lpCta.topMargin = dp(24);
         col.addView(cta, lpCta);
         // Same actions as the old setup card.
         cta.setOnClickListener(v -> {
@@ -929,6 +942,8 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams lpNote = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lpNote.topMargin = dp(12);
         col.addView(note, lpNote);
+
+        col.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
 
         homeMenuView = page;
         mainFrame.addView(page);
@@ -1002,7 +1017,7 @@ public class MainActivity extends Activity {
         };
         b.setText(label);
         b.setTextColor(Color.WHITE);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
         b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setGravity(Gravity.CENTER);
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
@@ -1777,6 +1792,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_DE.equals(code)) return tr("الألمانية", "German");
         if (KeyboardPreferences.LANG_FA.equals(code)) return tr("الفارسية", "Persian");
         if (KeyboardPreferences.LANG_TR.equals(code)) return tr("التركية", "Turkish");
+        if (KeyboardPreferences.LANG_FIL.equals(code)) return tr("الفلبينية", "Filipino");
         return tr("الإنجليزية", "English");
     }
 
@@ -1810,6 +1826,7 @@ public class MainActivity extends Activity {
             for (int i = 0; i < locales.size(); i++) {
                 String code = locales.get(i).getLanguage();
                 if ("in".equals(code)) code = KeyboardPreferences.LANG_ID;
+                if ("tl".equals(code)) code = KeyboardPreferences.LANG_FIL;
                 if (KeyboardPreferences.LANG_PT.equals(code) && "BR".equalsIgnoreCase(locales.get(i).getCountry())) {
                     code = KeyboardPreferences.LANG_PT_BR;
                 }
@@ -1858,6 +1875,7 @@ public class MainActivity extends Activity {
         if (java.util.Arrays.asList("DE", "AT", "CH", "LI").contains(c)) return KeyboardPreferences.LANG_DE;
         if ("IR".equals(c)) return KeyboardPreferences.LANG_FA;
         if ("TR".equals(c)) return KeyboardPreferences.LANG_TR;
+        if ("PH".equals(c)) return KeyboardPreferences.LANG_FIL;
         if (java.util.Arrays.asList("PT", "AO", "MZ", "CV", "GW", "ST", "TL").contains(c)) return KeyboardPreferences.LANG_PT;
         if (java.util.Arrays.asList("US", "GB", "CA", "AU", "NZ", "IE").contains(c)) return KeyboardPreferences.LANG_EN;
         return null;
@@ -1949,6 +1967,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_DE.equals(code)) return new String[]{"QWERTZ"};
         if (KeyboardPreferences.LANG_FA.equals(code)) return new String[]{"فارسی"};
         if (KeyboardPreferences.LANG_TR.equals(code)) return new String[]{"QWERTY", "Türkçe-Q"};
+        if (KeyboardPreferences.LANG_FIL.equals(code)) return new String[]{"QWERTY (Ñ)"};
         return new String[]{"QWERTY"};
     }
 
@@ -3027,7 +3046,7 @@ public class MainActivity extends Activity {
 
         root.addView(buildSizerCard(
                 tr("ارتفاع الكيبورد العام", "Overall keyboard height"),
-                Math.round(prefs.getKeyboardScale() / KeyboardPreferences.DEFAULT_KEYBOARD_SCALE * 100), 100, 68, 139,
+                Math.round(prefs.getKeyboardScale() / KeyboardPreferences.DEFAULT_KEYBOARD_SCALE * 100), 100, 66, 135,
                 pct -> prefs.setKeyboardScale(pct / 100f * KeyboardPreferences.DEFAULT_KEYBOARD_SCALE),
                 pct -> pct + "%"));
 
@@ -4546,6 +4565,8 @@ public class MainActivity extends Activity {
 
     private void openAboutScreen() {
         LinearLayout root = createSubScreenTemplate(tr("حول التطبيق والصيانة", "About & maintenance"));
+        layoutScreenOpen = true;
+        updateFloatingFab();
         final String ver = BuildConfig.VERSION_NAME.replace("-full", "");
 
         LinearLayout head = createGroupedWhiteCard();
@@ -5108,18 +5129,22 @@ public class MainActivity extends Activity {
                 KeyboardPreferences.LANG_HI, KeyboardPreferences.LANG_FR, KeyboardPreferences.LANG_UR,
                 KeyboardPreferences.LANG_ID, KeyboardPreferences.LANG_BN, KeyboardPreferences.LANG_BN_IN,
                 KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE,
-                KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR));
+                KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL));
         java.util.List<String> nameList = new java.util.ArrayList<>(java.util.Arrays.asList(tr(
                 new String[]{"العربية", "الإنجليزية", "الإسبانية", "الهندية", "الفرنسية", "الأردية", "الإندونيسية", "البنغالية", "البنغالية (الهند)",
                         "البرتغالية (البرتغال)", "البرتغالية (البرازيل)", "الروسية", "الألمانية", "الفارسية", "التركية"},
                 new String[]{"Arabic", "English", "Spanish", "Hindi", "French", "Urdu", "Indonesian", "Bangla", "Benglish",
                         "Portuguese (Portugal)", "Portuguese (Brazil)", "Russian", "German", "Persian", "Turkish"})));
+                new String[]{"العربية", "الإنجليزية", "الإسبانية", "الهندية", "الفرنسية", "الأردية", "الإندونيسية", "البنغالية",
+                        "البرتغالية (البرتغال)", "البرتغالية (البرازيل)", "الروسية", "الألمانية", "الفارسية", "التركية", "الفلبينية"},
+                new String[]{"Arabic", "English", "Spanish", "Hindi", "French", "Urdu", "Indonesian", "Bangla",
+                        "Portuguese (Portugal)", "Portuguese (Brazil)", "Russian", "German", "Persian", "Turkish", "Filipino"})));
         java.util.List<Integer> colorList = new java.util.ArrayList<>(java.util.Arrays.asList(
                 Color.parseColor("#10B981"), Color.parseColor("#3B82F6"), Color.parseColor("#F59E0B"),
                 Color.parseColor("#EC4899"), Color.parseColor("#8B5CF6"), Color.parseColor("#14B8A6"),
                 Color.parseColor("#EF4444"), Color.parseColor("#F97316"), Color.parseColor("#EA580C"),
                 Color.parseColor("#0EA5E9"), Color.parseColor("#84CC16"), Color.parseColor("#6366F1"), Color.parseColor("#A16207"),
-                Color.parseColor("#BE185D"), Color.parseColor("#DC2626")));
+                Color.parseColor("#BE185D"), Color.parseColor("#DC2626"), Color.parseColor("#0891B2")));
         // New languages get a bar only once enabled or used, so the other languages keep their chart.
         if (!prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_BN)
                 && prefs.getStat("stat_lang_" + KeyboardPreferences.LANG_BN) == 0) {
@@ -5130,6 +5155,7 @@ public class MainActivity extends Activity {
             removeChartLanguage(codeList, nameList, colorList, KeyboardPreferences.LANG_ID);
         }
         for (String pt : new String[]{KeyboardPreferences.LANG_BN_IN, KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE, KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR}) {
+        for (String pt : new String[]{KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE, KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL}) {
             if (!prefs.getEnabledLanguages().contains(pt) && prefs.getStat("stat_lang_" + pt) == 0) {
                 removeChartLanguage(codeList, nameList, colorList, pt);
             }
@@ -5220,6 +5246,8 @@ public class MainActivity extends Activity {
 
     private void openStatsScreen() {
         LinearLayout root = createSubScreenTemplate(tr("إحصائيات الكتابة", "Typing stats"));
+        layoutScreenOpen = true;
+        updateFloatingFab();
 
         int learned = 0;
         try { learned = predictionEngine.getLearnedWordCount(); } catch (Exception ignored) {}
@@ -5260,6 +5288,7 @@ public class MainActivity extends Activity {
     }
 
     private void openSoundAndVibrationScreen() {
+        prefs.syncSoundWithSystem();
         LinearLayout root = createSubScreenTemplate(tr("الصوت والاهتزاز", "Sound & vibration"));
 
         root.addView(createSwitchTile(
@@ -5320,7 +5349,13 @@ public class MainActivity extends Activity {
                 try {
                     android.os.Vibrator vib = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
                     if (vib != null && vib.hasVibrator() && ms > 0) {
-                        if (android.os.Build.VERSION.SDK_INT >= 26) vib.vibrate(android.os.VibrationEffect.createOneShot(ms, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
+                        // Same feel as the keys: a sharp click on Android 11+, a buzz before that.
+                        if (android.os.Build.VERSION.SDK_INT >= 30
+                                && vib.areAllPrimitivesSupported(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK)) {
+                            float scale = Math.max(0.3f, Math.min(1f, 0.3f + 0.7f * (Math.min(ms, 30) - 5) / 25f));
+                            vib.vibrate(android.os.VibrationEffect.startComposition()
+                                    .addPrimitive(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK, scale).compose());
+                        } else if (android.os.Build.VERSION.SDK_INT >= 26) vib.vibrate(android.os.VibrationEffect.createOneShot(ms, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
                         else vib.vibrate(ms);
                     }
                 } catch (Exception ignored) {}

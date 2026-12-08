@@ -391,7 +391,6 @@ public class BlackBerryKeyboardView extends View {
                 long nowUp = SystemClock.uptimeMillis();
                 if (nowUp - lastBackspaceFeedbackUptime >= BACKSPACE_FEEDBACK_MIN_MS) {
                     lastBackspaceFeedbackUptime = nowUp;
-                    vibrateTap(false);
                     // 0 at the normal pace, 1 at full speed.
                     float speed = (BACKSPACE_REPEAT_BASE_MS - backspaceRepeatDelayMs)
                             / (float) (BACKSPACE_REPEAT_BASE_MS - BACKSPACE_REPEAT_FLOOR_MS);
@@ -572,6 +571,8 @@ public class BlackBerryKeyboardView extends View {
                     : KeyboardPreferences.LANG_DE.equals(currentLangCode) ? "Zurücksetzen"
                     : KeyboardPreferences.LANG_TR.equals(currentLangCode) ? "Sıfırla"
                     : (KeyboardPreferences.LANG_BN.equals(currentLangCode) || KeyboardPreferences.LANG_BN_IN.equals(currentLangCode)) ? "রিসেট"
+                    : KeyboardPreferences.LANG_FIL.equals(currentLangCode) ? "I-reset"
+                    : KeyboardPreferences.LANG_BN.equals(currentLangCode) ? "রিসেট"
                     : "Reset";
             drawResizePill(canvas, resizeResetButtonRect, resizeResetButtonPressed ? resizeResetBarPressedPaint : resizeResetBarPaint,
                     resetLabel);
@@ -589,6 +590,8 @@ public class BlackBerryKeyboardView extends View {
                     : KeyboardPreferences.LANG_DE.equals(currentLangCode) ? "Fertig"
                     : KeyboardPreferences.LANG_TR.equals(currentLangCode) ? "Bitti"
                     : (KeyboardPreferences.LANG_BN.equals(currentLangCode) || KeyboardPreferences.LANG_BN_IN.equals(currentLangCode)) ? "হয়ে গেছে"
+                    : KeyboardPreferences.LANG_FIL.equals(currentLangCode) ? "Tapos na"
+                    : KeyboardPreferences.LANG_BN.equals(currentLangCode) ? "হয়ে গেছে"
                     : "Done";
             drawResizePill(canvas, resizeDoneButtonRect, resizeDoneButtonPressed ? resizeBarPressedPaint : resizeBarPaint,
                     doneLabel);
@@ -1122,6 +1125,17 @@ public class BlackBerryKeyboardView extends View {
                 android.os.Vibrator vib = (android.os.Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
                 if (vib != null && vib.hasVibrator()) {
                     int d = longPress ? Math.min(60, ms * 3 / 2) : ms;
+                    // Android 11+: a short, sharp "click" from the phone's haptics, its strength
+                    // following the slider, instead of a buzz of that many milliseconds. Phones
+                    // without it keep the buzz.
+                    if (android.os.Build.VERSION.SDK_INT >= 30
+                            && vib.areAllPrimitivesSupported(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK)) {
+                        float scale = Math.max(0.3f, Math.min(1f, 0.3f + 0.7f * (Math.min(d, 30) - 5) / 25f));
+                        vib.vibrate(android.os.VibrationEffect.startComposition()
+                                .addPrimitive(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK, longPress ? 1f : scale)
+                                .compose());
+                        return;
+                    }
                     if (android.os.Build.VERSION.SDK_INT >= 26) {
                         vib.vibrate(android.os.VibrationEffect.createOneShot(d, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
                     } else {
@@ -1701,6 +1715,13 @@ public class BlackBerryKeyboardView extends View {
                 || KeyboardPreferences.LANG_PT_BR.equals(currentLangCode);
         boolean spanish = KeyboardPreferences.LANG_ES.equals(currentLangCode) || french || portuguese;
         boolean shifted = isShift || isCapsLock;
+        if (KeyboardPreferences.LANG_FIL.equals(currentLangCode)) {
+            // Filipino: only ñ on N, and the capital. Digits stay on the numbers/symbols page.
+            List<String> fil = new ArrayList<>();
+            if ("N".equalsIgnoreCase(letter)) fil.add(shifted ? "Ñ" : "ñ");
+            if (!shifted) fil.add(letter.toUpperCase(Locale.ROOT));
+            return fil;
+        }
         // English: lowercase keys long-press to their capital only; the numbers show up only
         // while Shift/Caps is on.
         if (!spanish && !shifted) {
@@ -1915,7 +1936,9 @@ public class BlackBerryKeyboardView extends View {
 
     private List<List<KeyDef>> buildEnglishQwertyRows() {
         boolean showNums = false;
-        boolean spanishLayout = KeyboardPreferences.LANG_ES.equals(currentLangCode);
+        // Spanish and Filipino (QWERTY Ñ on Gboard) give ñ its own key.
+        boolean spanishLayout = KeyboardPreferences.LANG_ES.equals(currentLangCode)
+                || KeyboardPreferences.LANG_FIL.equals(currentLangCode);
         List<KeyDef> row1 = Arrays.asList(
             new KeyDef(getTypedEnglishChar("Q"), showNums ? "1" : "", latinAlts("Q", Collections.singletonList("1"))),
             new KeyDef(getTypedEnglishChar("W"), showNums ? "2" : "", latinAlts("W", Collections.singletonList("2"))),
@@ -2209,6 +2232,7 @@ public class BlackBerryKeyboardView extends View {
         if (isUrdu) alts.add("₨");
         if (isRussian) alts.add("₽");
         if (isTurkish) alts.add("₺");
+        if (KeyboardPreferences.LANG_FIL.equals(currentLangCode)) alts.add("₱");
         // ﷼ is the Iranian rial too.
         if (isArabic || isFarsi) alts.add("﷼");
         alts.add("€"); alts.add("£"); alts.add("¥");
@@ -2323,6 +2347,17 @@ public class BlackBerryKeyboardView extends View {
         computeKeyBounds(w);
     }
 
+    // Turning the phone can resize this view before the new orientation is known, so the split
+    // gap (wide in landscape, small in portrait) is laid out again once the change arrives.
+    @Override
+    protected void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        post(() -> {
+            computeKeyBounds(getWidth());
+            invalidate();
+        });
+    }
+
     private void computeKeyBounds(int w) {
         if (w <= 0) return;
         // Content is always anchored flush at the top of the view, at the committed
@@ -2356,8 +2391,15 @@ public class BlackBerryKeyboardView extends View {
         tabletKeyGapY = splitActive ? 0.8f * density : 0f;
         splitDuplicateKeys.clear();
 
-        float gapW = splitActive ? w * 0.25f : 0f;
-        float edgeW = splitActive ? w * 0.03f : 0f;
+        // Landscape (a wide screen): a wide gap between the two halves. Portrait (an unfolded
+        // phone held upright): only a small gap in the middle, as Gboard does there.
+        // Decided from the keyboard's own width, not the reported orientation, so turning the
+        // phone with the keyboard open changes the gap right away: upright, the keyboard is only
+        // as wide as the screen's short side.
+        int shortSidePx = Math.round(getResources().getConfiguration().smallestScreenWidthDp * density);
+        boolean splitPortrait = splitActive && shortSidePx > 0 && w <= shortSidePx * 1.1f;
+        float gapW = splitActive ? w * (splitPortrait ? 0.085f : 0.25f) : 0f;
+        float edgeW = splitActive ? w * (splitPortrait ? 0.05f : 0.03f) : 0f;
         float halfW = (w - gapW - edgeW * 2f) / 2f;
         float leftStartX = edgeW;
         float rightStartX = edgeW + halfW + gapW;
@@ -2399,9 +2441,35 @@ public class BlackBerryKeyboardView extends View {
                     k.rect.set(leftX, topY, leftX + kw, topY + rowH);
                     leftX += kw;
                 }
+                if (!splitActive && rIdx == rows.size() - 1) {
+                    trimPeriodKey(row);
+                }
             }
             topY += rowH;
         }
+    }
+
+    // The period key is trimmed to the width of the M key above it on the English layout (about
+    // 95.5% of its old width), and every layout uses that same trim.
+    private static final float PERIOD_WIDTH_FACTOR = 0.955f;
+
+    /**
+     * Narrows the period key from its side next to the space bar; the space bar gets that width,
+     * so the row keeps its edges and every other key keeps its size.
+     */
+    private static void trimPeriodKey(List<KeyDef> bottom) {
+        int pi = -1, si = -1;
+        for (int i = 0; i < bottom.size(); i++) {
+            if (bottom.get(i).type == KeyType.PERIOD) pi = i;
+            if (bottom.get(i).type == KeyType.SPACE) si = i;
+        }
+        if (pi < 0 || si < 0 || si > pi) return;
+        KeyDef period = bottom.get(pi);
+        float delta = period.rect.width() * (1f - PERIOD_WIDTH_FACTOR);
+        if (delta <= 0f) return;
+        period.rect.left += delta;
+        for (int i = si + 1; i < pi; i++) bottom.get(i).rect.offset(delta, 0f);
+        bottom.get(si).rect.right += delta;
     }
 
     private static float bottomRowWeight(KeyDef k, boolean tablet) {
@@ -2690,7 +2758,15 @@ public class BlackBerryKeyboardView extends View {
                 if (k.type == KeyType.SPACE) {
                     subTextPaint.setTextAlign(Paint.Align.CENTER);
                     subTextPaint.setTextSize(11.5f * scaledDensity);
-                    float spaceY = k.rect.centerY() - 1f * density;
+                    // Text centred on the drawn key (the Material styles leave more room above
+                    // the bottom-row keys than below them).
+                    float bodyCenterY = k.rect.centerY();
+                    if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL
+                            || keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND) {
+                        boolean soft = keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND;
+                        bodyCenterY += (materialTopInsetDp(k.type, soft) - materialBottomInsetDp(k.type, soft)) * density / 2f;
+                    }
+                    float spaceY = bodyCenterY - (subTextPaint.descent() + subTextPaint.ascent()) / 2f;
                     long slideEl = now - langSlideStart;
                     if (langSlideOld != null && slideEl >= 0 && slideEl < LANG_SLIDE_MS) {
                         float sp = slideEl / (float) LANG_SLIDE_MS;
@@ -2893,8 +2969,10 @@ public class BlackBerryKeyboardView extends View {
     }
 
     private void drawKeyPreviewBubble(Canvas canvas, KeyDef key) {
-        float bubbleW = key.rect.width() - 5f * density;
-        float bubbleH = key.rect.height() - 5f * density;
+        // A little smaller than the key, with soft corners (between a rectangle and a circle).
+        float bubbleW = key.rect.width() * 0.80f;
+        float bubbleH = key.rect.height() * 0.80f;
+        float bubbleR = Math.min(bubbleW, bubbleH) * 0.38f;
         float cx = key.rect.centerX();
         float left = cx - bubbleW / 2f;
         if (left < 4f * density) left = 4f * density;
@@ -2904,11 +2982,11 @@ public class BlackBerryKeyboardView extends View {
         RectF bubbleRect = drawRectA;
         bubbleRect.set(left, top, left + bubbleW, top + bubbleH);
 
-        canvas.drawRoundRect(bubbleRect, 10f * density, 10f * density, popupCardBgPaint);
-        canvas.drawRoundRect(bubbleRect, 10f * density, 10f * density, popupEdgePaint);
+        canvas.drawRoundRect(bubbleRect, bubbleR, bubbleR, popupCardBgPaint);
+        canvas.drawRoundRect(bubbleRect, bubbleR, bubbleR, popupEdgePaint);
 
         float prevSize = popupTextPaint.getTextSize();
-        popupTextPaint.setTextSize(19f * scaledDensity);
+        popupTextPaint.setTextSize(18f * scaledDensity);
         float ty = bubbleRect.centerY() - (popupTextPaint.descent() + popupTextPaint.ascent()) / 2f;
         canvas.drawText(hindiDisplay(key.main), bubbleRect.centerX(), ty, popupTextPaint);
         popupTextPaint.setTextSize(prevSize);
@@ -2955,7 +3033,7 @@ public class BlackBerryKeyboardView extends View {
                 || keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND) {
 
             boolean soft = (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND);
-            float hInset = (soft ? 2.6f : 2.0f) * density + gx;
+            float hInset = (soft ? 2.6f : 2.25f) * density + gx;
             float topInset = materialTopInsetDp(key.type, soft) * density + gy;
             float bottomInset = materialBottomInsetDp(key.type, soft) * density + gy;
             scratchKeyRect.set(rawRect.left + hInset, rawRect.top + topInset, rawRect.right - hInset, rawRect.bottom - bottomInset);
@@ -3293,6 +3371,7 @@ public class BlackBerryKeyboardView extends View {
         if (KeyboardPreferences.LANG_DE.equals(code)) return "Deutsch";
         if (KeyboardPreferences.LANG_FA.equals(code)) return "فارسی";
         if (KeyboardPreferences.LANG_TR.equals(code)) return "Türkçe";
+        if (KeyboardPreferences.LANG_FIL.equals(code)) return "Filipino";
         return "English";
     }
 
@@ -3561,7 +3640,7 @@ public class BlackBerryKeyboardView extends View {
         final float gy = tabletKeyGapY + (isNumericFieldMode ? -1.9f * density : 0f);
         switch (keyboardStyle) {
             case KeyboardPreferences.STYLE_GBOARD_MATERIAL:
-                return new float[]{2.0f * density + gx, materialTopInsetDp(type, false) * density + gy, 9.5f * density};
+                return new float[]{2.25f * density + gx, materialTopInsetDp(type, false) * density + gy, 9.5f * density};
             case KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND:
                 return new float[]{2.6f * density + gx, materialTopInsetDp(type, true) * density + gy, 17f * density};
             case KeyboardPreferences.STYLE_GBOARD_BORDERLESS:
@@ -3959,6 +4038,73 @@ public class BlackBerryKeyboardView extends View {
         enterArrowPaint.setStyle(prevStyle);
     }
 
+    // Letters that can follow the word being typed (folded), and how to fold a key's letter the
+    // same way. Set by the service after each prediction; cleared on every key tap.
+    private volatile java.util.Set<String> touchHintLetters;
+    private volatile java.util.function.Function<String, String> touchHintFold;
+    // A touch this close to the edge shared with the next key (part of the key width) can go to
+    // that key when only its letter continues a known word. Kept narrow so a clear touch on a
+    // key always types that key.
+    private static final float SMART_TOUCH_EDGE = 0.12f;
+    // After a moved touch is deleted with Backspace, the next letter is typed exactly where it is
+    // touched, so the person can always type the letter they meant.
+    private boolean smartTouchJustMoved = false;
+    private boolean lastTapWasSmartTouch = false;
+    private boolean smartTouchOffOnce = false;
+
+    public void setTouchHint(java.util.Set<String> letters, java.util.function.Function<String, String> fold) {
+        touchHintFold = fold;
+        touchHintLetters = letters;
+    }
+
+    public void clearTouchHint() {
+        touchHintLetters = null;
+    }
+
+    private static String singleLetter(KeyDef k) {
+        if (k == null || k.type != KeyType.CHAR || k.main == null || k.main.isEmpty()) return null;
+        int cp = k.main.codePointAt(0);
+        if (Character.charCount(cp) != k.main.length() || !Character.isLetter(cp)) return null;
+        return k.main;
+    }
+
+    /**
+     * A touch on the edge between two letter keys goes to the neighbour only when the touched
+     * letter continues no known word and the neighbour's letter does (e.g. "th" + a touch on the
+     * edge of r and e gives "the"). Every other touch is left exactly where it landed.
+     */
+    private KeyDef smartTouch(KeyDef k, float x) {
+        smartTouchJustMoved = false;
+        if (smartTouchOffOnce && singleLetter(k) != null) {
+            smartTouchOffOnce = false;
+            return k;
+        }
+        java.util.Set<String> ok = touchHintLetters;
+        java.util.function.Function<String, String> fold = touchHintFold;
+        if (ok == null || ok.isEmpty() || fold == null || isSymbols || splitDuplicateKeys.contains(k)) return k;
+        String kl = singleLetter(k);
+        if (kl == null || ok.contains(fold.apply(kl))) return k;
+        float w = k.rect.width();
+        if (w <= 0f) return k;
+        float rel = (x - k.rect.left) / w;
+        int dir = rel < SMART_TOUCH_EDGE ? -1 : rel > 1f - SMART_TOUCH_EDGE ? 1 : 0;
+        if (dir == 0) return k;
+        for (List<KeyDef> row : rows) {
+            int i = row.indexOf(k);
+            if (i < 0) continue;
+            int j = i + dir;
+            if (j < 0 || j >= row.size()) return k;
+            KeyDef n = row.get(j);
+            String nl = singleLetter(n);
+            if (nl != null && ok.contains(fold.apply(nl))) {
+                smartTouchJustMoved = true;
+                return n;
+            }
+            return k;
+        }
+        return k;
+    }
+
     private KeyDef findKeyAt(float x, float y) {
         for (KeyDef dup : splitDuplicateKeys) {
             if (dup.rect.contains(x, y)) return dup;
@@ -4073,6 +4219,7 @@ public class BlackBerryKeyboardView extends View {
                 }
 
                 touchDownKey = findKeyAt(x, y);
+                if (touchDownKey != null) touchDownKey = smartTouch(touchDownKey, x);
                 if (touchDownKey != null && forgivingLongPress(touchDownKey) && gestureInsideDp > 0f
                         && y > getHeight() - gestureInsideDp * density) {
                     // Inside the system's gesture zone a held press never reaches us (the system
@@ -4093,7 +4240,8 @@ public class BlackBerryKeyboardView extends View {
                     }
                     invalidate();
                     // Vibration and click the moment the finger lands, like other keyboards;
-                    // the letter itself is still typed when the finger lifts.
+                    // the letter itself is still typed when the finger lifts. Holding Backspace
+                    // only clicks: the repeated deletes do not vibrate.
                     vibrateTap(false);
                     if (touchDownKey.type == KeyType.BACKSPACE) {
                         soundController.playBackspaceClick();
@@ -4448,6 +4596,11 @@ public class BlackBerryKeyboardView extends View {
     }
 
     private void handleKeyTap(KeyDef key) {
+        touchHintLetters = null;   // the word changes; the service sends new letters after predicting
+        boolean moved = smartTouchJustMoved;
+        smartTouchJustMoved = false;
+        if (key != null && key.type == KeyType.BACKSPACE && lastTapWasSmartTouch) smartTouchOffOnce = true;
+        lastTapWasSmartTouch = moved;
         if (listener == null) return;
         switch (key.type) {
             case CHAR:

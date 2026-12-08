@@ -536,6 +536,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_DE.equals(code)) return GermanUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_FA.equals(code)) return FarsiUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_TR.equals(code)) return TurkishUi.EMOJI_CATEGORIES;
+        if (KeyboardPreferences.LANG_FIL.equals(code)) return FilipinoUi.EMOJI_CATEGORIES;
         return EMOJI_CAT_TITLES_EN;
     }
 
@@ -1024,6 +1025,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     @Override
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
+        if (keyboardPrefs != null) keyboardPrefs.syncSoundWithSystem();   // sounds load further down
         noPasteField = info != null && "bkey.trainfield".equals(info.privateImeOptions);
         langSwitchWord = null;
         lastLearnedEmail = "";
@@ -1183,7 +1185,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 : KeyboardPreferences.LANG_RU.equals(voiceLang) ? "ru-RU"
                 : KeyboardPreferences.LANG_DE.equals(voiceLang) ? "de-DE"
                 : KeyboardPreferences.LANG_FA.equals(voiceLang) ? "fa-IR"
-                : KeyboardPreferences.LANG_TR.equals(voiceLang) ? "tr-TR" : "en-US");
+                : KeyboardPreferences.LANG_TR.equals(voiceLang) ? "tr-TR"
+                : KeyboardPreferences.LANG_FIL.equals(voiceLang) ? "fil-PH" : "en-US");
     }
 
     private final ExecutorService predictionExecutor = Executors.newSingleThreadExecutor(r -> {
@@ -2319,6 +2322,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_DE.equals(code)) return GermanUi.get(en);
         if (KeyboardPreferences.LANG_FA.equals(code)) return FarsiUi.get(en);
         if (KeyboardPreferences.LANG_TR.equals(code)) return TurkishUi.get(en);
+        if (KeyboardPreferences.LANG_FIL.equals(code)) return FilipinoUi.get(en);
         return en;
     }
 
@@ -2623,6 +2627,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private void refreshPredictionsNow() {
         if (keyboardView == null) return;
         final int gen = ++predictionGen;
+        keyboardView.clearTouchHint();
         if (hindiComposer != null && hindiComposer.isComposing() && keyboardView.isHindi()) {
             keyboardView.setToolbarIdleMode(false);
             keyboardView.setSuggestions(hindiComposer.barSuggestions());
@@ -2706,12 +2711,17 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         final String c1 = finished != null ? finished : ctx[1];
         final String c2 = finished != null ? ctx[1] : ctx[2];
         final boolean arabic = keyboardView.isArabic();
+        // Composing languages (abc → Hindi/Bangla) type Latin keys into another script, so their
+        // keys cannot be checked against the words.
+        final boolean touchHintOk = !c0.isEmpty() && !hindiTranslitActive() && !banglaPhoneticActive();
         try {
             predictionExecutor.execute(() -> {
                 if (gen != predictionGen) return;
                 final List<String> suggestions = predictionEngine.getThreeSuggestions(c0, c1, c2, arabic);
+                final java.util.Set<String> nextLetters = touchHintOk ? predictionEngine.possibleNextLetters(c0, arabic) : null;
                 uiHandler.post(() -> {
                     if (gen != predictionGen || keyboardView == null) return;
+                    keyboardView.setTouchHint(nextLetters, l -> predictionEngine.foldLetter(l, arabic));
                     keyboardView.setSuggestions(casedSuggestions(suggestions, c0));
                     if (!arabic) {
                         keyboardView.updateAutoCapitalization(shouldAutoCapitalizeEnglish());

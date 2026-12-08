@@ -21,6 +21,8 @@ final class EmojiSuggester {
     private static final Map<String, String> FA_MAP = new HashMap<>();
     // Turkish, used only on the Turkish keyboard (many look like English words: "su", "at").
     private static final Map<String, String> TR_MAP = new HashMap<>();
+    // Filipino, used only on the Filipino keyboard.
+    private static final Map<String, String> FIL_MAP = new HashMap<>();
     // Portuguese (Portugal and Brazil), used only while one of them is active.
     private static final Map<String, String> PT_MAP = new HashMap<>();
     static {
@@ -300,6 +302,15 @@ final class EmojiSuggester {
         );
     }
 
+    static {
+        addAllTo(FIL_MAP,
+            "mahal|❤️ puso|❤️ halik|😘 yakap|🤗 masaya|😊 saya|😊 tawa|😂 nakakatawa|😂 malungkot|😢 iyak|😭 umiiyak|😭 galit|😠 takot|😨 pagod|😴 antok|😴 tulog|😴 sakit|🤒 maysakit|🤒 astig|😎 ayos|👌 salamat|🙏 pasensya|🙏 patawad|🙏 kumusta|👋 paalam|👋 umaga|☀️ gabi|🌙 binabati|🎉 kaarawan|🎂 regalo|🎁 pasko|🎄 dasal|🙏 kaibigan|🤝 pamilya|👨‍👩‍👧‍👦 ",
+            "pagkain|🍽️ gutom|🍽️ almusal|🍳 kape|☕ tubig|💧 kanin|🍚 tinapay|🍞 manok|🍗 isda|🐟 baboy|🐖 karne|🥩 prutas|🍎 saging|🍌 mangga|🥭 ",
+            "bahay|🏠 paaralan|🏫 eskwela|🏫 trabaho|💼 opisina|🏢 ospital|🏥 doktor|👨‍⚕️ gamot|💊 pera|💰 sasakyan|🚗 dyip|🚙 eroplano|✈️ dagat|🌊 bundok|⛰️ araw|☀️ ulan|🌧️ bagyo|🌀 init|🥵 lamig|🥶 bituin|⭐ bulaklak|🌸 apoy|🔥 ",
+            "aso|🐶 pusa|🐱 ibon|🐦 musika|🎵 kanta|🎶 pelikula|🎬 libro|📚 aklat|📚 litrato|📸 pilipinas|🇵🇭 "
+        );
+    }
+
     private static void addAllTo(Map<String, String> target, String... chunks) {
         java.util.regex.Pattern p = java.util.regex.Pattern.compile("([^|]+?)\\|(\\S+)(?:\\s+|$)");
         for (String chunk : chunks) {
@@ -341,6 +352,10 @@ final class EmojiSuggester {
         if (KeyboardPreferences.LANG_DE.equals(langCode)) {
             // German words only: many look like English words with another meaning ("gift", "rat").
             return DE_MAP.get(k);
+        }
+        if (KeyboardPreferences.LANG_FIL.equals(langCode)) {
+            // Filipino words only: English emoji words never show here, and the other way round.
+            return FIL_MAP.get(fold(word));
         }
         if (KeyboardPreferences.LANG_TR.equals(langCode)) {
             // Turkish words only: many look like English words with another meaning ("su", "at").

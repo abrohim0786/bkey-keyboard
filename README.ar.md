@@ -15,10 +15,10 @@
 ![Release](https://img.shields.io/github/v/release/snooptiger9/bkey-keyboard)
 ![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsnooptiger9%2Fbkey-keyboard%2Fmain%2Fstats%2Fdownloads-badge.json)
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-3DDC84?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/Languages-English%20%2B12-blue)
+![Languages](https://img.shields.io/badge/Languages-English%20%2B13-blue)
 ![License](https://img.shields.io/github/license/snooptiger9/bkey-keyboard)
 ![Last Commit](https://img.shields.io/github/last-commit/snooptiger9/bkey-keyboard)
-[![APKPure](https://img.shields.io/badge/APKPure-v316.0-blue)](https://apkpure.com/p/com.snooptiger9.bkey)
+[![APKPure](https://img.shields.io/badge/APKPure-v327.0-blue)](https://apkpure.com/p/com.snooptiger9.bkey)
 [![IzzyOnDroid](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapt.izzysoft.de%2Ffdroid%2Fapi%2Fv1%2Fshield%2Fcom.snooptiger9.bkey&query=%24.message&prefix=v&label=IzzyOnDroid&color=blue)](https://apt.izzysoft.de/packages/com.snooptiger9.bkey)
 
 <p align="center">
@@ -39,7 +39,7 @@
 
 **bkey** كيبورد أندرويد (IME) مبني على إيماءات السحب في تطبيق **BlackBerry Keyboard - Classic**،
 بتخصيص ومميزات أكثر: اسحب للأعلى من أي اقتراح لاختياره فوراً، واسحب جانبياً على صف الحروف (الاتجاه
-قابل للتخصيص) للحذف بدل الضغط المتكرر على الباكسبيس. يدعم العربية والإنجليزية والإسبانية والهندية والفرنسية والأردية والإندونيسية والبنغالية والبرتغالية (البرتغال والبرازيل) والروسية والألمانية والفارسية والتركية بالكامل مع تجربة مخصصة بعناية لكل لغة.
+قابل للتخصيص) للحذف بدل الضغط المتكرر على الباكسبيس. يدعم 14 لغة بالكامل مع تجربة مخصصة بعناية لكل لغة.
 
 <br>
 
@@ -68,7 +68,7 @@
 
 ![ضغط مطوّل وسحب زر المسافة لتحريك المؤشر](docs/gifs/cursor_move.gif?v=2)
 
-‏• سحب زر المسافة يميناً/يساراً: التبديل بين اللغات المفعّلة (عربي/إنجليزي/إسباني/هندي/فرنسي/أردي/بنغالي/برتغالي/روسي/ألماني/فارسي/تركي) بدون زر لغة منفصل‏.  
+‏• سحب زر المسافة يميناً/يساراً: التبديل بين اللغات المفعّلة (عربي/إنجليزي/إسباني/هندي/فرنسي/أردي/بنغالي/برتغالي/روسي/ألماني/فارسي/تركي/فلبيني) بدون زر لغة منفصل‏.  
 ‏• الفرنسية تستخدم تخطيط AZERTY افتراضياً، ويمكن اختيار QWERTY من الإعدادات ← اللغات‏.  
 ‏• الهندية تُكتب بحروف إنجليزية افتراضياً (abc → हिन्दी: تكتب "kaise ho" فتصير "कैसे हो"، والكتابات الأخرى في شريط الاقتراحات)، وتخطيط InScript في الإعدادات ← اللغات، وفيها أيضاً تخطيط أبجدي للأردية‏.  
 ‏• ضغط مطوّل على أي حرف: بوب أب الحروف البديلة (الكبيرة والمشكّلة والرموز المناسبة للغة المفعّلة).
@@ -105,7 +105,7 @@
 <br>
 
 <img src="docs/icons/palette.svg" width="22" height="22" align="absmiddle" alt=""> **التخصيص الكامل**  
-‏• 4 ثيمات ألوان + **تلقائي** (يتبع وضع أندرويد الفاتح/الداكن).
+‏• 5 ثيمات ألوان + **تلقائي** (يتبع وضع أندرويد الفاتح/الداكن).
 ‏• 9 أشكال لأزرار الكيبورد وخطوط متعددة.
 ‏• تحكم بحجم الحروف والكيبورد والاقتراحات.
 ‏• لون زر الإدخال وأنميشن ارتداد المفاتيح وطيران الكلمة (كل واحد يُفعَّل لوحده).
@@ -195,7 +195,7 @@
 #### <img src="docs/icons/dot-green.svg" width="18" height="18" align="absmiddle" alt=""> نسخة bkey (موصى بها)
 
 <p>
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v330.apk"><img src="docs/images/badges/dl_bkey_ar.png" alt="تحميل bkey (APK)" width="300"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v331.apk"><img src="docs/images/badges/dl_bkey_ar.png" alt="تحميل bkey (APK)" width="300"></a>
 &nbsp;
 <a href="https://apkpure.com/p/com.snooptiger9.bkey"><img src="docs/images/badges/ap_bkey_ar.png" alt="احصل على bkey من APKPure" width="300"></a>
 &nbsp;
@@ -207,7 +207,7 @@
 #### <img src="docs/icons/dot-blue.svg" width="18" height="18" align="absmiddle" alt=""> نسخة bkey Plus
 
 <p>
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v330.apk"><img src="docs/images/badges/dl_plus_ar.png" alt="تحميل bkey Plus (APK)" width="300"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v331.apk"><img src="docs/images/badges/dl_plus_ar.png" alt="تحميل bkey Plus (APK)" width="300"></a>
 &nbsp;
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.snooptiger9.bkey%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fsnooptiger9%2Fbkey-keyboard%22%2C%22author%22%3A%22snooptiger9%22%2C%22name%22%3A%22bkey%20Plus%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ebkey-plus-v%5B0-9%5D%2B%5C%5C%5C%5C.apk%24%5C%22%7D%22%7D"><img src="docs/images/badges/ob_plus_ar.png" alt="أضف bkey Plus إلى Obtainium" width="300"></a>
 </p>

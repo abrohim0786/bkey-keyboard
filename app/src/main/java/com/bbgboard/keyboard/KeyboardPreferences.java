@@ -64,8 +64,10 @@ public class KeyboardPreferences {
     public static final String LANG_DE = "de";
     public static final String LANG_FA = "fa";
     public static final String LANG_TR = "tr";
+    public static final String LANG_FIL = "fil";
     // Every language the keyboard knows how to type in, in the order they're offered in settings.
     public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_BN_IN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR};
+    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR, LANG_FIL};
 
     public static final int SWIPE_SOUND_BB_AIR_FLICK = 0;
     public static final int SWIPE_SOUND_VELVET_BRUSH = 1;
@@ -296,10 +298,12 @@ public class KeyboardPreferences {
     }
 
     /** The real default size. Settings shows it as 100%, so the slider maps shown % = scale / this. */
-    public static final float DEFAULT_KEYBOARD_SCALE = 1.04f;
+    public static final float DEFAULT_KEYBOARD_SCALE = 1.07f;
 
     public float getKeyboardScale() {
-        return prefs.getFloat("keyboard_scale", DEFAULT_KEYBOARD_SCALE);
+        float v = prefs.getFloat("keyboard_scale", DEFAULT_KEYBOARD_SCALE);
+        // 1.04 was the old default (shown as 100%): keep those users on the default, now 1.07.
+        return Math.abs(v - 1.04f) < 0.0005f ? DEFAULT_KEYBOARD_SCALE : v;
     }
 
     public void setKeyboardScale(float scale) {
@@ -505,6 +509,24 @@ public class KeyboardPreferences {
 
     public void setSoundEnabled(boolean enabled) {
         prefs.edit().putBoolean("sound_enabled", enabled).apply();
+    }
+
+    /**
+     * Typing sound follows the phone's System volume (the "System" slider; key sounds play on it):
+     * when that volume goes to zero the typing-sound switch turns off, and when it is raised again
+     * the switch turns on. It only changes when the System volume crosses zero (or is seen for the
+     * first time), so between changes the person can still turn the switch on or off themselves.
+     */
+    public void syncSoundWithSystem() {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) appCtx.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            int sys = am.getStreamVolume(android.media.AudioManager.STREAM_SYSTEM) > 0 ? 1 : 0;
+            if (prefs.getInt("system_volume_on_seen", -1) == sys) return;
+            prefs.edit().putInt("system_volume_on_seen", sys).putBoolean("sound_enabled", sys == 1).apply();
+        } catch (Exception e) {
+            AppLogger.log("KeyboardPreferences", "syncSoundWithSystem()", e);
+        }
     }
 
     public static final int SOUND_PROFILE_ORIGINAL_RECORDED = 10;
@@ -776,6 +798,8 @@ public class KeyboardPreferences {
                 String code = locales.get(i).getLanguage();
                 // Android may report Indonesian with its old code "in".
                 if ("in".equals(code)) code = LANG_ID;
+                // Filipino: some phones report the old Tagalog code.
+                if ("tl".equals(code)) code = LANG_FIL;
                 // Portuguese: Brazil gets Brazilian Portuguese, every other country Portugal's.
                 if (LANG_PT.equals(code) && "BR".equalsIgnoreCase(locales.get(i).getCountry())) code = LANG_PT_BR;
                 if (LANG_BN.equals(code) && "IN".equalsIgnoreCase(locales.get(i).getCountry())) code = LANG_BN_IN;
