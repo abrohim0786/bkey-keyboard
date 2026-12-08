@@ -571,6 +571,7 @@ public class BlackBerryKeyboardView extends View {
                     : KeyboardPreferences.LANG_RU.equals(currentLangCode) ? "Сбросить"
                     : KeyboardPreferences.LANG_DE.equals(currentLangCode) ? "Zurücksetzen"
                     : KeyboardPreferences.LANG_TR.equals(currentLangCode) ? "Sıfırla"
+                    : KeyboardPreferences.LANG_FIL.equals(currentLangCode) ? "I-reset"
                     : KeyboardPreferences.LANG_BN.equals(currentLangCode) ? "রিসেট"
                     : "Reset";
             drawResizePill(canvas, resizeResetButtonRect, resizeResetButtonPressed ? resizeResetBarPressedPaint : resizeResetBarPaint,
@@ -588,6 +589,7 @@ public class BlackBerryKeyboardView extends View {
                     : KeyboardPreferences.LANG_RU.equals(currentLangCode) ? "Готово"
                     : KeyboardPreferences.LANG_DE.equals(currentLangCode) ? "Fertig"
                     : KeyboardPreferences.LANG_TR.equals(currentLangCode) ? "Bitti"
+                    : KeyboardPreferences.LANG_FIL.equals(currentLangCode) ? "Tapos na"
                     : KeyboardPreferences.LANG_BN.equals(currentLangCode) ? "হয়ে গেছে"
                     : "Done";
             drawResizePill(canvas, resizeDoneButtonRect, resizeDoneButtonPressed ? resizeBarPressedPaint : resizeBarPaint,
@@ -1701,6 +1703,13 @@ public class BlackBerryKeyboardView extends View {
                 || KeyboardPreferences.LANG_PT_BR.equals(currentLangCode);
         boolean spanish = KeyboardPreferences.LANG_ES.equals(currentLangCode) || french || portuguese;
         boolean shifted = isShift || isCapsLock;
+        if (KeyboardPreferences.LANG_FIL.equals(currentLangCode)) {
+            // Filipino: only ñ on N, and the capital. Digits stay on the numbers/symbols page.
+            List<String> fil = new ArrayList<>();
+            if ("N".equalsIgnoreCase(letter)) fil.add(shifted ? "Ñ" : "ñ");
+            if (!shifted) fil.add(letter.toUpperCase(Locale.ROOT));
+            return fil;
+        }
         // English: lowercase keys long-press to their capital only; the numbers show up only
         // while Shift/Caps is on.
         if (!spanish && !shifted) {
@@ -1915,7 +1924,9 @@ public class BlackBerryKeyboardView extends View {
 
     private List<List<KeyDef>> buildEnglishQwertyRows() {
         boolean showNums = false;
-        boolean spanishLayout = KeyboardPreferences.LANG_ES.equals(currentLangCode);
+        // Spanish and Filipino (QWERTY Ñ on Gboard) give ñ its own key.
+        boolean spanishLayout = KeyboardPreferences.LANG_ES.equals(currentLangCode)
+                || KeyboardPreferences.LANG_FIL.equals(currentLangCode);
         List<KeyDef> row1 = Arrays.asList(
             new KeyDef(getTypedEnglishChar("Q"), showNums ? "1" : "", latinAlts("Q", Collections.singletonList("1"))),
             new KeyDef(getTypedEnglishChar("W"), showNums ? "2" : "", latinAlts("W", Collections.singletonList("2"))),
@@ -2208,6 +2219,7 @@ public class BlackBerryKeyboardView extends View {
         if (isUrdu) alts.add("₨");
         if (isRussian) alts.add("₽");
         if (isTurkish) alts.add("₺");
+        if (KeyboardPreferences.LANG_FIL.equals(currentLangCode)) alts.add("₱");
         // ﷼ is the Iranian rial too.
         if (isArabic || isFarsi) alts.add("﷼");
         alts.add("€"); alts.add("£"); alts.add("¥");
@@ -3291,6 +3303,7 @@ public class BlackBerryKeyboardView extends View {
         if (KeyboardPreferences.LANG_DE.equals(code)) return "Deutsch";
         if (KeyboardPreferences.LANG_FA.equals(code)) return "فارسی";
         if (KeyboardPreferences.LANG_TR.equals(code)) return "Türkçe";
+        if (KeyboardPreferences.LANG_FIL.equals(code)) return "Filipino";
         return "English";
     }
 

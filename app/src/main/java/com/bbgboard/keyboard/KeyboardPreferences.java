@@ -63,8 +63,9 @@ public class KeyboardPreferences {
     public static final String LANG_DE = "de";
     public static final String LANG_FA = "fa";
     public static final String LANG_TR = "tr";
+    public static final String LANG_FIL = "fil";
     // Every language the keyboard knows how to type in, in the order they're offered in settings.
-    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR};
+    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR, LANG_FIL};
 
     public static final int SWIPE_SOUND_BB_AIR_FLICK = 0;
     public static final int SWIPE_SOUND_VELVET_BRUSH = 1;
@@ -775,6 +776,8 @@ public class KeyboardPreferences {
                 String code = locales.get(i).getLanguage();
                 // Android may report Indonesian with its old code "in".
                 if ("in".equals(code)) code = LANG_ID;
+                // Filipino: some phones report the old Tagalog code.
+                if ("tl".equals(code)) code = LANG_FIL;
                 // Portuguese: Brazil gets Brazilian Portuguese, every other country Portugal's.
                 if (LANG_PT.equals(code) && "BR".equalsIgnoreCase(locales.get(i).getCountry())) code = LANG_PT_BR;
                 if (supported.contains(code) && !out.contains(code)) out.add(code);
