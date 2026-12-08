@@ -4184,9 +4184,9 @@ public class BlackBerryKeyboardView extends View {
                     }
                     invalidate();
                     // Vibration and click the moment the finger lands, like other keyboards;
-                    // the letter itself is still typed when the finger lifts. Deleting only
-                    // clicks: no vibration.
-                    if (touchDownKey.type != KeyType.BACKSPACE) vibrateTap(false);
+                    // the letter itself is still typed when the finger lifts. Holding Backspace
+                    // only clicks: the repeated deletes do not vibrate.
+                    vibrateTap(false);
                     if (touchDownKey.type == KeyType.BACKSPACE) {
                         soundController.playBackspaceClick();
                     } else {
@@ -4227,7 +4227,7 @@ public class BlackBerryKeyboardView extends View {
                         if (newKey != null) {
                             bounceKey = newKey;
                             bounceStartTime = SystemClock.uptimeMillis();
-                            if (newKey.type != KeyType.BACKSPACE) vibrateTap(false);
+                            vibrateTap(false);
                             if (newKey.type == KeyType.BACKSPACE) {
                                 soundController.playBackspaceClick();
                             } else {
@@ -4268,7 +4268,7 @@ public class BlackBerryKeyboardView extends View {
                     if (secondaryKey != null) {
                         bounceKey = secondaryKey;
                         bounceStartTime = SystemClock.uptimeMillis();
-                        if (secondaryKey.type != KeyType.BACKSPACE) vibrateTap(false);
+                        vibrateTap(false);
                         if (secondaryKey.type == KeyType.BACKSPACE) {
                             soundController.playBackspaceClick();
                         } else {
