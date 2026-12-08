@@ -1124,6 +1124,17 @@ public class BlackBerryKeyboardView extends View {
                 android.os.Vibrator vib = (android.os.Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
                 if (vib != null && vib.hasVibrator()) {
                     int d = longPress ? Math.min(60, ms * 3 / 2) : ms;
+                    // Android 11+: a short, sharp "click" from the phone's haptics, its strength
+                    // following the slider, instead of a buzz of that many milliseconds. Phones
+                    // without it keep the buzz.
+                    if (android.os.Build.VERSION.SDK_INT >= 30
+                            && vib.areAllPrimitivesSupported(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK)) {
+                        float scale = Math.max(0.3f, Math.min(1f, 0.3f + 0.7f * (Math.min(d, 30) - 5) / 25f));
+                        vib.vibrate(android.os.VibrationEffect.startComposition()
+                                .addPrimitive(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK, longPress ? 1f : scale)
+                                .compose());
+                        return;
+                    }
                     if (android.os.Build.VERSION.SDK_INT >= 26) {
                         vib.vibrate(android.os.VibrationEffect.createOneShot(d, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
                     } else {

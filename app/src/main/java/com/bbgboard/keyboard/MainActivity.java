@@ -5319,7 +5319,13 @@ public class MainActivity extends Activity {
                 try {
                     android.os.Vibrator vib = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
                     if (vib != null && vib.hasVibrator() && ms > 0) {
-                        if (android.os.Build.VERSION.SDK_INT >= 26) vib.vibrate(android.os.VibrationEffect.createOneShot(ms, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
+                        // Same feel as the keys: a sharp click on Android 11+, a buzz before that.
+                        if (android.os.Build.VERSION.SDK_INT >= 30
+                                && vib.areAllPrimitivesSupported(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK)) {
+                            float scale = Math.max(0.3f, Math.min(1f, 0.3f + 0.7f * (Math.min(ms, 30) - 5) / 25f));
+                            vib.vibrate(android.os.VibrationEffect.startComposition()
+                                    .addPrimitive(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK, scale).compose());
+                        } else if (android.os.Build.VERSION.SDK_INT >= 26) vib.vibrate(android.os.VibrationEffect.createOneShot(ms, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
                         else vib.vibrate(ms);
                     }
                 } catch (Exception ignored) {}
