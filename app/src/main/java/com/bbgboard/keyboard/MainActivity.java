@@ -874,18 +874,21 @@ public class MainActivity extends Activity {
         }
         col.addView(bars, lpBars);
 
+        // The picture, text and button sit together in the middle of the page, as on Gboard.
+        col.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
+
         final SetupHeroView hero = new SetupHeroView(this, step);
-        LinearLayout.LayoutParams lpHero = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(300));
+        LinearLayout.LayoutParams lpHero = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(250));
         hero.setElevation(dp(6));
         col.addView(hero, lpHero);
 
         TextView title = new TextView(this);
         title.setText(step == 1 ? tr("فعّل bkey", "Turn on bkey") : tr("اختر bkey", "Choose bkey"));
         title.setTextColor(Color.parseColor(dm("#111827")));
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 25f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         LinearLayout.LayoutParams lpTitle = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpTitle.topMargin = dp(28);
+        lpTitle.topMargin = dp(22);
         col.addView(title, lpTitle);
 
         TextView sub = new TextView(this);
@@ -895,18 +898,15 @@ public class MainActivity extends Activity {
                 : tr("تم تفعيل bkey. اختره الآن كلوحة المفاتيح لتبدأ الكتابة به.",
                      "bkey is on. Now pick it as your keyboard to start typing with it."));
         sub.setTextColor(Color.parseColor(dm("#6B7280")));
-        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         sub.setLineSpacing(dp(3), 1f);
         LinearLayout.LayoutParams lpSub = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpSub.topMargin = dp(10);
+        lpSub.topMargin = dp(8);
         col.addView(sub, lpSub);
 
-        View spacer = new View(this);
-        col.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1f));
-
         final TextView cta = createSetupButton(step == 1 ? tr("تفعيل الكيبورد", "Enable keyboard") : tr("اختيار الكيبورد", "Choose keyboard"));
-        LinearLayout.LayoutParams lpCta = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(58));
-        lpCta.topMargin = dp(26);
+        LinearLayout.LayoutParams lpCta = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52));
+        lpCta.topMargin = dp(24);
         col.addView(cta, lpCta);
         // Same actions as the old setup card.
         cta.setOnClickListener(v -> {
@@ -929,6 +929,8 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams lpNote = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lpNote.topMargin = dp(12);
         col.addView(note, lpNote);
+
+        col.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
 
         homeMenuView = page;
         mainFrame.addView(page);
@@ -1002,7 +1004,7 @@ public class MainActivity extends Activity {
         };
         b.setText(label);
         b.setTextColor(Color.WHITE);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
         b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setGravity(Gravity.CENTER);
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
