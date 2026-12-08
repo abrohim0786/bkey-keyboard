@@ -2438,9 +2438,35 @@ public class BlackBerryKeyboardView extends View {
                     k.rect.set(leftX, topY, leftX + kw, topY + rowH);
                     leftX += kw;
                 }
+                if (!splitActive && rIdx == rows.size() - 1) {
+                    trimPeriodKey(row);
+                }
             }
             topY += rowH;
         }
+    }
+
+    // The period key is trimmed to the width of the M key above it on the English layout (about
+    // 95.5% of its old width), and every layout uses that same trim.
+    private static final float PERIOD_WIDTH_FACTOR = 0.955f;
+
+    /**
+     * Narrows the period key from its side next to the space bar; the space bar gets that width,
+     * so the row keeps its edges and every other key keeps its size.
+     */
+    private static void trimPeriodKey(List<KeyDef> bottom) {
+        int pi = -1, si = -1;
+        for (int i = 0; i < bottom.size(); i++) {
+            if (bottom.get(i).type == KeyType.PERIOD) pi = i;
+            if (bottom.get(i).type == KeyType.SPACE) si = i;
+        }
+        if (pi < 0 || si < 0 || si > pi) return;
+        KeyDef period = bottom.get(pi);
+        float delta = period.rect.width() * (1f - PERIOD_WIDTH_FACTOR);
+        if (delta <= 0f) return;
+        period.rect.left += delta;
+        for (int i = si + 1; i < pi; i++) bottom.get(i).rect.offset(delta, 0f);
+        bottom.get(si).rect.right += delta;
     }
 
     private static float bottomRowWeight(KeyDef k, boolean tablet) {
