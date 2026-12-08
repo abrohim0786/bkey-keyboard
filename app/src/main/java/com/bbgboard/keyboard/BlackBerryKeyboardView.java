@@ -2377,8 +2377,12 @@ public class BlackBerryKeyboardView extends View {
         tabletKeyGapY = splitActive ? 0.8f * density : 0f;
         splitDuplicateKeys.clear();
 
-        float gapW = splitActive ? w * 0.25f : 0f;
-        float edgeW = splitActive ? w * 0.03f : 0f;
+        // Landscape (a wide screen): a wide gap between the two halves. Portrait (an unfolded
+        // phone held upright): only a small gap in the middle, as Gboard does there.
+        boolean splitPortrait = splitActive
+                && getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT;
+        float gapW = splitActive ? w * (splitPortrait ? 0.085f : 0.25f) : 0f;
+        float edgeW = splitActive ? w * (splitPortrait ? 0.05f : 0.03f) : 0f;
         float halfW = (w - gapW - edgeW * 2f) / 2f;
         float leftStartX = edgeW;
         float rightStartX = edgeW + halfW + gapW;
