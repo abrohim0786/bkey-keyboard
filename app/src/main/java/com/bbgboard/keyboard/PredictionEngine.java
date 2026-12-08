@@ -822,6 +822,7 @@ public class PredictionEngine {
         addFaBigrams();
         addTrBigrams();
         addFilBigrams();
+        addBnBigrams();
     }
 
     // Urdu next-word seeds: everyday phrases, then the most common pairs of the Makhzan corpus.
@@ -948,6 +949,25 @@ public class PredictionEngine {
             "gusto","ko","82", "saan","ka","82", "kain","na","80", "pasensya","na","92",
             "walang","anuman","95"
     };
+
+    // Bangla next-word seeds: everyday phrases only, so a word shows after the space from the start.
+    private static final String[] BN_BIGRAMS = {
+            "আমি","ভালো","90", "ভালো","আছি","92", "আমিও","ভালো","90", "খুব","ভালো","85",
+            "কেমন","আছেন","92", "তুমি","কেমন","88", "আপনি","কেমন","88",
+            "শুভ","সকাল","95", "শুভ","রাত্রি","90", "শুভ","জন্মদিন","92", "শুভ","নববর্ষ","88",
+            "ধন্যবাদ","আপনাকে","90", "অনেক","ধন্যবাদ","95", "তোমাকে","ভালোবাসি","95",
+            "আল্লাহ","হাফেজ","95", "ঠিক","আছে","95", "সমস্যা","নেই","90", "দেখা","হবে","88",
+            "আমার","নাম","80", "নাম","কি","75"
+    };
+
+    private void addBnBigrams() {
+        for (int i = 0; i + 2 < BN_BIGRAMS.length; i += 3) {
+            String prev = fold(BN_BIGRAMS[i]);
+            Map<String, Integer> m = baseBnBigrams.get(prev);
+            if (m == null) { m = new HashMap<>(); baseBnBigrams.put(prev, m); }
+            if (!m.containsKey(BN_BIGRAMS[i + 1])) m.put(BN_BIGRAMS[i + 1], Integer.parseInt(BN_BIGRAMS[i + 2]));
+        }
+    }
 
     private void addFilBigrams() {
         for (int i = 0; i + 2 < FIL_BIGRAMS.length; i += 3) {
