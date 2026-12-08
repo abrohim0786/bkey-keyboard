@@ -381,7 +381,7 @@ public class MainActivity extends Activity {
         fab.addView(fabIcon, lpFabIcon);
         FrameLayout.LayoutParams lpFab = new FrameLayout.LayoutParams((int) (dp(56) * 0.99f), (int) (dp(56) * 0.99f));
         lpFab.gravity = Gravity.BOTTOM | (isRtlUi() ? Gravity.START : Gravity.END);
-        lpFab.setMargins(dp(16), 0, dp(16), dp(16));
+        lpFab.setMargins(dp(16), 0, dp(16), dp(10));
         fab.setLayoutParams(lpFab);
         fab.setOnClickListener(v -> openFloatingTester());
         root.addView(fab);
@@ -433,7 +433,8 @@ public class MainActivity extends Activity {
         floatingTestFab.setVisibility(!layoutScreenOpen && isOwnImeEnabled() && isOwnImeSelected() ? View.VISIBLE : View.GONE);
     }
 
-    // The layout page has Done/Cancel in the corner where the floating button sits: hidden there.
+    // The layout page has Done/Cancel in the corner where the floating button sits, and the stats
+    // and About pages have nothing to type: the button is hidden on those pages.
     private boolean layoutScreenOpen = false;
 
     private void closeFloatingTester() {
@@ -585,6 +586,7 @@ public class MainActivity extends Activity {
     private void showHomeGboardSettingsMenu() {
         mainFrame.removeAllViews();
         layoutScreenOpen = false;
+        updateFloatingFab();
 
         // The title row is a fixed header outside the ScrollView (like Gboard's own
         // "Gboard settings" header), so it stays in place while the list below scrolls.
@@ -4545,6 +4547,8 @@ public class MainActivity extends Activity {
 
     private void openAboutScreen() {
         LinearLayout root = createSubScreenTemplate(tr("حول التطبيق والصيانة", "About & maintenance"));
+        layoutScreenOpen = true;
+        updateFloatingFab();
         final String ver = BuildConfig.VERSION_NAME.replace("-full", "");
 
         LinearLayout head = createGroupedWhiteCard();
@@ -5219,6 +5223,8 @@ public class MainActivity extends Activity {
 
     private void openStatsScreen() {
         LinearLayout root = createSubScreenTemplate(tr("إحصائيات الكتابة", "Typing stats"));
+        layoutScreenOpen = true;
+        updateFloatingFab();
 
         int learned = 0;
         try { learned = predictionEngine.getLearnedWordCount(); } catch (Exception ignored) {}
