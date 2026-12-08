@@ -1025,6 +1025,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     @Override
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
+        if (keyboardPrefs != null) keyboardPrefs.syncSoundWithSystem();   // sounds load further down
         noPasteField = info != null && "bkey.trainfield".equals(info.privateImeOptions);
         langSwitchWord = null;
         lastLearnedEmail = "";

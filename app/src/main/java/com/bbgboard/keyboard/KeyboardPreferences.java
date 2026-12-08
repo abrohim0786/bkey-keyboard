@@ -509,6 +509,24 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("sound_enabled", enabled).apply();
     }
 
+    /**
+     * Typing sound follows the phone's System volume (the "System" slider; key sounds play on it):
+     * when that volume goes to zero the typing-sound switch turns off, and when it is raised again
+     * the switch turns on. It only changes when the System volume crosses zero (or is seen for the
+     * first time), so between changes the person can still turn the switch on or off themselves.
+     */
+    public void syncSoundWithSystem() {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) appCtx.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            int sys = am.getStreamVolume(android.media.AudioManager.STREAM_SYSTEM) > 0 ? 1 : 0;
+            if (prefs.getInt("system_volume_on_seen", -1) == sys) return;
+            prefs.edit().putInt("system_volume_on_seen", sys).putBoolean("sound_enabled", sys == 1).apply();
+        } catch (Exception e) {
+            AppLogger.log("KeyboardPreferences", "syncSoundWithSystem()", e);
+        }
+    }
+
     public static final int SOUND_PROFILE_ORIGINAL_RECORDED = 10;
 
     public int getSoundProfile() {

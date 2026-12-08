@@ -293,6 +293,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         AppLogger.init(this);
         prefs = new KeyboardPreferences(this);
+        prefs.syncSoundWithSystem();
         prefs.autoSetupLanguagesOnFirstRun(this);
         soundController = new SoundController(this, prefs);
         predictionEngine = new PredictionEngine(this, prefs);
@@ -496,6 +497,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        prefs.syncSoundWithSystem();
 
         if (prefs.isPendingReturnToOtpScreen()) {
             prefs.setPendingReturnToOtpScreen(false);
@@ -5265,6 +5267,7 @@ public class MainActivity extends Activity {
     }
 
     private void openSoundAndVibrationScreen() {
+        prefs.syncSoundWithSystem();
         LinearLayout root = createSubScreenTemplate(tr("الصوت والاهتزاز", "Sound & vibration"));
 
         root.addView(createSwitchTile(
