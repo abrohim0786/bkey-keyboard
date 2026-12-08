@@ -3986,8 +3986,14 @@ public class BlackBerryKeyboardView extends View {
     private volatile java.util.Set<String> touchHintLetters;
     private volatile java.util.function.Function<String, String> touchHintFold;
     // A touch this close to the edge shared with the next key (part of the key width) can go to
-    // that key when only its letter continues a known word.
-    private static final float SMART_TOUCH_EDGE = 0.25f;
+    // that key when only its letter continues a known word. Kept narrow so a clear touch on a
+    // key always types that key.
+    private static final float SMART_TOUCH_EDGE = 0.12f;
+    // After a moved touch is deleted with Backspace, the next letter is typed exactly where it is
+    // touched, so the person can always type the letter they meant.
+    private boolean smartTouchJustMoved = false;
+    private boolean lastTapWasSmartTouch = false;
+    private boolean smartTouchOffOnce = false;
 
     public void setTouchHint(java.util.Set<String> letters, java.util.function.Function<String, String> fold) {
         touchHintFold = fold;
@@ -4011,6 +4017,11 @@ public class BlackBerryKeyboardView extends View {
      * edge of r and e gives "the"). Every other touch is left exactly where it landed.
      */
     private KeyDef smartTouch(KeyDef k, float x) {
+        smartTouchJustMoved = false;
+        if (smartTouchOffOnce && singleLetter(k) != null) {
+            smartTouchOffOnce = false;
+            return k;
+        }
         java.util.Set<String> ok = touchHintLetters;
         java.util.function.Function<String, String> fold = touchHintFold;
         if (ok == null || ok.isEmpty() || fold == null || isSymbols || splitDuplicateKeys.contains(k)) return k;
@@ -4028,7 +4039,11 @@ public class BlackBerryKeyboardView extends View {
             if (j < 0 || j >= row.size()) return k;
             KeyDef n = row.get(j);
             String nl = singleLetter(n);
-            return nl != null && ok.contains(fold.apply(nl)) ? n : k;
+            if (nl != null && ok.contains(fold.apply(nl))) {
+                smartTouchJustMoved = true;
+                return n;
+            }
+            return k;
         }
         return k;
     }
@@ -4524,6 +4539,10 @@ public class BlackBerryKeyboardView extends View {
 
     private void handleKeyTap(KeyDef key) {
         touchHintLetters = null;   // the word changes; the service sends new letters after predicting
+        boolean moved = smartTouchJustMoved;
+        smartTouchJustMoved = false;
+        if (key != null && key.type == KeyType.BACKSPACE && lastTapWasSmartTouch) smartTouchOffOnce = true;
+        lastTapWasSmartTouch = moved;
         if (listener == null) return;
         switch (key.type) {
             case CHAR:
