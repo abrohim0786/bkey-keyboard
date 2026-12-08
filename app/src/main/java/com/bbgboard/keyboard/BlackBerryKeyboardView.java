@@ -2344,6 +2344,17 @@ public class BlackBerryKeyboardView extends View {
         computeKeyBounds(w);
     }
 
+    // Turning the phone can resize this view before the new orientation is known, so the split
+    // gap (wide in landscape, small in portrait) is laid out again once the change arrives.
+    @Override
+    protected void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        post(() -> {
+            computeKeyBounds(getWidth());
+            invalidate();
+        });
+    }
+
     private void computeKeyBounds(int w) {
         if (w <= 0) return;
         // Content is always anchored flush at the top of the view, at the committed
@@ -2379,8 +2390,11 @@ public class BlackBerryKeyboardView extends View {
 
         // Landscape (a wide screen): a wide gap between the two halves. Portrait (an unfolded
         // phone held upright): only a small gap in the middle, as Gboard does there.
-        boolean splitPortrait = splitActive
-                && getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT;
+        // Decided from the keyboard's own width, not the reported orientation, so turning the
+        // phone with the keyboard open changes the gap right away: upright, the keyboard is only
+        // as wide as the screen's short side.
+        int shortSidePx = Math.round(getResources().getConfiguration().smallestScreenWidthDp * density);
+        boolean splitPortrait = splitActive && shortSidePx > 0 && w <= shortSidePx * 1.1f;
         float gapW = splitActive ? w * (splitPortrait ? 0.085f : 0.25f) : 0f;
         float edgeW = splitActive ? w * (splitPortrait ? 0.05f : 0.03f) : 0f;
         float halfW = (w - gapW - edgeW * 2f) / 2f;
