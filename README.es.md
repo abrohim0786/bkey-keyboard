@@ -98,7 +98,7 @@ totalmente compatible con 14 idiomas, con una experiencia cuidada para cada idio
 <br>
 
 <img src="docs/icons/palette.svg" width="22" height="22" align="absmiddle" alt=""> **Personalización total**
-- 4 temas de color más **Auto** (sigue el modo claro/oscuro de Android).
+- 5 temas de color más **Auto** (sigue el modo claro/oscuro de Android).
 - 9 formas de tecla y varias fuentes.
 - Control del tamaño de las letras, el teclado y las sugerencias.
 - Color de la tecla Enter y animaciones de rebote de teclas y de palabra voladora (activables por separado).

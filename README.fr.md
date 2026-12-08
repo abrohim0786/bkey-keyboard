@@ -98,7 +98,7 @@ charge 14 langues, avec une expérience soignée pour chaque langue.
 <br>
 
 <img src="docs/icons/palette.svg" width="22" height="22" align="absmiddle" alt=""> **Personnalisation complète**
-- 4 thèmes de couleur plus **Auto** (suit le mode clair/sombre d'Android).
+- 5 thèmes de couleur plus **Auto** (suit le mode clair/sombre d'Android).
 - 9 formes de touches et plusieurs polices.
 - Réglage de la taille des lettres, du clavier et des suggestions.
 - Couleur de la touche Entrée, animations de rebond des touches et de mots volants (chacune activable).

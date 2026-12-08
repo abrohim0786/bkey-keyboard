@@ -98,7 +98,7 @@ tailored experience for each.
 <br>
 
 <img src="docs/icons/palette.svg" width="22" height="22" align="absmiddle" alt=""> **Full customization**
-- 4 color themes plus **Auto** (follows Android's light/dark mode).
+- 5 color themes plus **Auto** (follows Android's light/dark mode).
 - 9 key shapes and multiple fonts.
 - Size control for key letters, keyboard and suggestions.
 - Enter-key color, key-bounce and flying-word animations (each toggleable).
