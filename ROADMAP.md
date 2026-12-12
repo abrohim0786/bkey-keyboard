@@ -1,7 +1,7 @@
 <p align="center"><a href="README.md">← Back to README</a></p>
 
 <p align="center">
-  <img src="docs/images/roadmap-banner.svg" alt="bkey roadmap: three steps ahead — Google Play, suggestions on the keys, and typing in several languages at once" width="100%">
+  <img src="docs/images/roadmap-banner.svg" alt="bkey roadmap: three steps ahead — more languages, suggestions on the keys, and typing in several languages at once" width="100%">
 </p>
 
 <p align="center"><b>Where bkey is heading next.</b><br>No dates and no promises — just the direction, in the order I plan to go.</p>
@@ -10,20 +10,18 @@
 
 <br>
 
-## <img src="docs/icons/play-circle.svg" width="28" height="28" align="absmiddle" alt=""> Step 1 — bkey on Google Play &nbsp;![Up next](https://img.shields.io/badge/status-up%20next-22C55E?style=flat-square)
+## <img src="docs/icons/globe.svg" width="28" height="28" align="absmiddle" alt=""> Step 1 — 8 to 10 more languages &nbsp;![Up next](https://img.shields.io/badge/status-up%20next-22C55E?style=flat-square)
 
-The standard **bkey** build is headed to the Google Play Store, so you can install it and get updates like any other app.
+Between **8 and 10** more of the most important languages, added for typing.
 
 **What it means for you**
-- One-tap install and automatic updates from the store.
-- No sideloading steps. The standard build already has no network, SMS, notification or photo access, so there is nothing sensitive to explain.
+- Type in your own language with a layout and word suggestions made for it.
+- Each language is tailored separately.
 
 **What's involved**
-- Google asks new developer accounts to run a **closed test** first: a group of testers uses the app for about two weeks before it can go public.
-- After that, Google reviews the app. That can take a while, so there is no release date here.
-- **bkey Plus** is not part of this step — it keeps its current download options.
-
-**Want to help test?** Email the address you use on Google Play to **lvl60me@gmail.com** and I'll add you to the closed test.
+- A keyboard layout for each language.
+- A cleaned word list for each one, for suggestions and auto-correct.
+- These are typing languages; the app's settings screens are not translated into them.
 
 <br>
 

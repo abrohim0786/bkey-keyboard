@@ -254,7 +254,7 @@ Réglages → **À propos et sauvegarde** → **Journal d'erreurs** → **« Éc
 
 <a href="ROADMAP.md"><img src="docs/images/roadmap-card.svg" alt="Feuille de route" width="520"></a>
 
-Prochainement dans bkey : **Google Play**, **les suggestions sur les touches** et **la saisie dans plusieurs langues à la fois**.
+Prochainement dans bkey : **8 à 10 langues de plus**, **les suggestions sur les touches** et **la saisie dans plusieurs langues à la fois**.
 
 [**Voir la feuille de route complète (en anglais)**](ROADMAP.md)
 
