@@ -3197,12 +3197,15 @@ public class BlackBerryKeyboardView extends View {
             float prevSubSize = subTextPaint.getTextSize();
             // The hint's size and ink box are measured once per hint, size and key width,
             // then reused on every redraw (each key press redraws the whole keyboard).
-            String subKey = subStr + '|' + Math.round(prevSubSize * 10f) + '|' + (isNumericFieldMode ? 1 : 0)
+            boolean periodHint = k.type == KeyType.PERIOD;
+            String subKey = subStr + '|' + Math.round(prevSubSize * 10f) + '|' + (isNumericFieldMode ? 1 : 0) + (periodHint ? "|p" : "")
                     + '|' + keyboardStyle + '|' + Math.round(visRight - visLeft)
                     + '|' + System.identityHashCode(subTextPaint.getTypeface());
             float[] subFit = subHintFitCache.get(subKey);
             if (subFit == null) {
                 if (isNumericFieldMode) subTextPaint.setTextSize(prevSubSize + 2f * scaledDensity);
+                // The ? on the period key is a little bigger, so it reads at a glance.
+                if (periodHint) subTextPaint.setTextSize(prevSubSize * 1.25f);
                 subTextPaint.getTextBounds(subStr, 0, subStr.length(), scratchSubBounds);
                 float shrunk = 0f;
                 // Wide hints (﷼ ‰) reach into the main symbol on the Pill and Circles keys.
@@ -3279,7 +3282,30 @@ public class BlackBerryKeyboardView extends View {
                 postInvalidateOnAnimation();
             } else {
                 langSlideOld = null;
-                canvas.drawText(k.main, k.rect.centerX(), spaceY, subTextPaint);
+                if (k.main.isEmpty()) {
+                    // One language only: a space mark (⎵) instead of an empty bar.
+                    float half = Math.min(k.rect.width() * 0.14f, 34f * density);
+                    float ly = bodyCenterY + 4f * density;
+                    float tick = 4f * density;
+                    float cx = k.rect.centerX();
+                    int prevC = iconStrokePaint.getColor();
+                    float prevW = iconStrokePaint.getStrokeWidth();
+                    Paint.Style prevS = iconStrokePaint.getStyle();
+                    Paint.Cap prevCap = iconStrokePaint.getStrokeCap();
+                    iconStrokePaint.setColor(subTextPaint.getColor());
+                    iconStrokePaint.setStrokeWidth(1.6f * density);
+                    iconStrokePaint.setStyle(Paint.Style.STROKE);
+                    iconStrokePaint.setStrokeCap(Paint.Cap.ROUND);
+                    canvas.drawLine(cx - half, ly, cx + half, ly, iconStrokePaint);
+                    canvas.drawLine(cx - half, ly, cx - half, ly - tick, iconStrokePaint);
+                    canvas.drawLine(cx + half, ly, cx + half, ly - tick, iconStrokePaint);
+                    iconStrokePaint.setColor(prevC);
+                    iconStrokePaint.setStrokeWidth(prevW);
+                    iconStrokePaint.setStyle(prevS);
+                    iconStrokePaint.setStrokeCap(prevCap);
+                } else {
+                    canvas.drawText(k.main, k.rect.centerX(), spaceY, subTextPaint);
+                }
             }
             subTextPaint.setTextAlign(Paint.Align.RIGHT);
         } else if (k.type == KeyType.ENTER) {
@@ -4079,7 +4105,7 @@ public class BlackBerryKeyboardView extends View {
     }
 
     private void drawEmojiBadge(Canvas canvas, RectF rect) {
-        float badgeR = 3.5f * density;
+        float badgeR = 4.5f * density;
         float[] badgePos = emojiCornerCenter(rect, badgeR);
         float bcx = badgePos[0], bcy = badgePos[1];
         float prevBadgeW = iconStrokePaint.getStrokeWidth();
@@ -4088,12 +4114,12 @@ public class BlackBerryKeyboardView extends View {
         // Colored like the small alt-character hint (k.sub) instead of the main key-glyph
         // color, so this badge reads as a subtle hint mark rather than a full icon.
         iconStrokePaint.setColor(subTextPaint.getColor());
-        iconStrokePaint.setStrokeWidth(1.1f * density);
+        iconStrokePaint.setStrokeWidth(1.25f * density);
         iconStrokePaint.setStyle(Paint.Style.STROKE);
         canvas.drawCircle(bcx, bcy, badgeR, iconStrokePaint);
 
         iconStrokePaint.setStyle(Paint.Style.FILL);
-        float eyeR = 0.45f * density;
+        float eyeR = 0.55f * density;
         float eyeOffX = badgeR * 0.38f;
         float eyeOffY = badgeR * 0.22f;
         canvas.drawCircle(bcx - eyeOffX, bcy - eyeOffY, eyeR, iconStrokePaint);
@@ -4220,7 +4246,9 @@ public class BlackBerryKeyboardView extends View {
             case KeyboardPreferences.STYLE_MODERN_PILL:
                 return new float[]{3.2f * density + gx, 4.5f * density + gy, 14f * density};
             default:
-                return new float[]{0f, 0f, 0f};
+                // BlackBerry frets: square keys with no inset, so corner marks (the ? on the
+                // period key, the emoji face, letter hints) keep a little room from the lines.
+                return new float[]{3.5f * density + gx, 4f * density + gy, 0f};
         }
     }
 

@@ -1733,7 +1733,7 @@ public class PredictionEngine {
     // call: only "words above the letters" uses them, to fill a key when two of the three
     // share the same next letter.
     private List<String> lastExtras = Collections.emptyList();
-    private static final int MAX_EXTRAS = 8;
+    private static final int MAX_EXTRAS = 14;
 
     private void keepExtras(List<String> ranked) {
         lastExtras = ranked == null ? Collections.<String>emptyList()
@@ -2719,6 +2719,31 @@ public class PredictionEngine {
         return out;
     }
 
+    private final java.util.IdentityHashMap<Map<String, Integer>, Object[]> topBaseCache = new java.util.IdentityHashMap<>();
+
+    /** The most common words of the active language's dictionary, most common first. */
+    private List<String> getTopBaseWords(boolean isArabic, int limit) {
+        Map<String, Integer> base = isArabic ? baseArWords : currentLatinWords();
+        if (base == null || base.isEmpty()) return Collections.emptyList();
+        Object[] c = topBaseCache.get(base);
+        if (c == null || (Integer) c[0] != base.size()) {
+            List<Map.Entry<String, Integer>> list = new ArrayList<>(base.entrySet());
+            Collections.sort(list, (a, b) -> Integer.compare(b.getValue(), a.getValue()));
+            List<String> top = new ArrayList<>();
+            for (Map.Entry<String, Integer> e : list) {
+                if (top.size() >= 16) break;
+                String w = e.getKey();
+                if (w.indexOf(' ') >= 0 || !scriptOk(w, isArabic)) continue;
+                top.add(w);
+            }
+            c = new Object[]{base.size(), top};
+            topBaseCache.put(base, c);
+        }
+        @SuppressWarnings("unchecked")
+        List<String> top = (List<String>) c[1];
+        return top.subList(0, Math.min(limit, top.size()));
+    }
+
     private List<String> activeDefaultWords(boolean isArabic) {
         List<String> all = isArabic
                 ? Arrays.asList("السلام", "بسم", "مرحبا", "إن", "صباح", "الحمد")
@@ -2793,7 +2818,9 @@ public class PredictionEngine {
             if (seenFolded.add(fold(c))) combined.add(c);
         }
 
-        for (String t : (personalOff() || noSlotPadding ? java.util.Collections.<String>emptyList() : getTopLearnedWords(isArabic, 8))) {
+        // Empty slots are filled with the language's most common words (the, and, to ...), not
+        // with the user's most-typed words, which showed up where they made no sense.
+        for (String t : (noSlotPadding ? java.util.Collections.<String>emptyList() : getTopBaseWords(isArabic, 8))) {
             if (combined.size() >= 3) break;
             if (seenFolded.add(fold(t))) combined.add(t);
         }

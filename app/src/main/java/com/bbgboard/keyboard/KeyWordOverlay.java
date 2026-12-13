@@ -41,7 +41,7 @@ final class KeyWordOverlay {
     }
 
     /** At most this many words sit on the keys at once, as on the BlackBerry keyboards. */
-    static final int MAX_WORDS = 3;
+    static final int MAX_WORDS = 5;
 
     /**
      * Like {@link #place}, for the keys: the three slots come first (the best, in the middle

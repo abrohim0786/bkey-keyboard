@@ -121,4 +121,15 @@ public class KeyWordOverlayTest {
                 Arrays.asList("th", "the", "thy", "the", "this"), 3, "th", FOLD);
         assertArrayEquals(new String[]{null, "e", "y", null, "i"}, got);
     }
+
+    @Test
+    public void upToFiveWordsOnTheKeys() {
+        String[] got = KeyWordOverlay.placeForKeys(
+                java.util.Arrays.asList("so", "sil", "silence", "silicon", "silk", "silver", "silent", "sill"), 3, "sil", FOLD);
+        int n = 0;
+        for (String l : got) if (l != null) n++;
+        assertEquals(KeyWordOverlay.MAX_WORDS, 5);
+        assertTrue(n <= 5);
+        assertEquals(5, n);   // e, i, k, v, l: "silent" shares e with "silence" and gives way
+    }
 }
