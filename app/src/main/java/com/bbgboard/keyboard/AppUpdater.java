@@ -131,6 +131,129 @@ final class AppUpdater {
         }).start();
     }
 
+    // ---- Pre-releases (Plus only, when the user turns on "Include pre-releases") ----
+
+    private static final String RELEASES_API =
+            "https://api.github.com/repos/snooptiger9/bkey-keyboard/releases?per_page=20";
+    private static final java.util.regex.Pattern RELEASE_TAG =
+            java.util.regex.Pattern.compile("^v(\\d+)\\.0(?:-beta(\\d+))?$");
+
+    /** Order of builds: every beta of a version comes before that version's final build. */
+    static long versionKey(int versionCode, int betaNumber) {
+        return versionCode * 100L + (betaNumber > 0 ? betaNumber : 99);
+    }
+
+    static long installedKey() {
+        return versionKey(BuildConfig.VERSION_CODE, BuildConfig.BETA_NUMBER);
+    }
+
+    /** The order key of a release tag ("v336.0", "v336.0-beta2"), or -1 for any other tag. */
+    static long keyFromTag(String tag) {
+        if (tag == null) return -1;
+        java.util.regex.Matcher m = RELEASE_TAG.matcher(tag.trim());
+        if (!m.matches()) return -1;
+        try {
+            int code = Integer.parseInt(m.group(1));
+            int beta = m.group(2) == null ? 0 : Integer.parseInt(m.group(2));
+            if (m.group(2) != null && (beta < 1 || beta > 98)) return -1;
+            return versionKey(code, beta);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    /** The APK file name a release carries for this build ("bkey-plus-v336-beta2.apk"), or null. */
+    static String assetNameFor(String tag, boolean full) {
+        if (keyFromTag(tag) < 0) return null;
+        java.util.regex.Matcher m = RELEASE_TAG.matcher(tag.trim());
+        if (!m.matches()) return null;
+        return (full ? "bkey-plus-v" : "bkey-v") + m.group(1) + (m.group(2) == null ? "" : "-beta" + m.group(2)) + ".apk";
+    }
+
+    static final class Release {
+        final long key;
+        final String url;
+
+        Release(long key, String url) {
+            this.key = key;
+            this.url = url;
+        }
+    }
+
+    interface ReleaseCallback {
+        /** release is null when the check failed (no network, GitHub not answering). */
+        void onChecked(Release release);
+    }
+
+    /** The newest release (final or pre-release) that has this build's APK. */
+    static void fetchNewestRelease(final boolean full, final ReleaseCallback cb) {
+        new Thread(() -> {
+            Release best = null;
+            HttpURLConnection conn = null;
+            try {
+                conn = (HttpURLConnection) new URL(RELEASES_API).openConnection();
+                conn.setConnectTimeout(8000);
+                conn.setReadTimeout(8000);
+                conn.setRequestProperty("Accept", "application/vnd.github+json");
+                if (conn.getResponseCode() == HttpURLConnection.HTTP_OK) {
+                    StringBuilder sb = new StringBuilder();
+                    try (BufferedReader reader = new BufferedReader(
+                            new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) sb.append(line);
+                    }
+                    org.json.JSONArray arr = new org.json.JSONArray(sb.toString());
+                    for (int i = 0; i < arr.length(); i++) {
+                        org.json.JSONObject rel = arr.getJSONObject(i);
+                        if (rel.optBoolean("draft", false)) continue;
+                        String tag = rel.optString("tag_name", "");
+                        long key = keyFromTag(tag);
+                        String want = assetNameFor(tag, full);
+                        if (key < 0 || want == null || (best != null && key <= best.key)) continue;
+                        org.json.JSONArray assets = rel.optJSONArray("assets");
+                        if (assets == null) continue;
+                        for (int j = 0; j < assets.length(); j++) {
+                            org.json.JSONObject a = assets.getJSONObject(j);
+                            String url = a.optString("browser_download_url", "");
+                            if (want.equals(a.optString("name", "")) && url.startsWith("https://github.com/") && url.contains("/releases/download/")) {
+                                best = new Release(key, url);
+                                break;
+                            }
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                AppLogger.log("AppUpdater", "fetchNewestRelease()", e);
+                best = null;
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+            final Release result = best;
+            new Handler(Looper.getMainLooper()).post(() -> cb.onChecked(result));
+        }).start();
+    }
+
+    /** Downloads one release APK and opens the installer (same checks as a normal update). */
+    static void downloadAndInstallUrl(final Context appContext, final String url, final Callback cb) {
+        final Handler mainHandler = new Handler(Looper.getMainLooper());
+        new Thread(() -> {
+            boolean success = false;
+            try {
+                File extDir = appContext.getExternalFilesDir(null);
+                if (extDir == null) throw new IOException("no external files dir");
+                success = downloadToFile(url, new File(extDir, UPDATE_FILE_NAME));
+            } catch (Exception e) {
+                AppLogger.log("AppUpdater", "downloadAndInstallUrl()", e);
+            }
+            final boolean finalSuccess = success;
+            mainHandler.post(() -> {
+                boolean installed = finalSuccess
+                        && tryInstall(appContext, new File(appContext.getExternalFilesDir(null), UPDATE_FILE_NAME));
+                if (cb != null) cb.onFinished(installed);
+            });
+        }).start();
+    }
+
     private static final String RELEASE_DOWNLOAD_BASE =
             "https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/";
 

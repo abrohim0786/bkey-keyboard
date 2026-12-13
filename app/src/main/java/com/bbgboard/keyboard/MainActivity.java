@@ -4079,8 +4079,14 @@ public class MainActivity extends Activity {
     private void checkForAppUpdate() {
         // Stays up until the check answers: the next toast (up to date, or downloading) replaces it.
         showCoolToastFor(tr("جاري التحقق من وجود تحديث...", "Checking for an update..."), 0L);
+        if (BuildConfig.OTP_FEATURES_ENABLED && prefs.isIncludePrereleases()) {
+            checkForAppUpdateWithPrereleases();
+            return;
+        }
         AppUpdater.fetchRemoteVersionCode(remoteVersionCode -> {
-            if (remoteVersionCode != null && remoteVersionCode <= BuildConfig.VERSION_CODE) {
+            // A pre-release of version N is older than the final N, so the final N still counts as new.
+            if (remoteVersionCode != null && (remoteVersionCode < BuildConfig.VERSION_CODE
+                    || (remoteVersionCode == BuildConfig.VERSION_CODE && BuildConfig.BETA_NUMBER == 0))) {
                 showCoolToast(tr("التطبيق محدّث لآخر إصدار بالفعل", "The app is already up to date"), false);
                 return;
             }
@@ -4099,6 +4105,36 @@ public class MainActivity extends Activity {
                 }
             });
         });
+    }
+
+    /** Pre-releases on: the newest of the final and pre-release builds on GitHub. */
+    private void checkForAppUpdateWithPrereleases() {
+        AppUpdater.fetchNewestRelease(BuildConfig.OTP_FEATURES_ENABLED, release -> {
+            if (release != null && release.key <= AppUpdater.installedKey()) {
+                showCoolToast(tr("التطبيق محدّث لآخر إصدار بالفعل", "The app is already up to date"), false);
+                return;
+            }
+            if (release == null) {
+                openReleasesPageAfterFailure();
+                return;
+            }
+            startPersistentDownloadToast();
+            AppUpdater.downloadAndInstallUrl(getApplicationContext(), release.url, success -> {
+                stopPersistentDownloadToast();
+                if (!success) openReleasesPageAfterFailure();
+            });
+        });
+    }
+
+    private void openReleasesPageAfterFailure() {
+        showCoolToast(tr("تعذّر التنزيل التلقائي، سيفتح الرابط بالمتصفح بدلاً منه",
+                "Automatic download failed, opening the link in your browser instead"), true);
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://github.com/snooptiger9/bkey-keyboard/releases")));
+        } catch (Exception e) {
+            AppLogger.log("MainActivity", "openReleasesPageAfterFailure()", e);
+        }
     }
 
     private void openOtpSettingsScreen() {
@@ -4982,6 +5018,14 @@ public class MainActivity extends Activity {
                 }
         ));
         root.addView(appCard);
+        if (BuildConfig.OTP_FEATURES_ENABLED) {
+            root.addView(createSwitchTile(
+                    tr("تضمين النسخ التجريبية", "Include pre-releases"),
+                    tr("يحدّث إلى النسخ التجريبية قبل نزولها للكل، وقد تحتوي أخطاء", "Updates to test versions before everyone gets them. They may have bugs"),
+                    prefs.isIncludePrereleases(),
+                    checked -> prefs.setIncludePrereleases(checked)
+            ));
+        }
 
         LinearLayout dataCard = createGroupedWhiteCard();
         dataCard.addView(createMenuRow(

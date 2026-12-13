@@ -1,0 +1,169 @@
+name: Beta (pre-release)
+
+# Run by hand only (Actions > Beta (pre-release) > Run workflow). It builds the next version as
+# "N.0-betaX" and publishes it as a GitHub pre-release. It never commits anything, never changes
+# the README or the version files, and is never marked "latest", so the normal release, the
+# in-app updater (unless "Include pre-releases" is on), IzzyOnDroid and Google Play are untouched.
+on:
+  workflow_dispatch:
+    inputs:
+      beta_number:
+        description: "Beta number (1, 2, 3...)"
+        required: true
+        type: number
+      notes:
+        description: "What to test (optional)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: beta
+  cancel-in-progress: false
+
+jobs:
+  beta:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Work out the beta version
+        id: ver
+        env:
+          BETA_NUMBER: ${{ inputs.beta_number }}
+        run: |
+          if ! [[ "$BETA_NUMBER" =~ ^[0-9]+$ ]] || [ "$BETA_NUMBER" -lt 1 ] || [ "$BETA_NUMBER" -gt 98 ]; then
+            echo "::error::Beta number must be 1 to 98"
+            exit 1
+          fi
+          CURRENT=$(grep -oP 'versionCode\s+\K[0-9]+' app/build.gradle | head -n 1)
+          CODE=$((CURRENT + 1))
+          TAG="v${CODE}.0-beta${BETA_NUMBER}"
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "::error::$TAG already exists: use the next beta number"
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/v${CODE}.0" >/dev/null; then
+            echo "::error::v${CODE}.0 is already released"
+            exit 1
+          fi
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "beta=$BETA_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Point Gradle at the runner's preinstalled Android SDK
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+      - name: Write keystore.properties from secret
+        env:
+          BKEY_KEYSTORE_PASSWORD: ${{ secrets.BKEY_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$BKEY_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Secret BKEY_KEYSTORE_PASSWORD is missing"
+            exit 1
+          fi
+          cat > app/keystore.properties <<EOF
+          storePassword=$BKEY_KEYSTORE_PASSWORD
+          keyAlias=bkeyalias
+          keyPassword=$BKEY_KEYSTORE_PASSWORD
+          EOF
+
+      - name: Write signing keystore from secret
+        env:
+          BKEY_KEYSTORE_B64: ${{ secrets.BKEY_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$BKEY_KEYSTORE_B64" ]; then
+            echo "::error::Secret BKEY_KEYSTORE_B64 is missing"
+            exit 1
+          fi
+          echo "$BKEY_KEYSTORE_B64" | base64 -d > app/bkey_release.keystore
+
+      - name: Write klipy.properties from secret
+        env:
+          BKEY_KLIPY_API_KEY: ${{ secrets.BKEY_KLIPY_API_KEY }}
+        run: echo "KLIPY_API_KEY=$BKEY_KLIPY_API_KEY" > app/klipy.properties
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run unit tests
+        run: ./gradlew testLiteDebugUnitTest --no-daemon
+
+      - name: Build beta APKs (lite + full)
+        run: ./gradlew assembleLiteRelease assembleFullRelease --no-daemon -PbetaNumber=${{ steps.ver.outputs.beta }}
+
+      - name: Name the APKs
+        run: |
+          mkdir -p beta
+          LITE=$(ls app/build/outputs/apk/lite/release/*.apk)
+          FULL=$(ls app/build/outputs/apk/full/release/*.apk)
+          if [ "$(echo "$LITE" | wc -l)" != "1" ] || [ "$(echo "$FULL" | wc -l)" != "1" ]; then
+            echo "::error::Expected one lite and one full APK"
+            exit 1
+          fi
+          cp "$LITE" "beta/bkey-v${{ steps.ver.outputs.code }}-beta${{ steps.ver.outputs.beta }}.apk"
+          cp "$FULL" "beta/bkey-plus-v${{ steps.ver.outputs.code }}-beta${{ steps.ver.outputs.beta }}.apk"
+
+      - name: Write the release notes
+        env:
+          NOTES: ${{ inputs.notes }}
+        run: |
+          # Changes in the app since the last final release (beta tags are skipped).
+          PREV_TAG=$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.0$' | head -n 1 || true)
+          RANGE="HEAD"
+          if [ -n "$PREV_TAG" ]; then RANGE="$PREV_TAG..HEAD"; fi
+          LOG=""
+          while IFS= read -r sha; do
+            [ -z "$sha" ] && continue
+            if git diff-tree --no-commit-id --name-only -r "$sha" | grep -q '^app/'; then
+              LOG="${LOG}- $(git log -1 --pretty=format:'%s' "$sha")"$'\n'
+            fi
+          done < <(git log $RANGE --no-merges --pretty=format:'%H')
+          {
+            echo "> [!WARNING]"
+            echo "> **This is a pre-release**, a test version of the next release for people who want the new things early and are happy to report what breaks. It is not on Google Play, F-Droid or IzzyOnDroid."
+            echo ">"
+            echo "> It installs over your current bkey from GitHub and keeps your settings. bkey Plus updates itself to later pre-releases and to the final release when **Settings › About › Include pre-releases** is on."
+            echo ">"
+            echo "> Report problems in [Issues](https://github.com/snooptiger9/bkey-keyboard/issues)."
+            echo ""
+            if [ -n "$NOTES" ]; then
+              echo "### What to test"
+              echo ""
+              echo "$NOTES"
+              echo ""
+            fi
+            if [ -n "$LOG" ]; then
+              echo "### Changes since ${PREV_TAG:-the start}"
+              echo ""
+              printf '%s' "$LOG"
+            fi
+          } > beta/notes.md
+          cat beta/notes.md
+
+      - name: Publish the pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: "v${{ steps.ver.outputs.code }}.0 beta ${{ steps.ver.outputs.beta }}"
+          body_path: beta/notes.md
+          prerelease: true
+          make_latest: false
+          files: |
+            beta/bkey-v${{ steps.ver.outputs.code }}-beta${{ steps.ver.outputs.beta }}.apk
+            beta/bkey-plus-v${{ steps.ver.outputs.code }}-beta${{ steps.ver.outputs.beta }}.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -613,6 +613,15 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("vibration_enabled", enabled).apply();
     }
 
+    /** Plus only: the in-app updater also offers pre-releases (off unless the user turns it on). */
+    public boolean isIncludePrereleases() {
+        return prefs.getBoolean("include_prereleases", false);
+    }
+
+    public void setIncludePrereleases(boolean enabled) {
+        prefs.edit().putBoolean("include_prereleases", enabled).apply();
+    }
+
     public boolean isSwipeUpAnimationEnabled() {
         return prefs.getBoolean("swipe_up_anim_enabled", true);
     }

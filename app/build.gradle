@@ -39,6 +39,18 @@ android {
 
         versionCode 335
         versionName "335.0"
+        buildConfigField "int", "BETA_NUMBER", "0"
+    }
+
+    // Pre-release builds only (the manual "Beta" workflow passes -PbetaNumber=N): the next
+    // version's number with a "-betaN" name. Normal builds never set it and stay as above.
+    if (project.hasProperty('betaNumber')) {
+        def betaNum = Integer.parseInt(project.property('betaNumber').toString())
+        if (betaNum < 1 || betaNum > 98) throw new GradleException("betaNumber must be 1..98")
+        def betaCode = defaultConfig.versionCode + 1
+        defaultConfig.versionCode = betaCode
+        defaultConfig.versionName = "${betaCode}.0-beta${betaNum}"
+        defaultConfig.buildConfigField "int", "BETA_NUMBER", "${betaNum}"
     }
 
     buildFeatures {

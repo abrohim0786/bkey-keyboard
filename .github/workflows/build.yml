@@ -170,7 +170,8 @@ jobs:
         id: changelog
         if: steps.verdiff.outputs.changed == 'true'
         run: |
-          PREV_TAG=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          # Final releases only ("v336.0"): beta tags ("v336.0-beta1") are never the previous release.
+          PREV_TAG=$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.0$' | head -n 1 || true)
           RANGE="HEAD"
           if [ -n "$PREV_TAG" ]; then
             RANGE="$PREV_TAG..HEAD"
