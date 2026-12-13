@@ -2014,6 +2014,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_TR.equals(code)) return new String[]{"QWERTY", "Türkçe-Q"};
         if (KeyboardPreferences.LANG_FIL.equals(code)) return new String[]{"QWERTY (Ñ)"};
         if (KeyboardPreferences.LANG_NL.equals(code)) return new String[]{"QWERTY", "AZERTY"};
+        if (KeyboardPreferences.LANG_CS.equals(code)) return new String[]{"QWERTZ", "QWERTY"};
         return new String[]{"QWERTY"};
     }
 
@@ -2024,6 +2025,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_HI.equals(code)) return prefs.getHindiLayout();
         if (KeyboardPreferences.LANG_TR.equals(code)) return prefs.getTurkishLayout();
         if (KeyboardPreferences.LANG_NL.equals(code)) return prefs.getDutchLayout();
+        if (KeyboardPreferences.LANG_CS.equals(code)) return prefs.getCzechLayout();
         return 0;
     }
 
@@ -2034,6 +2036,7 @@ public class MainActivity extends Activity {
         else if (KeyboardPreferences.LANG_HI.equals(code)) prefs.setHindiLayout(idx);
         else if (KeyboardPreferences.LANG_TR.equals(code)) prefs.setTurkishLayout(idx);
         else if (KeyboardPreferences.LANG_NL.equals(code)) prefs.setDutchLayout(idx);
+        else if (KeyboardPreferences.LANG_CS.equals(code)) prefs.setCzechLayout(idx);
     }
 
     private static String[][] layoutRows(String code, int idx) {
@@ -2066,6 +2069,9 @@ public class MainActivity extends Activity {
             return new String[][]{{"ق", "و", "ع", "ر", "ت", "ے", "ء", "ی", "ہ", "پ"},
                     {"ا", "س", "د", "ف", "گ", "ح", "ج", "ک", "ل"},
                     {"ز", "ش", "چ", "ط", "ب", "ن", "م"}};
+        }
+        if (KeyboardPreferences.LANG_CS.equals(code) && idx == 0) {
+            return new String[][]{"qwertzuiop".split(""), "asdfghjkl".split(""), "yxcvbnm".split("")};
         }
         if (KeyboardPreferences.LANG_RU.equals(code)) {
             return new String[][]{"йцукенгшщзх".split(""), "фывапролджэ".split(""), "ячсмитьбю".split("")};

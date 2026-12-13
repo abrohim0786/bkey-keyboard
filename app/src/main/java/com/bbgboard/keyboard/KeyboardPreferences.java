@@ -1067,6 +1067,15 @@ public class KeyboardPreferences {
         prefs.edit().putInt("urdu_layout", mode == 1 ? 1 : 0).apply();
     }
 
+    /** Czech: 0 = QWERTZ (default, as on Gboard), 1 = QWERTY. */
+    public int getCzechLayout() {
+        return prefs.getInt("czech_layout", 0);
+    }
+
+    public void setCzechLayout(int mode) {
+        prefs.edit().putInt("czech_layout", mode == 1 ? 1 : 0).apply();
+    }
+
     /** Turkish: 0 = QWERTY (default, as on Gboard), 1 = Türkçe-Q. */
     public int getTurkishLayout() {
         return prefs.getInt("turkish_layout", 0);

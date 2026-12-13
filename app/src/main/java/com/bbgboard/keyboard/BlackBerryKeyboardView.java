@@ -2161,6 +2161,11 @@ public class BlackBerryKeyboardView extends View {
             new KeyDef(getTypedEnglishChar("M"), "", latinAlts("M", Collections.singletonList("?"))),
             new KeyDef("⌫", "", Collections.<String>emptyList(), KeyType.BACKSPACE, 1.35f)
         );
+        if (KeyboardPreferences.LANG_CS.equals(currentLangCode) && prefs.getCzechLayout() == 0) {
+            // Czech QWERTZ (the default on Gboard): Z on the top row, Y on the bottom row.
+            row1.set(5, new KeyDef(getTypedEnglishChar("Z"), "", latinAlts("Z", Collections.<String>emptyList())));
+            row3.set(1, new KeyDef(getTypedEnglishChar("Y"), "", latinAlts("Y", Collections.<String>emptyList())));
+        }
         return Arrays.asList(row1, row2, row3);
     }
 

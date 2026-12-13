@@ -193,7 +193,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
         if ("enabled_languages".equals(key) || "hide_emoji_key".equals(key) || "emoji_key_line_icon".equals(key) || "space_swipe_lang_enabled".equals(key)
                 || "split_keyboard_mode".equals(key) || "french_layout".equals(key) || "dutch_layout".equals(key)
-                || "bangla_layout".equals(key) || "urdu_layout".equals(key) || "hindi_layout".equals(key) || "turkish_layout".equals(key)) {
+                || "bangla_layout".equals(key) || "urdu_layout".equals(key) || "hindi_layout".equals(key) || "turkish_layout".equals(key)
+                || "czech_layout".equals(key)) {
             // Languages turned on/off or reordered in Settings apply to the open keyboard at once.
             if (keyboardView == null) return;
             keyboardView.post(() -> {
