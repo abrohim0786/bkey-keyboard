@@ -1571,14 +1571,14 @@ public class BlackBerryKeyboardView extends View {
         boolean indic = isArabic && prefs.isArabicIndicDigits() && !passwordFieldMode;
         String western = "1234567890";
         String eastern = "١٢٣٤٥٦٧٨٩٠";
-        // Bangla shows its own digits, like other Bangla keyboards; 123 stays on long-press.
+        // Bangla: 123 with the Bangla digit shown small on each key and typed on long-press.
         boolean bangla = isBangla && !passwordFieldMode;
         String banglaDigits = "১২৩৪৫৬৭৮৯০";
         List<KeyDef> row = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
             if (bangla) {
-                String w = String.valueOf(western.charAt(i));
-                row.add(new KeyDef(String.valueOf(banglaDigits.charAt(i)), w, Collections.singletonList(w)));
+                String b = String.valueOf(banglaDigits.charAt(i));
+                row.add(new KeyDef(String.valueOf(western.charAt(i)), b, Collections.singletonList(b)));
                 continue;
             }
             String d = String.valueOf((indic ? eastern : western).charAt(i));
@@ -2347,7 +2347,11 @@ public class BlackBerryKeyboardView extends View {
     private KeyDef currencyKey(boolean arabicEnabled, boolean hindiOn, boolean urduOn) {
         List<String> alts = new ArrayList<>();
         if (isHindi) alts.add("₹");
-        if (isBangla) alts.add("৳");
+        if (isBangla) {
+            // Bangla: ৳ is the key itself, and $ moves into its long-press.
+            alts.add("$"); alts.add("€"); alts.add("£"); alts.add("¥");
+            return new KeyDef("৳", alts.get(0), alts);
+        }
         if (isUrdu) alts.add("₨");
         if (isRussian) alts.add("₽");
         if (isUkrainian) {
