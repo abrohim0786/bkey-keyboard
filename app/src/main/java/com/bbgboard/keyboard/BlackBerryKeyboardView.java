@@ -1153,7 +1153,7 @@ public class BlackBerryKeyboardView extends View {
 
     // A little room between the line under the suggestion bar and the first row of keys.
     private float barKeyGapPx() {
-        return 3f * density;
+        return 4f * density;
     }
 
     private int keyRowCount() {
@@ -2908,7 +2908,7 @@ public class BlackBerryKeyboardView extends View {
 
         // The line under the suggestion bar is a touch softer than the theme's line color.
         int fretAlpha = fretLinePaint.getAlpha();
-        fretLinePaint.setAlpha(Math.round(fretAlpha * 0.6f));
+        fretLinePaint.setAlpha(Math.round(fretAlpha * 0.4f));
         canvas.drawLine(0f, sugBottom, getWidth(), sugBottom, fretLinePaint);
         fretLinePaint.setAlpha(fretAlpha);
 
@@ -3297,7 +3297,11 @@ public class BlackBerryKeyboardView extends View {
         } else {
             float prevSize = mainTextPaint.getTextSize();
             if (k.type == KeyType.SYMBOLS) {
-                mainTextPaint.setTextSize(15f * scaledDensity);
+                // ?123 / ABC / أبجد ...: 17sp, a little smaller only if a label would not fit its key.
+                mainTextPaint.setTextSize(17f * scaledDensity);
+                float fitW = k.rect.width() * 0.78f;
+                float tw = mainTextPaint.measureText(k.main);
+                if (tw > fitW && tw > 0f) mainTextPaint.setTextSize(17f * scaledDensity * fitW / tw);
             } else if (k.type == KeyType.BACKSPACE) {
                 // An icon like Shift, Enter and ?123: the "letter size" slider changes the
                 // letters only, so the icon keeps the size it has at the default (100%).
