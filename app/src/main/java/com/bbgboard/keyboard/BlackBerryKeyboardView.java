@@ -4829,7 +4829,7 @@ public class BlackBerryKeyboardView extends View {
                 }
 
                 if (spaceCursorModeActive && listener != null) {
-                    float cursorStepPx = 14f * density;
+                    float cursorStepPx = 10f * density;
                     while (x - spaceCursorStepBaseX >= cursorStepPx) {
                         listener.onCursorStep(true);
                         spaceCursorStepBaseX += cursorStepPx;
