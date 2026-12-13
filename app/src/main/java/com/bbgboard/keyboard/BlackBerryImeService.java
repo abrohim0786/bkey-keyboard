@@ -1184,6 +1184,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             if (!keyboardPrefs.isWhatsAppOtpSuggestEnabled()) {
                 keyboardPrefs.clearPendingWhatsAppOtp();
             }
+            applyFieldLanguage(info);
             refreshPredictions();
             registerShotObserverIfNeeded();
             tryCaptureScreenshotClip(false);
@@ -1191,6 +1192,41 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         } catch (Exception e) {
             AppLogger.log("BlackBerryImeService", "onStartInputView() tail", e);
         }
+    }
+
+    // Translation apps tell the keyboard the language of each box (source and translation). Only
+    // in these apps the keyboard follows it, and only to a language the user has turned on.
+    private static final java.util.Set<String> TRANSLATION_APPS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "com.google.android.apps.translate", "com.microsoft.translator", "com.deepl.mobiletranslator",
+            "com.naver.labs.translator", "ru.yandex.translate", "com.sec.android.app.translator",
+            "com.itranslate.translatorfree", "com.reverso.translator"));
+
+    private void applyFieldLanguage(EditorInfo info) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || info == null || keyboardView == null) return;
+        if (info.packageName == null || !TRANSLATION_APPS.contains(info.packageName)) return;
+        android.os.LocaleList hints = info.hintLocales;
+        if (hints == null || hints.isEmpty()) return;
+        for (int i = 0; i < hints.size(); i++) {
+            String code = keyboardCodeFor(hints.get(i));
+            if (code != null && keyboardPrefs.getEnabledLanguages().contains(code)) {
+                keyboardView.switchToLanguageQuietly(code);
+                return;
+            }
+        }
+    }
+
+    /** The keyboard's language code for a system locale, or null when it has no such language. */
+    private static String keyboardCodeFor(java.util.Locale l) {
+        if (l == null) return null;
+        String lang = l.getLanguage();
+        if ("pt".equals(lang)) return "BR".equals(l.getCountry()) ? KeyboardPreferences.LANG_PT_BR : KeyboardPreferences.LANG_PT;
+        if ("tl".equals(lang) || "fil".equals(lang)) return KeyboardPreferences.LANG_FIL;
+        if ("in".equals(lang)) lang = "id";
+        if ("iw".equals(lang)) return null;
+        for (String c : KeyboardPreferences.ALL_LANGUAGES) {
+            if (c.equals(lang)) return c;
+        }
+        return null;
     }
 
     private VoiceInputController voiceController;
