@@ -145,7 +145,13 @@ jobs:
               echo "$NOTES"
               echo ""
             fi
-            if [ -n "$LOG" ]; then
+            # The hand-written notes for this version win when RELEASE_NOTES.md is already
+            # marked for it ("<!-- versionCode: N -->"); otherwise the list of app changes.
+            if [ -f RELEASE_NOTES.md ] && [ "$(head -n 1 RELEASE_NOTES.md)" = "<!-- versionCode: ${{ steps.ver.outputs.code }} -->" ]; then
+              # Its "### Release vN.0" title would read as the final release here.
+              echo "### What's new in this beta"
+              tail -n +2 RELEASE_NOTES.md | sed -E '/^### Release v[0-9]+\.0/d'
+            elif [ -n "$LOG" ]; then
               echo "### Changes since ${PREV_TAG:-the start}"
               echo ""
               printf '%s' "$LOG"
