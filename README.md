@@ -129,21 +129,13 @@ tailored experience for each.
 
 ### Privacy & security <img src="docs/icons/lock.svg" width="24" height="24" align="absmiddle" alt="">
 
-- **bkey** (the standard version) has no network access and can't read SMS, notifications, photos or storage — those
-  permissions aren't in the app. Voice typing is optional. If you use it, the request goes over the internet through your device's speech-recognition
-  service (usually Google's), not through bkey: the app itself still has no network access and never records, stores or
-  sends audio.
+- **bkey** has no internet access and can't read SMS, notifications, photos or storage. Voice typing is optional and goes through your phone's speech service (usually Google's), never through bkey.
 
-- **bkey Plus** adds GIF search, image/sticker pasting, OTP suggestions, and the in-app updater. OTP
-  suggestions are off by default and only read a newly-arrived WhatsApp or messages-app notification — never
-  your message history — all processed on-device, never sent to any server.
+- **bkey Plus** adds GIF search, image pasting, OTP suggestions and the in-app updater. OTP suggestions are off by default, read only newly arrived WhatsApp or messages-app notifications, and stay on your device.
 
 > <img src="docs/icons/alert.svg" width="22" height="22" align="absmiddle" alt=""> **About the Play Protect warning on bkey Plus**
 >
-> bkey Plus has internet access (for GIF search and the in-app update checker) and photo
-> access (for image-pasting and the screenshot-to-clipboard suggestion), and that's what gets it
-> flagged by Google Play Protect as a "Harmful app". This is expected behavior for a sideloaded app
-> with these permissions, not malware. Prefer not to see it? Install the standard bkey version instead.
+> Its internet and photo access make Google Play Protect flag it as a "Harmful app". This is normal for a sideloaded app with these permissions, not malware. To avoid it, install the standard bkey.
 
 <details>
 <summary><b>Steps to pause Play Protect scanning, if you still want to install bkey Plus (tap for details)</b></summary>

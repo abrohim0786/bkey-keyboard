@@ -129,21 +129,13 @@ totalmente compatible con 22 idiomas, con una experiencia cuidada para cada idio
 
 ### Privacidad y seguridad <img src="docs/icons/lock.svg" width="24" height="24" align="absmiddle" alt="">
 
-- **bkey** (la versión estándar) no tiene acceso a la red y no puede leer SMS, notificaciones, fotos ni almacenamiento: esos
-  permisos no están en la app. El dictado por voz es opcional. Si lo usas, la petición viaja por internet a través del servicio de reconocimiento de voz
-  de tu dispositivo (normalmente el de Google), no a través de bkey: la propia app sigue sin acceso a la red y nunca graba,
-  guarda ni envía audio.
+- **bkey** no tiene acceso a internet y no puede leer SMS, notificaciones, fotos ni almacenamiento. El dictado por voz es opcional y pasa por el servicio de voz de tu teléfono (normalmente el de Google), nunca por bkey.
 
-- **bkey Plus** añade búsqueda de GIF, pegado de imágenes/stickers, sugerencias OTP y el actualizador integrado. Las sugerencias
-  OTP vienen desactivadas por defecto y solo leen una notificación de WhatsApp o de la app de mensajes recién llegada, nunca
-  tu historial de mensajes; todo se procesa en el dispositivo y nunca se envía a ningún servidor.
+- **bkey Plus** añade búsqueda de GIF, pegado de imágenes, sugerencias OTP y el actualizador integrado. Las sugerencias OTP vienen desactivadas, solo leen notificaciones recién llegadas de WhatsApp o de mensajes, y no salen de tu dispositivo.
 
 > <img src="docs/icons/alert.svg" width="22" height="22" align="absmiddle" alt=""> **Sobre la advertencia de Play Protect en bkey Plus**
 >
-> bkey Plus tiene acceso a internet (para la búsqueda de GIF y el buscador de actualizaciones) y acceso a fotos
-> (para pegar imágenes y la sugerencia de captura al portapapeles), y eso hace que Google Play Protect lo marque
-> como "aplicación dañina". Es un comportamiento esperado para una app instalada manualmente con estos permisos,
-> no malware. ¿Prefieres no verla? Instala la versión estándar de bkey.
+> Su acceso a internet y a fotos hace que Google Play Protect la marque como "aplicación dañina". Es normal en una app instalada manualmente con estos permisos, no es malware. Para evitarlo, instala la versión estándar de bkey.
 
 <details>
 <summary><b>Pasos para pausar el análisis de Play Protect, si aun así quieres instalar bkey Plus (toca para ver)</b></summary>

@@ -129,21 +129,13 @@ charge 22 langues, avec une expérience soignée pour chaque langue.
 
 ### Confidentialité et sécurité <img src="docs/icons/lock.svg" width="24" height="24" align="absmiddle" alt="">
 
-- **bkey** (la version standard) n'a aucun accès au réseau et ne peut lire ni les SMS, ni les notifications, ni les photos, ni le stockage : ces
-  autorisations ne figurent pas dans l'application. La saisie vocale est facultative. Si vous l'utilisez, la demande passe par internet via le service de reconnaissance
-  vocale de votre appareil (généralement celui de Google), et non par bkey : l'application elle-même n'a toujours aucun
-  accès au réseau et n'enregistre, ne stocke ni n'envoie jamais d'audio.
+- **bkey** n'a aucun accès à internet et ne peut lire ni SMS, ni notifications, ni photos, ni stockage. La saisie vocale est facultative et passe par le service vocal de votre téléphone (généralement celui de Google), jamais par bkey.
 
-- **bkey Plus** ajoute la recherche de GIF, le collage d'images/stickers, les suggestions OTP et la mise à jour intégrée. Les
-  suggestions OTP sont désactivées par défaut et ne lisent qu'une notification WhatsApp ou de l'application Messages tout juste
-  arrivée, jamais l'historique de vos messages, le tout traité sur l'appareil et jamais envoyé à un serveur.
+- **bkey Plus** ajoute la recherche de GIF, le collage d'images, les suggestions OTP et la mise à jour intégrée. Les suggestions OTP sont désactivées par défaut, ne lisent que les notifications WhatsApp ou Messages tout juste arrivées, et restent sur votre appareil.
 
 > <img src="docs/icons/alert.svg" width="22" height="22" align="absmiddle" alt=""> **À propos de l'avertissement Play Protect sur bkey Plus**
 >
-> bkey Plus a accès à internet (pour la recherche de GIF et la vérification des mises à jour) et aux photos
-> (pour le collage d'images et la suggestion de capture d'écran), et c'est ce qui le fait
-> signaler par Google Play Protect comme « application dangereuse ». C'est le comportement attendu pour une application installée manuellement
-> avec ces autorisations, pas un logiciel malveillant. Vous préférez ne pas le voir ? Installez plutôt la version standard de bkey.
+> Son accès à internet et aux photos fait que Google Play Protect la signale comme « application dangereuse ». C'est normal pour une application installée manuellement avec ces autorisations, pas un logiciel malveillant. Pour l'éviter, installez la version standard de bkey.
 
 <details>
 <summary><b>Étapes pour suspendre l'analyse Play Protect, si vous voulez quand même installer bkey Plus (appuyez pour voir)</b></summary>
