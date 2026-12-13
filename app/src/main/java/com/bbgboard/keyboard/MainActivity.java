@@ -5022,12 +5022,11 @@ public class MainActivity extends Activity {
             pre.setBackground(null);
             ((LinearLayout.LayoutParams) pre.getLayoutParams()).bottomMargin = 0;
             appCard.addView(pre);
-            View div = new View(this);
-            div.setBackgroundColor(Color.parseColor(dm("#F1F3F5")));
-            div.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
-            appCard.addView(div);
+            root.addView(appCard);
         }
-        appCard.addView(createMenuRow(
+        // Source code: a card of its own.
+        LinearLayout codeCard = createGroupedWhiteCard();
+        codeCard.addView(createMenuRow(
                 ModernIconView.ICON_CODE,
                 tr("الكود المصدري", "Source code"),
                 null,
@@ -5041,7 +5040,7 @@ public class MainActivity extends Activity {
                     }
                 }
         ));
-        root.addView(appCard);
+        root.addView(codeCard);
 
         LinearLayout dataCard = createGroupedWhiteCard();
         dataCard.addView(createMenuRow(
