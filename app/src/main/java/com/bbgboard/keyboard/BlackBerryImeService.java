@@ -1636,9 +1636,15 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
             if (!hasValidShotChip()) keyboardView.setScreenshotThumb(null);
         }
-        // Autofill suggestions are only hidden: back in the same app they show again (see
-        // onStartInputView); another app clears them.
-        if (inlineStrip != null) inlineStrip.setVisibility(View.GONE);
+        // Closing the keyboard in the app the autofill suggestions belong to clears them, so the
+        // system sends fresh ones when it opens again. Closing it elsewhere (the password
+        // manager's unlock screen) only hides them: they are for the app the user goes back to.
+        String finishingPkg = currentEditorPackage();
+        if (inlineOwnerPackage == null || inlineOwnerPackage.equals(finishingPkg)) {
+            clearInlineSuggestions();
+        } else if (inlineStrip != null) {
+            inlineStrip.setVisibility(View.GONE);
+        }
         unregisterShotObserver();
         // The incognito dot pulses forever; stop it while the keyboard is hidden so it doesn't
         // keep the CPU busy every frame. It starts again with the next field.
