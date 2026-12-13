@@ -336,6 +336,27 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         return undoPending && SystemClock.uptimeMillis() - undoRecordTime >= UNDO_CHIP_DELAY_MS;
     }
 
+    /** The side slot the Undo card takes next to another card: left, or right for Arabic script. */
+    private int undoSideSlot() {
+        return keyboardView != null && keyboardView.isRtlScript() ? 2 : 0;
+    }
+
+    /**
+     * The card that would hold the middle of the bar if Undo weren't showing: {label, type,
+     * blocked} for a code (3), screenshot (2) or copied text (4), or null.
+     */
+    private Object[] waitingChip(InputConnection ic, String prefix) {
+        if (prefix == null || !prefix.isEmpty()) return null;
+        if (otpChipWins(ic) && fieldIsEmpty(ic)) return new Object[]{currentOtpCode(), 3, false};
+        if (!numericFieldActive && hasValidShotChip() && chipFieldOk(ic)) {
+            return new Object[]{uiText("لقطة شاشة", "Screenshot", "Captura"), 2, !editorAcceptsScreenshot()};
+        }
+        if (!noPasteField && !numericFieldActive && hasValidClipChip() && chipFieldOk(ic)) {
+            return new Object[]{clipChipDisplay(clipChipText), 4, false};
+        }
+        return null;
+    }
+
     private boolean undoAllowed() {
         return keyboardPrefs != null && !passwordFieldActive;
     }
@@ -2796,8 +2817,25 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
         final InputConnection chipIc = getCurrentInputConnection();
         keyboardView.setMiddleBlocked(false);
+        keyboardView.setUndoSideSlot(-1);
         if (undoPending) {
             if (undoChipShowing()) {
+                Object[] chip = waitingChip(chipIc, ctx[0]);
+                if (chip != null) {
+                    // A code, copied text or screenshot is waiting too: it keeps the middle and
+                    // Undo moves to a side slot, so both can be used.
+                    int side = undoSideSlot();
+                    List<String> bar = new ArrayList<>(Arrays.asList("", (String) chip[0], ""));
+                    bar.set(side, uiText("تراجع", "Undo", "Deshacer"));
+                    int type = (Integer) chip[1];
+                    if (type == 2) ensureShotThumb();
+                    keyboardView.setToolbarIdleMode(false);
+                    keyboardView.setMiddleBlocked((Boolean) chip[2]);
+                    keyboardView.setSuggestions(bar, type);
+                    keyboardView.setUndoSideSlot(side);
+                    keyboardView.setEmojiKeySuggestion(null);
+                    return;
+                }
                 keyboardView.setToolbarIdleMode(false);
                 keyboardView.setSuggestions(Arrays.asList("", uiText("تراجع", "Undo", "Deshacer"), ""), 5);
                 keyboardView.setEmojiKeySuggestion(null);
@@ -3417,8 +3455,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             refreshPredictions();
             return;
         }
-        if (undoChipShowing()) {
-            if (zoneIndex == 1) {
+        boolean undoBesideChip = undoChipShowing() && waitingChip(ic, getTypingContext()[0]) != null;
+        if (undoChipShowing() && !(undoBesideChip && zoneIndex == 1)) {
+            if (zoneIndex == (undoBesideChip ? undoSideSlot() : 1)) {
                 String back = undoText.toString();
                 undoPending = false;
                 undoText.setLength(0);

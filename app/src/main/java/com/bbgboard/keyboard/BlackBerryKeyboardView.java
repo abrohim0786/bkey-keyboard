@@ -1429,6 +1429,16 @@ public class BlackBerryKeyboardView extends View {
         middleBlocked = blocked;
     }
 
+    // The Undo card in a side slot (left, or right for Arabic script) while a code, copied-text or
+    // screenshot card holds the middle, so both can be used. -1 when it isn't there.
+    private int undoSideSlot = -1;
+
+    public void setUndoSideSlot(int slot) {
+        if (undoSideSlot == slot) return;
+        undoSideSlot = slot;
+        invalidate();
+    }
+
     // The swipe-up sound should only play when there is actually something in the slot to
     // accept -- tapping or swiping an empty suggestion bar (nothing typed, no suggestions)
     // must stay silent.
@@ -2796,6 +2806,11 @@ public class BlackBerryKeyboardView extends View {
                 paint.setAlpha((int) (Math.min(1f, 0.35f + prog * 2.2f) * 255f));
                 canvas.drawText(ellipsizeWord(word, r.width() - 10f * density, paint), r.centerX(), textY, paint);
                 paint.setAlpha(prevAlpha);
+            } else if (i == undoSideSlot && !word.isEmpty()) {
+                int sideSave = canvas.save();
+                canvas.scale(0.9f, 0.9f, r.centerX(), r.centerY());
+                drawUndoChip(canvas, r, word, paint);
+                canvas.restoreToCount(sideSave);
             } else if (i == 1 && (middleIconType == 2 && shotThumb != null || middleIconType == 3
                     || middleIconType == 4) && !word.isEmpty()) {
                 long el = chipAppearStart < 0 ? CHIP_APPEAR_MS : now - chipAppearStart;
