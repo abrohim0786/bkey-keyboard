@@ -3297,11 +3297,11 @@ public class BlackBerryKeyboardView extends View {
         } else {
             float prevSize = mainTextPaint.getTextSize();
             if (k.type == KeyType.SYMBOLS) {
-                // ?123 / ABC / أبجد ...: 17sp, a little smaller only if a label would not fit its key.
-                mainTextPaint.setTextSize(17f * scaledDensity);
+                // ?123 / ABC / أبجد ...: 16sp, a little smaller only if a label would not fit its key.
+                mainTextPaint.setTextSize(16f * scaledDensity);
                 float fitW = k.rect.width() * 0.78f;
                 float tw = mainTextPaint.measureText(k.main);
-                if (tw > fitW && tw > 0f) mainTextPaint.setTextSize(17f * scaledDensity * fitW / tw);
+                if (tw > fitW && tw > 0f) mainTextPaint.setTextSize(16f * scaledDensity * fitW / tw);
             } else if (k.type == KeyType.BACKSPACE) {
                 // An icon like Shift, Enter and ?123: the "letter size" slider changes the
                 // letters only, so the icon keeps the size it has at the default (100%).
