@@ -3146,7 +3146,9 @@ public class BlackBerryKeyboardView extends View {
             canvas.translate(0f, lift);
             canvas.scale(scale, scale, k.rect.centerX(), k.rect.centerY());
         }
-        boolean isSpecial = (k.type != KeyType.CHAR && k.type != KeyType.SPACE);
+        // The comma key that carries the emoji face sits in the bottom row like the period key,
+        // so it takes the same color as the period key.
+        boolean isSpecial = (k.type != KeyType.CHAR && k.type != KeyType.SPACE) || k.emojiHost;
         Paint bg;
         if (!staticPass && k == visualPressedKey && !isDragging) {
             bg = keyPressedPaint;
