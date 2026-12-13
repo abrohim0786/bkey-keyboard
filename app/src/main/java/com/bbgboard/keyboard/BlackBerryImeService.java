@@ -298,6 +298,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     // takes key presses (TYPE_NULL, SSH and terminal apps): no suggestions, auto-correct,
     // auto-space, shortcut expansion, double-space period or learning there.
     private boolean noSuggestionsField = false;
+    // A browser field that asked for no suggestions: words are still suggested (browsers set this
+    // on many ordinary text boxes), but nothing is changed by auto-correct.
+    private boolean webNoAutoCorrect = false;
     private boolean passwordFieldActive = false;
     // The app asked for no learning here (a browser's private/incognito tab does this).
     private boolean noLearningField = false;
@@ -1825,9 +1828,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             }
         }
         noLearningField = info != null && (info.imeOptions & 0x1000000) != 0;
+        boolean flagNoSuggestions = info != null
+                && (info.inputType & android.text.InputType.TYPE_MASK_CLASS) == android.text.InputType.TYPE_CLASS_TEXT
+                && (info.inputType & android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0;
+        boolean webField = isWebEditField(info);
         boolean noSuggestions = info != null && (info.inputType == android.text.InputType.TYPE_NULL
-                || ((info.inputType & android.text.InputType.TYPE_MASK_CLASS) == android.text.InputType.TYPE_CLASS_TEXT
-                    && (info.inputType & android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0));
+                || (flagNoSuggestions && !webField));
+        webNoAutoCorrect = flagNoSuggestions && webField;
         // The privacy dot is for private fields only; a no-suggestions field just doesn't learn.
         privateFieldNow = !allowed;
         if (noSuggestions) allowed = false;
@@ -2631,9 +2638,21 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private int fieldCapsFlags() {
         EditorInfo ei = getCurrentInputEditorInfo();
         if (ei == null || (ei.inputType & android.text.InputType.TYPE_MASK_CLASS) != android.text.InputType.TYPE_CLASS_TEXT) return -1;
-        return ei.inputType & (android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+        int caps = ei.inputType & (android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
                 | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
                 | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        // A multi-line browser box (comments, posts) that asked for nothing: capitalize sentences.
+        if (caps == 0 && isWebEditField(ei) && (ei.inputType & android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0) {
+            return android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES;
+        }
+        return caps;
+    }
+
+    /** A text box on a web page (Chrome, Brave and other browsers mark them this way). */
+    private static boolean isWebEditField(EditorInfo ei) {
+        return ei != null
+                && (ei.inputType & android.text.InputType.TYPE_MASK_CLASS) == android.text.InputType.TYPE_CLASS_TEXT
+                && (ei.inputType & android.text.InputType.TYPE_MASK_VARIATION) == android.text.InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT;
     }
 
     private boolean shouldAutoCapitalizeEnglish() {
@@ -2913,7 +2932,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 }
             }
 
-            if (!currentPrefix.isEmpty() && keyboardPrefs.isAutoCorrectEnabled() && !noSuggestionsField && currentPrefix.indexOf('@') < 0
+            if (!currentPrefix.isEmpty() && keyboardPrefs.isAutoCorrectEnabled() && !noSuggestionsField && !webNoAutoCorrect && currentPrefix.indexOf('@') < 0
                     && !typedBeforeLanguageSwitch(currentPrefix)
                     && !currentPrefix.equalsIgnoreCase(rejectedAutoCorrectWord)
                     && !keyboardPrefs.isAutoCorrectException(currentPrefix)) {
@@ -3519,7 +3538,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
      *  Returns the correction, or null when the word stays as typed. */
     private String autoCorrectBeforeEnter(InputConnection ic, String word) {
         try {
-            if (keyboardView == null || !keyboardPrefs.isAutoCorrectEnabled() || noSuggestionsField || numericFieldActive
+            if (keyboardView == null || !keyboardPrefs.isAutoCorrectEnabled() || noSuggestionsField || webNoAutoCorrect || numericFieldActive
                     || word.indexOf('@') >= 0
                     || word.equalsIgnoreCase(rejectedAutoCorrectWord)
                     || keyboardPrefs.isAutoCorrectException(word)) return null;
