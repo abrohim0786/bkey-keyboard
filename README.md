@@ -14,12 +14,12 @@
 ![Build](https://github.com/snooptiger9/bkey-keyboard/actions/workflows/build.yml/badge.svg)
 ![Release](https://img.shields.io/github/v/release/snooptiger9/bkey-keyboard)
 ![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsnooptiger9%2Fbkey-keyboard%2Fmain%2Fstats%2Fdownloads-badge.json)
-![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-3DDC84?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/Languages-English%20%2B21-blue)
-![License](https://img.shields.io/github/license/snooptiger9/bkey-keyboard)
-![Last Commit](https://img.shields.io/github/last-commit/snooptiger9/bkey-keyboard)
-[![APKPure](https://img.shields.io/badge/APKPure-v327.0-blue)](https://apkpure.com/p/com.snooptiger9.bkey)
-[![IzzyOnDroid](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapt.izzysoft.de%2Ffdroid%2Fapi%2Fv1%2Fshield%2Fcom.snooptiger9.bkey&query=%24.message&prefix=v&label=IzzyOnDroid&color=blue)](https://apt.izzysoft.de/packages/com.snooptiger9.bkey)
+![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-A4C639?logo=android&logoColor=white)
+![Languages](https://img.shields.io/badge/Languages-English%20%2B21-blueviolet)
+![License](https://img.shields.io/github/license/snooptiger9/bkey-keyboard?color=yellow)
+![Last Commit](https://img.shields.io/github/last-commit/snooptiger9/bkey-keyboard?color=0891B2)
+[![APKPure](https://img.shields.io/badge/APKPure-v327.0-orange)](https://apkpure.com/p/com.snooptiger9.bkey)
+[![IzzyOnDroid](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapt.izzysoft.de%2Ffdroid%2Fapi%2Fv1%2Fshield%2Fcom.snooptiger9.bkey&query=%24.message&prefix=v&label=IzzyOnDroid&color=64748B)](https://apt.izzysoft.de/packages/com.snooptiger9.bkey)
 [![Sponsor](https://img.shields.io/badge/Sponsor-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/snooptiger)
 
 <p align="center">
