@@ -1570,6 +1570,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     /** True for the app chosen as the phone's autofill service (Bitwarden, Google...). */
     private boolean isAutofillServicePackage(String pkg) {
         if (pkg == null) return false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) try {
+            android.view.autofill.AutofillManager afm = getSystemService(android.view.autofill.AutofillManager.class);
+            android.content.ComponentName cn = afm != null ? afm.getAutofillServiceComponentName() : null;
+            if (cn != null) return pkg.equals(cn.getPackageName());
+        } catch (Exception ignored) {
+        }
         try {
             String svc = android.provider.Settings.Secure.getString(getContentResolver(), "autofill_service");
             return svc != null && svc.startsWith(pkg + "/");
