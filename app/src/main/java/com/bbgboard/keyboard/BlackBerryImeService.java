@@ -298,8 +298,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     // takes key presses (TYPE_NULL, SSH and terminal apps): no suggestions, auto-correct,
     // auto-space, shortcut expansion, double-space period or learning there.
     private boolean noSuggestionsField = false;
-    // A browser field that asked for no suggestions: words are still suggested (browsers set this
-    // on many ordinary text boxes), but nothing is changed by auto-correct.
+    // A one-line browser field that asked for no suggestions: words are still suggested (browsers
+    // set this on many ordinary text boxes), but nothing is changed by auto-correct.
     private boolean webNoAutoCorrect = false;
     private boolean passwordFieldActive = false;
     // The app asked for no learning here (a browser's private/incognito tab does this).
@@ -1858,9 +1858,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 && (info.inputType & android.text.InputType.TYPE_MASK_CLASS) == android.text.InputType.TYPE_CLASS_TEXT
                 && (info.inputType & android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0;
         boolean webField = isWebEditField(info);
+        // Chat and message boxes (more than one line) often ask for no suggestions by mistake:
+        // like other keyboards, they get suggestions and auto-correct anyway.
+        boolean multiLineBox = flagNoSuggestions
+                && (info.inputType & android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0;
         boolean noSuggestions = info != null && (info.inputType == android.text.InputType.TYPE_NULL
-                || (flagNoSuggestions && !webField));
-        webNoAutoCorrect = flagNoSuggestions && webField;
+                || (flagNoSuggestions && !webField && !multiLineBox));
+        // A one-line browser box (user names, codes) gets suggestions but is never auto-corrected.
+        webNoAutoCorrect = flagNoSuggestions && webField && !multiLineBox;
         // The privacy dot is for private fields only; a no-suggestions field just doesn't learn.
         privateFieldNow = !allowed;
         if (noSuggestions) allowed = false;
