@@ -1434,9 +1434,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             android.util.Size max = new android.util.Size(screenW, barH);
             android.widget.inline.InlinePresentationSpec spec =
                     new android.widget.inline.InlinePresentationSpec.Builder(min, max).setStyle(styles).build();
+            AppLogger.log("Autofill", "request sent, bar=" + barH, null);
             return new android.view.inputmethod.InlineSuggestionsRequest.Builder(
                     java.util.Collections.singletonList(spec)).setMaxSuggestionCount(6).build();
         } catch (Throwable t) {
+            AppLogger.log("Autofill", "onCreateInlineSuggestionsRequest()", t);
             return null;
         }
     }
@@ -1447,6 +1449,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (response == null) return false;
         try {
             List<android.view.inputmethod.InlineSuggestion> list = response.getInlineSuggestions();
+            AppLogger.log("Autofill", "response, count=" + (list == null ? 0 : list.size())
+                    + " root=" + (rootContainer != null), null);
             ensureInlineStrip();
             if (inlineStrip == null) return false;
             final int gen = ++inlineGen;
@@ -1459,7 +1463,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             final android.util.Size size = new android.util.Size(dp(170), barH);
             for (android.view.inputmethod.InlineSuggestion suggestion : list) {
                 suggestion.inflate(this, size, getMainExecutor(), view -> {
-                    if (view == null || gen != inlineGen || inlineStripRow == null) return;
+                    if (view == null || gen != inlineGen || inlineStripRow == null) {
+                        AppLogger.log("Autofill", "chip dropped, view=" + (view != null)
+                                + " stale=" + (gen != inlineGen), null);
+                        return;
+                    }
                     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size.getWidth(), size.getHeight());
                     // A small gap on each side so several chips don't touch.
                     lp.leftMargin = dp(3);
@@ -1471,6 +1479,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             }
             return true;
         } catch (Throwable t) {
+            AppLogger.log("Autofill", "onInlineSuggestionsResponse()", t);
             return false;
         }
     }
@@ -1517,6 +1526,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             lp.topMargin = Math.round(keyboardView.getSuggestionBarTopPx());
             lp.gravity = Gravity.TOP | hGravity;
             inlineStrip.setLayoutParams(lp);
+        }
+        if (inlineHasSuggestions) {
+            AppLogger.log("Autofill", "strip " + (show ? "shown" : "hidden")
+                    + " kb=" + keyboardView.getVisibility(), null);
         }
         inlineStrip.setVisibility(show ? View.VISIBLE : View.GONE);
     }
