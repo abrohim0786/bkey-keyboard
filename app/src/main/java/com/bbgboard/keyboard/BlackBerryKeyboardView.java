@@ -2247,10 +2247,10 @@ public class BlackBerryKeyboardView extends View {
         row3.add(new KeyDef("⬆", "", Collections.<String>emptyList(), KeyType.SHIFT, 1.25f));
         for (char c : "ячсмитьбю".toCharArray()) {
             String l = String.valueOf(c);
-            List<String> alts = "ь".equals(l)
-                    ? Collections.singletonList("'") : Collections.<String>emptyList();
-            row3.add(new KeyDef(getTypedEnglishChar(l), "", alts));
+            row3.add(new KeyDef(getTypedEnglishChar(l), "", Collections.<String>emptyList()));
         }
+        // The Ukrainian apostrophe (ʼ, U+02BC) is part of many words (мʼясо, пʼять, імʼя).
+        row3.add(new KeyDef("\u02BC", "", Collections.singletonList("'")));
         row3.add(new KeyDef("⌫", "", Collections.<String>emptyList(), KeyType.BACKSPACE, 1.25f));
         return Arrays.asList(row1, row2, row3);
     }

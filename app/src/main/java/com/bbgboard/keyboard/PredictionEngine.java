@@ -554,6 +554,15 @@ public class PredictionEngine {
             Map<String, Integer> copy;
             synchronized (this) { copy = new HashMap<>(words); }
             loadBundledDictionary(appContext, asset, copy, 60, 20);
+            if (KeyboardPreferences.LANG_UK.equals(lang)) {
+                // Ukrainian words are written with the letter apostrophe ʼ (U+02BC), the one the
+                // ʼ key types: м'ясо becomes мʼясо. Matching treats ' ’ ʼ alike either way.
+                Map<String, Integer> uk = new HashMap<>(copy.size() * 2);
+                for (Map.Entry<String, Integer> e : copy.entrySet()) {
+                    uk.put(e.getKey().replace('\'', '\u02BC').replace('\u2019', '\u02BC'), e.getValue());
+                }
+                copy = uk;
+            }
             java.util.TreeMap<String, List<String>> tmpIdx = new java.util.TreeMap<>();
             buildFoldIndex(copy, tmpIdx);
             java.util.TreeMap<String, List<String>> bareIdx = KeyboardPreferences.LANG_ES.equals(lang) ? baseEsByBare
@@ -782,6 +791,8 @@ public class PredictionEngine {
                 case 'ؤ': sb.append('و'); break;
                 // Russian: ё is often typed as е, so both find the same words.
                 case 'ё': case 'Ё': sb.append('е'); break;
+                // The Ukrainian letter apostrophe (мʼясо) matches a plain ' too.
+                case '\u02BC': sb.append('\''); break;
                 default: sb.append(Character.toLowerCase(c));
             }
         }
