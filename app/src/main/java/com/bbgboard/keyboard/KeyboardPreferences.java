@@ -744,6 +744,21 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("number_row_for_passwords", enabled).apply();
     }
 
+    /** Typing in two languages: the one pair, stored as "a,b", or "" when off. */
+    public String getMultilingualPair() {
+        return prefs.getString("multilingual_pair", "");
+    }
+
+    public void setMultilingualPair(String a, String b) {
+        String v = (a == null || b == null || a.equals(b)) ? "" : a + "," + b;
+        prefs.edit().putString("multilingual_pair", v).apply();
+    }
+
+    /** The second language typed together with this one, or null. */
+    public String multilingualPartner(String code) {
+        return Multilingual.partnerOf(getMultilingualPair(), code, getEnabledLanguages());
+    }
+
     /** Words above the letters (BlackBerry style): off by default. While on, the bar shows no words. */
     public boolean isWordsOnKeysEnabled() {
         return prefs.getBoolean("words_on_keys", false);

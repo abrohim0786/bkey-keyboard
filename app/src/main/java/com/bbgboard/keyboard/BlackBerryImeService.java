@@ -89,6 +89,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (predictionEngine == null || keyboardView == null) return;
         String code = keyboardView.getActiveLanguageCode();
         predictionEngine.setActiveLatinLanguage(code);
+        predictionEngine.setPartnerLanguage(keyboardPrefs != null ? keyboardPrefs.multilingualPartner(code) : null);
         if (keyboardPrefs != null) keyboardPrefs.setCurrentKeyboardLanguage(code);
         if (KeyboardPreferences.LANG_BN.equals(code)) loadBanglaPhoneticCorrections();
         if (KeyboardPreferences.LANG_HI.equals(code)) loadHindiTransliterator();
@@ -179,6 +180,17 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             "theme_mode", "theme_follow_system", "keyboard_style", "key_font", "enter_color",
             "key_font_scale", "keyboard_scale", "suggestion_bar_scale", "suggestion_text_level"));
     private final SharedPreferences.OnSharedPreferenceChangeListener appearanceChangeListener = (sp, key) -> {
+        if ("multilingual_pair".equals(key)) {
+            // Typing in two languages turned on/off or changed in Settings: applies at once.
+            if (keyboardView == null) return;
+            keyboardView.post(() -> {
+                if (predictionEngine != null && keyboardView != null) {
+                    syncEngineLanguage();
+                    refreshPredictions();
+                }
+            });
+            return;
+        }
         if ("enabled_languages".equals(key) || "hide_emoji_key".equals(key) || "emoji_key_line_icon".equals(key) || "space_swipe_lang_enabled".equals(key)
                 || "split_keyboard_mode".equals(key) || "french_layout".equals(key) || "dutch_layout".equals(key)
                 || "bangla_layout".equals(key) || "urdu_layout".equals(key) || "hindi_layout".equals(key) || "turkish_layout".equals(key)) {

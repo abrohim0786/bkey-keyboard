@@ -1689,6 +1689,64 @@ public class PredictionEngine {
     }
 
     public synchronized List<String> getThreeSuggestions(String currentPrefixRaw, String lastCompletedWordRaw, String lastCompletedWord2Raw, boolean isArabic) {
+        List<String> a = singleLanguageSuggestions(currentPrefixRaw, lastCompletedWordRaw, lastCompletedWord2Raw, isArabic);
+        final String partner = usablePartner(isArabic);
+        if (partner == null) return a;
+        final String before = activeLangCode;
+        final String prev = normalize(lastCompletedWordRaw);
+        boolean aKnowsPrev = !prev.isEmpty() && isTrustedWord(prev);
+        List<String> b;
+        boolean bKnowsPrev;
+        setActiveLatinLanguage(partner);
+        try {
+            b = singleLanguageSuggestions(currentPrefixRaw, lastCompletedWordRaw, lastCompletedWord2Raw, false);
+            bKnowsPrev = !prev.isEmpty() && isTrustedWord(prev);
+        } finally {
+            setActiveLatinLanguage(before);
+        }
+        return Multilingual.mergeSlots(a, b, normalize(currentPrefixRaw), aKnowsPrev, bKnowsPrev);
+    }
+
+    // ---- Typing in two languages (optional) ----
+    // The second language of the pair: its words are suggested too, and a word of it is never
+    // auto-corrected. Only between two Latin-script languages; null when off.
+    private volatile String partnerLang;
+
+    public void setPartnerLanguage(String code) {
+        partnerLang = code;
+        if (ready && code != null && !loadedLangs.contains(code)) {
+            final String lang = code;
+            Thread t = new Thread(() -> loadLanguage(lang), "bkey-dict-load");
+            t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
+            t.setPriority(Thread.NORM_PRIORITY - 1);
+            t.start();
+        }
+    }
+
+    /** The partner language when it can be used right now, else null. */
+    private String usablePartner(boolean isArabic) {
+        String partner = partnerLang;
+        String act = activeLangCode;
+        if (partner == null || isArabic || act == null || partner.equals(act)) return null;
+        if (!Multilingual.isEligible(partner) || !Multilingual.isEligible(act)) return null;
+        if (!loadedLangs.contains(partner)) return null;
+        return partner;
+    }
+
+    /** True when the word is a known word of the partner language (it must not be auto-corrected). */
+    private boolean knownInPartner(String word) {
+        final String partner = usablePartner(false);
+        if (partner == null || word == null || word.isEmpty()) return false;
+        final String before = activeLangCode;
+        setActiveLatinLanguage(partner);
+        try {
+            return isTrustedWord(word);
+        } finally {
+            setActiveLatinLanguage(before);
+        }
+    }
+
+    private List<String> singleLanguageSuggestions(String currentPrefixRaw, String lastCompletedWordRaw, String lastCompletedWord2Raw, boolean isArabic) {
         if (!ready) return placeholderSlots(isArabic);
         if (dirty) { loadFromPrefs(); dirty = false; }
         String prefix = normalize(currentPrefixRaw);
@@ -1980,6 +2038,17 @@ public class PredictionEngine {
         java.util.Set<String> out = new java.util.HashSet<>();
         collectNextLetters(isArabic ? baseArByFold : currentLatinByFold(), f, out);
         if (!personalOff()) collectNextLetters(learnedByFold, f, out);
+        final String partner = usablePartner(isArabic);
+        if (partner != null) {
+            // Letters that continue a word of the second language count too.
+            final String before = activeLangCode;
+            setActiveLatinLanguage(partner);
+            try {
+                collectNextLetters(currentLatinByFold(), foldTyped(p), out);
+            } finally {
+                setActiveLatinLanguage(before);
+            }
+        }
         return out;
     }
 
@@ -2015,6 +2084,8 @@ public class PredictionEngine {
         if (isProtectedToken(wordRaw)) return null;
         String word = normalize(wordRaw);
         if (word.length() < 3) return null;
+        // Typing in two languages: a real word of the second language is never changed.
+        if (!isArabic && knownInPartner(word)) return null;
         if (!isArabic && (latinIsFrench || latinIsItalian)) {
             // "c'est", "l'homme": a known word is left alone; otherwise only the word after the
             // apostrophe is corrected, and the elision in front is kept as typed.

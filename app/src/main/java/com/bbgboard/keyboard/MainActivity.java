@@ -2201,7 +2201,8 @@ public class MainActivity extends Activity {
         // ⋮ : change layout (when there's a choice) or remove the language.
         final boolean manyLayouts = layoutNames(code).length > 1;
         final boolean canRemove = prefs.getEnabledLanguages().size() > 1;
-        if (manyLayouts || canRemove) {
+        final boolean canMix = Multilingual.isEligible(code);
+        if (manyLayouts || canRemove || canMix) {
             TextView more = new TextView(this);
             more.setText("⋮");
             more.setTextColor(Color.parseColor(dm("#6B7280")));
@@ -2213,7 +2214,8 @@ public class MainActivity extends Activity {
             more.setOnClickListener(v -> {
                 android.widget.PopupMenu menu = new android.widget.PopupMenu(this, v);
                 if (manyLayouts) menu.getMenu().add(0, 1, 0, tr("تغيير التخطيط", "Change layout"));
-                if (canRemove) menu.getMenu().add(0, 2, 1, tr("إزالة", "Remove"));
+                if (canMix) menu.getMenu().add(0, 3, 1, tr("الكتابة بلغتين", "Multilingual typing"));
+                if (canRemove) menu.getMenu().add(0, 2, 2, tr("إزالة", "Remove"));
                 menu.setOnMenuItemClickListener(item -> {
                     if (item.getItemId() == 1) {
                         captureTitleForTransition(name);
@@ -2221,6 +2223,9 @@ public class MainActivity extends Activity {
                     } else if (item.getItemId() == 2) {
                         setLanguageEnabled(code, false);
                         refreshLanguagesScreen(root);
+                    } else if (item.getItemId() == 3) {
+                        captureTitleForTransition(name);
+                        openMultilingualScreen(code);
                     }
                     return true;
                 });
@@ -2231,6 +2236,74 @@ public class MainActivity extends Activity {
 
         setupLanguageOrderDrag(root, container, row);
         return row;
+    }
+
+    /**
+     * Typing in two languages (like Gboard): one switch, then the other language from the ones
+     * already turned on in Latin letters. Only one pair: choosing a language here replaces any
+     * pair made before.
+     */
+    private void openMultilingualScreen(final String code) {
+        final LinearLayout root = createSubScreenTemplate(languageDisplayName(code), this::openLanguagesScreen);
+        fillMultilingualScreen(root, code);
+    }
+
+    private void fillMultilingualScreen(final LinearLayout root, final String code) {
+        final List<String> others = new ArrayList<>();
+        for (String c : prefs.getEnabledLanguages()) {
+            if (!c.equals(code) && Multilingual.isEligible(c)) others.add(c);
+        }
+        final String partner = prefs.multilingualPartner(code);
+        final boolean on = partner != null;
+        final boolean canTurnOn = !others.isEmpty();
+
+        View sw = createSwitchTile(
+                tr("الكتابة بلغتين", "Multilingual typing"),
+                canTurnOn
+                        ? tr("اقتراحات الكلمات تظهر تلقائياً من اللغتين وأنت تكتب، وكلمات اللغة الثانية ما تتصحح. لغتين فقط",
+                                "Automatically shows word suggestions from both languages while you type, and words of the second language are not auto-corrected. Two languages only")
+                        : tr("فعّل لغة ثانية بالحروف اللاتينية أولاً (مثل English أو Español)",
+                                "Turn on a second language written in Latin letters first (like English or Español)"),
+                on,
+                canTurnOn,
+                checked -> {
+                    if (checked) prefs.setMultilingualPair(code, others.get(0));
+                    else prefs.setMultilingualPair(null, null);
+                    root.post(() -> refillMultilingualScreen(root, code));
+                });
+        addGroup(root, tr("إعدادات اللغة", "Language settings"), sw);
+
+        if (on) {
+            LinearLayout card = createGroupedWhiteCard();
+            for (final String c : others) {
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(dp(18), dp(16), dp(18), dp(16));
+                TextView name = new TextView(this);
+                name.setText(languageDisplayName(c));
+                styleOptionTitle(name);
+                row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                TextView check = new TextView(this);
+                check.setText(c.equals(partner) ? "\u2713" : "");
+                check.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f);
+                check.setTextColor(Color.parseColor(dm("#2563EB")));
+                row.addView(check);
+                row.setOnClickListener(v -> {
+                    soundController.playKeyClick();
+                    prefs.setMultilingualPair(code, c);
+                    refillMultilingualScreen(root, code);
+                });
+                card.addView(row);
+            }
+            root.addView(card);
+        }
+    }
+
+    private void refillMultilingualScreen(LinearLayout root, String code) {
+        root.clearFocus();
+        while (root.getChildCount() > 1) root.removeViewAt(root.getChildCount() - 1);
+        fillMultilingualScreen(root, code);
     }
 
     /** "Add keyboard": a search field and every language not added yet (suggested ones first). */
