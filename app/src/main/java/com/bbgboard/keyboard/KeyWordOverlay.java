@@ -49,6 +49,16 @@ final class KeyWordOverlay {
      * {@link #MAX_WORDS} found a key of their own. A word already among them is not used twice.
      */
     static String[] placeForKeys(List<String> words, int slots, String prefix, Function<String, String> fold) {
+        return placeForKeys(words, slots, prefix, fold, null);
+    }
+
+    /**
+     * As above; adjacent (when given) says whether two letters sit on keys side by side in the
+     * same row. Two words never go on neighbouring keys, where their labels would run into
+     * each other: the later word waits for a key further away.
+     */
+    static String[] placeForKeys(List<String> words, int slots, String prefix, Function<String, String> fold,
+                                 java.util.function.BiPredicate<String, String> adjacent) {
         String[] out = new String[words == null ? 0 : words.size()];
         if (words == null) return out;
         String p = prefix == null ? "" : prefix;
@@ -71,6 +81,11 @@ final class KeyWordOverlay {
             if (!foldAll(w.substring(0, Math.min(w.length(), p.length())), fold).equals(pf)) continue;
             String letter = fold.apply(new String(Character.toChars(cp)));
             if (letter == null || letter.isEmpty() || usedLetters.contains(letter)) continue;
+            if (adjacent != null) {
+                boolean nextTo = false;
+                for (String u : usedLetters) if (adjacent.test(u, letter)) { nextTo = true; break; }
+                if (nextTo) continue;
+            }
             usedLetters.add(letter);
             if (i >= slots) usedWords.add(wf);
             out[i] = letter;
@@ -116,7 +131,21 @@ final class KeyWordOverlay {
              List<List<BlackBerryKeyboardView.KeyDef>> rows) {
         clear();
         if (words == null || words.isEmpty() || fold == null) return;
-        String[] letters = placeForKeys(words, slots, prefix, fold);
+        // Where each letter's key is (row, position), to keep words off neighbouring keys.
+        final Map<String, int[]> pos = new java.util.HashMap<>();
+        for (int r = 0; r < rows.size(); r++) {
+            List<BlackBerryKeyboardView.KeyDef> row = rows.get(r);
+            for (int c = 0; c < row.size(); c++) {
+                BlackBerryKeyboardView.KeyDef k = row.get(c);
+                if (k.type != BlackBerryKeyboardView.KeyType.CHAR || k.main == null || k.main.isEmpty()) continue;
+                String l = fold.apply(k.main);
+                if (l != null && !pos.containsKey(l)) pos.put(l, new int[]{r, c});
+            }
+        }
+        String[] letters = placeForKeys(words, slots, prefix, fold, (a, b) -> {
+            int[] pa = pos.get(a), pb = pos.get(b);
+            return pa != null && pb != null && pa[0] == pb[0] && Math.abs(pa[1] - pb[1]) == 1;
+        });
         for (int i = 0; i < letters.length; i++) {
             if (letters[i] == null) continue;
             BlackBerryKeyboardView.KeyDef k = findKey(rows, letters[i], fold);

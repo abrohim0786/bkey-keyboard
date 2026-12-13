@@ -132,4 +132,18 @@ public class KeyWordOverlayTest {
         assertTrue(n <= 5);
         assertEquals(5, n);   // e, i, k, v, l: "silent" shares e with "silence" and gives way
     }
+
+    @Test
+    public void wordsNeverGoOnNeighbouringKeys() {
+        // Row "asdf...": a and s are neighbours, so "ask" (best) keeps a and "assist" waits.
+        java.util.function.BiPredicate<String, String> nextTo = (x, y) -> {
+            String row = "asdfghjkl";
+            int i = row.indexOf(x), j = row.indexOf(y);
+            return i >= 0 && j >= 0 && Math.abs(i - j) == 1;
+        };
+        // "sun" (best) takes s; "ant" (a) and "dog" (d) sit next to s, so they give way; "hat" fits.
+        String[] got = KeyWordOverlay.placeForKeys(
+                Arrays.asList("ant", "sun", "dog", "hat"), 3, "", FOLD, nextTo);
+        assertArrayEquals(new String[]{null, "s", null, "h"}, got);
+    }
 }
