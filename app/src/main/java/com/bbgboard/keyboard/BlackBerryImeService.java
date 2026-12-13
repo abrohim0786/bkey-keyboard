@@ -298,9 +298,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     // takes key presses (TYPE_NULL, SSH and terminal apps): no suggestions, auto-correct,
     // auto-space, shortcut expansion, double-space period or learning there.
     private boolean noSuggestionsField = false;
-    // A one-line browser field that asked for no suggestions: words are still suggested (browsers
-    // set this on many ordinary text boxes), but nothing is changed by auto-correct.
-    private boolean webNoAutoCorrect = false;
+    // Words are suggested but never auto-corrected: one-line browser fields that asked for no
+    // suggestions (browsers set this on many ordinary boxes) and email fields.
+    private boolean autoCorrectBlocked = false;
     private boolean passwordFieldActive = false;
     // The app asked for no learning here (a browser's private/incognito tab does this).
     private boolean noLearningField = false;
@@ -1852,7 +1852,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         boolean noSuggestions = info != null && (info.inputType == android.text.InputType.TYPE_NULL
                 || (flagNoSuggestions && !webField && !multiLineBox));
         // A one-line browser box (user names, codes) gets suggestions but is never auto-corrected.
-        webNoAutoCorrect = flagNoSuggestions && webField && !multiLineBox;
+        autoCorrectBlocked = flagNoSuggestions && webField && !multiLineBox;
         // The privacy dot is for private fields only; a no-suggestions field just doesn't learn.
         privateFieldNow = !allowed;
         if (noSuggestions) allowed = false;
@@ -1866,6 +1866,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     || v == android.text.InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS;
         }
         autoSpaceBlockedField = !allowed || emailField || numericOnly;
+        // A name typed into an email field before the @ must never be changed into another word.
+        if (emailField) autoCorrectBlocked = true;
         if (keyboardPrefs.isIncognitoMode()) allowed = false;
         predictionEngine.setLearningAllowed(allowed);
         updatePrivacyIndicator();
@@ -2659,6 +2661,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         int caps = ei.inputType & (android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
                 | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
                 | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        // A name field that asked for nothing: each word starts with a capital.
+        if (caps == 0 && (ei.inputType & android.text.InputType.TYPE_MASK_VARIATION)
+                == android.text.InputType.TYPE_TEXT_VARIATION_PERSON_NAME) {
+            return android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS;
+        }
         // A multi-line browser box (comments, posts) that asked for nothing: capitalize sentences.
         if (caps == 0 && isWebEditField(ei) && (ei.inputType & android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0) {
             return android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES;
@@ -2950,7 +2957,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 }
             }
 
-            if (!currentPrefix.isEmpty() && keyboardPrefs.isAutoCorrectEnabled() && !noSuggestionsField && !webNoAutoCorrect && currentPrefix.indexOf('@') < 0
+            if (!currentPrefix.isEmpty() && keyboardPrefs.isAutoCorrectEnabled() && !noSuggestionsField && !autoCorrectBlocked && currentPrefix.indexOf('@') < 0
                     && !typedBeforeLanguageSwitch(currentPrefix)
                     && !currentPrefix.equalsIgnoreCase(rejectedAutoCorrectWord)
                     && !keyboardPrefs.isAutoCorrectException(currentPrefix)) {
@@ -3556,7 +3563,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
      *  Returns the correction, or null when the word stays as typed. */
     private String autoCorrectBeforeEnter(InputConnection ic, String word) {
         try {
-            if (keyboardView == null || !keyboardPrefs.isAutoCorrectEnabled() || noSuggestionsField || webNoAutoCorrect || numericFieldActive
+            if (keyboardView == null || !keyboardPrefs.isAutoCorrectEnabled() || noSuggestionsField || autoCorrectBlocked || numericFieldActive
                     || word.indexOf('@') >= 0
                     || word.equalsIgnoreCase(rejectedAutoCorrectWord)
                     || keyboardPrefs.isAutoCorrectException(word)) return null;
