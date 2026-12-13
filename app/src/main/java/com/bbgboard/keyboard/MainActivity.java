@@ -2256,13 +2256,20 @@ public class MainActivity extends Activity {
      * already turned on in Latin letters. Only one pair: choosing a language here replaces any
      * pair made before.
      */
-    private void fillMultilingualSection(final LinearLayout box, final String code) {
+    // While a language is being added, the pair chosen on its page waits here until Done.
+    private String pendingPair;
+
+    private void fillMultilingualSection(final LinearLayout box, final String code, final boolean adding) {
         box.removeAllViews();
         final List<String> others = new ArrayList<>();
         for (String c : prefs.getEnabledLanguages()) {
             if (!c.equals(code) && Multilingual.isEligible(c)) others.add(c);
         }
-        final String partner = prefs.multilingualPartner(code);
+        // While a language is being added it is not on yet: count it as on here, so the pair can
+        // be chosen now (it only works once Done adds the language; Cancel leaves it unused).
+        List<String> withThis = new ArrayList<>(prefs.getEnabledLanguages());
+        if (!withThis.contains(code)) withThis.add(code);
+        final String partner = Multilingual.partnerOf(adding ? pendingPair : prefs.getMultilingualPair(), code, withThis);
         final boolean on = partner != null;
         final boolean canTurnOn = !others.isEmpty();
 
@@ -2276,9 +2283,8 @@ public class MainActivity extends Activity {
                 on,
                 canTurnOn,
                 checked -> {
-                    if (checked) prefs.setMultilingualPair(code, others.get(0));
-                    else prefs.setMultilingualPair(null, null);
-                    box.post(() -> fillMultilingualSection(box, code));
+                    setPair(adding, checked ? code : null, checked ? others.get(0) : null);
+                    box.post(() -> fillMultilingualSection(box, code, adding));
                 });
         addGroup(box, tr("إعدادات اللغة", "Language settings"), sw);
 
@@ -2296,8 +2302,8 @@ public class MainActivity extends Activity {
                 row.addView(createChoiceCircle(c.equals(partner)), new LinearLayout.LayoutParams(dp(28), dp(28)));
                 row.setOnClickListener(v -> {
                     soundController.playKeyClick();
-                    prefs.setMultilingualPair(code, c);
-                    fillMultilingualSection(box, code);
+                    setPair(adding, code, c);
+                    fillMultilingualSection(box, code, adding);
                 });
                 card.addView(row);
             }
@@ -2305,24 +2311,42 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Gboard's choice mark: a filled blue circle with a white tick, or an empty grey ring. */
-    private View createChoiceCircle(boolean selected) {
-        TextView v = new TextView(this);
-        v.setGravity(Gravity.CENTER);
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-        if (selected) {
-            bg.setColor(Color.parseColor(dm("#2563EB")));
-            v.setText("\u2713");
-            v.setTextColor(Color.WHITE);
-            v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-            v.setTypeface(Typeface.DEFAULT_BOLD);
-        } else {
-            bg.setColor(Color.TRANSPARENT);
-            bg.setStroke(dp(2), Color.parseColor(dm("#9CA3AF")));
-        }
-        v.setBackground(bg);
-        return v;
+    private void setPair(boolean adding, String a, String b) {
+        if (adding) pendingPair = (a == null || b == null) ? "" : a + "," + b;
+        else prefs.setMultilingualPair(a, b);
+    }
+
+    /**
+     * The choice mark: a filled blue circle with the same drawn tick as the layout pills (two
+     * round-capped strokes), or the same empty grey ring as an unchosen layout pill.
+     */
+    private View createChoiceCircle(final boolean selected) {
+        final float d = getResources().getDisplayMetrics().density;
+        final int blue = Color.parseColor(dm("#2563EB"));
+        final int grey = Color.parseColor(dm("#6B7280"));
+        return new View(this) {
+            private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(android.graphics.Canvas c) {
+                float cx = getWidth() / 2f, cy = getHeight() / 2f;
+                p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+                if (selected) {
+                    p.setStyle(android.graphics.Paint.Style.FILL);
+                    p.setColor(blue);
+                    c.drawCircle(cx, cy, Math.min(cx, cy), p);
+                    float r = 6f * d;
+                    p.setStyle(android.graphics.Paint.Style.STROKE);
+                    p.setStrokeWidth(2.4f * d);
+                    p.setColor(Color.WHITE);
+                    c.drawLine(cx - r, cy + r * 0.05f, cx - r * 0.1f, cy + r * 0.85f, p);
+                    c.drawLine(cx - r * 0.1f, cy + r * 0.85f, cx + r, cy - r * 0.6f, p);
+                } else {
+                    p.setStyle(android.graphics.Paint.Style.STROKE);
+                    p.setStrokeWidth(1.8f * d);
+                    p.setColor(grey);
+                    c.drawCircle(cx, cy, 8.5f * d, p);
+                }
+            }
+        };
     }
 
     /** "Add keyboard": a search field and every language not added yet (suggested ones first). */
@@ -2465,11 +2489,12 @@ public class MainActivity extends Activity {
         for (int k = 0; k < pills.length; k++) styleLayoutPill(pills[k], names[k], k == sel[0]);
 
         // Language settings: typing in two languages (Latin letters only), like Gboard's page.
-        if (!adding && Multilingual.isEligible(code)) {
+        if (Multilingual.isEligible(code)) {
             final LinearLayout mlBox = new LinearLayout(this);
             mlBox.setOrientation(LinearLayout.VERTICAL);
             root.addView(mlBox);
-            fillMultilingualSection(mlBox, code);
+            pendingPair = adding ? prefs.getMultilingualPair() : null;
+            fillMultilingualSection(mlBox, code, adding);
         }
 
         // Done / Cancel bar fixed at the bottom of the page.
@@ -2510,6 +2535,13 @@ public class MainActivity extends Activity {
             setLayoutIndex(code, sel[0]);
             if (adding) {
                 setLanguageEnabled(code, true);
+                // A pair chosen while adding is kept only now, with the language really added.
+                if (pendingPair != null && !pendingPair.equals(prefs.getMultilingualPair())) {
+                    String[] pp = pendingPair.split(",");
+                    if (pp.length == 2) prefs.setMultilingualPair(pp[0], pp[1]);
+                    else prefs.setMultilingualPair(null, null);
+                }
+                pendingPair = null;
                 // Back to the list, past the "Add keyboard" page.
                 if (!scrollStack.isEmpty()) scrollStack.pop();
             }
