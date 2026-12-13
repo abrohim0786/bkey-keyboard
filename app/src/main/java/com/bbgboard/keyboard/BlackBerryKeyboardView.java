@@ -2503,15 +2503,21 @@ public class BlackBerryKeyboardView extends View {
         boolean singleLanguage = prefs.getEnabledLanguages().size() < 2;
         String spaceLabel = singleLanguage ? ""
                 : (showSwipeArrows ? ("‹  " + currentLangName + "  ›") : currentLangName);
+        // The emoji key (or the globe key in its place) is exactly as wide as an English letter
+        // key: a tenth of the row. The width it gives up goes to the ?123 key.
+        float spaceW = isFarsi ? 3.7f : 4.7f;
+        float rowTotal = 1.25f + 1.0f + spaceW + 1.0f + 1.35f;
+        float emojiW = rowTotal / 10f;
+        float symW = 1.25f + (1.0f - emojiW);
         List<KeyDef> bottom = new ArrayList<>(Arrays.asList(
-            new KeyDef(symLabel, "", Collections.<String>emptyList(), KeyType.SYMBOLS, 1.25f),
+            new KeyDef(symLabel, "", Collections.<String>emptyList(), KeyType.SYMBOLS, symW),
 
             languageKeyShown()
-                ? new KeyDef("🌐", "", Collections.singletonList("😀"), KeyType.LANGUAGE, 1.0f)
+                ? new KeyDef("🌐", "", Collections.singletonList("😀"), KeyType.LANGUAGE, emojiW)
                 : (emojiKeyHidden()
                     ? makeEmojiHostKey()
-                    : new KeyDef("😀", "", Collections.<String>emptyList(), KeyType.EMOJI, 1.0f)),
-            new KeyDef(spaceLabel, "", Collections.<String>emptyList(), KeyType.SPACE, isFarsi ? 3.7f : 4.7f),
+                    : new KeyDef("😀", "", Collections.<String>emptyList(), KeyType.EMOJI, emojiW)),
+            new KeyDef(spaceLabel, "", Collections.<String>emptyList(), KeyType.SPACE, spaceW),
             new KeyDef(isHindi ? "।" : (isUrdu ? "۔" : (isBangla ? "।" : ".")), isRtlScript() ? "؟" : "?",
                     (isArabic || isFarsi) ? Arrays.asList("؟", "،", "!", "؛", ":", "…")
                             : isUrdu ? Arrays.asList("؟", "،", "!", "؛", ":", "…", ".")
