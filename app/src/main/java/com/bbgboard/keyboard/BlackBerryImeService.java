@@ -1485,7 +1485,18 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     }
 
     private void ensureInlineStrip() {
-        if (inlineStrip != null || rootContainer == null) return;
+        if (rootContainer == null) return;
+        if (inlineStrip != null) {
+            // The keyboard's views are built again after some changes (theme, folding the
+            // phone...): the strip then still sits in the old, no longer shown container.
+            if (inlineStrip.getParent() != rootContainer) {
+                if (inlineStrip.getParent() instanceof ViewGroup) {
+                    ((ViewGroup) inlineStrip.getParent()).removeView(inlineStrip);
+                }
+                rootContainer.addView(inlineStrip);
+            }
+            return;
+        }
         inlineStrip = new FrameLayout(this);
         inlineStrip.setBackgroundColor(Color.parseColor("#161920"));
         HorizontalScrollView hs = new HorizontalScrollView(this);
@@ -1529,7 +1540,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
         if (inlineHasSuggestions) {
             AppLogger.log("Autofill", "strip " + (show ? "shown" : "hidden")
-                    + " kb=" + keyboardView.getVisibility(), null);
+                    + " kb=" + keyboardView.getVisibility()
+                    + " inRoot=" + (inlineStrip.getParent() == rootContainer)
+                    + " chips=" + (inlineStripRow != null ? inlineStripRow.getChildCount() : -1), null);
         }
         inlineStrip.setVisibility(show ? View.VISIBLE : View.GONE);
     }
