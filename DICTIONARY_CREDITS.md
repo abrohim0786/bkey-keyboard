@@ -283,8 +283,23 @@ form is rejected by the Romanian Hunspell dictionary, is not a word in any of th
 dictionaries and only one word gives it; each pair was checked twice. Other words typed without
 diacritics are not changed silently and show the form with diacritics as a suggestion. The Romanian
 next-word pairs in PredictionEngine.java are everyday phrases.
+dict_cs.txt (Czech) comes from the Czech list of the same FrequencyWords project (CC-BY-SA-4.0). It
+was cleaned with three rules and any word the rules were unsure about was dropped, so the list keeps
+20,000 words:
+1. Form: Czech letters only (with á č ď é ě í ň ó ř š ť ú ů ý ž), seen at least 5 times.
+2. Validity: accepted by the Czech Hunspell dictionary of LibreOffice (cs_CZ, GPL) and found in the
+   Czech frequencies of wordfreq; words much more common in Slovak were dropped. Words typed without
+   their marks (dekuji, muzu) are rejected by Hunspell, so they are not in the list.
+3. Safety: vulgar, sexual and offensive words, slurs and personal names were dropped. Names of the
+   country, cities and God keep their capital (Česko, Praha, Bůh).
+These lists were used only as filters and are not included. CzechTypos.java fixes the 250 most used
+words typed without their marks ("dekuji" -> "děkuji", "protoze" -> "protože") only when the plain
+form is rejected by the Czech Hunspell dictionary, is not a word in any of the keyboard's
+dictionaries nor common in another language, and only one word gives it; each pair was checked
+twice. Other words typed without marks are not changed silently and show the form with marks as a
+suggestion. The Czech next-word pairs in PredictionEngine.java are everyday phrases.
 keytypos_xx.txt (German, Portuguese, Brazilian Portuguese, Indonesian, Turkish, Italian, Malay,
-Polish, Dutch, Ukrainian, Romanian, Filipino, Russian, Persian) are slips onto a neighbouring key in the 100 most common everyday words
+Polish, Dutch, Ukrainian, Romanian, Czech, Filipino, Russian, Persian) are slips onto a neighbouring key in the 100 most common everyday words
 (5 letters or more) of each language's own list, made from the keyboard's own key positions. A slip
 is kept only when it is not a word in any of the keyboard's dictionaries, is rejected by the
 language's Hunspell dictionary (the Tagalog word list for Filipino, OpenTaal for Dutch; Ukrainian slips are also rejected by the

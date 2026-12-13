@@ -35,6 +35,8 @@ final class EmojiSuggester {
     private static final Map<String, String> UK_MAP = new HashMap<>();
     // Romanian, used only on the Romanian keyboard.
     private static final Map<String, String> RO_MAP = new HashMap<>();
+    // Czech, used only on the Czech keyboard.
+    private static final Map<String, String> CS_MAP = new HashMap<>();
     // Portuguese (Portugal and Brazil), used only while one of them is active.
     private static final Map<String, String> PT_MAP = new HashMap<>();
     static {
@@ -377,6 +379,15 @@ final class EmojiSuggester {
         );
     }
 
+    static {
+        addAllTo(CS_MAP,
+            "láska|❤️ miluju|❤️ miluji|❤️ srdce|❤️ stýská|🥺 objetí|🤗 pusa|😘 polibek|😘 šťastný|😊 šťastná|😊 radost|😊 úsměv|😊 haha|😂 vtipné|😂 smutný|😢 smutná|😢 brečím|😭 naštvaný|😠 strach|😨 unavený|😴 unavená|😴 spát|😴 nemocný|🤒 super|🤩 paráda|🤩 perfektní|👌 dobře|👍 ",
+            "děkuji|🙏 děkuju|🙏 díky|🙏 promiň|🙏 ahoj|👋 čau|👋 gratuluji|🎉 ráno|☀️ noc|🌙 narozeniny|🎂 dort|🎂 dárek|🎁 oslava|🎉 kamarád|🤝 kamarádka|🤝 rodina|👨‍👩‍👧 máma|👩 táta|👨 dítě|👶 svatba|💒 ",
+            "jídlo|🍽️ hlad|🍽️ káva|☕ kafe|☕ čaj|🍵 chleba|🍞 voda|💧 mléko|🥛 pizza|🍕 zmrzlina|🍦 čokoláda|🍫 jablko|🍎 banán|🍌 pivo|🍺 víno|🍷 ",
+            "doma|🏠 domů|🏠 škola|🏫 práce|💼 nemocnice|🏥 doktor|👨‍⚕️ peníze|💰 auto|🚗 vlak|🚆 letadlo|✈️ moře|🌊 slunce|☀️ déšť|🌧️ sníh|❄️ horko|🥵 zima|🥶 hvězda|⭐ květiny|💐 oheň|🔥 pes|🐶 kočka|🐱 hudba|🎵 film|🎬 kniha|📚 fotbal|⚽ hokej|🏒 vítězství|🏆 česko|🇨🇿 vánoce|🎄 "
+        );
+    }
+
     private static void addAllTo(Map<String, String> target, String... chunks) {
         java.util.regex.Pattern p = java.util.regex.Pattern.compile("([^|]+?)\\|(\\S+)(?:\\s+|$)");
         for (String chunk : chunks) {
@@ -430,6 +441,10 @@ final class EmojiSuggester {
         if (KeyboardPreferences.LANG_RO.equals(langCode)) {
             // Romanian words only.
             return RO_MAP.get(k);
+        }
+        if (KeyboardPreferences.LANG_CS.equals(langCode)) {
+            // Czech words only: some look like words of other languages ("pes", "auto").
+            return CS_MAP.get(k);
         }
         if (KeyboardPreferences.LANG_UK.equals(langCode)) {
             // Ukrainian words only, never the Russian list.

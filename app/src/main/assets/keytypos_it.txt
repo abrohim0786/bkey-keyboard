@@ -388,7 +388,6 @@ lsvoro	lavoro
 lwvoro	lavoro
 madfe	madre
 makma	mamma
-mamka	mamma
 meflio	meglio
 megkio	meglio
 meglii	meglio

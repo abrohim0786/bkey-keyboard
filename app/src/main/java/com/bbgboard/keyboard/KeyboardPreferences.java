@@ -70,8 +70,9 @@ public class KeyboardPreferences {
     public static final String LANG_NL = "nl";
     public static final String LANG_UK = "uk";
     public static final String LANG_RO = "ro";
+    public static final String LANG_CS = "cs";
     // Every language the keyboard knows how to type in, in the order they're offered in settings.
-    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR, LANG_FIL, LANG_IT, LANG_MS, LANG_PL, LANG_NL, LANG_UK, LANG_RO};
+    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR, LANG_FIL, LANG_IT, LANG_MS, LANG_PL, LANG_NL, LANG_UK, LANG_RO, LANG_CS};
 
     public static final int SWIPE_SOUND_BB_AIR_FLICK = 0;
     public static final int SWIPE_SOUND_VELVET_BRUSH = 1;

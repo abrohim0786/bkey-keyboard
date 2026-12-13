@@ -429,7 +429,6 @@ homek	homem
 homrm	homem
 homsm	homem
 homwm	homem
-honem	homem
 hpmem	homem
 lugad	lugar
 lugae	lugar

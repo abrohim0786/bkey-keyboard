@@ -411,7 +411,6 @@ homek	homem
 homrm	homem
 homsm	homem
 homwm	homem
-honem	homem
 hpmem	homem
 ideiq	ideia
 ideiw	ideia

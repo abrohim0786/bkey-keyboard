@@ -581,6 +581,7 @@ public class BlackBerryKeyboardView extends View {
                     : KeyboardPreferences.LANG_PL.equals(currentLangCode) ? "Resetuj"
                     : KeyboardPreferences.LANG_NL.equals(currentLangCode) ? "Resetten"
                     : KeyboardPreferences.LANG_RO.equals(currentLangCode) ? "Resetează"
+                    : KeyboardPreferences.LANG_CS.equals(currentLangCode) ? "Obnovit"
                     : KeyboardPreferences.LANG_UK.equals(currentLangCode) ? "Скинути"
                     : KeyboardPreferences.LANG_BN.equals(currentLangCode) ? "রিসেট"
                     : "Reset";
@@ -605,6 +606,7 @@ public class BlackBerryKeyboardView extends View {
                     : KeyboardPreferences.LANG_PL.equals(currentLangCode) ? "Gotowe"
                     : KeyboardPreferences.LANG_NL.equals(currentLangCode) ? "Klaar"
                     : KeyboardPreferences.LANG_RO.equals(currentLangCode) ? "Gata"
+                    : KeyboardPreferences.LANG_CS.equals(currentLangCode) ? "Hotovo"
                     : KeyboardPreferences.LANG_UK.equals(currentLangCode) ? "Готово"
                     : KeyboardPreferences.LANG_BN.equals(currentLangCode) ? "হয়ে গেছে"
                     : "Done";
@@ -1793,12 +1795,31 @@ public class BlackBerryKeyboardView extends View {
         ROMANIAN_ALTS.put("t", "ț");
     }
 
+    // Czech: háček and čárka letters on their base letter (ě before é, ů before ú: the more used first).
+    private static final Map<String, String> CZECH_ALTS = new HashMap<>();
+    static {
+        CZECH_ALTS.put("a", "á");
+        CZECH_ALTS.put("c", "č");
+        CZECH_ALTS.put("d", "ď");
+        CZECH_ALTS.put("e", "ě,é");
+        CZECH_ALTS.put("i", "í");
+        CZECH_ALTS.put("n", "ň");
+        CZECH_ALTS.put("o", "ó");
+        CZECH_ALTS.put("r", "ř");
+        CZECH_ALTS.put("s", "š");
+        CZECH_ALTS.put("t", "ť");
+        CZECH_ALTS.put("u", "ů,ú");
+        CZECH_ALTS.put("y", "ý");
+        CZECH_ALTS.put("z", "ž");
+    }
+
     private List<String> latinAlts(String letter, List<String> raw) {
         boolean french = KeyboardPreferences.LANG_FR.equals(currentLangCode);
         boolean italian = KeyboardPreferences.LANG_IT.equals(currentLangCode);
         boolean polish = KeyboardPreferences.LANG_PL.equals(currentLangCode);
         boolean dutch = KeyboardPreferences.LANG_NL.equals(currentLangCode);
         boolean romanian = KeyboardPreferences.LANG_RO.equals(currentLangCode);
+        boolean czech = KeyboardPreferences.LANG_CS.equals(currentLangCode);
         boolean portuguese = KeyboardPreferences.LANG_PT.equals(currentLangCode)
                 || KeyboardPreferences.LANG_PT_BR.equals(currentLangCode);
         boolean spanish = KeyboardPreferences.LANG_ES.equals(currentLangCode) || french || portuguese;
@@ -1810,10 +1831,10 @@ public class BlackBerryKeyboardView extends View {
             if (!shifted) fil.add(letter.toUpperCase(Locale.ROOT));
             return fil;
         }
-        if (italian || polish || dutch || romanian) {
-            // Italian / Polish / Dutch / Romanian: its own letters, then the capital. Digits stay on the numbers/symbols page.
+        if (italian || polish || dutch || romanian || czech) {
+            // Italian / Polish / Dutch / Romanian / Czech: its own letters, then the capital. Digits stay on the numbers/symbols page.
             List<String> it = new ArrayList<>();
-            String acc = (polish ? POLISH_ALTS : dutch ? DUTCH_ALTS : romanian ? ROMANIAN_ALTS : ITALIAN_ALTS).get(letter.toLowerCase(Locale.ROOT));
+            String acc = (polish ? POLISH_ALTS : dutch ? DUTCH_ALTS : romanian ? ROMANIAN_ALTS : czech ? CZECH_ALTS : ITALIAN_ALTS).get(letter.toLowerCase(Locale.ROOT));
             if (acc != null) for (String a : acc.split(",")) it.add(shifted ? a.toUpperCase(Locale.ROOT) : a);
             if (!shifted) it.add(letter.toUpperCase(Locale.ROOT));
             return it;
@@ -2347,7 +2368,7 @@ public class BlackBerryKeyboardView extends View {
 
     /**
      * The currency key: the typed language's own currency sign when it has one (₹ ৳ ₨ ₽ ₴ ₺ ₱ ﷼
-     * zł, € for German, Italian and Dutch), otherwise $. The other signs are on its long-press,
+     * zł Kč, € for German, Italian and Dutch), otherwise $. The other signs are on its long-press,
      * with those of the other languages turned on.
      */
     private KeyDef currencyKey(boolean arabicEnabled, boolean hindiOn, boolean urduOn) {
@@ -2361,6 +2382,7 @@ public class BlackBerryKeyboardView extends View {
         else if (isFarsi) own = "﷼";   // the Iranian rial
         else if (KeyboardPreferences.LANG_FIL.equals(currentLangCode)) own = "₱";
         else if (KeyboardPreferences.LANG_PL.equals(currentLangCode)) own = "zł";
+        else if (KeyboardPreferences.LANG_CS.equals(currentLangCode)) own = "Kč";
         else if (isGerman || KeyboardPreferences.LANG_IT.equals(currentLangCode)
                 || KeyboardPreferences.LANG_NL.equals(currentLangCode)) own = "€";
 
@@ -3783,6 +3805,7 @@ public class BlackBerryKeyboardView extends View {
         if (KeyboardPreferences.LANG_PL.equals(code)) return "Polski";
         if (KeyboardPreferences.LANG_NL.equals(code)) return "Nederlands";
         if (KeyboardPreferences.LANG_RO.equals(code)) return "Română";
+        if (KeyboardPreferences.LANG_CS.equals(code)) return "Čeština";
         if (KeyboardPreferences.LANG_UK.equals(code)) return "Українська";
         return "English";
     }
