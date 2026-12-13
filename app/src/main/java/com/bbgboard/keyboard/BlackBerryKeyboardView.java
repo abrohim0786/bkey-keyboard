@@ -80,6 +80,8 @@ public class BlackBerryKeyboardView extends View {
 
         boolean onSwipeDownCopyPaste();
         void onSwipeUpSuggestion(int zoneIndex);
+        /** A flick up from a key that shows a word above it (words above the letters). */
+        default void onKeyWordFlick(int suggestionIndex) {}
         void onEnterKey();
         void onToggleClipboardMenu();
 
@@ -1619,6 +1621,7 @@ public class BlackBerryKeyboardView extends View {
     }
 
     private void rebuildKeys() {
+        keyWords.clear();   // the keys are made again; the service puts the words back on them
         rows.clear();
         if (isNumericFieldMode) {
             rows.addAll(buildNumericFieldRows());
@@ -2926,6 +2929,7 @@ public class BlackBerryKeyboardView extends View {
         if (slide || keyLayerFailed || rows.isEmpty() || getWidth() <= 0 || getHeight() <= 0 || !ensureKeyLayer(now)) {
             drawKeyRowsDirect(canvas, now, false);
             drawFretLines(canvas);
+            drawKeyWords(canvas);
             return;
         }
         KeyDef pressed = (visualPressedKey != null && !isDragging && keyIsInRows(visualPressedKey)) ? visualPressedKey : null;
@@ -2938,6 +2942,7 @@ public class BlackBerryKeyboardView extends View {
         if (pressed != null) drawKeyAgain(canvas, pressed, now);
         if (bouncing != null && bouncing != pressed) drawKeyAgain(canvas, bouncing, now);
         drawFretLines(canvas);
+        drawKeyWords(canvas);
     }
 
     private void drawKeyAgain(Canvas canvas, KeyDef k, long now) {
@@ -4559,6 +4564,35 @@ public class BlackBerryKeyboardView extends View {
         touchHintLetters = null;
     }
 
+    // Words above the letters (optional). Kept in its own class and drawn over the picture of the
+    // keys, so it never touches the suggestion bar or makes the keys be drawn again.
+    private final KeyWordOverlay keyWords = new KeyWordOverlay();
+
+    public void setKeyWords(List<String> words, String prefix, java.util.function.Function<String, String> fold) {
+        if (isSymbols || isNumericFieldMode) {
+            if (!keyWords.isEmpty()) { keyWords.clear(); invalidate(); }
+            return;
+        }
+        keyWords.set(words, prefix, fold, rows);
+        invalidate();
+    }
+
+    public void clearKeyWords() {
+        if (keyWords.isEmpty()) return;
+        keyWords.clear();
+        invalidate();
+    }
+
+    private void drawKeyWords(Canvas canvas) {
+        if (keyWords.isEmpty() || isSymbols || isNumericFieldMode) return;
+        Paint p = keyWords.paint;
+        p.setTextSize(11.5f * scaledDensity);
+        p.setTypeface(mainTextPaint.getTypeface());
+        p.setColor(mainTextPaint.getColor());
+        p.setTextAlign(Paint.Align.LEFT);
+        keyWords.draw(canvas, getWidth(), 3f * density);
+    }
+
     private static String singleLetter(KeyDef k) {
         if (k == null || k.type != KeyType.CHAR || k.main == null || k.main.isEmpty()) return null;
         int cp = k.main.codePointAt(0);
@@ -5025,6 +5059,17 @@ public class BlackBerryKeyboardView extends View {
                 }
 
                 float swipeUpThreshold = 42f * density;
+                if (dy < -swipeUpThreshold && Math.abs(dy) > Math.abs(dx) * 1.15f && !keyWords.isEmpty()) {
+                    // Words above the letters: only a flick up from a key that shows a word types it.
+                    int idx = keyWords.indexFor(key);
+                    if (idx >= 0) {
+                        vibrateTap(false);
+                        soundController.playSwipeUpSound();
+                        keyWords.clear();
+                        if (listener != null) listener.onKeyWordFlick(idx);
+                    }
+                    return true;
+                }
                 if (dy < -swipeUpThreshold && Math.abs(dy) > Math.abs(dx) * 1.15f) {
                     int zone = getHorizontalSuggestionZone(startX);
                     vibrateTap(false);

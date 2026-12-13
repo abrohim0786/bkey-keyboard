@@ -3723,6 +3723,14 @@ public class MainActivity extends Activity {
                 checked -> prefs.setNextWordPredictionEnabled(checked)
         ));
 
+        corrTiles.add(createSwitchTile(
+                tr("الكلمات فوق الحروف", "Words above the letters"),
+                tr("الكلمة المتوقعة تظهر فوق حرفها التالي، اسحب من الحرف للأعلى لكتابتها. يخفي الكلمات من شريط الاقتراحات",
+                        "A predicted word shows above its next letter. Flick up from that letter to type it. Hides the words from the suggestion bar"),
+                prefs.isWordsOnKeysEnabled(),
+                checked -> prefs.setWordsOnKeysEnabled(checked)
+        ));
+
         final View[] autoCorrectStrongTile = new View[1];
         corrTiles.add(createSwitchTile(
                 tr("تصحيح تلقائي صامت عند المسافة", "Silent auto-correct on space"),
@@ -3753,15 +3761,15 @@ public class MainActivity extends Activity {
             // OTP suggestions need notification access, which the
             // bkey (lite) build doesn't request at all -- hidden entirely
             // there instead of showing a row that leads nowhere.
-            addGroup(root, tr("الاقتراحات", "Suggestions"), corrTiles.get(0), corrTiles.get(1),
+            addGroup(root, tr("الاقتراحات", "Suggestions"), corrTiles.get(0), corrTiles.get(1), corrTiles.get(2),
                     createNavTile(
                             tr("اقتراح رمز التحقق (OTP)", "Verification code (OTP) suggestions"),
                             tr("من واتساب والرسائل", "From WhatsApp & messages"),
                             this::openOtpSettingsScreen));
         } else {
-            addGroup(root, tr("الاقتراحات", "Suggestions"), corrTiles.get(0), corrTiles.get(1));
+            addGroup(root, tr("الاقتراحات", "Suggestions"), corrTiles.get(0), corrTiles.get(1), corrTiles.get(2));
         }
-        addGroup(root, tr("التصحيح التلقائي", "Auto-correct"), corrTiles.get(2), corrTiles.get(3));
+        addGroup(root, tr("التصحيح التلقائي", "Auto-correct"), corrTiles.get(3), corrTiles.get(4));
         addGroup(root, tr("الكتابة بالصوت", "Voice typing"), createSwitchTile(
                 tr("زر الكتابة بالصوت (المايك)", "Voice typing button (mic)"),
                 tr("مايك في شريط الاقتراحات، وإذا أطفأته ينتقل للحافظة",

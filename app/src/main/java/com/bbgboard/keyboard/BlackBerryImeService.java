@@ -2805,6 +2805,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             keyboardView.setToolbarIdleMode(false);
             keyboardView.setSuggestions(hindiComposer.barSuggestions());
             keyboardView.setEmojiKeySuggestion(null);
+            keyboardView.clearKeyWords();
             return;
         }
         String[] ctx = getTypingContext();
@@ -2818,6 +2819,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         final InputConnection chipIc = getCurrentInputConnection();
         keyboardView.setMiddleBlocked(false);
         keyboardView.setUndoSideSlot(-1);
+        barWordsHidden = false;
         if (undoPending) {
             if (undoChipShowing()) {
                 Object[] chip = waitingChip(chipIc, ctx[0]);
@@ -2834,11 +2836,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     keyboardView.setSuggestions(bar, type);
                     keyboardView.setUndoSideSlot(side);
                     keyboardView.setEmojiKeySuggestion(null);
+                    keyboardView.clearKeyWords();
                     return;
                 }
                 keyboardView.setToolbarIdleMode(false);
                 keyboardView.setSuggestions(Arrays.asList("", uiText("تراجع", "Undo", "Deshacer"), ""), 5);
                 keyboardView.setEmojiKeySuggestion(null);
+                keyboardView.clearKeyWords();
                 return;
             }
             // Still deleting: keep the normal bar and bring the card in once it has gone quiet.
@@ -2851,6 +2855,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             keyboardView.setToolbarIdleMode(false);
             keyboardView.setSuggestions(Arrays.asList("", currentOtpCode(), ""), 3);
             keyboardView.setEmojiKeySuggestion(null);
+            keyboardView.clearKeyWords();
             return;
         }
         if (!numericFieldActive && hasValidShotChip() && ctx[0].isEmpty() && chipFieldOk(chipIc)) {
@@ -2859,18 +2864,21 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             keyboardView.setMiddleBlocked(!editorAcceptsScreenshot());
             keyboardView.setSuggestions(Arrays.asList("", uiText("لقطة شاشة", "Screenshot", "Captura"), ""), 2);
             keyboardView.setEmojiKeySuggestion(null);
+            keyboardView.clearKeyWords();
             return;
         }
         if (!noPasteField && !numericFieldActive && hasValidClipChip() && ctx[0].isEmpty() && chipFieldOk(chipIc)) {
             keyboardView.setToolbarIdleMode(false);
             keyboardView.setSuggestions(Arrays.asList("", clipChipDisplay(clipChipText), ""), 4);
             keyboardView.setEmojiKeySuggestion(null);
+            keyboardView.clearKeyWords();
             return;
         }
         if (numericFieldActive || noSuggestionsField) {
             keyboardView.setToolbarIdleMode(false);
             keyboardView.setSuggestions(java.util.Collections.<String>emptyList());
             keyboardView.setEmojiKeySuggestion(null);
+            keyboardView.clearKeyWords();
             return;
         }
 
@@ -2878,6 +2886,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             keyboardView.setToolbarIdleMode(true);
             keyboardView.setSuggestions(java.util.Collections.<String>emptyList());
             keyboardView.setEmojiKeySuggestion(null);
+            keyboardView.clearKeyWords();
             return;
         }
         keyboardView.setToolbarIdleMode(false);
@@ -2904,6 +2913,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         // Composing languages (abc → Hindi/Bangla) type Latin keys into another script, so their
         // keys cannot be checked against the words.
         final boolean touchHintOk = !c0.isEmpty() && !hindiTranslitActive() && !banglaPhoneticActive();
+        final boolean keyWordsMode = keyboardPrefs.isWordsOnKeysEnabled() && !hindiTranslitActive() && !banglaPhoneticActive();
         try {
             predictionExecutor.execute(() -> {
                 if (gen != predictionGen) return;
@@ -2912,7 +2922,18 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 uiHandler.post(() -> {
                     if (gen != predictionGen || keyboardView == null) return;
                     keyboardView.setTouchHint(nextLetters, l -> predictionEngine.foldLetter(l, arabic));
-                    keyboardView.setSuggestions(casedSuggestions(suggestions, c0));
+                    List<String> cased = casedSuggestions(suggestions, c0);
+                    if (keyWordsMode) {
+                        // Words above the letters: the bar shows its tools, the words sit on the keys.
+                        barWordsHidden = true;
+                        keyboardView.setToolbarIdleMode(true);
+                        keyboardView.setSuggestions(java.util.Collections.<String>emptyList());
+                        keyboardView.setKeyWords(cased, c0, l -> predictionEngine.foldLetter(l, arabic));
+                    } else {
+                        barWordsHidden = false;
+                        keyboardView.clearKeyWords();
+                        keyboardView.setSuggestions(cased);
+                    }
                     if (!arabic) {
                         keyboardView.updateAutoCapitalization(shouldAutoCapitalizeEnglish());
                     }
@@ -2920,6 +2941,21 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             });
         } catch (java.util.concurrent.RejectedExecutionException e) {
             AppLogger.log("BlackBerryImeService", "refreshPredictionsNow()", e);
+        }
+    }
+
+    // Words above the letters: the bar's words are hidden, so a tap or swipe on the bar must not
+    // put a hidden word in; only a flick up from a key with a word does.
+    private boolean barWordsHidden = false;
+    private boolean keyWordFlickPick = false;
+
+    @Override
+    public void onKeyWordFlick(int suggestionIndex) {
+        keyWordFlickPick = true;
+        try {
+            onSwipeUpSuggestion(suggestionIndex);
+        } finally {
+            keyWordFlickPick = false;
         }
     }
 
@@ -3527,6 +3563,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
         if (currentPrefix.isEmpty() && (lastCompletedWord == null || lastCompletedWord.isEmpty())) return;
 
+        if (barWordsHidden && !keyWordFlickPick) return;
         List<String> suggestions = predictionEngine.getThreeSuggestions(currentPrefix, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
         if (suggestions.isEmpty()) return;
         String chosen = (zoneIndex >= 0 && zoneIndex < suggestions.size()) ? suggestions.get(zoneIndex) : suggestions.get(0);

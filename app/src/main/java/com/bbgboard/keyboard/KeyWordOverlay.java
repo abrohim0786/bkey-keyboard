@@ -1,0 +1,135 @@
+package com.bbgboard.keyboard;
+
+import android.graphics.Canvas;
+import android.graphics.Paint;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+
+/**
+ * Words above the letters (optional, as on the BlackBerry keyboards): each suggested word sits
+ * small over the key of its next letter, and a flick up from that key types it. Kept apart from
+ * the suggestion bar and from the picture of the keys: the words are drawn on top of the keys
+ * every frame, so changing them never makes the keys be drawn again.
+ */
+final class KeyWordOverlay {
+
+    /** Where each word goes: for word i, the folded letter of its key, or null when it has none. */
+    static String[] place(List<String> words, String prefix, Function<String, String> fold) {
+        String[] out = new String[words == null ? 0 : words.size()];
+        if (words == null) return out;
+        String p = prefix == null ? "" : prefix;
+        String pf = foldAll(p, fold);
+        List<String> used = new ArrayList<>();
+        for (int i = 0; i < words.size(); i++) {
+            String w = words.get(i);
+            if (w == null || w.isEmpty() || w.indexOf(' ') >= 0) continue;
+            int cp = nextLetterAt(w, p.length());
+            if (cp < 0) continue;
+            // The word must continue what is typed (a completion), not replace it.
+            if (!foldAll(w.substring(0, Math.min(w.length(), p.length())), fold).equals(pf)) continue;
+            String letter = fold.apply(new String(Character.toChars(cp)));
+            if (letter == null || letter.isEmpty() || used.contains(letter)) continue;
+            used.add(letter);
+            out[i] = letter;
+        }
+        return out;
+    }
+
+    private static int nextLetterAt(String w, int index) {
+        if (index >= w.length()) return -1;
+        int cp = w.codePointAt(index);
+        return Character.isLetter(cp) ? cp : -1;
+    }
+
+    private static String foldAll(String s, Function<String, String> fold) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < s.length(); ) {
+            int cp = s.codePointAt(i);
+            String f = fold.apply(new String(Character.toChars(cp)));
+            sb.append(f == null ? "" : f);
+            i += Character.charCount(cp);
+        }
+        return sb.toString();
+    }
+
+    // ---- What is shown now ----
+    private final Map<BlackBerryKeyboardView.KeyDef, String> wordOnKey = new IdentityHashMap<>();
+    private final Map<BlackBerryKeyboardView.KeyDef, Integer> indexOnKey = new IdentityHashMap<>();
+    private final Map<String, String> fittedCache = new HashMap<>();
+    final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    boolean isEmpty() {
+        return wordOnKey.isEmpty();
+    }
+
+    void clear() {
+        wordOnKey.clear();
+        indexOnKey.clear();
+    }
+
+    /** Puts the words on the letter keys of the given rows. */
+    void set(List<String> words, String prefix, Function<String, String> fold,
+             List<List<BlackBerryKeyboardView.KeyDef>> rows) {
+        clear();
+        if (words == null || words.isEmpty() || fold == null) return;
+        String[] letters = place(words, prefix, fold);
+        for (int i = 0; i < letters.length; i++) {
+            if (letters[i] == null) continue;
+            BlackBerryKeyboardView.KeyDef k = findKey(rows, letters[i], fold);
+            if (k != null && !wordOnKey.containsKey(k)) {
+                wordOnKey.put(k, words.get(i));
+                indexOnKey.put(k, i);
+            }
+        }
+    }
+
+    private static BlackBerryKeyboardView.KeyDef findKey(List<List<BlackBerryKeyboardView.KeyDef>> rows,
+                                                          String letter, Function<String, String> fold) {
+        for (List<BlackBerryKeyboardView.KeyDef> row : rows) {
+            for (BlackBerryKeyboardView.KeyDef k : row) {
+                if (k.type != BlackBerryKeyboardView.KeyType.CHAR || k.main == null || k.main.isEmpty()) continue;
+                if (letter.equals(fold.apply(k.main))) return k;
+            }
+        }
+        return null;
+    }
+
+    /** The suggestion index of the word on this key, or -1. */
+    int indexFor(BlackBerryKeyboardView.KeyDef k) {
+        Integer i = k == null ? null : indexOnKey.get(k);
+        return i == null ? -1 : i;
+    }
+
+    /** Draws the words over the keys: centred on the key, sitting on its top edge. */
+    void draw(Canvas canvas, int viewWidth, float pad) {
+        if (wordOnKey.isEmpty()) return;
+        for (Map.Entry<BlackBerryKeyboardView.KeyDef, String> e : wordOnKey.entrySet()) {
+            BlackBerryKeyboardView.KeyDef k = e.getKey();
+            String shown = fitted(e.getValue(), k.rect.width() * 2.4f);
+            float w = paint.measureText(shown);
+            float cx = k.rect.centerX();
+            float left = Math.max(pad, Math.min(viewWidth - pad - w, cx - w / 2f));
+            float baseline = k.rect.top - (paint.ascent() + paint.descent()) / 2f;
+            canvas.drawText(shown, left, baseline, paint);
+        }
+    }
+
+    private String fitted(String word, float maxW) {
+        String key = word + '|' + Math.round(maxW) + '|' + Math.round(paint.getTextSize() * 10f);
+        String f = fittedCache.get(key);
+        if (f != null) return f;
+        f = word;
+        if (paint.measureText(f) > maxW) {
+            while (f.length() > 2 && paint.measureText(f + "…") > maxW) f = f.substring(0, f.length() - 1);
+            f = f + "…";
+        }
+        if (fittedCache.size() > 300) fittedCache.clear();
+        fittedCache.put(key, f);
+        return f;
+    }
+}

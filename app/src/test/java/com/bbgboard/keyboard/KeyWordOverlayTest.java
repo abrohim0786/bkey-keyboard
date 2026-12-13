@@ -1,0 +1,90 @@
+package com.bbgboard.keyboard;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Locale;
+import java.util.function.Function;
+
+import org.junit.Test;
+
+public class KeyWordOverlayTest {
+
+    private static final Function<String, String> FOLD = l -> l.toLowerCase(Locale.ROOT);
+    // Accents fold to the plain letter, as on the keyboard (é sits on the e key).
+    private static final Function<String, String> FOLD_ACCENTS =
+            l -> PredictionEngine.stripCzechLetters(l.toLowerCase(Locale.ROOT));
+
+    @Test
+    public void eachWordGoesOnItsNextLetter() {
+        assertArrayEquals(new String[]{"l", "r", "a"},
+                KeyWordOverlay.place(Arrays.asList("hello", "here", "head"), "he", FOLD));
+    }
+
+    @Test
+    public void nextWordsGoOnTheirFirstLetter() {
+        assertArrayEquals(new String[]{"t", "a", "y"},
+                KeyWordOverlay.place(Arrays.asList("the", "a", "you"), "", FOLD));
+    }
+
+    @Test
+    public void twoWordsNeverShareAKey() {
+        // hello, hell and help all continue with l: only the first one gets the key.
+        assertArrayEquals(new String[]{"l", null, null},
+                KeyWordOverlay.place(Arrays.asList("hello", "hell", "help"), "he", FOLD));
+    }
+
+    @Test
+    public void typedWordItselfAndNonCompletionsGetNoKey() {
+        // "he" is the word typed (no next letter); "she" does not continue "he".
+        assertArrayEquals(new String[]{null, null, "a"},
+                KeyWordOverlay.place(Arrays.asList("he", "she", "heart"), "he", FOLD));
+    }
+
+    @Test
+    public void capitalsAndAccentsMatchTheirKeys() {
+        assertArrayEquals(new String[]{"e"},
+                KeyWordOverlay.place(Collections.singletonList("Děkuji"), "D", FOLD_ACCENTS));
+        assertArrayEquals(new String[]{"k"},
+                KeyWordOverlay.place(Collections.singletonList("děkuji"), "de", FOLD_ACCENTS));
+    }
+
+    @Test
+    public void emptyPhrasesAndOddInputAreSkipped() {
+        assertArrayEquals(new String[]{null, null, null},
+                KeyWordOverlay.place(Arrays.asList("", null, "na shledanou"), "", FOLD));
+        assertArrayEquals(new String[]{null},
+                KeyWordOverlay.place(Collections.singletonList("it's"), "it", FOLD));
+        assertEquals(0, KeyWordOverlay.place(null, "x", FOLD).length);
+        assertNull(KeyWordOverlay.place(Collections.singletonList("a"), "abc", FOLD)[0]);
+    }
+
+    @Test
+    public void arabicWordsGoOnTheirNextLetter() {
+        assertArrayEquals(new String[]{"ر", "ك"},
+                KeyWordOverlay.place(Arrays.asList("مرحبا", "مكان"), "م", FOLD));
+    }
+
+    /** The words are drawn over the picture of the keys and are not part of what makes it redraw. */
+    @Test
+    public void wordsNeverMakeTheKeysRedraw() throws Exception {
+        String src = new String(Files.readAllBytes(Paths.get(
+                "src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java")), StandardCharsets.UTF_8);
+        int s = src.indexOf("private long keyLayerSignature()");
+        int e = src.indexOf("private boolean ensureKeyLayer(", s);
+        assertTrue(s > 0 && e > s);
+        String sig = src.substring(s, e);
+        assertFalse("the key picture must not depend on the words", sig.contains("keyWords"));
+        int d = src.indexOf("private void drawKeyRowsDirect(");
+        int d2 = src.indexOf("private void drawFretLines(", d);
+        assertFalse("the words are not drawn into the key picture", src.substring(d, d2).contains("drawKeyWords"));
+    }
+}

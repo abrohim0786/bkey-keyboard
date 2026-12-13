@@ -744,6 +744,15 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("number_row_for_passwords", enabled).apply();
     }
 
+    /** Words above the letters (BlackBerry style): off by default. While on, the bar shows no words. */
+    public boolean isWordsOnKeysEnabled() {
+        return prefs.getBoolean("words_on_keys", false);
+    }
+
+    public void setWordsOnKeysEnabled(boolean enabled) {
+        prefs.edit().putBoolean("words_on_keys", enabled).apply();
+    }
+
     public boolean isNumberRowEnabled() {
         return prefs.getBoolean("number_row_enabled", false);
     }
