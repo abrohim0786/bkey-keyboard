@@ -247,6 +247,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     // Autofill suggestions that came before the keyboard's views were built (the first time
     // the keyboard opens): shown as soon as the keyboard is up.
     private Object pendingInlineResponse;
+    // The app the shown autofill suggestions belong to. They stay when the keyboard closes and
+    // come back in that same app: after unlocking a password manager, its new suggestions arrive
+    // while its own unlock screen has the keyboard, and are not sent a second time.
+    private String inlineOwnerPackage;
     private LinearLayout emojiHeaderRow;
     private ModernIconView emojiBackBtn;
     private int emojiGridCols = 8;
@@ -1055,6 +1059,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     @Override
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
+        if (inlineHasSuggestions) {
+            String pkg = info != null ? info.packageName : null;
+            if (inlineOwnerPackage == null || !inlineOwnerPackage.equals(pkg)) {
+                clearInlineSuggestions();
+            } else {
+                uiHandler.post(this::updateInlineStripVisibility);
+            }
+        }
         if (pendingInlineResponse != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             final Object pending = pendingInlineResponse;
             pendingInlineResponse = null;
@@ -1468,6 +1480,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             inlineHasSuggestions = false;
             updateInlineStripVisibility();
             if (list == null || list.isEmpty()) return true;
+            String pkg = currentEditorPackage();
+            if (inlineOwnerPackage == null || !isAutofillServicePackage(pkg)) inlineOwnerPackage = pkg;
             int barH = keyboardView != null ? Math.round(keyboardView.getSuggestionBarHeightPx()) : dp(40);
             if (barH <= 0) barH = dp(40);
             final android.util.Size size = new android.util.Size(dp(190), barH);
@@ -1524,7 +1538,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private void updateInlineStripVisibility() {
         if (inlineStrip == null || keyboardView == null) return;
-        boolean show = inlineHasSuggestions && keyboardView.getVisibility() == View.VISIBLE;
+        boolean show = inlineHasSuggestions && keyboardView.getVisibility() == View.VISIBLE
+                && inlineOwnerPackage != null && inlineOwnerPackage.equals(currentEditorPackage());
         // While a fresh OTP chip is showing, it must not be covered by the system's suggestion.
         if (show && otpChipWins(getCurrentInputConnection()) && fieldIsEmpty(getCurrentInputConnection())) show = false;
         if (show) {
@@ -1545,6 +1560,22 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             inlineStrip.setLayoutParams(lp);
         }
         inlineStrip.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
+    private String currentEditorPackage() {
+        EditorInfo ei = getCurrentInputEditorInfo();
+        return ei != null ? ei.packageName : null;
+    }
+
+    /** True for the app chosen as the phone's autofill service (Bitwarden, Google...). */
+    private boolean isAutofillServicePackage(String pkg) {
+        if (pkg == null) return false;
+        try {
+            String svc = android.provider.Settings.Secure.getString(getContentResolver(), "autofill_service");
+            return svc != null && svc.startsWith(pkg + "/");
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private void clearInlineSuggestions() {
@@ -1599,7 +1630,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
             if (!hasValidShotChip()) keyboardView.setScreenshotThumb(null);
         }
-        clearInlineSuggestions();
+        // Autofill suggestions are only hidden: back in the same app they show again (see
+        // onStartInputView); another app clears them.
+        if (inlineStrip != null) inlineStrip.setVisibility(View.GONE);
         unregisterShotObserver();
         // The incognito dot pulses forever; stop it while the keyboard is hidden so it doesn't
         // keep the CPU busy every frame. It starts again with the next field.
