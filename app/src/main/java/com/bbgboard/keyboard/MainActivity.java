@@ -4563,7 +4563,7 @@ public class MainActivity extends Activity {
 
         gestTiles.add(createSwitchTile(
                 tr("أنميشن طيران الكلمة", "Flying-word animation"),
-                tr("عند السحب للأعلى تنطلق الكلمة المختارة من صندوق الاقتراحات لأعلى الشاشة بسرعة متزنة ووضوح عالٍ ثم تتلاشى", "When you swipe up, the chosen word flies above the keyboard and fades"),
+                tr("الكلمة التي تسحبها للأعلى، من الشريط أو فوق الحروف، تطير وتتلاشى", "A word you swipe up, from the bar or above the letters, flies up and fades"),
                 prefs.isSwipeUpAnimationEnabled(),
                 checked -> prefs.setSwipeUpAnimationEnabled(checked)
         ));
