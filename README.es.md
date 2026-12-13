@@ -53,6 +53,9 @@ totalmente compatible con 22 idiomas, con una experiencia cuidada para cada idio
 - Desliza hacia arriba sobre cualquier sugerencia: la aceptas al instante.
 
   <img src="docs/gifs/swipe_up_suggestion.gif?v=3" alt="Desliza hacia arriba para aceptar una sugerencia" width="320">
+- **Palabras sobre las letras** (opcional): una palabra prevista aparece sobre su siguiente letra; desliza hacia arriba desde esa letra para escribirla.
+
+  <img src="docs/gifs/words_above_letters.gif?v=3" alt="Palabras sobre las letras" width="320">
 - Desliza hacia los lados sobre las teclas: borra la última palabra completa de una vez (la dirección se elige en los ajustes).
 
   <img src="docs/gifs/swipe_delete_word.gif?v=3" alt="Desliza hacia los lados para borrar la última palabra" width="320">
@@ -79,9 +82,6 @@ totalmente compatible con 22 idiomas, con una experiencia cuidada para cada idio
 - **Sugerencias automáticas de emojis** según el contexto de la palabra o la frase que escribes.
 
   <img src="docs/gifs/emoji_suggest.gif?v=3" alt="Sugerencia automática de emojis" width="320">
-- **Palabras sobre las letras** (opcional): una palabra prevista aparece sobre su siguiente letra; desliza hacia arriba desde esa letra para escribirla.
-
-  <img src="docs/gifs/words_above_letters.gif?v=3" alt="Palabras sobre las letras" width="320">
 - Atajos de texto: escribe un atajo (p. ej. "omw") y se expande a la frase completa al pulsar espacio.
 - Doble toque en espacio para punto + espacio, y mayúscula automática al inicio de frase (inglés/español/francés/portugués/ruso/alemán).
 - Sugerencias automáticas de códigos de verificación (OTP) desde las notificaciones de WhatsApp y de la app de mensajes — todo se procesa en el dispositivo. *(solo bkey Plus)*

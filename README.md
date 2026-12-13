@@ -56,6 +56,9 @@ tailored experience for each.
 - Swipe up on any suggestion: accept it instantly.
 
   <img src="docs/gifs/swipe_up_suggestion.gif?v=3" alt="Swipe up to accept a suggestion" width="320">
+- **Words above the letters** (optional): a predicted word shows above its next letter, flick up from that letter to type it.
+
+  <img src="docs/gifs/words_above_letters.gif?v=3" alt="Words above the letters" width="320">
 - Swipe sideways over the keys: delete the last whole word at once (pick the swipe direction in settings).
 
   <img src="docs/gifs/swipe_delete_word.gif?v=3" alt="Swipe sideways to delete the last word" width="320">
@@ -79,9 +82,6 @@ tailored experience for each.
 - **Automatic emoji suggestions** based on the word or sentence context you're typing.
 
   <img src="docs/gifs/emoji_suggest.gif?v=3" alt="Automatic emoji suggestion" width="320">
-- **Words above the letters** (optional): a predicted word shows above its next letter, flick up from that letter to type it.
-
-  <img src="docs/gifs/words_above_letters.gif?v=3" alt="Words above the letters" width="320">
 - Text shortcuts: type a shortcut (e.g. "omw") and it expands to the full phrase on space.
 - Double-tap space for period + space, and auto-capitalize sentences (English/Spanish/French/Portuguese/Russian/German).
 - Automatic verification-code (OTP) suggestions from WhatsApp and messages-app notifications — all processed on-device. *(bkey Plus only)*

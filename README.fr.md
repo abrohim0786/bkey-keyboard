@@ -53,6 +53,9 @@ charge 22 langues, avec une expérience soignée pour chaque langue.
 - Glisser vers le haut sur une suggestion : l'accepter aussitôt.
 
   <img src="docs/gifs/swipe_up_suggestion.gif?v=3" alt="Glisser vers le haut pour accepter une suggestion" width="320">
+- **Mots au-dessus des lettres** (optionnel) : un mot prévu s'affiche au-dessus de sa lettre suivante ; glissez vers le haut depuis cette lettre pour l'écrire.
+
+  <img src="docs/gifs/words_above_letters.gif?v=3" alt="Mots au-dessus des lettres" width="320">
 - Glisser sur le côté au-dessus des touches : supprimer d'un coup le dernier mot entier (la direction se choisit dans les réglages).
 
   <img src="docs/gifs/swipe_delete_word.gif?v=3" alt="Glisser sur le côté pour supprimer le dernier mot" width="320">
@@ -79,9 +82,6 @@ charge 22 langues, avec une expérience soignée pour chaque langue.
 - **Suggestions d'emojis automatiques** selon le mot ou le contexte de la phrase en cours.
 
   <img src="docs/gifs/emoji_suggest.gif?v=3" alt="Suggestion d'emoji automatique" width="320">
-- **Mots au-dessus des lettres** (optionnel) : un mot prévu s'affiche au-dessus de sa lettre suivante ; glissez vers le haut depuis cette lettre pour l'écrire.
-
-  <img src="docs/gifs/words_above_letters.gif?v=3" alt="Mots au-dessus des lettres" width="320">
 - Raccourcis de texte : tapez un raccourci (p. ex. « omw ») et il se développe en phrase complète à l'espace.
 - Double appui sur espace pour point + espace, et majuscule automatique en début de phrase (anglais/espagnol/français/portugais/russe/allemand).
 - Suggestions automatiques de codes de vérification (OTP) depuis les notifications de WhatsApp et de l'application Messages, traitées entièrement sur l'appareil. *(bkey Plus uniquement)*
