@@ -3868,8 +3868,8 @@ public class MainActivity extends Activity {
 
         corrTiles.add(createSwitchTile(
                 tr("الكلمات فوق الحروف", "Words above the letters"),
-                tr("الكلمة المتوقعة تظهر فوق حرفها التالي، اسحب من الحرف للأعلى لكتابتها. يخفي الكلمات من شريط الاقتراحات",
-                        "A predicted word shows above its next letter. Flick up from that letter to type it. Hides the words from the suggestion bar"),
+                tr("اسحب من الحرف للأعلى لكتابة الكلمة التي فوقه، بدل كلمات الشريط. لا يعمل مع الهندي والبنغالي بالحروف اللاتينية",
+                        "Flick up from a letter to type the word above it, instead of the bar words. Not for Hindi or Bangla in Latin letters"),
                 prefs.isWordsOnKeysEnabled(),
                 checked -> prefs.setWordsOnKeysEnabled(checked)
         ));
