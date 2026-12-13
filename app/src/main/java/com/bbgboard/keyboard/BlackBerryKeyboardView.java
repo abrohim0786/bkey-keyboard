@@ -442,6 +442,9 @@ public class BlackBerryKeyboardView extends View {
                 flyingWordText = null;
                 animatingSlotIndex = -1;
                 BlackBerryKeyboardView.this.invalidate();
+                // Close the see-through window once the word has flown: left open above the
+                // keyboard, newer Android blocks taps through it, such as an app's send button.
+                post(BlackBerryKeyboardView.this::hideTopOverlay);
                 return;
             }
 
@@ -1431,6 +1434,15 @@ public class BlackBerryKeyboardView extends View {
 
         showTopOverlay();
         postInvalidateOnAnimation();
+    }
+
+    private void hideTopOverlay() {
+        if (flyingWordText != null || topOverlayPopup == null) return;
+        try {
+            if (topOverlayPopup.isShowing()) topOverlayPopup.dismiss();
+        } catch (Exception e) {
+            AppLogger.log("BlackBerryKeyboardView", "hideTopOverlay()", e);
+        }
     }
 
     /** Shows the see-through window above the keyboard that flying words use. */
