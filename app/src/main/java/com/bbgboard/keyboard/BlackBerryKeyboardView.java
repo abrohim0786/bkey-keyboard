@@ -1151,6 +1151,11 @@ public class BlackBerryKeyboardView extends View {
         return 0f;
     }
 
+    // A little room between the line under the suggestion bar and the first row of keys.
+    private float barKeyGapPx() {
+        return 3f * density;
+    }
+
     private int keyRowCount() {
         return Math.max(3, rows.size() - 1);
     }
@@ -1159,7 +1164,7 @@ public class BlackBerryKeyboardView extends View {
     // same formula onMeasure() uses, just parameterized so the resize-preview overlay
     // can ask "where would the boundary be at scale X" without touching onMeasure.
     private float contentHeightForScale(float scale) {
-        return getSuggestionBarHeight() + keyRowHeightForScale(scale) * keyRowCount() + bottomRowHeightForScale(scale) + extraBottomRowGapPx();
+        return getSuggestionBarHeight() + barKeyGapPx() + keyRowHeightForScale(scale) * keyRowCount() + bottomRowHeightForScale(scale) + extraBottomRowGapPx();
     }
 
     private void vibrateTap(boolean longPress) {
@@ -2633,7 +2638,7 @@ public class BlackBerryKeyboardView extends View {
         float leftStartX = edgeW;
         float rightStartX = edgeW + halfW + gapW;
 
-        float topY = contentTopOffset + sugH;
+        float topY = contentTopOffset + sugH + barKeyGapPx();
         for (int rIdx = 0; rIdx < rows.size(); rIdx++) {
             List<KeyDef> row = rows.get(rIdx);
             float rowH = (rIdx == rows.size() - 1) ? botH : keyH;
@@ -4706,6 +4711,16 @@ public class BlackBerryKeyboardView extends View {
         for (List<KeyDef> row : rows) {
             for (KeyDef k : row) {
                 if (k.rect.contains(x, y)) return k;
+            }
+        }
+        // A touch in the small gap under the suggestion bar belongs to the top row of keys.
+        float sugB = getSuggestionBarHeight();
+        if (y > sugB && y <= sugB + barKeyGapPx() + 0.5f && !rows.isEmpty()) {
+            for (KeyDef dup : splitDuplicateKeys) {
+                if (dup.rect.contains(x, dup.rect.top + 1f)) return dup;
+            }
+            for (KeyDef k : rows.get(0)) {
+                if (k.rect.contains(x, k.rect.top + 1f)) return k;
             }
         }
         return null;
