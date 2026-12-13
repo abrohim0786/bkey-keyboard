@@ -25,6 +25,57 @@ public class BkeySpellCheckerService extends SpellCheckerService {
 
     private static volatile SureMisspellings lists;
     private static volatile boolean loading;
+    /** Words the user added to the phone's dictionary ("Add to dictionary"): never marked. */
+    private static volatile java.util.Set<String> userWords = java.util.Collections.emptySet();
+    private android.database.ContentObserver userDictObserver;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        reloadUserWords();
+        try {
+            userDictObserver = new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
+                @Override
+                public void onChange(boolean selfChange) {
+                    reloadUserWords();
+                }
+            };
+            getContentResolver().registerContentObserver(android.provider.UserDictionary.Words.CONTENT_URI, true, userDictObserver);
+        } catch (Exception e) {
+            userDictObserver = null;
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        if (userDictObserver != null) {
+            try {
+                getContentResolver().unregisterContentObserver(userDictObserver);
+            } catch (Exception ignored) {
+                // Already gone.
+            }
+        }
+        super.onDestroy();
+    }
+
+    private void reloadUserWords() {
+        final Context ctx = getApplicationContext();
+        new Thread(() -> {
+            java.util.Set<String> out = new java.util.HashSet<>();
+            try (android.database.Cursor c = ctx.getContentResolver().query(android.provider.UserDictionary.Words.CONTENT_URI,
+                    new String[]{android.provider.UserDictionary.Words.WORD}, null, null, null)) {
+                if (c != null) {
+                    while (c.moveToNext()) {
+                        String w = c.getString(0);
+                        if (w != null) out.add(w.trim().toLowerCase(java.util.Locale.ROOT));
+                    }
+                }
+            } catch (Exception e) {
+                // No access to the phone's dictionary: nothing extra to skip.
+            }
+            userWords = out;
+        }, "bkey-spell-userdict").start();
+    }
 
     @Override
     public Session createSession() {
@@ -147,6 +198,7 @@ public class BkeySpellCheckerService extends SpellCheckerService {
             String fix = null;
             try {
                 if (s != null && textInfo != null) fix = s.check(textInfo.getText(), enabled);
+                if (fix != null && userWords.contains(textInfo.getText().trim().toLowerCase(java.util.Locale.ROOT))) fix = null;
             } catch (Exception e) {
                 fix = null;
             }
