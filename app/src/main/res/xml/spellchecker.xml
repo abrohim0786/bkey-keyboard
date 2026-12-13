@@ -1,4 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One subtype per keyboard language, so the phone lists bkey for the language it checks. -->
 <spell-checker xmlns:android="http://schemas.android.com/apk/res/android"
     android:label="@string/ime_name"
-    android:settingsActivity="com.bbgboard.keyboard.MainActivity" />
+    android:settingsActivity="com.bbgboard.keyboard.MainActivity">
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="ar"
+        android:languageTag="ar" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="en_US"
+        android:languageTag="en-US" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="es"
+        android:languageTag="es" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="fr"
+        android:languageTag="fr" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="hi"
+        android:languageTag="hi" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="ur"
+        android:languageTag="ur" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="in"
+        android:languageTag="id" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="bn"
+        android:languageTag="bn" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="pt_PT"
+        android:languageTag="pt-PT" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="pt_BR"
+        android:languageTag="pt-BR" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="ru"
+        android:languageTag="ru" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="de"
+        android:languageTag="de" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="fa"
+        android:languageTag="fa" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="tr"
+        android:languageTag="tr" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="fil"
+        android:languageTag="fil" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="it"
+        android:languageTag="it" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="ms"
+        android:languageTag="ms" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="pl"
+        android:languageTag="pl" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="nl"
+        android:languageTag="nl" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="uk"
+        android:languageTag="uk" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="ro"
+        android:languageTag="ro" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="cs"
+        android:languageTag="cs" />
+</spell-checker>
