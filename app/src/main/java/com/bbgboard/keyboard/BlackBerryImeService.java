@@ -1942,13 +1942,19 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         // like other keyboards, they get suggestions and auto-correct anyway.
         boolean multiLineBox = flagNoSuggestions
                 && (info.inputType & android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0;
+        // A browser's address/search bar (a link box, or Go/Search on the enter key) that asks for
+        // no suggestions still gets them, like other keyboards, but is never auto-corrected or learned from.
+        int action = info == null ? 0 : (info.imeOptions & EditorInfo.IME_MASK_ACTION);
+        boolean addressOrSearchBar = flagNoSuggestions && !multiLineBox
+                && ((info.inputType & android.text.InputType.TYPE_MASK_VARIATION) == android.text.InputType.TYPE_TEXT_VARIATION_URI
+                    || action == EditorInfo.IME_ACTION_GO || action == EditorInfo.IME_ACTION_SEARCH);
         boolean noSuggestions = info != null && (info.inputType == android.text.InputType.TYPE_NULL
-                || (flagNoSuggestions && !webField && !multiLineBox));
+                || (flagNoSuggestions && !webField && !multiLineBox && !addressOrSearchBar));
         // A one-line browser box (user names, codes) gets suggestions but is never auto-corrected.
-        autoCorrectBlocked = flagNoSuggestions && webField && !multiLineBox;
+        autoCorrectBlocked = flagNoSuggestions && (webField || addressOrSearchBar) && !multiLineBox;
         // The privacy dot is for private fields only; a no-suggestions field just doesn't learn.
         privateFieldNow = !allowed;
-        if (noSuggestions) allowed = false;
+        if (noSuggestions || addressOrSearchBar) allowed = false;
         // Password fields get the same treatment: no suggestions shown from what is typed, and no
         // auto-correct, shortcut or double-space period that could change the password.
         noSuggestionsField = noSuggestions || passwordField;
