@@ -40,6 +40,45 @@ final class KeyWordOverlay {
         return out;
     }
 
+    /** At most this many words sit on the keys at once, as on the BlackBerry keyboards. */
+    static final int MAX_WORDS = 3;
+
+    /**
+     * Like {@link #place}, for the keys: the three slots come first (the best, in the middle
+     * slot, before the other two), then the next-best words fill in only while fewer than
+     * {@link #MAX_WORDS} found a key of their own. A word already among them is not used twice.
+     */
+    static String[] placeForKeys(List<String> words, int slots, String prefix, Function<String, String> fold) {
+        String[] out = new String[words == null ? 0 : words.size()];
+        if (words == null) return out;
+        String p = prefix == null ? "" : prefix;
+        String pf = foldAll(p, fold);
+        List<String> usedLetters = new ArrayList<>();
+        List<String> usedWords = new ArrayList<>();
+        List<Integer> order = new ArrayList<>();
+        if (slots >= 2) order.add(1);
+        for (int i = 0; i < words.size(); i++) if (!(slots >= 2 && i == 1)) order.add(i);
+        int placed = 0;
+        for (int i : order) {
+            if (placed >= MAX_WORDS) break;
+            String w = words.get(i);
+            if (w == null || w.isEmpty() || w.indexOf(' ') >= 0) continue;
+            String wf = foldAll(w, fold);
+            if (usedWords.contains(wf)) continue;
+            if (i < slots) usedWords.add(wf);
+            int cp = nextLetterAt(w, p.length());
+            if (cp < 0) continue;
+            if (!foldAll(w.substring(0, Math.min(w.length(), p.length())), fold).equals(pf)) continue;
+            String letter = fold.apply(new String(Character.toChars(cp)));
+            if (letter == null || letter.isEmpty() || usedLetters.contains(letter)) continue;
+            usedLetters.add(letter);
+            if (i >= slots) usedWords.add(wf);
+            out[i] = letter;
+            placed++;
+        }
+        return out;
+    }
+
     private static int nextLetterAt(String w, int index) {
         if (index >= w.length()) return -1;
         int cp = w.codePointAt(index);
@@ -73,11 +112,11 @@ final class KeyWordOverlay {
     }
 
     /** Puts the words on the letter keys of the given rows. */
-    void set(List<String> words, String prefix, Function<String, String> fold,
+    void set(List<String> words, int slots, String prefix, Function<String, String> fold,
              List<List<BlackBerryKeyboardView.KeyDef>> rows) {
         clear();
         if (words == null || words.isEmpty() || fold == null) return;
-        String[] letters = place(words, prefix, fold);
+        String[] letters = placeForKeys(words, slots, prefix, fold);
         for (int i = 0; i < letters.length; i++) {
             if (letters[i] == null) continue;
             BlackBerryKeyboardView.KeyDef k = findKey(rows, letters[i], fold);

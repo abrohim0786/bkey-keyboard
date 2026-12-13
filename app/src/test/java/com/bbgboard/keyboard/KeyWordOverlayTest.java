@@ -87,4 +87,38 @@ public class KeyWordOverlayTest {
         int d2 = src.indexOf("private void drawFretLines(", d);
         assertFalse("the words are not drawn into the key picture", src.substring(d, d2).contains("drawKeyWords"));
     }
+
+    @Test
+    public void aSharedLetterIsFilledByTheNextBestWord() {
+        // Slots [second, best, third]: "that" (best) takes a; "than" shares it, so "this" fills in on i.
+        String[] got = KeyWordOverlay.placeForKeys(
+                Arrays.asList("the", "that", "than", "that", "this", "there"), 3, "th", FOLD);
+        assertArrayEquals(new String[]{"e", "a", null, null, "i", null}, got);
+    }
+
+    @Test
+    public void neverMoreThanThreeWords() {
+        String[] got = KeyWordOverlay.placeForKeys(
+                Arrays.asList("hello", "here", "head", "help", "heavy", "hero"), 3, "he", FOLD);
+        int n = 0;
+        for (String l : got) if (l != null) n++;
+        assertEquals(3, n);
+        assertArrayEquals(new String[]{"l", "r", "a", null, null, null}, got);
+    }
+
+    @Test
+    public void theBestSlotWinsASharedLetter() {
+        // "help" is the best (middle slot); "hello" shares l and gives way.
+        String[] got = KeyWordOverlay.placeForKeys(
+                Arrays.asList("hello", "help", "here"), 3, "he", FOLD);
+        assertArrayEquals(new String[]{null, "l", "r"}, got);
+    }
+
+    @Test
+    public void extrasNeverRepeatASlotWord() {
+        // The typed word fills no key; "the" as an extra is already a slot.
+        String[] got = KeyWordOverlay.placeForKeys(
+                Arrays.asList("th", "the", "thy", "the", "this"), 3, "th", FOLD);
+        assertArrayEquals(new String[]{null, "e", "y", null, "i"}, got);
+    }
 }

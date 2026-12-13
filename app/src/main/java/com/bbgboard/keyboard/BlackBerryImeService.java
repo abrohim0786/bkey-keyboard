@@ -2935,7 +2935,16 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         try {
             predictionExecutor.execute(() -> {
                 if (gen != predictionGen) return;
-                final List<String> suggestions = predictionEngine.getThreeSuggestions(c0, c1, c2, arabic);
+                final List<String> suggestions;
+                final List<String> extras;
+                if (keyWordsMode) {
+                    List<List<String>> both = predictionEngine.getSuggestionsWithExtras(c0, c1, c2, arabic);
+                    suggestions = both.get(0);
+                    extras = both.get(1);
+                } else {
+                    suggestions = predictionEngine.getThreeSuggestions(c0, c1, c2, arabic);
+                    extras = java.util.Collections.emptyList();
+                }
                 final java.util.Set<String> nextLetters = touchHintOk ? predictionEngine.possibleNextLetters(c0, arabic) : null;
                 uiHandler.post(() -> {
                     if (gen != predictionGen || keyboardView == null) return;
@@ -2946,7 +2955,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                         barWordsHidden = true;
                         keyboardView.setToolbarIdleMode(true);
                         keyboardView.setSuggestions(java.util.Collections.<String>emptyList());
-                        keyboardView.setKeyWords(cased, c0, l -> predictionEngine.foldLetter(l, arabic));
+                        // The three slots, then the next-best words to fill a key two slots would share.
+                        keyWordExtras = extras;
+                        List<String> onKeys = new ArrayList<>(cased);
+                        onKeys.addAll(casedSuggestions(extras, c0));
+                        keyboardView.setKeyWords(onKeys, cased.size(), c0, l -> predictionEngine.foldLetter(l, arabic));
                     } else {
                         barWordsHidden = false;
                         keyboardView.clearKeyWords();
@@ -2966,6 +2979,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     // put a hidden word in; only a flick up from a key with a word does.
     private boolean barWordsHidden = false;
     private boolean keyWordFlickPick = false;
+    // The next-best words shown on the keys after the three slots (index 3 and up).
+    private List<String> keyWordExtras = java.util.Collections.emptyList();
 
     @Override
     public void onShowKeyboardPicker() {
@@ -3596,6 +3611,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         List<String> suggestions = predictionEngine.getThreeSuggestions(currentPrefix, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
         if (suggestions.isEmpty()) return;
         String chosen = (zoneIndex >= 0 && zoneIndex < suggestions.size()) ? suggestions.get(zoneIndex) : suggestions.get(0);
+        // A next-best word flicked from its key (it fills a key two of the three slots shared).
+        if (keyWordFlickPick && zoneIndex >= suggestions.size()) {
+            int e = zoneIndex - suggestions.size();
+            List<String> ex = keyWordExtras;
+            if (e < 0 || e >= ex.size()) return;
+            chosen = ex.get(e);
+        }
 
         if (chosen == null || chosen.isEmpty()) return;
         // Learn the word as stored; insert it with the same first-letter case the bar showed.

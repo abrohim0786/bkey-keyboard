@@ -1688,10 +1688,30 @@ public class PredictionEngine {
         return getThreeSuggestions(currentPrefixRaw, lastCompletedWordRaw, "", isArabic);
     }
 
+    // The next-best words after the three slots (best first), from the last getThreeSuggestions
+    // call: only "words above the letters" uses them, to fill a key when two of the three
+    // share the same next letter.
+    private List<String> lastExtras = Collections.emptyList();
+    private static final int MAX_EXTRAS = 8;
+
+    private void keepExtras(List<String> ranked) {
+        lastExtras = ranked == null ? Collections.<String>emptyList()
+                : new ArrayList<>(ranked.subList(0, Math.min(MAX_EXTRAS, ranked.size())));
+    }
+
+    /** The three slots and, after them, the next-best words: [slots, extras]. */
+    public synchronized List<List<String>> getSuggestionsWithExtras(String currentPrefixRaw, String lastCompletedWordRaw,
+                                                                    String lastCompletedWord2Raw, boolean isArabic) {
+        List<String> three = getThreeSuggestions(currentPrefixRaw, lastCompletedWordRaw, lastCompletedWord2Raw, isArabic);
+        return Arrays.asList(three, new ArrayList<>(lastExtras));
+    }
+
     public synchronized List<String> getThreeSuggestions(String currentPrefixRaw, String lastCompletedWordRaw, String lastCompletedWord2Raw, boolean isArabic) {
+        lastExtras = Collections.emptyList();
         List<String> a = singleLanguageSuggestions(currentPrefixRaw, lastCompletedWordRaw, lastCompletedWord2Raw, isArabic);
         final String partner = usablePartner(isArabic);
         if (partner == null) return a;
+        final List<String> extrasA = lastExtras;
         final String before = activeLangCode;
         final String prev = normalize(lastCompletedWordRaw);
         boolean aKnowsPrev = !prev.isEmpty() && isTrustedWord(prev);
@@ -1704,6 +1724,9 @@ public class PredictionEngine {
         } finally {
             setActiveLatinLanguage(before);
         }
+        List<String> both = new ArrayList<>(extrasA);
+        both.addAll(lastExtras);
+        keepExtras(both);
         return Multilingual.mergeSlots(a, b, normalize(currentPrefixRaw), aKnowsPrev, bKnowsPrev);
     }
 
@@ -1857,6 +1880,7 @@ public class PredictionEngine {
             }
 
             List<String> sorted = sortKeysByScoreDesc(scored);
+            keepExtras(sorted);
 
             List<String> ordered = new ArrayList<>();
             String prefixFolded = isArabic ? fold(prefix) : foldTyped(prefix);
@@ -1936,6 +1960,7 @@ public class PredictionEngine {
             }
 
             List<String> sorted = sortKeysByScoreDesc(scored);
+            keepExtras(sorted);
             return formatToThreeSlots(sorted, isArabic);
         }
 

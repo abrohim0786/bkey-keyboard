@@ -4624,12 +4624,13 @@ public class BlackBerryKeyboardView extends View {
     // keys, so it never touches the suggestion bar or makes the keys be drawn again.
     private final KeyWordOverlay keyWords = new KeyWordOverlay();
 
-    public void setKeyWords(List<String> words, String prefix, java.util.function.Function<String, String> fold) {
+    /** words: the three slots first, then the next-best words (slots = how many are slots). */
+    public void setKeyWords(List<String> words, int slots, String prefix, java.util.function.Function<String, String> fold) {
         if (isSymbols || isNumericFieldMode) {
             if (!keyWords.isEmpty()) { keyWords.clear(); invalidate(); }
             return;
         }
-        keyWords.set(words, prefix, fold, rows);
+        keyWords.set(words, slots, prefix, fold, rows);
         invalidate();
     }
 
