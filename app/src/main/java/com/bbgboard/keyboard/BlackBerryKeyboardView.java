@@ -3893,19 +3893,6 @@ public class BlackBerryKeyboardView extends View {
         if (listener != null) listener.onLanguageChanged(isArabic);
     }
 
-    /** Switches to an enabled language without the tap sound (a field asked for it). */
-    public boolean switchToLanguageQuietly(String code) {
-        if (code == null || code.equals(currentLangCode) || !prefs.getEnabledLanguages().contains(code)) return false;
-        isSymbols = false;
-        setCurrentLanguage(code);
-        isShift = false;
-        isCapsLock = false;
-        rebuildKeys();
-        if (listener != null) listener.onLanguageChanged(isArabic);
-        invalidate();
-        return true;
-    }
-
     private void commitLongPressChoice(String chosen) {
         if (listener == null) return;
         if (longPressOpensEmoji) {
