@@ -42,7 +42,7 @@ Si te resulta útil, una <img src="docs/icons/star.svg" width="22" height="22" a
 Keyboard - Classic**, con más personalización y funciones extra: desliza hacia arriba sobre cualquier
 sugerencia para aceptarla al instante, y desliza hacia los lados sobre la fila de letras (dirección
 configurable) para borrar rápido en lugar de pulsar la tecla de retroceso una y otra vez. Es
-totalmente compatible con 22 idiomas, con una experiencia cuidada para cada idioma.
+totalmente compatible con árabe, inglés, español, hindi, francés, urdu, indonesio, bengalí, portugués (Portugal y Brasil), ruso, alemán, persa, turco, filipino, italiano, malayo, polaco, neerlandés, ucraniano, rumano y checo, con una experiencia cuidada para cada idioma.
 <br>
 
 <a id="es-features"></a>
