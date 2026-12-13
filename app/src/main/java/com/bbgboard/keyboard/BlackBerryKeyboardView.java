@@ -80,6 +80,8 @@ public class BlackBerryKeyboardView extends View {
 
         boolean onSwipeDownCopyPaste();
         void onSwipeUpSuggestion(int zoneIndex);
+        /** Long-press on the space bar: the system's keyboard picker. */
+        default void onShowKeyboardPicker() {}
         /** A flick up from a key that shows a word above it (words above the letters). */
         default void onKeyWordFlick(int suggestionIndex) {}
         void onEnterKey();
@@ -268,6 +270,26 @@ public class BlackBerryKeyboardView extends View {
     private float startX = 0f;
     private float startY = 0f;
     private float lastTouchX = 0f;
+    private float lastTouchY = 0f;
+    // Long-press on the space bar opens the keyboard picker: only after a long, still hold, so a
+    // cursor drag or a language swipe never opens it.
+    private static final long SPACE_PICKER_HOLD_MS = 650L;
+    private boolean spaceCursorStepped = false;
+    private final Runnable spacePickerRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (touchDownKey == null || touchDownKey.type != KeyType.SPACE || spaceCursorStepped) return;
+            if (Math.abs(lastTouchX - startX) > 8f * density || Math.abs(lastTouchY - startY) > 8f * density) return;
+            spaceCursorModeActive = false;
+            longPressConsumed = true;
+            touchDownKey = null;
+            visualPressedKey = null;
+            activePreviewKey = null;
+            vibrateTap(true);
+            invalidate();
+            if (listener != null) listener.onShowKeyboardPicker();
+        }
+    };
     private boolean isDragging = false;
     private boolean longPressConsumed = false;
 
@@ -4701,6 +4723,7 @@ public class BlackBerryKeyboardView extends View {
                 startX = x;
                 startY = y;
                 lastTouchX = x;
+                lastTouchY = y;
                 isDragging = false;
                 longPressConsumed = false;
                 suggestionLongPressConsumed = false;
@@ -4712,6 +4735,7 @@ public class BlackBerryKeyboardView extends View {
                 activePreviewKey = null;
                 spaceCursorModeActive = false;
                 handler.removeCallbacks(spaceCursorHoldRunnable);
+                handler.removeCallbacks(spacePickerRunnable);
 
                 // Resize-drag mode is modal: once it's on, nothing else on the keyboard
                 // responds to touch -- never a key, the mic/menu buttons, or a suggestion
@@ -4796,6 +4820,10 @@ public class BlackBerryKeyboardView extends View {
 
                         handler.postDelayed(spaceCursorHoldRunnable, 180L);
                     }
+                    if (touchDownKey != null && touchDownKey.type == KeyType.SPACE) {
+                        spaceCursorStepped = false;
+                        handler.postDelayed(spacePickerRunnable, SPACE_PICKER_HOLD_MS);
+                    }
                 }
                 return true;
 
@@ -4832,6 +4860,7 @@ public class BlackBerryKeyboardView extends View {
                 handler.removeCallbacks(repeatBackspaceRunnable);
                 handler.removeCallbacks(suggestionLongPressRunnable);
                 handler.removeCallbacks(spaceCursorHoldRunnable);
+                handler.removeCallbacks(spacePickerRunnable);
 
                 if (isLongPressPopupVisible) {
                     isLongPressPopupVisible = false;
@@ -4883,6 +4912,7 @@ public class BlackBerryKeyboardView extends View {
                     return true;
                 }
                 lastTouchX = x;
+                lastTouchY = y;
                 float dxMove = x - startX;
                 float dyMove = y - startY;
 
@@ -4928,10 +4958,14 @@ public class BlackBerryKeyboardView extends View {
                 if (spaceCursorModeActive && listener != null) {
                     float cursorStepPx = 10f * density;
                     while (x - spaceCursorStepBaseX >= cursorStepPx) {
+                        spaceCursorStepped = true;
+                        handler.removeCallbacks(spacePickerRunnable);
                         listener.onCursorStep(true);
                         spaceCursorStepBaseX += cursorStepPx;
                     }
                     while (x - spaceCursorStepBaseX <= -cursorStepPx) {
+                        spaceCursorStepped = true;
+                        handler.removeCallbacks(spacePickerRunnable);
                         listener.onCursorStep(false);
                         spaceCursorStepBaseX -= cursorStepPx;
                     }
@@ -4960,6 +4994,7 @@ public class BlackBerryKeyboardView extends View {
                 handler.removeCallbacks(repeatBackspaceRunnable);
                 handler.removeCallbacks(suggestionLongPressRunnable);
                 handler.removeCallbacks(spaceCursorHoldRunnable);
+                handler.removeCallbacks(spacePickerRunnable);
 
                 if (spaceCursorModeActive) {
 

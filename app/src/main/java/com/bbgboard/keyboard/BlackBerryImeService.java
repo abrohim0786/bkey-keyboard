@@ -2962,6 +2962,17 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private boolean keyWordFlickPick = false;
 
     @Override
+    public void onShowKeyboardPicker() {
+        try {
+            android.view.inputmethod.InputMethodManager imm =
+                    (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (imm != null) imm.showInputMethodPicker();
+        } catch (Exception e) {
+            AppLogger.log("BlackBerryImeService", "onShowKeyboardPicker()", e);
+        }
+    }
+
+    @Override
     public void onKeyWordFlick(int suggestionIndex) {
         keyWordFlickPick = true;
         try {
