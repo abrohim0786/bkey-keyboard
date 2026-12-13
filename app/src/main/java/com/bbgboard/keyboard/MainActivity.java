@@ -5012,6 +5012,20 @@ public class MainActivity extends Activity {
                     true,
                     this::checkForAppUpdate
             ));
+            // "Include pre-releases" sits with the updater it controls, in the same card.
+            View pre = createSwitchTile(
+                    tr("تضمين النسخ التجريبية", "Include pre-releases"),
+                    tr("يحدّث إلى النسخ التجريبية قبل نزولها للكل، وقد تحتوي أخطاء", "Updates to test versions before everyone gets them. They may have bugs"),
+                    prefs.isIncludePrereleases(),
+                    checked -> prefs.setIncludePrereleases(checked)
+            );
+            pre.setBackground(null);
+            ((LinearLayout.LayoutParams) pre.getLayoutParams()).bottomMargin = 0;
+            appCard.addView(pre);
+            View div = new View(this);
+            div.setBackgroundColor(Color.parseColor(dm("#F1F3F5")));
+            div.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+            appCard.addView(div);
         }
         appCard.addView(createMenuRow(
                 ModernIconView.ICON_CODE,
@@ -5028,14 +5042,6 @@ public class MainActivity extends Activity {
                 }
         ));
         root.addView(appCard);
-        if (BuildConfig.OTP_FEATURES_ENABLED) {
-            root.addView(createSwitchTile(
-                    tr("تضمين النسخ التجريبية", "Include pre-releases"),
-                    tr("يحدّث إلى النسخ التجريبية قبل نزولها للكل، وقد تحتوي أخطاء", "Updates to test versions before everyone gets them. They may have bugs"),
-                    prefs.isIncludePrereleases(),
-                    checked -> prefs.setIncludePrereleases(checked)
-            ));
-        }
 
         LinearLayout dataCard = createGroupedWhiteCard();
         dataCard.addView(createMenuRow(
