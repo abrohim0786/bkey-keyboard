@@ -1457,7 +1457,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             if (list == null || list.isEmpty()) return true;
             int barH = keyboardView != null ? Math.round(keyboardView.getSuggestionBarHeightPx()) : dp(40);
             if (barH <= 0) barH = dp(40);
-            final android.util.Size size = new android.util.Size(dp(170), barH);
+            final android.util.Size size = new android.util.Size(dp(190), barH);
             for (android.view.inputmethod.InlineSuggestion suggestion : list) {
                 suggestion.inflate(this, size, getMainExecutor(), view -> {
                     if (view == null || gen != inlineGen || inlineStripRow == null) return;
