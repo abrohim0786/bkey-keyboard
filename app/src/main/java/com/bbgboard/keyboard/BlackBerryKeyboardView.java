@@ -1644,7 +1644,11 @@ public class BlackBerryKeyboardView extends View {
         for (int i = 0; i < 10; i++) {
             if (localDigits != null) {
                 String b = String.valueOf(localDigits.charAt(i));
-                row.add(new KeyDef(String.valueOf(western.charAt(i)), b, Collections.singletonList(b)));
+                String w = String.valueOf(western.charAt(i));
+                // The Bangla BSTI layout types its own digits (১২৩) with 123 small and on long-press;
+                // every other layout the reverse.
+                if (isBangla && prefs.getBanglaLayout() == 1) row.add(new KeyDef(b, w, Collections.singletonList(w)));
+                else row.add(new KeyDef(w, b, Collections.singletonList(b)));
                 continue;
             }
             String d = String.valueOf((indic ? eastern : western).charAt(i));
