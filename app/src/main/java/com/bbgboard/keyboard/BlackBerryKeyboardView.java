@@ -1571,13 +1571,16 @@ public class BlackBerryKeyboardView extends View {
         boolean indic = isArabic && prefs.isArabicIndicDigits() && !passwordFieldMode;
         String western = "1234567890";
         String eastern = "١٢٣٤٥٦٧٨٩٠";
-        // Bangla: 123 with the Bangla digit shown small on each key and typed on long-press.
-        boolean bangla = isBangla && !passwordFieldMode;
-        String banglaDigits = "১২৩৪৫৬৭৮৯০";
+        // Bangla, Hindi, Urdu and Farsi: 123 with the language's own digit shown small on each
+        // key and typed on long-press (Arabic has its own setting above).
+        String localDigits = passwordFieldMode ? null
+                : isBangla ? "১২৩৪৫৬৭৮৯০"
+                : isHindi ? "१२३४५६७८९०"
+                : (isUrdu || isFarsi) ? "۱۲۳۴۵۶۷۸۹۰" : null;
         List<KeyDef> row = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
-            if (bangla) {
-                String b = String.valueOf(banglaDigits.charAt(i));
+            if (localDigits != null) {
+                String b = String.valueOf(localDigits.charAt(i));
                 row.add(new KeyDef(String.valueOf(western.charAt(i)), b, Collections.singletonList(b)));
                 continue;
             }
