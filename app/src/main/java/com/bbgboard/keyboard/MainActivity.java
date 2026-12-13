@@ -2012,7 +2012,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_DE.equals(code)) return new String[]{"QWERTZ"};
         if (KeyboardPreferences.LANG_FA.equals(code)) return new String[]{"فارسی"};
         if (KeyboardPreferences.LANG_TR.equals(code)) return new String[]{"QWERTY", "Türkçe-Q"};
-        if (KeyboardPreferences.LANG_FIL.equals(code)) return new String[]{"QWERTY (Ñ)"};
+        if (KeyboardPreferences.LANG_FIL.equals(code) || KeyboardPreferences.LANG_ES.equals(code)) return new String[]{"QWERTY (Ñ)"};
         if (KeyboardPreferences.LANG_NL.equals(code)) return new String[]{"QWERTY", "AZERTY"};
         if (KeyboardPreferences.LANG_CS.equals(code)) return new String[]{"QWERTZ", "QWERTY"};
         return new String[]{"QWERTY"};
@@ -2089,6 +2089,10 @@ public class MainActivity extends Activity {
             return new String[][]{{"ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج"},
                     {"ش", "س", "ی", "ب", "ل", "ا", "ت", "ن", "م", "ک", "گ"},
                     {"ظ", "ط", "ژ", "ز", "ر", "ذ", "د", "پ", "و", "چ"}};
+        }
+        if (KeyboardPreferences.LANG_ES.equals(code) || KeyboardPreferences.LANG_FIL.equals(code)) {
+            // Spanish and Filipino give ñ its own key at the end of the middle row, as the keyboard does.
+            return new String[][]{"qwertyuiop".split(""), "asdfghjklñ".split(""), "zxcvbnm".split("")};
         }
         return new String[][]{"qwertyuiop".split(""), "asdfghjkl".split(""), "zxcvbnm".split("")};
     }
