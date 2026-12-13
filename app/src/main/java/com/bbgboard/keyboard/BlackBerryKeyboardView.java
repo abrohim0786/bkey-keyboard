@@ -2346,46 +2346,39 @@ public class BlackBerryKeyboardView extends View {
                 || prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_ES);
     }
 
-    /** "$" with the currencies of the languages turned on: ﷼ Arabic, ₹ Hindi, ₨ Urdu. */
+    /**
+     * The currency key: the typed language's own currency sign when it has one (₹ ৳ ₨ ₽ ₴ ₺ ₱ ﷼
+     * zł, € for German, Italian and Dutch), otherwise $. The other signs are on its long-press,
+     * with those of the other languages turned on.
+     */
     private KeyDef currencyKey(boolean arabicEnabled, boolean hindiOn, boolean urduOn) {
+        String own = null;
+        if (isHindi) own = "₹";
+        else if (isBangla) own = "৳";
+        else if (isUrdu) own = "₨";
+        else if (isRussian) own = "₽";
+        else if (isUkrainian) own = "₴";
+        else if (isTurkish) own = "₺";
+        else if (isFarsi) own = "﷼";   // the Iranian rial
+        else if (KeyboardPreferences.LANG_FIL.equals(currentLangCode)) own = "₱";
+        else if (KeyboardPreferences.LANG_PL.equals(currentLangCode)) own = "zł";
+        else if (isGerman || KeyboardPreferences.LANG_IT.equals(currentLangCode)
+                || KeyboardPreferences.LANG_NL.equals(currentLangCode)) own = "€";
+
         List<String> alts = new ArrayList<>();
-        if (isHindi) alts.add("₹");
-        if (isBangla) {
-            // Bangla: ৳ is the key itself, and $ moves into its long-press.
-            alts.add("$"); alts.add("€"); alts.add("£"); alts.add("¥");
-            return new KeyDef("৳", alts.get(0), alts);
-        }
-        if (isUrdu) alts.add("₨");
-        if (isRussian) alts.add("₽");
-        if (isUkrainian) {
-            // Ukrainian: ₴ is the key itself, and $ moves into its long-press.
-            alts.add("€"); alts.add("£"); alts.add("¥");
-            alts.add(0, "$");
-            return new KeyDef("₴", alts.get(0), alts);
-        }
-        if (isTurkish) alts.add("₺");
-        if (KeyboardPreferences.LANG_FIL.equals(currentLangCode)) alts.add("₱");
-        // ﷼ is the Iranian rial too.
-        if (isArabic || isFarsi) alts.add("﷼");
+        if (own != null) alts.add("$");
+        // Arabic keeps $ on the key, with ﷼ first on its long-press.
+        if (isArabic) alts.add("﷼");
         alts.add("€"); alts.add("£"); alts.add("¥");
-        // Polish: zł is the key itself, and $ moves into its long-press.
-        if (KeyboardPreferences.LANG_PL.equals(currentLangCode)) {
-            alts.add(0, "$");
-            return new KeyDef("zł", alts.get(0), alts);
-        }
-        // German, Italian and Dutch: € is the key itself, as on Gboard, and $ moves into its long-press.
-        if (isGerman || KeyboardPreferences.LANG_IT.equals(currentLangCode)
-                || KeyboardPreferences.LANG_NL.equals(currentLangCode)) {
-            alts.remove("€");
-            alts.add(0, "$");
-            return new KeyDef("€", alts.get(0), alts);
-        }
         // Romanian: $ stays the key, as on Gboard; "lei" is in its long-press.
         if (KeyboardPreferences.LANG_RO.equals(currentLangCode)) alts.add("lei");
-        if (hindiOn && !alts.contains("₹")) alts.add("₹");
-        if (urduOn && !alts.contains("₨")) alts.add("₨");
-        if (arabicEnabled && !alts.contains("﷼")) alts.add("﷼");
-        return new KeyDef("$", alts.get(0), alts);
+        if (hindiOn) alts.add("₹");
+        if (urduOn) alts.add("₨");
+        if (arabicEnabled) alts.add("﷼");
+        if (own != null) alts.remove(own);
+        List<String> unique = new ArrayList<>();
+        for (String a : alts) if (!unique.contains(a)) unique.add(a);
+        return new KeyDef(own != null ? own : "$", unique.get(0), unique);
     }
 
     /** "?" on the symbols page: the Arabic ؟ when Arabic is on, and the Spanish ¿ when Spanish is on. */
