@@ -81,6 +81,20 @@
             </intent-filter>
         </service>
 
+        <!-- Optional spell checker: marks only certain misspellings (checked lists), never a real word. -->
+        <service
+            android:name=".BkeySpellCheckerService"
+            android:exported="true"
+            android:label="@string/ime_name"
+            android:permission="android.permission.BIND_TEXT_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.textservice.SpellCheckerService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.textservice.scs"
+                android:resource="@xml/spellchecker" />
+        </service>
+
         <service
             android:name=".BlackBerryImeService"
             android:exported="true"

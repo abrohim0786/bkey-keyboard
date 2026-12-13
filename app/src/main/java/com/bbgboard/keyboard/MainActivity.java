@@ -2238,6 +2238,24 @@ public class MainActivity extends Activity {
         return row;
     }
 
+    /** The phone's spell checker page (its place differs between phone makers), or the closest one. */
+    private void openSpellCheckerSettings() {
+        Intent[] tries = {
+                new Intent().setClassName("com.android.settings", "com.android.settings.Settings$SpellCheckersSettingsActivity"),
+                new Intent("android.settings.SPELL_CHECKER_SETTINGS"),
+                new Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS),
+                new Intent(android.provider.Settings.ACTION_SETTINGS)};
+        for (Intent i : tries) {
+            try {
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return;
+            } catch (Exception ignored) {
+                // Not on this phone: try the next page.
+            }
+        }
+    }
+
     /**
      * Typing in two languages (like Gboard): one switch, then the other language from the ones
      * already turned on in Latin letters. Only one pair: choosing a language here replaces any
@@ -3843,6 +3861,11 @@ public class MainActivity extends Activity {
             addGroup(root, tr("الاقتراحات", "Suggestions"), corrTiles.get(0), corrTiles.get(1), corrTiles.get(2));
         }
         addGroup(root, tr("التصحيح التلقائي", "Auto-correct"), corrTiles.get(3), corrTiles.get(4));
+        addGroup(root, tr("المدقق الإملائي", "Spell checker"), createNavTile(
+                tr("المدقق الإملائي من bkey", "bkey spell checker"),
+                tr("يضع خطاً أحمر تحت الأخطاء المؤكدة فقط، ولا يلمس أي كلمة صحيحة. اختر bkey كمدقق إملائي في الصفحة اللي تفتح",
+                        "Underlines only certain misspellings in red and never marks a real word. Choose bkey as the spell checker on the page that opens"),
+                this::openSpellCheckerSettings));
         addGroup(root, tr("الكتابة بالصوت", "Voice typing"), createSwitchTile(
                 tr("زر الكتابة بالصوت (المايك)", "Voice typing button (mic)"),
                 tr("مايك في شريط الاقتراحات، وإذا أطفأته ينتقل للحافظة",

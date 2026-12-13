@@ -1,0 +1,92 @@
+package com.bbgboard.keyboard;
+
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * What bkey's spell checker marks: only misspellings that are certain, from the checked lists the
+ * keyboard already corrects with (each language's typo list and its neighbouring-key slips).
+ * A word is never marked when it is a word in any of the keyboard's dictionaries, a word the user
+ * taught the keyboard, or when its language is not turned on. Everything else counts as right.
+ */
+final class SureMisspellings {
+
+    /** wrong form (lower case) → fix */
+    private final Map<String, String> fixes = new HashMap<>();
+    private final Map<String, String> langOf = new HashMap<>();
+
+    /** Adds one language's pairs; a wrong form already added by another language is left out. */
+    void add(String lang, Map<String, String> pairs) {
+        if (pairs == null) return;
+        for (Map.Entry<String, String> e : pairs.entrySet()) {
+            String wrong = e.getKey() == null ? "" : e.getKey().toLowerCase(Locale.ROOT);
+            String fix = e.getValue();
+            if (wrong.length() < 3 || fix == null || fix.isEmpty() || !isPlainWord(wrong)) continue;
+            if (fixes.containsKey(wrong)) {
+                // Two lists disagree about the same form: not certain, so it is never marked.
+                if (!fix.equalsIgnoreCase(fixes.get(wrong))) {
+                    fixes.put(wrong, "");
+                }
+                continue;
+            }
+            fixes.put(wrong, fix);
+            langOf.put(wrong, lang);
+        }
+    }
+
+    /** Drops every wrong form that is a real word somewhere (any dictionary, learned words). */
+    void removeRealWords(Collection<String> words) {
+        if (words == null) return;
+        for (String w : words) {
+            if (w != null) fixes.remove(w.toLowerCase(Locale.ROOT));
+        }
+    }
+
+    int size() {
+        int n = 0;
+        for (String f : fixes.values()) if (!f.isEmpty()) n++;
+        return n;
+    }
+
+    Set<String> wrongForms() {
+        return fixes.keySet();
+    }
+
+    /**
+     * The fix for a typed word, in the word's case, or null when the word is fine (or not
+     * certain). enabled: the keyboard's languages; null means all.
+     */
+    String check(String typed, Collection<String> enabled) {
+        if (typed == null) return null;
+        String w = typed.trim();
+        if (w.length() < 3 || !isPlainWord(w)) return null;
+        // NASA, iPhone: typed like that on purpose.
+        for (int i = 1; i < w.length(); i++) if (Character.isUpperCase(w.charAt(i))) return null;
+        String lower = w.toLowerCase(Locale.ROOT);
+        String fix = fixes.get(lower);
+        if (fix == null || fix.isEmpty()) return null;
+        String lang = langOf.get(lower);
+        if (enabled != null && lang != null && !enabled.contains(lang)) return null;
+        if (Character.isUpperCase(w.charAt(0)) && !fix.isEmpty()) {
+            return fix.substring(0, 1).toUpperCase(Locale.ROOT) + fix.substring(1);
+        }
+        return fix;
+    }
+
+    /** Letters only (with marks and an inner apostrophe): no digits, links or symbols. */
+    static boolean isPlainWord(String w) {
+        for (int i = 0; i < w.length(); ) {
+            int cp = w.codePointAt(i);
+            int type = Character.getType(cp);
+            boolean ok = Character.isLetter(cp) || type == Character.NON_SPACING_MARK
+                    || type == Character.COMBINING_SPACING_MARK
+                    || ((cp == '\'' || cp == '’') && i > 0 && i < w.length() - 1);
+            if (!ok) return false;
+            i += Character.charCount(cp);
+        }
+        return true;
+    }
+}
