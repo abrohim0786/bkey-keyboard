@@ -353,6 +353,35 @@ public class PredictionEngine {
     // Only the languages the user has turned on keep their dictionary in memory.
     private final java.util.Set<String> loadedLangs = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
     private volatile String activeLangCode;
+
+    // Words the user added to the phone's own dictionary (e.g. "Add to dictionary" in the spell
+    // checker): never auto-corrected, and offered as completions in their language.
+    private volatile List<String[]> phoneWords = Collections.emptyList();   // {word, folded, lang or ""}
+    private volatile java.util.Set<String> phoneFolded = Collections.emptySet();
+
+    /** entries: {word, locale} pairs from the phone's dictionary (locale may be null for all). */
+    public void setPhoneDictionary(List<String[]> entries) {
+        List<String[]> words = new ArrayList<>();
+        java.util.Set<String> folded = new java.util.HashSet<>();
+        if (entries != null) {
+            for (String[] e : entries) {
+                if (e == null || e[0] == null) continue;
+                String w = e[0].trim();
+                if (w.isEmpty() || w.indexOf(' ') >= 0) continue;
+                String f = fold(w);
+                String loc = e.length > 1 && e[1] != null ? e[1].toLowerCase(Locale.ROOT) : "";
+                int cut = loc.indexOf('_');
+                words.add(new String[]{w, f, cut > 0 ? loc.substring(0, cut) : loc});
+                folded.add(f);
+            }
+        }
+        phoneWords = words;
+        phoneFolded = folded;
+    }
+
+    private boolean isPhoneWord(String w) {
+        return w != null && !phoneFolded.isEmpty() && phoneFolded.contains(fold(w));
+    }
     private Context appContext;
     private final java.util.Set<String> knownFolded =
             java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
@@ -708,6 +737,7 @@ public class PredictionEngine {
         if (latinIsRomanian && knownFoldedRo.contains(fold(w))) return true;
         if (latinIsCzech && knownFoldedCs.contains(fold(w))) return true;
         if (latinIsUkrainian && knownFoldedUk.contains(fold(w))) return true;
+        if (isPhoneWord(w)) return true;
         Integer c = learnedWords.get(w);
         return c != null && c >= 2;
     }
@@ -1852,6 +1882,18 @@ public class PredictionEngine {
                 }
             }
 
+            if (!personalOff()) {
+                // The phone's dictionary words of this language (or of every language).
+                String lang = isArabic ? KeyboardPreferences.LANG_AR : activeLangCode;
+                String lang2 = lang == null ? "" : (lang.indexOf('_') > 0 ? lang.substring(0, lang.indexOf('_')) : lang);
+                for (String[] pw : phoneWords) {
+                    if (!pw[2].isEmpty() && !pw[2].equals(lang2)) continue;
+                    if (!pw[1].startsWith(prefixLower) || pw[0].equals(prefix)) continue;
+                    int cur = scored.containsKey(pw[0]) ? scored.get(pw[0]) : 0;
+                    scored.put(pw[0], cur + 240);
+                }
+            }
+
             java.util.TreeMap<String, List<String>> baseByFold = isArabic ? baseArByFold : currentLatinByFold();
             addTopBaseCandidates(baseByFold.subMap(prefixLower, prefixUpperBound).values(), baseWords, scored);
             java.util.TreeMap<String, List<String>> bareIdx = isArabic ? null : currentBareIndex();
@@ -2109,6 +2151,8 @@ public class PredictionEngine {
         if (isProtectedToken(wordRaw)) return null;
         String word = normalize(wordRaw);
         if (word.length() < 3) return null;
+        // A word the user added to the phone's dictionary is never changed.
+        if (isPhoneWord(word)) return null;
         // Typing in two languages: a real word of the second language is never changed.
         if (!isArabic && knownInPartner(word)) return null;
         if (!isArabic && (latinIsFrench || latinIsItalian)) {

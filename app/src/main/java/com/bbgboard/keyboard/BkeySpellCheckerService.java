@@ -83,6 +83,27 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         return new BkeySession();
     }
 
+    /**
+     * Loads the lists ahead of time, but only when bkey is the phone's chosen spell checker, so
+     * the first words typed are checked too. Anyone not using it pays nothing.
+     */
+    static void warmUpIfSelected(Context ctx) {
+        try {
+            String chosen = null;
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                android.view.textservice.TextServicesManager tsm =
+                        ctx.getSystemService(android.view.textservice.TextServicesManager.class);
+                android.view.textservice.SpellCheckerInfo info = tsm == null ? null : tsm.getCurrentSpellCheckerInfo();
+                if (info != null && tsm.isSpellCheckerEnabled()) chosen = info.getPackageName();
+            } else {
+                chosen = android.provider.Settings.Secure.getString(ctx.getContentResolver(), "selected_spell_checker");
+            }
+            if (chosen != null && chosen.startsWith(ctx.getPackageName())) startLoading(ctx);
+        } catch (Throwable ignored) {
+            // Unknown: it loads when the spell checker is first used, as before.
+        }
+    }
+
     private static void startLoading(final Context ctx) {
         if (lists != null || loading) return;
         loading = true;
@@ -180,6 +201,50 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         return out;
     }
 
+    // One dictionary per language, loaded only when a misspelling of that language needs a
+    // second, close word; at most three kept.
+    private static final Map<String, Object[]> nearDicts = new java.util.LinkedHashMap<String, Object[]>(4, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Object[]> eldest) {
+            return size() > 3;
+        }
+    };
+
+    private static Object[] nearDict(Context ctx, String lang) {
+        synchronized (nearDicts) {
+            Object[] d = nearDicts.get(lang);
+            if (d != null) return d;
+        }
+        List<String> words = readWords(ctx, "dict_" + lang + ".txt");
+        Map<String, Integer> rank = new java.util.HashMap<>(words.size() * 2);
+        for (int i = 0; i < words.size(); i++) {
+            String w = words.get(i).toLowerCase(java.util.Locale.ROOT);
+            if (!rank.containsKey(w)) rank.put(w, i);
+        }
+        Object[] d = new Object[]{rank, SpellNear.alphabetOf(rank.keySet())};
+        synchronized (nearDicts) {
+            nearDicts.put(lang, d);
+        }
+        return d;
+    }
+
+    @SuppressWarnings("unchecked")
+    private String closeWord(String typed, String fix, String lang) {
+        try {
+            if (lang == null) return null;
+            Object[] d = nearDict(getApplicationContext(), lang);
+            String near = SpellNear.nearWord(typed.toLowerCase(java.util.Locale.ROOT),
+                    fix.toLowerCase(java.util.Locale.ROOT), (Map<String, Integer>) d[0], (String) d[1]);
+            if (near == null) return null;
+            if (!typed.isEmpty() && Character.isUpperCase(typed.charAt(0))) {
+                near = near.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + near.substring(1);
+            }
+            return near;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     private final class BkeySession extends Session {
         private List<String> enabled;
 
@@ -205,8 +270,77 @@ public class BkeySpellCheckerService extends SpellCheckerService {
             if (fix == null) {
                 return new SuggestionsInfo(SuggestionsInfo.RESULT_ATTR_IN_THE_DICTIONARY, new String[0]);
             }
+            // The certain fix first, then one close word of the same language, if there is one.
+            String near = suggestionsLimit > 1 && s != null
+                    ? closeWord(textInfo.getText().trim(), fix, s.langFor(textInfo.getText(), enabled)) : null;
+            String[] out = near == null || near.equalsIgnoreCase(fix) ? new String[]{fix} : new String[]{fix, near};
             return new SuggestionsInfo(SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO
-                    | SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS, new String[]{fix});
+                    | SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS, out);
+        }
+
+        /** Each word as above, plus a word typed twice in a row ("the the" → "the"). */
+        @Override
+        public android.view.textservice.SentenceSuggestionsInfo[] onGetSentenceSuggestionsMultiple(
+                TextInfo[] textInfos, int suggestionsLimit) {
+            android.view.textservice.SentenceSuggestionsInfo[] base =
+                    super.onGetSentenceSuggestionsMultiple(textInfos, suggestionsLimit);
+            if (base == null || textInfos == null || !repeatsOk()) return base;
+            for (int i = 0; i < base.length && i < textInfos.length; i++) {
+                try {
+                    base[i] = withRepeats(base[i], textInfos[i]);
+                } catch (Exception e) {
+                    // Keep the word results as they are.
+                }
+            }
+            return base;
+        }
+
+        // Languages that repeat words on purpose (Indonesian "anak-anak" typed "anak anak",
+        // Malay, Filipino, Turkish "yavaş yavaş"): with one of them on, repeats are left alone.
+        private boolean repeatsOk() {
+            if (enabled == null) return false;
+            for (String l : new String[]{KeyboardPreferences.LANG_ID, KeyboardPreferences.LANG_MS,
+                    KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_TR}) {
+                if (enabled.contains(l)) return false;
+            }
+            return true;
+        }
+
+        private android.view.textservice.SentenceSuggestionsInfo withRepeats(
+                android.view.textservice.SentenceSuggestionsInfo in, TextInfo ti) {
+            if (in == null || ti == null) return in;
+            String text = ti.getText();
+            List<int[]> reps = SpellNear.repeats(text);
+            if (reps.isEmpty()) return in;
+            int n = in.getSuggestionsCount();
+            List<SuggestionsInfo> infos = new ArrayList<>();
+            List<Integer> offs = new ArrayList<>(), lens = new ArrayList<>();
+            for (int j = 0; j < n; j++) {
+                int o = in.getOffsetAt(j), l = in.getLengthAt(j);
+                boolean inside = false;
+                for (int[] r : reps) if (o >= r[0] && o + l <= r[1]) inside = true;
+                // A misspelled word inside the pair keeps its own mark, and the pair is not marked.
+                if (inside && (in.getSuggestionsInfoAt(j).getSuggestionsAttributes()
+                        & SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO) != 0) return in;
+                if (inside) continue;
+                infos.add(in.getSuggestionsInfoAt(j));
+                offs.add(o);
+                lens.add(l);
+            }
+            for (int[] r : reps) {
+                String pair = text.substring(r[0], r[1]);
+                String one = pair.substring(0, pair.indexOf(' '));
+                SuggestionsInfo si = new SuggestionsInfo(SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO
+                        | SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS, new String[]{one});
+                si.setCookieAndSequence(ti.getCookie(), ti.getSequence());
+                infos.add(si);
+                offs.add(r[0]);
+                lens.add(r[1] - r[0]);
+            }
+            int[] oa = new int[offs.size()], la = new int[lens.size()];
+            for (int j = 0; j < oa.length; j++) { oa[j] = offs.get(j); la[j] = lens.get(j); }
+            return new android.view.textservice.SentenceSuggestionsInfo(
+                    infos.toArray(new SuggestionsInfo[0]), oa, la);
         }
     }
 }

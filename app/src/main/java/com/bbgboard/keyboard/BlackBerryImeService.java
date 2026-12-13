@@ -842,11 +842,52 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         predictionEngine = new PredictionEngine(this, keyboardPrefs, true);
         predictionEngine.setIdleSave(true);
         predictionEngine.setOnReadyListener(() -> uiHandler.post(this::refreshPredictions));
+        watchPhoneDictionary();
+        BkeySpellCheckerService.warmUpIfSelected(getApplicationContext());
         clipboardRepo = new ClipboardRepository(this);
         clipboardManager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboardManager != null) {
             clipboardManager.addPrimaryClipChangedListener(clipListener);
         }
+    }
+
+    // Words the user added to the phone's dictionary ("Add to dictionary"): the keyboard treats
+    // them as real words too, so it never auto-corrects them away.
+    private android.database.ContentObserver phoneDictObserver;
+
+    private void watchPhoneDictionary() {
+        loadPhoneDictionary();
+        try {
+            phoneDictObserver = new android.database.ContentObserver(uiHandler) {
+                @Override
+                public void onChange(boolean selfChange) {
+                    loadPhoneDictionary();
+                }
+            };
+            getContentResolver().registerContentObserver(android.provider.UserDictionary.Words.CONTENT_URI, true, phoneDictObserver);
+        } catch (Exception e) {
+            phoneDictObserver = null;
+        }
+    }
+
+    private void loadPhoneDictionary() {
+        final Context ctx = getApplicationContext();
+        final PredictionEngine engine = predictionEngine;
+        Thread t = new Thread(() -> {
+            List<String[]> out = new ArrayList<>();
+            try (android.database.Cursor c = ctx.getContentResolver().query(android.provider.UserDictionary.Words.CONTENT_URI,
+                    new String[]{android.provider.UserDictionary.Words.WORD, android.provider.UserDictionary.Words.LOCALE},
+                    null, null, null)) {
+                if (c != null) {
+                    while (c.moveToNext() && out.size() < 5000) out.add(new String[]{c.getString(0), c.getString(1)});
+                }
+            } catch (Exception e) {
+                // No access to the phone's dictionary: nothing to add.
+            }
+            if (engine != null) engine.setPhoneDictionary(out);
+        }, "bkey-phone-dict");
+        t.setPriority(Thread.NORM_PRIORITY - 1);
+        t.start();
     }
 
     @Override
@@ -856,6 +897,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             predictionEngine.flushPendingSaveBlocking();
         }
         unregisterShotObserver();
+        if (phoneDictObserver != null) {
+            try { getContentResolver().unregisterContentObserver(phoneDictObserver); } catch (Exception ignored) { }
+            phoneDictObserver = null;
+        }
         if (voiceController != null) voiceController.destroy();
         uiHandler.removeCallbacks(clipChipExpiry);
         predictionExecutor.shutdownNow();

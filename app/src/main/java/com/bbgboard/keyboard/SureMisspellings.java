@@ -102,6 +102,15 @@ final class SureMisspellings {
         return fix;
     }
 
+    /** The language whose list marks this word (one that is on), or null. */
+    String langFor(String typed, Collection<String> enabled) {
+        if (typed == null) return null;
+        Set<String> langs = langsOf.get(typed.trim().toLowerCase(Locale.ROOT));
+        if (langs == null) return null;
+        for (String l : langs) if (enabled == null || enabled.contains(l)) return l;
+        return null;
+    }
+
     private static boolean anyIn(Set<String> langs, Collection<String> enabled) {
         if (langs == null) return false;
         for (String l : langs) if (enabled.contains(l)) return true;
