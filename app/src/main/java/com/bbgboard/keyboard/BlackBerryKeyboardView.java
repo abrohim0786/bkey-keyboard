@@ -2311,31 +2311,30 @@ public class BlackBerryKeyboardView extends View {
             new KeyDef("@", "~", Collections.singletonList("~")),
             new KeyDef("#", "^", Collections.singletonList("^")),
             currencyKey(arabicEnabled || farsiOn, hindiOn, urduOn),
-            new KeyDef("_", "|", Collections.singletonList("|")),
+            new KeyDef("%", "‰", Collections.singletonList("‰")),
             new KeyDef("&", "\\", Collections.singletonList("\\")),
+            new KeyDef("*", "×", Collections.singletonList("×")),
             new KeyDef("-", "—", Collections.singletonList("—")),
-            new KeyDef("+", "±", Collections.singletonList("±")),
+            new KeyDef("=", "≈", Collections.singletonList("≈")),
             new KeyDef("(", "[", Arrays.asList("[", "{", "<")),
-            new KeyDef(")", "]", Arrays.asList("]", "}", ">")),
-            new KeyDef("/", "÷", Collections.singletonList("÷"))
+            new KeyDef(")", "]", Arrays.asList("]", "}", ">"))
         );
         List<KeyDef> row3 = Arrays.asList(
-            new KeyDef("*", "×", Collections.singletonList("×")),
+            new KeyDef("_", "|", Collections.singletonList("|")),
+            spanishOn() ? new KeyDef("!", "¡", Collections.singletonList("¡"))
+                        : new KeyDef("!", "", Collections.<String>emptyList()),
             new KeyDef("\"", "«", Collections.singletonList("«")),
             new KeyDef("'", "»", Collections.singletonList("»")),
             new KeyDef(":", "", Collections.<String>emptyList()),
+            new KeyDef("+", "±", Collections.singletonList("±")),
+            new KeyDef("/", "÷", Collections.singletonList("÷")),
+            questionMarkKey(arabicScriptOn),
             isRtlScript() ? new KeyDef("؛", ";", Collections.singletonList(";"))
                           : arabicScriptOn ? new KeyDef(";", "؛", Collections.singletonList("؛"))
                           : new KeyDef(";", "", Collections.<String>emptyList()),
-            spanishOn() ? new KeyDef("!", "¡", Collections.singletonList("¡"))
-                        : new KeyDef("!", "", Collections.<String>emptyList()),
-
-            questionMarkKey(arabicScriptOn),
             isRtlScript() ? new KeyDef("،", ",", Collections.singletonList(","))
                           : arabicScriptOn ? new KeyDef(",", "،", Collections.singletonList("،"))
                           : new KeyDef(",", "", Collections.<String>emptyList()),
-            new KeyDef("%", "‰", Collections.singletonList("‰")),
-            new KeyDef("=", "≈", Collections.singletonList("≈")),
             new KeyDef("⌫", "", Collections.<String>emptyList(), KeyType.BACKSPACE, 1.35f)
         );
         return Arrays.asList(row1, row2, row3);
