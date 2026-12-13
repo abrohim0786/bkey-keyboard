@@ -197,6 +197,9 @@ Deux versions, choisissez celle qui vous convient :
 > [!NOTE]
 > bkey Plus peut aussi se mettre à jour depuis l'application (Réglages → **À propos et sauvegarde** → **Mettre à jour l'application**). N'ajoutez qu'une seule version à Obtainium (les deux ont le même nom de paquet).
 
+> [!TIP]
+> Envie des nouveautés en avance ? Les versions de test sont publiées en **pre-release** sur la [page des versions](https://github.com/snooptiger9/bkey-keyboard/releases). Elles s'installent par-dessus votre version GitHub actuelle et gardent vos réglages. Dans bkey Plus, activez **À propos et sauvegarde** → **Inclure les versions de test** pour les recevoir en mise à jour.
+
 <br>
 
 <br>

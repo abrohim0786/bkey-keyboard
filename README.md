@@ -197,6 +197,9 @@ Two builds — pick the one that fits you:
 > [!NOTE]
 > bkey Plus can also update from inside the app (Settings → **About & backup** → **Update the app**). Add only one build to Obtainium (both share the same package name).
 
+> [!TIP]
+> Want new features early? Test versions are published as **pre-releases** on the [Releases page](https://github.com/snooptiger9/bkey-keyboard/releases). They install over your current GitHub build and keep your settings. In bkey Plus, turn on **About & backup** → **Include pre-releases** to get them as updates.
+
 <br>
 
 <br>
