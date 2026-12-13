@@ -2358,11 +2358,11 @@ public class BlackBerryKeyboardView extends View {
             new KeyDef("@", "~", Collections.singletonList("~")),
             new KeyDef("#", "^", Collections.singletonList("^")),
             currencyKey(arabicEnabled || farsiOn, hindiOn, urduOn),
-            new KeyDef("%", "‰", Collections.singletonList("‰")),
+            new KeyDef("%", "", Collections.<String>emptyList()),
             new KeyDef("&", "\\", Collections.singletonList("\\")),
             new KeyDef("*", "×", Collections.singletonList("×")),
             new KeyDef("-", "—", Collections.singletonList("—")),
-            new KeyDef("=", "≈", Collections.singletonList("≈")),
+            new KeyDef("=", "", Collections.<String>emptyList()),
             new KeyDef("(", "[", Arrays.asList("[", "{", "<")),
             new KeyDef(")", "]", Arrays.asList("]", "}", ">"))
         );
@@ -2373,7 +2373,7 @@ public class BlackBerryKeyboardView extends View {
             new KeyDef("\"", "«", Collections.singletonList("«")),
             new KeyDef("'", "»", Collections.singletonList("»")),
             new KeyDef(":", "", Collections.<String>emptyList()),
-            new KeyDef("+", "±", Collections.singletonList("±")),
+            new KeyDef("+", "", Collections.<String>emptyList()),
             new KeyDef("/", "÷", Collections.singletonList("÷")),
             questionMarkKey(arabicScriptOn),
             isRtlScript() ? new KeyDef("؛", ";", Collections.singletonList(";"))
