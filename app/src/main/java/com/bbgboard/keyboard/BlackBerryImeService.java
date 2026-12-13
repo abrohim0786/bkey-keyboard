@@ -244,6 +244,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private LinearLayout inlineStripRow;
     private boolean inlineHasSuggestions = false;
     private int inlineGen = 0;
+    // Autofill suggestions that came before the keyboard's views were built (the first time
+    // the keyboard opens): shown as soon as the keyboard is up.
+    private Object pendingInlineResponse;
     private LinearLayout emojiHeaderRow;
     private ModernIconView emojiBackBtn;
     private int emojiGridCols = 8;
@@ -1052,6 +1055,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     @Override
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
+        if (pendingInlineResponse != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            final Object pending = pendingInlineResponse;
+            pendingInlineResponse = null;
+            uiHandler.post(() -> onInlineSuggestionsResponse((android.view.inputmethod.InlineSuggestionsResponse) pending));
+        }
         if (keyboardPrefs != null) keyboardPrefs.syncSoundWithSystem();   // sounds load further down
         noPasteField = info != null && "bkey.trainfield".equals(info.privateImeOptions);
         langSwitchWord = null;
@@ -1448,6 +1456,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (response == null) return false;
         try {
             List<android.view.inputmethod.InlineSuggestion> list = response.getInlineSuggestions();
+            if (rootContainer == null) {
+                // The keyboard isn't built yet: keep the newest answer for when it is.
+                pendingInlineResponse = (list == null || list.isEmpty()) ? null : response;
+                return true;
+            }
             ensureInlineStrip();
             if (inlineStrip == null) return false;
             final int gen = ++inlineGen;
