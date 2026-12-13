@@ -3416,6 +3416,21 @@ public class BlackBerryKeyboardView extends View {
         float cellW = k.rect.width() - 2f * (3.2f * density + tabletKeyGapX);
         float cellH = k.rect.height() - 2f * (5.0f * density + tabletKeyGapY);
         if (cellW <= 0f || cellH <= 0f) return textY;
+        // A key with a small corner hint (a Latin letter, a digit, a symbol): a tall letter whose
+        // ink would reach under that hint (ী ৌ ঁ on short keys) keeps below the hint's band.
+        // Letters that don't reach the corner are left exactly as they were.
+        float topBand = 0f;
+        if (!k.sub.isEmpty() && !isNumericFieldMode
+                && !(keyboardStyle == KeyboardPreferences.STYLE_CIRCLES && "\uFDFC".equals(k.sub))) {
+            mainTextPaint.getTextBounds(label, 0, label.length(), keyLabelBounds);
+            float inkRight = k.rect.centerX() - mainTextPaint.measureText(label) / 2f + keyLabelBounds.right;
+            float band = subTextPaint.getTextSize() * 0.9f;
+            float hintLeft = k.rect.centerX() + cellW / 2f - subTextPaint.measureText(k.sub) - 2f * density;
+            float inkTopY = textY + keyLabelBounds.top;
+            if (inkRight > hintLeft && inkTopY < k.rect.centerY() - cellH / 2f + band) topBand = band;
+        }
+        float cellTop = k.rect.centerY() - cellH / 2f + topBand;
+        cellH -= topBand;
         String cacheKey = label + '|' + Math.round(size * 10f) + '|' + Math.round(cellW) + '|' + Math.round(cellH);
         float[] fit = keyLabelFitCache.get(cacheKey);
         if (fit == null) {
@@ -3441,7 +3456,7 @@ public class BlackBerryKeyboardView extends View {
             mainTextPaint.setTextSize(size * fit[0]);
             y = k.rect.centerY() - (mainTextPaint.descent() + mainTextPaint.ascent()) / 2f + 1.5f * density;
         }
-        return nudgeInside(y, fit[1], fit[2], k.rect.centerY() - cellH / 2f, k.rect.centerY() + cellH / 2f);
+        return nudgeInside(y, fit[1], fit[2], cellTop, cellTop + cellH);
     }
 
     // Moves a baseline only as far as needed for the ink (inkTop..inkBottom, relative to the
