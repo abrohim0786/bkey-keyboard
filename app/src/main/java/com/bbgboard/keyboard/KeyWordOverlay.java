@@ -99,6 +99,11 @@ final class KeyWordOverlay {
         return null;
     }
 
+    /** The word shown on this key, or null. */
+    String wordFor(BlackBerryKeyboardView.KeyDef k) {
+        return k == null ? null : wordOnKey.get(k);
+    }
+
     /** The suggestion index of the word on this key, or -1. */
     int indexFor(BlackBerryKeyboardView.KeyDef k) {
         Integer i = k == null ? null : indexOnKey.get(k);

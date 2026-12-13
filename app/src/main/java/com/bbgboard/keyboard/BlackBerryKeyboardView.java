@@ -1497,6 +1497,17 @@ public class BlackBerryKeyboardView extends View {
         }
     }
 
+    private void launchWordFromKey(String word, float centerX) {
+        if (!prefs.isSwipeUpAnimationEnabled() || word == null || word.isEmpty()) return;
+        disableParentClipping();
+        flyingWordText = word;
+        flyingWordCenterX = centerX;
+        flyingStartTime = SystemClock.uptimeMillis();
+        animatingSlotIndex = -1;
+        showTopOverlay();
+        postInvalidateOnAnimation();
+    }
+
     /** Shows the see-through window above the keyboard that flying words use. */
     private void showTopOverlay() {
         try {
@@ -4608,7 +4619,7 @@ public class BlackBerryKeyboardView extends View {
     private void drawKeyWords(Canvas canvas) {
         if (keyWords.isEmpty() || isSymbols || isNumericFieldMode) return;
         Paint p = keyWords.paint;
-        p.setTextSize(11.5f * scaledDensity);
+        p.setTextSize(13.5f * scaledDensity);
         p.setTypeface(mainTextPaint.getTypeface());
         p.setColor(mainTextPaint.getColor());
         p.setTextAlign(Paint.Align.LEFT);
@@ -5100,6 +5111,8 @@ public class BlackBerryKeyboardView extends View {
                     if (idx >= 0) {
                         vibrateTap(false);
                         soundController.playSwipeUpSound();
+                        // The same fly-out as a word picked from the suggestion bar, from its key.
+                        launchWordFromKey(keyWords.wordFor(key), key.rect.centerX());
                         keyWords.clear();
                         if (listener != null) listener.onKeyWordFlick(idx);
                     }
