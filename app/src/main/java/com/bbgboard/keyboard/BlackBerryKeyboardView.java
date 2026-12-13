@@ -1399,11 +1399,27 @@ public class BlackBerryKeyboardView extends View {
             padded.add((newSuggestions != null && i < newSuggestions.size()) ? newSuggestions.get(i) : "");
         }
         suggestions = padded;
+        // A code, copied text or screenshot chip that wasn't showing a moment ago slides in once.
+        String chipKey = (iconType == 2 || iconType == 3 || iconType == 4) && !padded.get(1).isEmpty()
+                ? iconType + "|" + padded.get(1) : null;
+        if (chipKey != null && !chipKey.equals(shownChipKey) && systemAnimationsOn()) {
+            chipAppearStart = SystemClock.uptimeMillis();
+        }
+        shownChipKey = chipKey;
         middleIconType = iconType;
         invalidate();
     }
 
     private int middleIconType = 0;
+    // The chip entrance: a short slide up with a fade, played only when a chip first appears, so
+    // typing never waits on it.
+    private static final long CHIP_APPEAR_MS = 260L;
+    private String shownChipKey;
+    private long chipAppearStart = -1L;
+
+    private boolean systemAnimationsOn() {
+        return android.os.Build.VERSION.SDK_INT < 26 || android.animation.ValueAnimator.areAnimatorsEnabled();
+    }
 
     // The middle chip can't be used (e.g. a screenshot in an app that takes no images): tapping it
     // must not play the "fly out" animation or the accept sound.
@@ -2780,14 +2796,28 @@ public class BlackBerryKeyboardView extends View {
                 paint.setAlpha((int) (Math.min(1f, 0.35f + prog * 2.2f) * 255f));
                 canvas.drawText(ellipsizeWord(word, r.width() - 10f * density, paint), r.centerX(), textY, paint);
                 paint.setAlpha(prevAlpha);
-            } else if (i == 1 && middleIconType == 2 && shotThumb != null && !word.isEmpty()) {
-                drawScreenshotChip(canvas, r, word, paint);
-            } else if (i == 1 && middleIconType == 4 && !word.isEmpty()) {
-                drawClipTextChip(canvas, r, word, paint);
+            } else if (i == 1 && (middleIconType == 2 && shotThumb != null || middleIconType == 3
+                    || middleIconType == 4) && !word.isEmpty()) {
+                long el = chipAppearStart < 0 ? CHIP_APPEAR_MS : now - chipAppearStart;
+                int chipSave = -1;
+                if (el >= 0 && el < CHIP_APPEAR_MS) {
+                    float t = el / (float) CHIP_APPEAR_MS;
+                    float ease = 1f - (1f - t) * (1f - t) * (1f - t);
+                    float scale = 0.9f + 0.1f * ease;
+                    chipSave = canvas.saveLayerAlpha(r.left, r.top - 10f * density, r.right, r.bottom + 10f * density,
+                            Math.round(255f * Math.min(1f, t * 1.6f)));
+                    canvas.translate(0f, (1f - ease) * 10f * density);
+                    canvas.scale(scale, scale, r.centerX(), r.centerY());
+                    postInvalidateOnAnimation();
+                } else {
+                    chipAppearStart = -1L;
+                }
+                if (middleIconType == 2) drawScreenshotChip(canvas, r, word, paint);
+                else if (middleIconType == 4) drawClipTextChip(canvas, r, word, paint);
+                else drawTextChip(canvas, r, word, paint);
+                if (chipSave >= 0) canvas.restoreToCount(chipSave);
             } else if (i == 1 && middleIconType == 5 && !word.isEmpty()) {
                 drawUndoChip(canvas, r, word, paint);
-            } else if (i == 1 && middleIconType == 3 && !word.isEmpty()) {
-                drawTextChip(canvas, r, word, paint);
             } else if (i == 1 && middleIconType != 0 && !word.isEmpty()) {
 
                 float iconW = 18f * density;
