@@ -52,17 +52,17 @@ charge 22 langues, avec une expérience soignée pour chaque langue.
 <img src="docs/icons/gesture.svg" width="22" height="22" align="absmiddle" alt=""> **Gestes**
 - Glisser vers le haut sur une suggestion : l'accepter aussitôt.
 
-  ![Glisser vers le haut pour accepter une suggestion](docs/gifs/swipe_up_suggestion.gif?v=2)
+  ![Glisser vers le haut pour accepter une suggestion](docs/gifs/swipe_up_suggestion.gif?v=3)
 - Glisser sur le côté au-dessus des touches : supprimer d'un coup le dernier mot entier (la direction se choisit dans les réglages).
 
-  ![Glisser sur le côté pour supprimer le dernier mot](docs/gifs/swipe_delete_word.gif?v=2)
+  ![Glisser sur le côté pour supprimer le dernier mot](docs/gifs/swipe_delete_word.gif?v=3)
 - Glisser dans la direction exactement opposée : sélectionner tout le texte saisi.
 
-  ![Glisser dans la direction opposée pour tout sélectionner](docs/gifs/swipe_select_all.gif?v=2)
+  ![Glisser dans la direction opposée pour tout sélectionner](docs/gifs/swipe_select_all.gif?v=3)
 - Glisser vers le bas au-dessus des touches : copier/coller ou disposition des symboles (au choix dans Réglages → Gestes de balayage).
 - Appui long + glisser sur la barre d'espace : déplacer le curseur caractère par caractère.
 
-  ![Appui long + glisser sur la barre d'espace pour déplacer le curseur](docs/gifs/cursor_move.gif?v=2)
+  ![Appui long + glisser sur la barre d'espace pour déplacer le curseur](docs/gifs/cursor_move.gif?v=3)
 - Glisser la barre d'espace à gauche/droite : passer d'une langue activée à l'autre (arabe/anglais/espagnol/hindi/français/ourdou/indonésien/bengali/portugais/russe/allemand/persan/turc/philippin/italien/malais/polonais/néerlandais) sans bouton de langue séparé.
 - Le français utilise la disposition AZERTY par défaut ; QWERTY se choisit dans Réglages → Langues.
 - Le néerlandais utilise QWERTY par défaut (AZERTY si le téléphone est réglé en néerlandais de Belgique) ; l'autre disposition se choisit dans Réglages → Langues.
@@ -78,7 +78,10 @@ charge 22 langues, avec une expérience soignée pour chaque langue.
 - **Apprentissage :** conserve jusqu'à 10 000 mots appris, avec une page de statistiques de frappe (comptages uniquement), un écran pour rechercher et supprimer les mots appris, et la sauvegarde/restauration dans un fichier JSON.
 - **Suggestions d'emojis automatiques** selon le mot ou le contexte de la phrase en cours.
 
-  ![Suggestion d'emoji automatique](docs/gifs/emoji_suggest.gif?v=2)
+  ![Suggestion d'emoji automatique](docs/gifs/emoji_suggest.gif?v=3)
+- **Mots au-dessus des lettres** (optionnel) : un mot prévu s'affiche au-dessus de sa lettre suivante ; glissez vers le haut depuis cette lettre pour l'écrire.
+
+  ![Mots au-dessus des lettres](docs/gifs/words_above_letters.gif?v=3)
 - Raccourcis de texte : tapez un raccourci (p. ex. « omw ») et il se développe en phrase complète à l'espace.
 - Double appui sur espace pour point + espace, et majuscule automatique en début de phrase (anglais/espagnol/français/portugais/russe/allemand).
 - Suggestions automatiques de codes de vérification (OTP) depuis les notifications de WhatsApp et de l'application Messages, traitées entièrement sur l'appareil. *(bkey Plus uniquement)*
@@ -89,6 +92,8 @@ charge 22 langues, avec une expérience soignée pour chaque langue.
 - Tiroir du presse-papiers : épingler, supprimer, et supprimer automatiquement les anciens éléments après le délai de votre choix.
 - Enregistre automatiquement la dernière capture d'écran (une seule miniature qui remplace la précédente). *(bkey Plus uniquement)*
 - Le dernier texte copié s'affiche dans l'emplacement central des suggestions pour le recoller vite.
+
+  ![Recoller le dernier texte copié depuis la barre de suggestions](docs/gifs/copied_text.gif?v=3)
 - Les numéros de téléphone et adresses e-mail copiés ont un bouton d'appel / de nouveau message en un appui (il n'appelle ni n'envoie jamais à votre place).
 
 <br>
