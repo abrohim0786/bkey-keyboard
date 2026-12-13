@@ -2,6 +2,7 @@ package com.bbgboard.keyboard;
 
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -9,14 +10,18 @@ import java.util.Set;
 /**
  * What bkey's spell checker marks: only misspellings that are certain, from the checked lists the
  * keyboard already corrects with (each language's typo list and its neighbouring-key slips).
- * A word is never marked when it is a word in any of the keyboard's dictionaries, a word the user
- * taught the keyboard, or when its language is not turned on. Everything else counts as right.
+ * A word is never marked when it is a word in the dictionary of a language the user turned on, a
+ * word the user taught the keyboard, or when its language is not turned on. Everything else counts
+ * as right.
  */
 final class SureMisspellings {
 
     /** wrong form (lower case) → fix */
     private final Map<String, String> fixes = new HashMap<>();
-    private final Map<String, String> langOf = new HashMap<>();
+    /** wrong form → the languages whose lists give it */
+    private final Map<String, Set<String>> langsOf = new HashMap<>();
+    /** wrong form → the languages whose dictionaries have it as a real word */
+    private final Map<String, Set<String>> realIn = new HashMap<>();
 
     /** Adds one language's pairs; a wrong form already added by another language is left out. */
     void add(String lang, Map<String, String> pairs) {
@@ -29,19 +34,37 @@ final class SureMisspellings {
                 // Two lists disagree about the same form: not certain, so it is never marked.
                 if (!fix.equalsIgnoreCase(fixes.get(wrong))) {
                     fixes.put(wrong, "");
+                } else {
+                    langsOf.get(wrong).add(lang);
                 }
                 continue;
             }
+            if (fix.equalsIgnoreCase(wrong)) continue;
             fixes.put(wrong, fix);
-            langOf.put(wrong, lang);
+            Set<String> ls = new HashSet<>();
+            ls.add(lang);
+            langsOf.put(wrong, ls);
         }
     }
 
-    /** Drops every wrong form that is a real word somewhere (any dictionary, learned words). */
+    /** Drops every wrong form that is a word the user taught: never marked, whatever the language. */
     void removeRealWords(Collection<String> words) {
         if (words == null) return;
         for (String w : words) {
             if (w != null) fixes.remove(w.toLowerCase(Locale.ROOT));
+        }
+    }
+
+    /** Notes the wrong forms that are real words in one language's dictionary (only those are kept). */
+    void markRealWords(String lang, Collection<String> words) {
+        if (words == null) return;
+        for (String w : words) {
+            if (w == null) continue;
+            String lower = w.toLowerCase(Locale.ROOT);
+            if (!fixes.containsKey(lower)) continue;
+            Set<String> in = realIn.get(lower);
+            if (in == null) realIn.put(lower, in = new HashSet<>());
+            in.add(lang);
         }
     }
 
@@ -68,12 +91,21 @@ final class SureMisspellings {
         String lower = w.toLowerCase(Locale.ROOT);
         String fix = fixes.get(lower);
         if (fix == null || fix.isEmpty()) return null;
-        String lang = langOf.get(lower);
-        if (enabled != null && lang != null && !enabled.contains(lang)) return null;
+        // Only for a language that is turned on.
+        if (enabled != null && !anyIn(langsOf.get(lower), enabled)) return null;
+        // A real word in a language that is turned on (any language, when none are given).
+        Set<String> in = realIn.get(lower);
+        if (in != null && (enabled == null || anyIn(in, enabled))) return null;
         if (Character.isUpperCase(w.charAt(0)) && !fix.isEmpty()) {
             return fix.substring(0, 1).toUpperCase(Locale.ROOT) + fix.substring(1);
         }
         return fix;
+    }
+
+    private static boolean anyIn(Set<String> langs, Collection<String> enabled) {
+        if (langs == null) return false;
+        for (String l : langs) if (enabled.contains(l)) return true;
+        return false;
     }
 
     /** Letters only (with marks and an inner apostrophe): no digits, links or symbols. */

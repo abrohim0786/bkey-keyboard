@@ -2289,6 +2289,25 @@ public class PredictionEngine {
         for (int i = 0; i + 1 < ur.length; i += 2) COMMON_UR_TYPOS.put(foldUncached(ur[i]), ur[i + 1]);
     }
     // Real words that sit in the English map: they only use the old trusted-word path.
+    /** Languages with a certain-typo list kept here (the spell checker reads them too). */
+    static final String[] SURE_TYPO_LANGS = {
+            KeyboardPreferences.LANG_EN, KeyboardPreferences.LANG_ES, KeyboardPreferences.LANG_FR,
+            KeyboardPreferences.LANG_HI, KeyboardPreferences.LANG_UR, KeyboardPreferences.LANG_AR};
+
+    /** The certain fixes for one language, keyed on the wrong form; empty for other languages. */
+    static Map<String, String> sureTypos(String lang) {
+        Map<String, String> src = KeyboardPreferences.LANG_EN.equals(lang) ? COMMON_EN_TYPOS
+                : KeyboardPreferences.LANG_ES.equals(lang) ? COMMON_ES_TYPOS
+                : KeyboardPreferences.LANG_FR.equals(lang) ? COMMON_FR_TYPOS
+                : KeyboardPreferences.LANG_HI.equals(lang) ? COMMON_HI_TYPOS
+                : KeyboardPreferences.LANG_UR.equals(lang) ? COMMON_UR_TYPOS
+                : KeyboardPreferences.LANG_AR.equals(lang) ? COMMON_AR_TYPOS : null;
+        if (src == null) return Collections.emptyMap();
+        Map<String, String> out = new HashMap<>(src);
+        if (src == COMMON_EN_TYPOS) for (String w : EN_NOT_SURE) out.remove(w);
+        return out;
+    }
+
     private static final java.util.Set<String> EN_NOT_SURE = new java.util.HashSet<>(Arrays.asList("cant", "wont"));
     static {
         String[] en = {

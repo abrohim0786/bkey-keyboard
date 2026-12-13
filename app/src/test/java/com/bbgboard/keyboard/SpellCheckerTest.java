@@ -27,6 +27,7 @@ public class SpellCheckerTest {
 
     private static SureMisspellings real;
     private static Set<String> allWords;
+    private static final Map<String, Set<String>> wordsOf = new HashMap<>();
     private static final List<String> ALL = Arrays.asList(KeyboardPreferences.ALL_LANGUAGES);
 
     /** Built the same way as the service does, from the real lists and dictionaries. */
@@ -48,6 +49,7 @@ public class SpellCheckerTest {
         real.add("uk", UkrainianTypos.all());
         real.add("fa", FarsiTypos.all());
         real.add("bn", BanglaTypos.all());
+        for (String lang : PredictionEngine.SURE_TYPO_LANGS) real.add(lang, PredictionEngine.sureTypos(lang));
         for (String lang : KeyboardPreferences.ALL_LANGUAGES) {
             File f = new File("src/main/assets/keytypos_" + lang + ".txt");
             if (!f.isFile()) continue;
@@ -61,12 +63,15 @@ public class SpellCheckerTest {
         allWords = new HashSet<>();
         File[] dicts = new File("src/main/assets").listFiles((d, n) -> n.startsWith("dict_") && n.endsWith(".txt"));
         for (File f : dicts) {
+            String lang = f.getName().substring(5, f.getName().length() - 4);
+            Set<String> own = new HashSet<>();
             List<String> words = new ArrayList<>();
             for (String line : lines(f)) {
                 String w = line.trim().split("\\s+")[0];
-                if (!w.isEmpty()) { words.add(w); allWords.add(w.toLowerCase(Locale.ROOT)); }
+                if (!w.isEmpty()) { words.add(w); allWords.add(w.toLowerCase(Locale.ROOT)); own.add(w.toLowerCase(Locale.ROOT)); }
             }
-            real.removeRealWords(words);
+            wordsOf.put(lang, own);
+            real.markRealWords(lang, words);
         }
     }
 
@@ -92,6 +97,40 @@ public class SpellCheckerTest {
                 "hello", "Prague", "děkuji", "protože", "kurva", "byt", "hola", "est", "der", "die"}) {
             assertNull(w, real.check(w, ALL));
         }
+    }
+
+    @Test
+    public void neverMarksARealWordOfALanguageThatIsOn() {
+        int checked = 0;
+        for (String lang : wordsOf.keySet()) {
+            List<String> on = Collections.singletonList(lang);
+            for (String w : real.wrongForms()) {
+                if (real.check(w, on) == null) continue;
+                assertFalse(lang + ": " + w + " is a real word", wordsOf.get(lang).contains(w));
+                checked++;
+            }
+        }
+        assertTrue(checked > 1000);
+    }
+
+    @Test
+    public void aWordOfAnotherLanguageIsMarkedOnlyWhenThatLanguageIsOff() {
+        // "teh" is a word in Indonesian and Malay only.
+        assertEquals("the", real.check("teh", Arrays.asList("en", "ar")));
+        assertNull(real.check("teh", Arrays.asList("en", "id")));
+        assertNull(real.check("teh", Arrays.asList("en", "ms")));
+        assertNull(real.check("teh", ALL));
+    }
+
+    @Test
+    public void readsTheKeyboardsOwnFixes() {
+        List<String> en = Collections.singletonList("en");
+        assertEquals("receive", real.check("recieve", en));
+        assertEquals("because", real.check("becuase", en));
+        assertEquals("definitely", real.check("definately", en));
+        assertNull(real.check("cant", en));
+        assertNull(real.check("wont", en));
+        assertNull(real.check("receive", en));
     }
 
     @Test

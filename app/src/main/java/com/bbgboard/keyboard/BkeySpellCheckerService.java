@@ -65,14 +65,19 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         s.add(KeyboardPreferences.LANG_UK, UkrainianTypos.all());
         s.add(KeyboardPreferences.LANG_FA, FarsiTypos.all());
         s.add(KeyboardPreferences.LANG_BN, BanglaTypos.all());
+        // The keyboard's own certain fixes (the ones it auto-corrects with).
+        for (String lang : PredictionEngine.SURE_TYPO_LANGS) s.add(lang, PredictionEngine.sureTypos(lang));
         for (String lang : KeyboardPreferences.ALL_LANGUAGES) {
             s.add(lang, readPairs(ctx, "keytypos_" + lang + ".txt"));
         }
-        // A form that is a real word in any dictionary, or a word the user taught, is never marked.
+        // A form that is a real word in a language's dictionary is not marked while that language is
+        // on; a word the user taught is never marked.
         String[] files = ctx.getAssets().list("");
         if (files != null) {
             for (String f : files) {
-                if (f.startsWith("dict_") && f.endsWith(".txt")) s.removeRealWords(readWords(ctx, f));
+                if (f.startsWith("dict_") && f.endsWith(".txt")) {
+                    s.markRealWords(f.substring(5, f.length() - 4), readWords(ctx, f));
+                }
             }
         }
         s.removeRealWords(learnedWords(ctx));
