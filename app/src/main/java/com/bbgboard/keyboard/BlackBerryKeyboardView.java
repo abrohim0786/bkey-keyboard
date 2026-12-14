@@ -2527,7 +2527,8 @@ public class BlackBerryKeyboardView extends View {
         if (own != null) alts.remove(own);
         List<String> unique = new ArrayList<>();
         for (String a : alts) if (!unique.contains(a)) unique.add(a);
-        return new KeyDef(own != null ? own : "$", unique.get(0), unique);
+        // No corner hint, as on Gboard: the other currencies are on its long-press.
+        return new KeyDef(own != null ? own : "$", "", unique);
     }
 
     /**
@@ -2590,7 +2591,8 @@ public class BlackBerryKeyboardView extends View {
                     ? makeEmojiHostKey()
                     : new KeyDef("😀", "", Collections.<String>emptyList(), KeyType.EMOJI, emojiW)),
             new KeyDef(spaceLabel, "", Collections.<String>emptyList(), KeyType.SPACE, spaceW),
-            new KeyDef(isHindi ? "।" : (isUrdu ? "۔" : (isBangla ? "।" : ".")), isRtlScript() ? "؟" : "?",
+            // On the symbols pages the ? key is right there, so the period shows no ? of its own.
+            new KeyDef(isHindi ? "।" : (isUrdu ? "۔" : (isBangla ? "।" : ".")), isSymbols ? "" : (isRtlScript() ? "؟" : "?"),
                     (isArabic || isFarsi) ? Arrays.asList("؟", "،", "!", "؛", ":", "…")
                             : isUrdu ? Arrays.asList("؟", "،", "!", "؛", ":", "…", ".")
                             : isBangla ? Arrays.asList("?", ".", ",", "!", ";", ":", "…", "।।")
