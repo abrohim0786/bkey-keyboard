@@ -4741,7 +4741,7 @@ public class BlackBerryKeyboardView extends View {
     private void drawKeyWords(Canvas canvas) {
         if (keyWords.isEmpty() || isSymbols || isNumericFieldMode) return;
         Paint p = keyWords.paint;
-        p.setTextSize(14.5f * scaledDensity);
+        p.setTextSize(14f * scaledDensity * sugTextScale);   // follows the suggestion text size setting
         p.setTypeface(mainTextPaint.getTypeface());
         p.setColor(mainTextPaint.getColor());
         p.setTextAlign(Paint.Align.LEFT);
