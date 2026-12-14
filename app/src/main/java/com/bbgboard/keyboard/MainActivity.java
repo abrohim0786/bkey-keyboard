@@ -1325,6 +1325,64 @@ public class MainActivity extends Activity {
     }
 
     /** A group tile that opens another screen: title, optional grey line, and a chevron. */
+    /** A small "BETA" tag right after the option's title (its first line of text). */
+    private View markBeta(View tile) {
+        TextView title = firstTextView(tile);
+        if (title == null) return tile;
+        final int fg = Color.parseColor(dm("#2563EB"));
+        final int bg = (fg & 0x00FFFFFF) | 0x24000000;
+        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder(title.getText());
+        sb.append("  ");
+        int start = sb.length();
+        sb.append("BETA");
+        sb.setSpan(new android.text.style.ReplacementSpan() {
+            private final float d = getResources().getDisplayMetrics().density;
+            private final float textSize = 9.5f * getResources().getDisplayMetrics().scaledDensity;
+            private final float padX = 5f * d, padY = 2.5f * d, radius = 4f * d;
+            @Override public int getSize(android.graphics.Paint paint, CharSequence text, int s0, int e0,
+                                         android.graphics.Paint.FontMetricsInt fm) {
+                float prev = paint.getTextSize();
+                paint.setTextSize(textSize);
+                float w = paint.measureText(text, s0, e0);
+                paint.setTextSize(prev);
+                return Math.round(w + 2 * padX);
+            }
+            @Override public void draw(android.graphics.Canvas c, CharSequence text, int s0, int e0, float x,
+                                       int top, int y, int bottom, android.graphics.Paint paint) {
+                float prevSize = paint.getTextSize();
+                int prevColor = paint.getColor();
+                boolean prevBold = paint.isFakeBoldText();
+                float mid = (top + bottom) / 2f;
+                paint.setTextSize(textSize);
+                float w = paint.measureText(text, s0, e0);
+                android.graphics.Paint.FontMetrics m = paint.getFontMetrics();
+                float h = (m.descent - m.ascent) + 2 * padY;
+                paint.setColor(bg);
+                c.drawRoundRect(new android.graphics.RectF(x, mid - h / 2f, x + w + 2 * padX, mid + h / 2f), radius, radius, paint);
+                paint.setColor(fg);
+                paint.setFakeBoldText(true);
+                c.drawText(text, s0, e0, x + padX, mid - (m.ascent + m.descent) / 2f, paint);
+                paint.setTextSize(prevSize);
+                paint.setColor(prevColor);
+                paint.setFakeBoldText(prevBold);
+            }
+        }, start, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        title.setText(sb);
+        return tile;
+    }
+
+    private static TextView firstTextView(View v) {
+        if (v instanceof TextView) return (TextView) v;
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                TextView t = firstTextView(g.getChildAt(i));
+                if (t != null) return t;
+            }
+        }
+        return null;
+    }
+
     private View createNavTile(String title, String subtitle, final Runnable onClick) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
@@ -3881,13 +3939,13 @@ public class MainActivity extends Activity {
                 checked -> prefs.setNextWordPredictionEnabled(checked)
         ));
 
-        corrTiles.add(createSwitchTile(
+        corrTiles.add(markBeta(createSwitchTile(
                 tr("الكلمات فوق الحروف", "Words above the letters"),
                 tr("اسحب من الحرف للأعلى لكتابة الكلمة التي فوقه، بدل كلمات الشريط. لا يعمل مع الهندي والبنغالي بالحروف اللاتينية",
                         "Flick up from a letter to type the word above it, instead of the bar words. Not for Hindi or Bangla in Latin letters"),
                 prefs.isWordsOnKeysEnabled(),
                 checked -> prefs.setWordsOnKeysEnabled(checked)
-        ));
+        )));
 
         final View[] autoCorrectStrongTile = new View[1];
         corrTiles.add(createSwitchTile(
@@ -3928,11 +3986,11 @@ public class MainActivity extends Activity {
             addGroup(root, tr("الاقتراحات", "Suggestions"), corrTiles.get(0), corrTiles.get(1), corrTiles.get(2));
         }
         addGroup(root, tr("التصحيح التلقائي", "Auto-correct"), corrTiles.get(3), corrTiles.get(4));
-        addGroup(root, tr("المدقق الإملائي", "Spell checker"), createNavTile(
+        addGroup(root, tr("المدقق الإملائي", "Spell checker"), markBeta(createNavTile(
                 tr("المدقق الإملائي من bkey", "bkey spell checker"),
                 tr("يضع خطاً أحمر تحت الأخطاء المؤكدة فقط، ولا يلمس أي كلمة صحيحة. اختر bkey كمدقق إملائي في الصفحة اللي تفتح",
                         "Underlines only certain misspellings in red and never marks a real word. Choose bkey as the spell checker on the page that opens"),
-                this::openSpellCheckerSettings));
+                this::openSpellCheckerSettings)));
         addGroup(root, tr("الكتابة بالصوت", "Voice typing"), createSwitchTile(
                 tr("زر الكتابة بالصوت (المايك)", "Voice typing button (mic)"),
                 tr("مايك في شريط الاقتراحات، وإذا أطفأته ينتقل للحافظة",
