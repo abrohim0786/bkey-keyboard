@@ -3200,7 +3200,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             if (!currentPrefix.isEmpty() && keyboardPrefs.isAutoExpandShortcuts() && !noSuggestionsField) {
                 String expanded = keyboardPrefs.findShortcutExpansion(currentPrefix);
                 if (expanded != null && !expanded.isEmpty()) {
-                    replaceAroundCursor(ic, currentPrefix.length(), 0, expanded + " ");
+                    replaceAroundCursor(ic, currentPrefix.length(), 0, expanded + spaceAfter(expanded));
                     // Not learned: a shortcut's text can be in any language, not the active one.
                     lastSpaceTapTime = 0L;
                     refreshPredictions();
@@ -3717,7 +3717,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             // reuses a space that already follows it instead of adding a second one.
             int tail = wordTailAfterCursor(ic);
             int afterLen = tail + (spaceAfterCursor(ic, tail) ? 1 : 0);
-            replaceAroundCursor(ic, currentPrefix.length(), afterLen, chosen + " ");
+            replaceAroundCursor(ic, currentPrefix.length(), afterLen, chosen + spaceAfter(chosen));
             if (learnableChoice) learnInBackground(learnAs, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
             keyboardPrefs.incrementFlickWordCount();
             keyboardPrefs.recordWord(keyboardView.getCurrentLangCode());
@@ -3727,7 +3727,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             String before = beforeCs != null ? beforeCs.toString() : "";
             String prefixSpace = (!before.isEmpty() && !Character.isWhitespace(before.charAt(before.length() - 1))) ? " " : "";
             if (spaceAfterCursor(ic, 0)) ic.deleteSurroundingText(0, 1);
-            ic.commitText(prefixSpace + chosen + " ", 1);
+            ic.commitText(prefixSpace + chosen + spaceAfter(chosen), 1);
             if (learnableChoice) learnInBackground(learnAs, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
             keyboardPrefs.incrementFlickWordCount();
             keyboardPrefs.recordWord(keyboardView.getCurrentLangCode());
@@ -3735,6 +3735,16 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
         lastSuggestionWord = chosen;
         refreshPredictions();
+    }
+
+    /** The space after a picked word, but none after an email address (it is usually followed
+     *  by nothing, or by a send or the next field). */
+    static String spaceAfter(String word) {
+        return isEmailAddress(word) ? "" : " ";
+    }
+
+    static boolean isEmailAddress(String s) {
+        return s != null && s.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+");
     }
 
     /**
