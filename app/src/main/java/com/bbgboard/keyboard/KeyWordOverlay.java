@@ -119,6 +119,20 @@ final class KeyWordOverlay {
     /** The BlackBerry keyboard's colours: the rest of the word beige, the typed part white. */
     static final int WORD_COLOR = 0xFFD1CEC4;
     static final int TYPED_COLOR = 0xFFFFFFFF;
+    /** The same on light themes: grey words, the typed part black. */
+    static final int WORD_COLOR_LIGHT = 0xFF6E6A62;
+    static final int TYPED_COLOR_LIGHT = 0xFF000000;
+    private boolean lightTheme = false;
+
+    void setLightTheme(boolean light) {
+        lightTheme = light;
+    }
+
+    /** True for dark text (a light theme). */
+    static boolean isDark(int color) {
+        int r = (color >> 16) & 0xFF, g = (color >> 8) & 0xFF, b = color & 0xFF;
+        return (r * 299 + g * 587 + b * 114) / 1000 < 128;
+    }
     /** The typed part of each word, drawn again over the word in its own colour. */
     final Paint typedPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     /** How many chars of the words are already typed (every word on a key starts with them). */
@@ -214,7 +228,7 @@ final class KeyWordOverlay {
         if (adv <= 0f) return;
         typedPaint.set(paint);
         typedPaint.clearShadowLayer();   // the word under it already drew the shadow
-        typedPaint.setColor(TYPED_COLOR);
+        typedPaint.setColor(lightTheme ? TYPED_COLOR_LIGHT : TYPED_COLOR);
         float top = baseline + paint.ascent() - 2f, bottom = baseline + paint.descent() + 2f;
         int save = canvas.save();
         if (rtl) canvas.clipRect(left + w - adv, top, left + w, bottom);

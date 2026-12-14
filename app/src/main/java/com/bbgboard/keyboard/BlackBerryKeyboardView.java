@@ -4771,8 +4771,12 @@ public class BlackBerryKeyboardView extends View {
         p.setTypeface(mainTextPaint.getTypeface());
         // As on the BlackBerry keyboard: light beige words, the typed part white, on a soft black
         // shadow so they read over any key (a touch lighter than its 3dp shadow).
-        p.setColor(KeyWordOverlay.WORD_COLOR);
-        p.setShadowLayer(2.5f * density, 0f, 0f, 0xE6000000);
+        // Light themes (dark letters) get the same look turned over: grey words, the typed part
+        // black, on a soft white glow, since beige and white do not read on light keys.
+        boolean lightTheme = KeyWordOverlay.isDark(mainTextPaint.getColor());
+        keyWords.setLightTheme(lightTheme);
+        p.setColor(lightTheme ? KeyWordOverlay.WORD_COLOR_LIGHT : KeyWordOverlay.WORD_COLOR);
+        p.setShadowLayer(2.5f * density, 0f, 0f, lightTheme ? 0xE6FFFFFF : 0xE6000000);
         p.setTextAlign(Paint.Align.LEFT);
         keyWords.draw(canvas, getWidth(), 3f * density);
     }

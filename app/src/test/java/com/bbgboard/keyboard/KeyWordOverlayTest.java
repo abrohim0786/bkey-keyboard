@@ -161,5 +161,7 @@ public class KeyWordOverlayTest {
         assertTrue(KeyWordOverlay.isRtl("\u0645\u0631\u062D\u0628\u0627"));
         assertFalse(KeyWordOverlay.isRtl("hello"));
         assertFalse(KeyWordOverlay.isRtl("\u0995\u09BF"));
+        assertTrue(KeyWordOverlay.isDark(0xFF202124));    // light theme text
+        assertFalse(KeyWordOverlay.isDark(0xFFFFFFFF));   // dark theme text
     }
 }
