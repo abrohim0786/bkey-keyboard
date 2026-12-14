@@ -2588,9 +2588,13 @@ public class BlackBerryKeyboardView extends View {
                 : (showSwipeArrows ? ("‹  " + currentLangName + "  ›") : currentLangName);
         // The emoji key (or the globe key in its place) is exactly as wide as an English letter
         // key: a tenth of the row. The width it gives up goes to the ?123 key.
-        float spaceW = isFarsi ? 3.7f : 4.7f;
-        float rowTotal = 1.25f + 1.0f + spaceW + 1.0f + 1.35f;
+        float rowTotal = 1.25f + 1.0f + 4.7f + 1.0f + 1.35f;
         float emojiW = rowTotal / 10f;
+        // Extra keys beside the space bar (Persian's half-space) have one fixed size, three
+        // quarters of a letter key, and the space bar gives up exactly that width.
+        int extraKeys = isFarsi ? 1 : 0;
+        float extraW = emojiW * 0.75f;
+        float spaceW = 4.7f - extraKeys * extraW;
         float symW = 1.25f + (1.0f - emojiW);
         List<KeyDef> bottom = new ArrayList<>(Arrays.asList(
             new KeyDef(symLabel, "", Collections.<String>emptyList(), KeyType.SYMBOLS, symW),
@@ -2627,8 +2631,8 @@ public class BlackBerryKeyboardView extends View {
             }
         }
         // Persian: a half-space key (zero-width non-joiner) next to the space bar, as on Gboard.
-        // It takes 1 of the space bar's width, so the row keeps its total width.
-        if (isFarsi) bottom.add(3, new KeyDef(ZWNJ, "", Collections.<String>emptyList(), KeyType.CHAR, 1.0f));
+        // Its fixed width comes out of the space bar's, so the row keeps its total width.
+        if (isFarsi) bottom.add(3, new KeyDef(ZWNJ, "", Collections.<String>emptyList(), KeyType.CHAR, extraW));
         return bottom;
     }
 
