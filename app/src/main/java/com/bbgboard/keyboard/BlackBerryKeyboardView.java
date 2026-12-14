@@ -3372,6 +3372,7 @@ public class BlackBerryKeyboardView extends View {
             if (emojiKeySuggestion != null) glyph = emojiKeySuggestion;
             mainTextPaint.setTextSize(15.5f * scaledDensity);
             float textY = k.rect.centerY() - (mainTextPaint.descent() + mainTextPaint.ascent()) / 2f + 1.0f * density;
+            textY = fitLabelInKey(k, glyph, textY);
             canvas.drawText(glyph, k.rect.centerX(), textY, mainTextPaint);
             mainTextPaint.setTextSize(prevSize);
         } else {
@@ -3393,7 +3394,7 @@ public class BlackBerryKeyboardView extends View {
                 displayLabel = k.main.toUpperCase(isTurkish ? TURKISH : Locale.ROOT);
             }
             float textY = k.rect.centerY() - (mainTextPaint.descent() + mainTextPaint.ascent()) / 2f + 1.5f * density;
-            if (k.type == KeyType.CHAR) textY = fitLabelInKey(k, displayLabel, textY);
+            if (k.type != KeyType.BACKSPACE) textY = fitLabelInKey(k, displayLabel, textY);
             canvas.drawText(displayLabel, k.rect.centerX(), textY, mainTextPaint);
             mainTextPaint.setTextSize(prevSize);
         }
@@ -3509,6 +3510,27 @@ public class BlackBerryKeyboardView extends View {
         float size = mainTextPaint.getTextSize();
         float cellW = k.rect.width() - 2f * (3.2f * density + tabletKeyGapX);
         float cellH = k.rect.height() - 2f * (5.0f * density + tabletKeyGapY);
+        // Never past the key as this style draws it (the biggest letters on the smallest keyboard).
+        float cellCy = k.rect.centerY();
+        if (keyboardStyle == KeyboardPreferences.STYLE_CIRCLES) {
+            float d = Math.min(k.rect.width(), k.rect.height()) - 6f * density;
+            boolean round = k.rect.width() <= k.rect.height() * 1.1f;
+            cellH = Math.min(cellH, d * (round ? 0.78f : 0.86f));
+            if (round) cellW = Math.min(cellW, d * 0.78f);
+        } else {
+            float[] in = keyVisibleInsetTopRight(k.type);
+            float bottomIn = in[1];
+            if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL) {
+                bottomIn = materialBottomInsetDp(k.type, false) * density + tabletKeyGapY;
+            } else if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND) {
+                bottomIn = materialBottomInsetDp(k.type, true) * density + tabletKeyGapY;
+            }
+            float visTop = k.rect.top + in[1], visBottom = k.rect.bottom - bottomIn;
+            float pad = 1.5f * density;
+            float visH = visBottom - visTop - 2f * pad;
+            if (visH < cellH) { cellH = visH; cellCy = (visTop + visBottom) / 2f; }
+            cellW = Math.min(cellW, k.rect.width() - 2f * (in[0] + pad));
+        }
         if (cellW <= 0f || cellH <= 0f) return textY;
         // A key with a small corner hint (a Latin letter, a digit, a symbol): a tall letter whose
         // ink would reach under that hint (ী ৌ ঁ on short keys) keeps below the hint's band.
@@ -3521,9 +3543,9 @@ public class BlackBerryKeyboardView extends View {
             float band = subTextPaint.getTextSize() * 0.9f;
             float hintLeft = k.rect.centerX() + cellW / 2f - subTextPaint.measureText(k.sub) - 2f * density;
             float inkTopY = textY + keyLabelBounds.top;
-            if (inkRight > hintLeft && inkTopY < k.rect.centerY() - cellH / 2f + band) topBand = band;
+            if (inkRight > hintLeft && inkTopY < cellCy - cellH / 2f + band) topBand = band;
         }
-        float cellTop = k.rect.centerY() - cellH / 2f + topBand;
+        float cellTop = cellCy - cellH / 2f + topBand;
         cellH -= topBand;
         String cacheKey = label + '|' + Math.round(size * 10f) + '|' + Math.round(cellW) + '|' + Math.round(cellH);
         float[] fit = keyLabelFitCache.get(cacheKey);
@@ -3635,6 +3657,15 @@ public class BlackBerryKeyboardView extends View {
                 canvas.drawRoundRect(cell, 8f * density, 8f * density, keyPressedPaint);
             } else {
                 popupTextPaint.setColor(normalTextColor);
+            }
+            if (longPressFromEmojiHost && "😀".equals(opt)) {
+                // The emoji option of the comma/language key: the same outline face as the
+                // emoji key's line icon, not a coloured emoji.
+                int prevIcon = iconStrokePaint.getColor();
+                iconStrokePaint.setColor(popupTextPaint.getColor());
+                drawEmojiLineIcon(canvas, cell);
+                iconStrokePaint.setColor(prevIcon);
+                continue;
             }
             float ty = cell.centerY() - (popupTextPaint.descent() + popupTextPaint.ascent()) / 2f;
             canvas.drawText(isHindi || isUrdu || isBangla ? hindiDisplay(opt) : opt, cell.centerX(), ty, popupTextPaint);
@@ -4166,17 +4197,18 @@ public class BlackBerryKeyboardView extends View {
         iconStrokePaint.setStyle(Paint.Style.STROKE);
         canvas.drawCircle(bcx, bcy, badgeR, iconStrokePaint);
 
-        iconStrokePaint.setStyle(Paint.Style.FILL);
-        float eyeR = 0.55f * density;
-        float eyeOffX = badgeR * 0.38f;
-        float eyeOffY = badgeR * 0.22f;
-        canvas.drawCircle(bcx - eyeOffX, bcy - eyeOffY, eyeR, iconStrokePaint);
-        canvas.drawCircle(bcx + eyeOffX, bcy - eyeOffY, eyeR, iconStrokePaint);
-
+        // Same face as the emoji key's line icon (drawEmojiLineIcon), drawn small.
+        Paint.Cap prevBadgeCap = iconStrokePaint.getStrokeCap();
+        iconStrokePaint.setStrokeCap(Paint.Cap.ROUND);
         RectF smileRect = drawRectA;
-        float smR = badgeR * 0.6f;
-        smileRect.set(bcx - smR, bcy - smR * 0.2f, bcx + smR, bcy + smR * 1.1f);
-        canvas.drawArc(smileRect, 20f, 140f, false, iconStrokePaint);
+        smileRect.set(bcx - badgeR * 0.5f, bcy - badgeR * 0.42f, bcx + badgeR * 0.5f, bcy + badgeR * 0.5f);
+        canvas.drawArc(smileRect, 25f, 130f, false, iconStrokePaint);
+        iconStrokePaint.setStrokeCap(prevBadgeCap);
+
+        iconStrokePaint.setStyle(Paint.Style.FILL);
+        float eyeR = 0.6f * density;
+        canvas.drawCircle(bcx - badgeR * 0.36f, bcy - badgeR * 0.26f, eyeR, iconStrokePaint);
+        canvas.drawCircle(bcx + badgeR * 0.36f, bcy - badgeR * 0.26f, eyeR, iconStrokePaint);
 
         iconStrokePaint.setStrokeWidth(prevBadgeW);
         iconStrokePaint.setStyle(prevBadgeStyle);
@@ -4741,7 +4773,8 @@ public class BlackBerryKeyboardView extends View {
     private void drawKeyWords(Canvas canvas) {
         if (keyWords.isEmpty() || isSymbols || isNumericFieldMode) return;
         Paint p = keyWords.paint;
-        p.setTextSize(14f * scaledDensity * sugTextScale);   // follows the suggestion text size setting
+        // 14sp at the default suggestion text level (2, x1.16), growing and shrinking with that setting.
+        p.setTextSize(14f * scaledDensity * sugTextScale / 1.16f);
         p.setTypeface(mainTextPaint.getTypeface());
         p.setColor(mainTextPaint.getColor());
         p.setTextAlign(Paint.Align.LEFT);
@@ -5272,7 +5305,10 @@ public class BlackBerryKeyboardView extends View {
                     // on the symbols layout returns to the letters.
                     vibrateTap(false);
                     soundController.playSwipeUpSound();
-                    isSymbols = !isSymbols;
+                    // Letters -> symbols -> second symbols page -> letters.
+                    if (!isSymbols) { isSymbols = true; symbolsPage2 = false; }
+                    else if (!symbolsPage2) symbolsPage2 = true;
+                    else isSymbols = false;
                     rebuildKeys();
                     return true;
                 }

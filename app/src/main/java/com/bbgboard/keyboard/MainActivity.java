@@ -4678,8 +4678,8 @@ public class MainActivity extends Activity {
         );
         View symbolsTile = createSwitchTile(
                 tr("السحب للأسفل لقائمة الرموز", "Swipe down for the symbols layout"),
-                tr("اسحب للأسفل لفتح الرموز، ومرة ثانية للرجوع",
-                        "Swipe down to open symbols, and again to go back"),
+                tr("اسحب للأسفل للرموز، ومرة ثانية لباقي الرموز، ومرة ثالثة للرجوع",
+                        "Swipe down for symbols, again for more symbols, and once more to go back"),
                 prefs.isSwipeDownSymbolsEnabled(),
                 checked -> {
                     prefs.setSwipeDownSymbolsEnabled(checked);
