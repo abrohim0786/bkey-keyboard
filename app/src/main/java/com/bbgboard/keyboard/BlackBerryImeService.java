@@ -1140,10 +1140,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
         // A new field: nothing known about its text yet; the cursor is where the app says.
-        invalidateTextCache();
-        lastSelStart = info != null ? info.initialSelStart : -1;
-        lastSelEnd = info != null ? info.initialSelEnd : -1;
-        lastCandidatesStart = -1;
+        textCache.newField(info != null ? info.initialSelStart : -1, info != null ? info.initialSelEnd : -1);
         if (inlineHasSuggestions) {
             String pkg = info != null ? info.packageName : null;
             if (inlineOwnerPackage == null || !inlineOwnerPackage.equals(pkg)) {
@@ -1386,8 +1383,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     }
     private long lastShotCheckTime = 0L;
 
-    private String cachedBefore90 = null;
-    private long cachedBeforeTime = 0L;
+    private final TypingTextCache textCache = new TypingTextCache();
 
     // Lets onStartInputView() tell a real close/reopen (or switching fields) apart from
     // just a screen rotation: the symbols/alphabet layout should reset on the former but
@@ -1402,49 +1398,26 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private boolean cursorRtl = false;
 
     private void invalidateTextCache() {
-        cachedBefore90 = null;
-        expectedSel = -1;
+        textCache.invalidate();
     }
 
-    // The cursor as the app last reported it, and where it should land after our own commit.
-    private int lastSelStart = -1, lastSelEnd = -1, lastCandidatesStart = -1;
-    private int expectedSel = -1;
-
-    /**
-     * A plain commit at the cursor (no selection, nothing composing): the text before the cursor
-     * is the known text plus what was committed, so it is kept instead of asked for again. The
-     * app's next cursor report confirms it, or the cache is dropped.
-     */
+    /** A commit at the cursor: the known text before it is kept up to date (see TypingTextCache). */
     private void noteCommit(CharSequence text, int newCursorPosition) {
-        String c = cachedBefore90;
-        boolean composing = lastCandidatesStart >= 0
-                || (banglaComposer != null && banglaComposer.isComposing())
+        boolean composing = (banglaComposer != null && banglaComposer.isComposing())
                 || (hindiComposer != null && hindiComposer.isComposing());
-        int base = expectedSel >= 0 ? expectedSel : lastSelEnd;
-        if (c == null || text == null || newCursorPosition != 1 || composing
-                || base < 0 || lastSelStart != lastSelEnd
-                || SystemClock.uptimeMillis() - cachedBeforeTime >= 1500L) {
-            invalidateTextCache();
-            return;
-        }
-        String t = text.toString().replace('\uFFFC', ' ');
-        String all = c + t;
-        cachedBefore90 = all.length() > 90 ? all.substring(all.length() - 90) : all;
-        cachedBeforeTime = SystemClock.uptimeMillis();
-        expectedSel = base + text.length();
+        textCache.onCommit(text, newCursorPosition, composing, SystemClock.uptimeMillis());
     }
 
     private String textBefore90(InputConnection ic) {
         long now = SystemClock.uptimeMillis();
-        String c = cachedBefore90;
-        if (c != null && now - cachedBeforeTime < 1500L) return c;
+        String c = textCache.get(now);
+        if (c != null) return c;
         CharSequence cs = ic.getTextBeforeCursor(90, 0);
         String s = cs == null ? "" : cs.toString();
         // Apps like Samsung Notes keep a placeholder char (U+FFFC "OBJ") in the text for each
         // inserted image/GIF; treat it as a plain space (same length) so it is never read as a word.
         if (s.indexOf('\uFFFC') >= 0) s = s.replace('\uFFFC', ' ');
-        cachedBefore90 = s;
-        cachedBeforeTime = now;
+        textCache.put(s, now);
         return s;
     }
 
@@ -1822,13 +1795,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd);
         // Our own commit landing where expected keeps the text we already know; anything
         // else (a tap elsewhere, the app changing the text) drops it.
-        boolean asExpected = expectedSel >= 0 && newSelStart == expectedSel && newSelEnd == expectedSel
-                && candidatesStart < 0;
-        lastSelStart = newSelStart;
-        lastSelEnd = newSelEnd;
-        lastCandidatesStart = candidatesStart;
-        if (asExpected) expectedSel = -1;
-        else invalidateTextCache();
+        textCache.onSelection(newSelStart, newSelEnd, candidatesStart);
         if (textEditShowing) updateTextEditKeysState();
         if (undoPending) {
             boolean collapsed = newSelStart == newSelEnd;
