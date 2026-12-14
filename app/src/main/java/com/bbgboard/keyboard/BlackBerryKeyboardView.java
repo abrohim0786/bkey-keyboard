@@ -2509,6 +2509,7 @@ public class BlackBerryKeyboardView extends View {
         else if (isUkrainian) own = "₴";
         else if (isTurkish) own = "₺";
         else if (isFarsi) own = "﷼";   // the Iranian rial
+        else if (isArabic) own = "\uFDFC";   // the riyal, as on Gboard ($ on its long-press)
         else if (KeyboardPreferences.LANG_FIL.equals(currentLangCode)) own = "₱";
         else if (KeyboardPreferences.LANG_PL.equals(currentLangCode)) own = "zł";
         else if (KeyboardPreferences.LANG_CS.equals(currentLangCode)) own = "Kč";
@@ -2517,8 +2518,6 @@ public class BlackBerryKeyboardView extends View {
 
         List<String> alts = new ArrayList<>();
         if (own != null) alts.add("$");
-        // Arabic keeps $ on the key, with ﷼ first on its long-press.
-        if (isArabic) alts.add("﷼");
         alts.add("€"); alts.add("£"); alts.add("¥");
         // Romanian: $ stays the key, as on Gboard; "lei" is in its long-press.
         if (KeyboardPreferences.LANG_RO.equals(currentLangCode)) alts.add("lei");
@@ -2545,11 +2544,8 @@ public class BlackBerryKeyboardView extends View {
         List<String> out = new ArrayList<>(Arrays.asList(g));
         int i = out.indexOf(firstPage);
         if (i >= 0) {
-            // Arabic keeps $ on its first page, so the rial takes its place here, as on Gboard.
-            String repl = isArabic ? "\uFDFC" : null;
-            if (repl == null || out.contains(repl)) {
-                for (String c : new String[]{"€", "¥", "£", "¢", "$"}) if (!out.contains(c)) { repl = c; break; }
-            }
+            String repl = null;
+            for (String c : new String[]{"€", "¥", "£", "¢", "$"}) if (!out.contains(c)) { repl = c; break; }
             out.set(i, repl);
         }
         return out;
