@@ -3658,15 +3658,6 @@ public class BlackBerryKeyboardView extends View {
             } else {
                 popupTextPaint.setColor(normalTextColor);
             }
-            if (longPressFromEmojiHost && "😀".equals(opt)) {
-                // The emoji option of the comma/language key: the same outline face as the
-                // emoji key's line icon, not a coloured emoji.
-                int prevIcon = iconStrokePaint.getColor();
-                iconStrokePaint.setColor(popupTextPaint.getColor());
-                drawEmojiLineIcon(canvas, cell);
-                iconStrokePaint.setColor(prevIcon);
-                continue;
-            }
             float ty = cell.centerY() - (popupTextPaint.descent() + popupTextPaint.ascent()) / 2f;
             canvas.drawText(isHindi || isUrdu || isBangla ? hindiDisplay(opt) : opt, cell.centerX(), ty, popupTextPaint);
         }
