@@ -3845,9 +3845,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (theme == KeyboardPreferences.THEME_GBOARD_WHITE) {
             // White theme: match the exact pill style used by the back-arrow buttons in
             // the clipboard/emoji drawers (pillC()) instead of the old black-tinted look.
-            return (labelC() & 0x00FFFFFF) | 0x3E000000; // pillC() alpha 0x33 + 4%
+            return (labelC() & 0x00FFFFFF) | 0x43000000; // pillC() alpha 0x33 + 6%
         }
-        int alpha = Math.round(255 * 32 / 100f); // was 30%: 2% less transparent
+        int alpha = Math.round(255 * 34 / 100f); // was 32%: 2% less transparent
         return (0x9CA3AF) | (alpha << 24);
     }
 
@@ -4968,6 +4968,21 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         tabsRow.setGravity(Gravity.CENTER_VERTICAL);
         tabsRow.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        // Search first in the tab row, as on Gboard (no longer a floating key over the grid).
+        // It opens the normal keyboard with the emoji search bar above it.
+        ModernIconView searchTab = new ModernIconView(this, ModernIconView.ICON_SEARCH, labelC(), Color.TRANSPARENT);
+        searchTab.setStyle(0.86f, 2.0f);
+        LinearLayout.LayoutParams lpSearchTab = new LinearLayout.LayoutParams(0, dp(38), 1f);
+        lpSearchTab.leftMargin = dp(2);
+        lpSearchTab.rightMargin = dp(2);
+        searchTab.setLayoutParams(lpSearchTab);
+        searchTab.setContentDescription("Search emoji");
+        searchTab.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            openEmojiSearchKeyboard();
+        });
+        tabsRow.addView(searchTab);
+
         emojiTabViews.clear();
         for (int i = 0; i < EMOJI_CAT_ICON_TYPES.length; i++) {
             final int catIdx = i;
@@ -5081,23 +5096,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         emojiContentFrame.addView(emojiBottomBarRefs.bar);
         emojiAbcBackLabel = emojiBottomBarRefs.abcLabel;
 
-        // Search key next to ABC, floating over the grid like the other two keys: it takes no
-        // row of its own. It opens the normal keyboard with the emoji search bar above it.
-        FrameLayout emojiSearchWrap = new FrameLayout(this);
-        LinearLayout.LayoutParams lpSearchWrap = new LinearLayout.LayoutParams(dp(64), dp(40));
-        lpSearchWrap.leftMargin = dp(6);
-        emojiSearchWrap.setLayoutParams(lpSearchWrap);
-        emojiSearchWrap.setBackground(buildFloatingCapsuleDrawable());
-        ModernIconView emojiSearchIcon = new ModernIconView(this, ModernIconView.ICON_SEARCH, labelC(), Color.TRANSPARENT);
-        emojiSearchIcon.setStyle(0.9f, 2.1f);
-        emojiSearchWrap.addView(emojiSearchIcon, new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
-        emojiSearchWrap.setContentDescription("Search emoji");
-        emojiSearchWrap.setOnClickListener(v -> {
-            soundController.playKeyClick();
-            openEmojiSearchKeyboard();
-        });
-        emojiBottomBarRefs.bar.addView(emojiSearchWrap, 1);
-        emojiBottomBarRefs.searchWrap = emojiSearchWrap;
 
         container.addView(emojiContentFrame);
 
