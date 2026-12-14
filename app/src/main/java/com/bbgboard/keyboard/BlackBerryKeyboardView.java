@@ -1567,6 +1567,10 @@ public class BlackBerryKeyboardView extends View {
 
         float left = key.rect.centerX() - totalW / 2f;
         if (left < 6f * density) left = 6f * density;
+        // A key at the right edge (")" on the symbols page) leaves no room to slide right, so its
+        // options run the other way: the first one under the finger, the next ones to the left.
+        longPressMirror = count > 1
+                && getWidth() - 24f * density - startX < (count - 1) * longPressMinStepPx();
         if (left + totalW > getWidth() - 6f * density) left = getWidth() - 6f * density - totalW;
 
         float top = key.rect.top - totalH - 4f * density;
@@ -1576,7 +1580,8 @@ public class BlackBerryKeyboardView extends View {
 
         longPressPopupBoxRect.set(left, top, left + totalW, top + totalH);
         for (int i = 0; i < count; i++) {
-            float cl = left + pad + i * cellW;
+            int slot = longPressMirror ? count - 1 - i : i;
+            float cl = left + pad + slot * cellW;
             RectF cellRect = new RectF(cl, top + pad, cl + cellW, top + pad + cellH);
             longPressCellRects.add(cellRect);
         }
@@ -1589,6 +1594,12 @@ public class BlackBerryKeyboardView extends View {
         longPressBaseIndex = 0;
         longPressDragBaseX = startX;
         invalidate();
+    }
+
+    private boolean longPressMirror = false;
+
+    private float longPressMinStepPx() {
+        return 20f * density;
     }
 
     private int findLongPressOptionIndexAtX(float x) {
@@ -5019,12 +5030,16 @@ public class BlackBerryKeyboardView extends View {
                         // option is always reachable before the screen edge (either side).
                         int last = Math.max(1, longPressOptions.size() - 1);
                         float stepW = longPressCellW * 0.8f;
-                        float room = (x >= longPressDragBaseX)
+                        // Mirrored (right-edge key): sliding left moves to the next option.
+                        float dir = longPressMirror ? -1f : 1f;
+                        float d = (x - longPressDragBaseX) * dir;
+                        boolean towardRight = (x >= longPressDragBaseX);
+                        float room = towardRight
                                 ? (getWidth() - 24f * density - longPressDragBaseX)
                                 : (longPressDragBaseX - 24f * density);
                         if (room > 0f) stepW = Math.min(stepW, room / last);
                         stepW = Math.max(stepW, 8f * density);
-                        int steps = Math.round((x - longPressDragBaseX) / stepW);
+                        int steps = Math.round(d / stepW);
                         int newIdx = Math.max(0, Math.min(longPressOptions.size() - 1, longPressBaseIndex + steps));
                         if (newIdx != longPressHighlightedIndex) {
                             longPressHighlightedIndex = newIdx;
