@@ -68,6 +68,9 @@ public final class ProbhatLayout {
                 sub = shift[i];
                 alts.add(shift[i]);
             }
+            // Shift layer extras, shown small in the corner: ঞ on ঐ, ৎ on উ.
+            if (shifted && "\u0990".equals(main)) { sub = "\u099E"; alts.add("\u099E"); }
+            if (shifted && "\u0989".equals(main)) { sub = KHANDA_TA; alts.add(KHANDA_TA); }
             if ("ত".equals(main)) alts.add(KHANDA_TA);                    // ত: ৎ
             if ("য়".equals(main) || "য".equals(main)) alts.add(YA_PHALA); // য় য: ্য
             row.add(new BlackBerryKeyboardView.KeyDef(main, sub, Collections.unmodifiableList(alts)));
