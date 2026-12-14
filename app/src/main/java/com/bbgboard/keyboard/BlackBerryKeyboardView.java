@@ -1667,7 +1667,7 @@ public class BlackBerryKeyboardView extends View {
                 String w = String.valueOf(western.charAt(i));
                 // The Bangla BSTI layout types its own digits (১২৩) with 123 small and on long-press;
                 // every other layout the reverse.
-                if (isBangla && prefs.getBanglaLayout() == 1) row.add(new KeyDef(b, w, Collections.singletonList(w)));
+                if (isBangla && prefs.getBanglaLayout() >= 1) row.add(new KeyDef(b, w, Collections.singletonList(w)));
                 else row.add(new KeyDef(w, b, Collections.singletonList(b)));
                 continue;
             }
@@ -1688,7 +1688,9 @@ public class BlackBerryKeyboardView extends View {
                 rows.addAll(buildSymbolsRows());
             } else if (isArabic) {
                 rows.addAll(buildArabicGboardRows());
-            } else if (isBangla && prefs.getBanglaLayout() == 1) {
+            } else if (isBangla && prefs.getBanglaLayout() == 2) {
+                rows.addAll(ProbhatLayout.rows(isShift || isCapsLock));
+            } else if (isBangla && prefs.getBanglaLayout() >= 1) {
                 rows.addAll(BstiLayout.rows(isShift || isCapsLock));
             } else if (isHindi && prefs.getHindiLayout() == 1) {
                 rows.addAll(buildHindiInscriptRows());
@@ -2410,7 +2412,7 @@ public class BlackBerryKeyboardView extends View {
             String d = String.valueOf("1234567890".charAt(i));
             if (localDigits == null) {
                 row1.add(new KeyDef(d));
-            } else if (isBangla && prefs.getBanglaLayout() == 1) {
+            } else if (isBangla && prefs.getBanglaLayout() >= 1) {
                 // The Bangla BSTI layout types its own digits here too, with 123 small and on long-press.
                 String l = String.valueOf(localDigits.charAt(i));
                 row1.add(new KeyDef(l, d, Collections.singletonList(d)));
@@ -2540,7 +2542,7 @@ public class BlackBerryKeyboardView extends View {
 
     private List<KeyDef> buildBottomRow() {
         String symLabel = isSymbols ? (isArabic ? "أبجد" : (isHindi && prefs.getHindiLayout() == 1 ? "अआइ" : ((isUrdu || isFarsi) ? "ابپ"
-                : (isBangla && prefs.getBanglaLayout() == 1 ? "অআই" : (isRussian || isUkrainian) ? "АБВ" : "ABC")))) : (isRtlScript() ? "؟123" : "?123");
+                : (isBangla && prefs.getBanglaLayout() >= 1 ? "অআই" : (isRussian || isUkrainian) ? "АБВ" : "ABC")))) : (isRtlScript() ? "؟123" : "?123");
 
         boolean showSwipeArrows = prefs.isSpaceSwipeLangEnabled()
                 && prefs.getEnabledLanguages().size() >= 2;

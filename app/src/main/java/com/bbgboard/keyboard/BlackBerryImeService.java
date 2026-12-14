@@ -2567,7 +2567,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (keyboardView != null && (keyboardView.isUrdu() || keyboardView.isFarsi())) return "ابپ";
         if (keyboardView != null && keyboardView.isHindi() && keyboardPrefs.getHindiLayout() == 1) return "अआइ";
         // Phonetic Bangla types on Latin keys; BSTI mode returns to Bengali letters.
-        if (keyboardView != null && keyboardView.isBangla() && keyboardPrefs.getBanglaLayout() == 1) return "অআই";
+        if (keyboardView != null && keyboardView.isBangla() && keyboardPrefs.getBanglaLayout() >= 1) return "অআই";
         if (keyboardView != null && keyboardView.isRussian()) return "АБВ";
         return "ABC";
     }
@@ -3110,7 +3110,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             }
         }
         if (banglaPhoneticActive()) {
-            composer().setFixedLayout(keyboardPrefs.getBanglaLayout() == 1);
+            composer().setFixedLayout(keyboardPrefs.getBanglaLayout() >= 1);
             if (" ".equals(text) || "।".equals(text) || ".".equals(text)) {
                 composer().finish();
             } else if (composer().handleCharacter(text)) {

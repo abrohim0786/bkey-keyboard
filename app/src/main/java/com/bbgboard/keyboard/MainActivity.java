@@ -2000,7 +2000,7 @@ public class MainActivity extends Activity {
             return tr(new String[]{"AZERTY", "QWERTY"}, new String[]{"AZERTY", "QWERTY"});
         }
         if (KeyboardPreferences.LANG_BN.equals(code)) {
-            return tr(new String[]{"صوتي", "BSTI"}, new String[]{"Phonetic", "BSTI"});
+            return tr(new String[]{"صوتي", "BSTI", "Probhat"}, new String[]{"Phonetic", "BSTI", "Probhat"});
         }
         if (KeyboardPreferences.LANG_AR.equals(code)) return new String[]{"العربية"};
         if (KeyboardPreferences.LANG_HI.equals(code)) return new String[]{"abc → हिन्दी", "InScript"};
@@ -2048,6 +2048,11 @@ public class MainActivity extends Activity {
             return new String[][]{{"ঙ", "য", "ড", "প", "ট", "চ", "জ", "হ", "গ", "ড়"},
                     {"◌ৃ", "◌ু", "◌ি", "◌া", "◌্", "ব", "ক", "ত", "দ"},
                     {"◌ো", "◌ে", "র", "ন", "স", "ম"}};
+        }
+        if (KeyboardPreferences.LANG_BN.equals(code) && idx == 2) {
+            return new String[][]{{"দ", "◌ূ", "◌ী", "র", "ট", "এ", "◌ু", "◌ি", "ও", "প", "◌ে", "◌ো"},
+                    {"◌া", "স", "ড", "ত", "গ", "হ", "জ", "ক", "ল"},
+                    {"য়", "শ", "চ", "আ", "ব", "ন", "ম"}};
         }
         if (KeyboardPreferences.LANG_AR.equals(code)) {
             return new String[][]{{"ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج"},
