@@ -5406,8 +5406,11 @@ public class BlackBerryKeyboardView extends View {
                 }
 
                 float swipeLeftThreshold = 75f * density;
-                boolean deleteDirOk = (prefs.getSwipeDeleteDirection() == 1) ? (dx < -swipeLeftThreshold) : (dx > swipeLeftThreshold);
-                if (prefs.isSwipeDeleteWordEnabled() && deleteDirOk && Math.abs(dx) > Math.abs(dy) * 1.5f) {
+                // Swipe to delete: 65dp, and a thumb's natural arc still counts as long as the
+                // swipe goes more sideways than up or down.
+                float deleteThreshold = 65f * density;
+                boolean deleteDirOk = (prefs.getSwipeDeleteDirection() == 1) ? (dx < -deleteThreshold) : (dx > deleteThreshold);
+                if (prefs.isSwipeDeleteWordEnabled() && deleteDirOk && Math.abs(dx) > Math.abs(dy)) {
                     boolean deleted = listener != null && listener.onSwipeLeftDeleteWord();
                     if (deleted) {
                         startDeleteTagAnimation(startX, startY, dx);
@@ -5426,6 +5429,10 @@ public class BlackBerryKeyboardView extends View {
                     }
                     return true;
                 }
+
+                // The finger travelled well away but made no gesture: type nothing, rather than
+                // the letter it started on.
+                if (Math.hypot(dx, dy) > 40f * density) return true;
 
                 if (key != null) {
                     // Feedback was already given when the finger landed.
