@@ -1140,6 +1140,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
         // A new field: nothing known about its text yet; the cursor is where the app says.
+        closeAutoBatch();
         textCache.newField(info != null ? info.initialSelStart : -1, info != null ? info.initialSelEnd : -1);
         if (inlineHasSuggestions) {
             String pkg = info != null ? info.packageName : null;
@@ -1427,17 +1428,43 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         return all.length() <= n ? all : all.substring(all.length() - n);
     }
 
+    /** The connection holding an open automatic batch edit, if any (see openAutoBatch). */
+    private CacheInvalidatingConnection autoBatchConn = null;
+
+    private void closeAutoBatch() {
+        CacheInvalidatingConnection c = autoBatchConn;
+        if (c == null) return;
+        autoBatchConn = null;
+        c.endAutoBatch();
+    }
+
     private final class CacheInvalidatingConnection extends InputConnectionWrapper {
         CacheInvalidatingConnection(InputConnection target) { super(target, true); }
         @Override public boolean commitText(CharSequence text, int newCursorPosition) { noteCommit(text, newCursorPosition); return super.commitText(text, newCursorPosition); }
-        @Override public boolean deleteSurroundingText(int before, int after) { invalidateTextCache(); return super.deleteSurroundingText(before, after); }
-        @Override public boolean deleteSurroundingTextInCodePoints(int before, int after) { invalidateTextCache(); return super.deleteSurroundingTextInCodePoints(before, after); }
+        @Override public boolean deleteSurroundingText(int before, int after) { invalidateTextCache(); openAutoBatch(); return super.deleteSurroundingText(before, after); }
+        @Override public boolean deleteSurroundingTextInCodePoints(int before, int after) { invalidateTextCache(); openAutoBatch(); return super.deleteSurroundingTextInCodePoints(before, after); }
         @Override public boolean setComposingText(CharSequence text, int newCursorPosition) { invalidateTextCache(); return super.setComposingText(text, newCursorPosition); }
         @Override public boolean setComposingRegion(int start, int end) { invalidateTextCache(); return super.setComposingRegion(start, end); }
         @Override public boolean finishComposingText() { invalidateTextCache(); return super.finishComposingText(); }
         @Override public boolean setSelection(int start, int end) { invalidateTextCache(); return super.setSelection(start, end); }
-        @Override public boolean sendKeyEvent(KeyEvent event) { invalidateTextCache(); return super.sendKeyEvent(event); }
-        @Override public boolean performEditorAction(int editorAction) { invalidateTextCache(); return super.performEditorAction(editorAction); }
+        @Override public boolean sendKeyEvent(KeyEvent event) { invalidateTextCache(); closeAutoBatch(); return super.sendKeyEvent(event); }
+        @Override public boolean performEditorAction(int editorAction) { invalidateTextCache(); closeAutoBatch(); return super.performEditorAction(editorAction); }
+
+        /**
+         * A word is replaced by deleting it and then typing the new one. Both go to the app as one
+         * change (a batch edit, closed once this keystroke's work is done), so the app never sees
+         * the field empty in between: some apps reset an empty field and the new word was lost.
+         */
+        private void openAutoBatch() {
+            if (autoBatchConn != null) return;
+            if (!super.beginBatchEdit()) return;
+            autoBatchConn = this;
+            uiHandler.post(BlackBerryImeService.this::closeAutoBatch);
+        }
+
+        void endAutoBatch() {
+            super.endBatchEdit();
+        }
         @Override public boolean commitCompletion(android.view.inputmethod.CompletionInfo text) { invalidateTextCache(); return super.commitCompletion(text); }
         @Override public boolean commitCorrection(android.view.inputmethod.CorrectionInfo correctionInfo) { invalidateTextCache(); return super.commitCorrection(correctionInfo); }
         @Override public boolean commitContent(InputContentInfo inputContentInfo, int flags, Bundle opts) { invalidateTextCache(); return super.commitContent(inputContentInfo, flags, opts); }
@@ -1694,6 +1721,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public void onFinishInputView(boolean finishingInput) {
+        closeAutoBatch();
         finishRomanComposing();
         dismissClipMenu();
         clearUndo();
