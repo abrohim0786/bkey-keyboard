@@ -42,7 +42,7 @@ final class KeyStylePreviewView extends View {
             shadow = col("#0F2016"); divider = col("#26442F"); outline = col("#3F6B52"); label = Color.WHITE;
         } else {
             // Deliberately lighter (#3B3B3B/#2D2D2D) than the real keyboard's Matte black
-            // (#2B2B2B/#1D1D1D, see BlackBerryKeyboardView.applyThemeColors): this small preview
+            // (#303030/#222222, see BlackBerryKeyboardView.applyThemeColors): this small preview
             // tile needs stronger contrast so the key shapes stay legible at this size, even
             // though the real keyboard keeps its original, truer-to-black colors.
             shell = col("#111111"); keyBg = col("#3B3B3B"); special = col("#2D2D2D");

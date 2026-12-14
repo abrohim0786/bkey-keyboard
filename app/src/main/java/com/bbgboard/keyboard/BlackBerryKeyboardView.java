@@ -1101,9 +1101,9 @@ public class BlackBerryKeyboardView extends View {
             sugBarPaint.setColor(Color.parseColor("#171717"));
             sugCenterHighlightPaint.setColor(Color.parseColor("#20232A"));
             sugFlashPaint.setColor(Color.parseColor("#2E2E2E"));
-            keyBgPaint.setColor(Color.parseColor("#2B2B2B"));
+            keyBgPaint.setColor(Color.parseColor("#303030"));
             keyShadowPaint.setColor(Color.parseColor("#090909"));
-            keySpecialBgPaint.setColor(Color.parseColor("#1D1D1D"));
+            keySpecialBgPaint.setColor(Color.parseColor("#222222"));
             keyPressedPaint.setColor(Color.parseColor("#3A3A3A"));
             fretLinePaint.setColor(Color.parseColor("#3B3B3B"));
             keyDividerPaint.setColor(Color.parseColor("#363636"));

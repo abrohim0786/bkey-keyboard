@@ -1505,7 +1505,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     case KeyboardPreferences.THEME_GRADIENT:
                         fbBg = Color.parseColor("#3B3C7E"); fbText = Color.WHITE; break;
                     default:
-                        fbBg = Color.parseColor("#2B2B2B"); fbText = Color.WHITE;
+                        fbBg = Color.parseColor("#303030"); fbText = Color.WHITE;
                 }
                 androidx.autofill.inline.common.ViewStyle fallbackChip =
                         new androidx.autofill.inline.common.ViewStyle.Builder()
@@ -3831,7 +3831,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private int shellC()      { return keyboardView != null ? keyboardView.getShellColor() : Color.parseColor("#111111"); }
     private int sugBarC()     { return keyboardView != null ? keyboardView.getSuggestionBarColor() : Color.parseColor("#171717"); }
-    private int keyBgC()      { return keyboardView != null ? keyboardView.getKeyBgColor() : Color.parseColor("#2B2B2B"); }
+    private int keyBgC()      { return keyboardView != null ? keyboardView.getKeyBgColor() : Color.parseColor("#303030"); }
     private int labelC()     { return keyboardView != null ? keyboardView.getKeyLabelColor() : Color.WHITE; }
     private int subC()       { return (labelC() & 0x00FFFFFF) | 0xA0000000; }
     private int pillC()      { return (labelC() & 0x00FFFFFF) | 0x33000000; }
