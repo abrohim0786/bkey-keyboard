@@ -116,6 +116,10 @@ final class KeyWordOverlay {
     private final Map<BlackBerryKeyboardView.KeyDef, Integer> indexOnKey = new IdentityHashMap<>();
     private final Map<String, String> fittedCache = new HashMap<>();
     final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** The typed part of each word, drawn green over the word (as on the BlackBerry keyboards). */
+    final Paint typedPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** How many chars of the words are already typed (every word on a key starts with them). */
+    private int typedLen = 0;
 
     boolean isEmpty() {
         return wordOnKey.isEmpty();
@@ -130,6 +134,7 @@ final class KeyWordOverlay {
     void set(List<String> words, int slots, String prefix, Function<String, String> fold,
              List<List<BlackBerryKeyboardView.KeyDef>> rows) {
         clear();
+        typedLen = prefix == null ? 0 : prefix.length();
         if (words == null || words.isEmpty() || fold == null) return;
         // Where each letter's key is (row, position), to keep words off neighbouring keys.
         final Map<String, int[]> pos = new java.util.HashMap<>();
@@ -189,7 +194,56 @@ final class KeyWordOverlay {
             float left = Math.max(pad, Math.min(viewWidth - pad - w, cx - w / 2f));
             float baseline = k.rect.top - (paint.ascent() + paint.descent()) / 2f;
             canvas.drawText(shown, left, baseline, paint);
+            drawTypedPart(canvas, shown, e.getValue(), left, w, baseline);
         }
+    }
+
+    /**
+     * Draws the typed part of the word again in green, over the same text. The whole word is
+     * drawn and only the typed part's width is shown (a clip), so joined letters (Arabic,
+     * Bangla, Hindi) keep their shapes instead of being cut into two words.
+     */
+    private void drawTypedPart(Canvas canvas, String shown, String word, float left, float w, float baseline) {
+        int n = typedPart(shown, word, typedLen);
+        if (n <= 0) return;
+        boolean rtl = isRtl(shown);
+        float adv = Math.abs(paint.getRunAdvance(shown, 0, shown.length(), 0, shown.length(), rtl, n));
+        if (adv <= 0f) return;
+        typedPaint.set(paint);
+        typedPaint.setColor(typedColor(paint.getColor()));
+        float top = baseline + paint.ascent() - 2f, bottom = baseline + paint.descent() + 2f;
+        int save = canvas.save();
+        if (rtl) canvas.clipRect(left + w - adv, top, left + w, bottom);
+        else canvas.clipRect(left, top, left + adv, bottom);
+        canvas.drawText(shown, left, baseline, typedPaint);
+        canvas.restoreToCount(save);
+    }
+
+    /** Chars of the shown text to colour: the typed part, but never the "…" of a cut word. */
+    static int typedPart(String shown, String word, int typed) {
+        if (typed <= 0 || shown == null || word == null) return 0;
+        int n = Math.min(typed, word.length());
+        if (!shown.equals(word)) n = Math.min(n, Math.max(0, shown.length() - 1));   // cut: ends with …
+        if (n > 0 && n < shown.length() && Character.isLowSurrogate(shown.charAt(n))) n--;
+        return n;
+    }
+
+    static boolean isRtl(String s) {
+        for (int i = 0; i < s.length(); ) {
+            int cp = s.codePointAt(i);
+            byte d = Character.getDirectionality(cp);
+            if (d == Character.DIRECTIONALITY_RIGHT_TO_LEFT || d == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC) return true;
+            if (d == Character.DIRECTIONALITY_LEFT_TO_RIGHT) return false;
+            i += Character.charCount(cp);
+        }
+        return false;
+    }
+
+    /** A green that reads on the theme: darker on light keys (dark text), brighter on dark ones. */
+    static int typedColor(int textColor) {
+        int r = (textColor >> 16) & 0xFF, g = (textColor >> 8) & 0xFF, b = textColor & 0xFF;
+        boolean darkText = (r * 299 + g * 587 + b * 114) / 1000 < 128;
+        return darkText ? 0xFF1E9E48 : 0xFF4ADE80;
     }
 
     private String fitted(String word, float maxW) {

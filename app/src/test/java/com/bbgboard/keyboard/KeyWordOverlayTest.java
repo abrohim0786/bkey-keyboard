@@ -146,4 +146,22 @@ public class KeyWordOverlayTest {
                 Arrays.asList("ant", "sun", "dog", "hat"), 3, "", FOLD, nextTo);
         assertArrayEquals(new String[]{null, "s", null, "h"}, got);
     }
+
+    @Test
+    public void typedPartColoursOnlyWhatWasTyped() {
+        assertEquals(3, KeyWordOverlay.typedPart("hello", "hello", 3));
+        assertEquals(0, KeyWordOverlay.typedPart("hello", "hello", 0));
+        // A cut word ("intern…") never colours the "…".
+        assertEquals(6, KeyWordOverlay.typedPart("intern\u2026", "international", 9));
+        assertEquals(2, KeyWordOverlay.typedPart("\u0645\u0631\u062D\u0628\u0627", "\u0645\u0631\u062D\u0628\u0627", 2));
+    }
+
+    @Test
+    public void typedPartDirectionAndColour() {
+        assertTrue(KeyWordOverlay.isRtl("\u0645\u0631\u062D\u0628\u0627"));
+        assertFalse(KeyWordOverlay.isRtl("hello"));
+        assertFalse(KeyWordOverlay.isRtl("\u0995\u09BF"));
+        assertEquals(0xFF1E9E48, KeyWordOverlay.typedColor(0xFF202124));   // dark text: light theme
+        assertEquals(0xFF4ADE80, KeyWordOverlay.typedColor(0xFFFFFFFF));   // light text: dark theme
+    }
 }
