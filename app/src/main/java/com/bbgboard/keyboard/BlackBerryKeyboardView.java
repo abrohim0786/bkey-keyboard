@@ -32,7 +32,9 @@ import java.util.Locale;
 public class BlackBerryKeyboardView extends View {
 
     public enum KeyType {
-        CHAR, BACKSPACE, SHIFT, SYMBOLS, EMOJI, LANGUAGE, SPACE, PERIOD, ENTER
+        CHAR, BACKSPACE, SHIFT, SYMBOLS, EMOJI, LANGUAGE, SPACE, PERIOD, ENTER,
+        /** "=\<" / "?123" on the symbols pages: flips between the first and second page. */
+        SYMBOLS_PAGE
     }
 
     public static class KeyDef {
@@ -128,6 +130,8 @@ public class BlackBerryKeyboardView extends View {
         return currentLangCode;
     }
     private boolean isSymbols = false;
+    // The second symbols page (~ ` | • √ π ...), opened with "=\<"; back to the first with "?123".
+    private boolean symbolsPage2 = false;
     private boolean isShift = false;
     private boolean isCapsLock = false;
     private boolean isResizeDragMode = false;
@@ -1676,6 +1680,7 @@ public class BlackBerryKeyboardView extends View {
     private void rebuildKeys() {
         keyWords.clear();   // the keys are made again; the service puts the words back on them
         rows.clear();
+        if (!isSymbols) symbolsPage2 = false;
         if (isNumericFieldMode) {
             rows.addAll(buildNumericFieldRows());
         } else {
@@ -2419,35 +2424,65 @@ public class BlackBerryKeyboardView extends View {
                 || prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_AR);
         // ؟ ، ؛ are shared by Arabic and Urdu; ﷼ stays Arabic-only.
         final boolean arabicScriptOn = arabicEnabled || urduOn || farsiOn;
+        final boolean rtl = isRtlScript();
+        final List<String> none = Collections.<String>emptyList();
+        // Two pages laid out as on Gboard. The first keeps bkey's number row (local digits,
+        // BSTI) and the language's own currency key; "=\<" opens the second page.
+        if (symbolsPage2) {
+            KeyDef cur = currencyKey(arabicEnabled || farsiOn, hindiOn, urduOn);
+            List<String> money = new ArrayList<>(Arrays.asList("£", "¥", "$", "¢", "€"));
+            money.remove(cur.main);
+            List<KeyDef> p1 = Arrays.asList(
+                new KeyDef("~"), new KeyDef("`"), new KeyDef("|"), new KeyDef("•"), new KeyDef("√"),
+                new KeyDef("π", "", Arrays.asList("Ω", "Π", "μ")),
+                new KeyDef("÷"), new KeyDef("×"),
+                new KeyDef("§", "", Collections.singletonList("¶")),
+                new KeyDef("Δ"));
+            List<KeyDef> p2 = Arrays.asList(
+                new KeyDef(money.get(0)), new KeyDef(money.get(1)), new KeyDef(money.get(2)), new KeyDef(money.get(3)),
+                new KeyDef("^", "", Arrays.asList("←", "↑", "↓", "→")),
+                new KeyDef("°", "", Arrays.asList("′", "″")),
+                new KeyDef("=", "", Arrays.asList("∞", "≠", "≈")),
+                new KeyDef("{"), new KeyDef("}"), new KeyDef("\\"));
+            List<String> pct = new ArrayList<>();
+            if (arabicScriptOn) pct.add("٪");
+            pct.add("‰");
+            List<KeyDef> p3 = Arrays.asList(
+                new KeyDef(rtl ? "؟١٢٣" : "?123", "", none, KeyType.SYMBOLS_PAGE, 1.35f),
+                new KeyDef("%", "", pct),
+                new KeyDef("©"), new KeyDef("®"), new KeyDef("™"), new KeyDef("\u2713"),
+                new KeyDef("["), new KeyDef("]"),
+                new KeyDef("⌫", "", none, KeyType.BACKSPACE, 1.35f));
+            return Arrays.asList(p1, p2, p3);
+        }
         List<KeyDef> row2 = Arrays.asList(
-            new KeyDef("@", "~", Collections.singletonList("~")),
-            new KeyDef("#", "^", Collections.singletonList("^")),
+            new KeyDef("@"),
+            new KeyDef("#"),
             currencyKey(arabicEnabled || farsiOn, hindiOn, urduOn),
-            new KeyDef("%", "°", Collections.singletonList("°")),
-            new KeyDef("&", "\\", Collections.singletonList("\\")),
-            new KeyDef("*", "×", Arrays.asList("×", "•")),
-            new KeyDef("-", "—", Collections.singletonList("—")),
-            new KeyDef("=", "", Collections.<String>emptyList()),
-            new KeyDef("(", "[", Arrays.asList("[", "{", "<")),
-            new KeyDef(")", "]", Arrays.asList("]", "}", ">"))
+            new KeyDef("_"),
+            new KeyDef("&"),
+            new KeyDef("-", "", Arrays.asList("—", "–", "·")),
+            new KeyDef("+", "", Collections.singletonList("±")),
+            arabicScriptOn ? new KeyDef("(", "", Arrays.asList("[", "{", "\uFD3E", "<"))
+                           : new KeyDef("(", "", Arrays.asList("[", "{", "<")),
+            arabicScriptOn ? new KeyDef(")", "", Arrays.asList("]", "}", ">", "\uFD3F"))
+                           : new KeyDef(")", "", Arrays.asList("]", "}", ">")),
+            new KeyDef("/")
         );
         List<KeyDef> row3 = Arrays.asList(
-            new KeyDef("_", "|", Collections.singletonList("|")),
-            spanishOn() ? new KeyDef("!", "¡", Collections.singletonList("¡"))
-                        : new KeyDef("!", "", Collections.<String>emptyList()),
-            new KeyDef("\"", "«", Collections.singletonList("«")),
-            new KeyDef("'", "»", Collections.singletonList("»")),
-            new KeyDef(":", "", Collections.<String>emptyList()),
-            new KeyDef("+", "", Collections.<String>emptyList()),
-            new KeyDef("/", "÷", Arrays.asList("÷", "\u2713")),
+            new KeyDef("=\\<", "", none, KeyType.SYMBOLS_PAGE, 1.35f),
+            rtl ? new KeyDef("،", "", Arrays.asList(",", "*"))
+                : arabicScriptOn ? new KeyDef("*", "", Collections.singletonList("،"))
+                : new KeyDef("*"),
+            new KeyDef("\"", "", Arrays.asList("„", "“", "”", "«", "»")),
+            new KeyDef("'", "", Arrays.asList("‚", "‘", "’", "‹", "›")),
+            new KeyDef(":"),
+            rtl ? new KeyDef("؛", "", Collections.singletonList(";"))
+                : arabicScriptOn ? new KeyDef(";", "", Collections.singletonList("؛"))
+                : new KeyDef(";"),
+            new KeyDef("!", "", Collections.singletonList("¡")),
             questionMarkKey(arabicScriptOn),
-            isRtlScript() ? new KeyDef("؛", ";", Collections.singletonList(";"))
-                          : arabicScriptOn ? new KeyDef(";", "؛", Collections.singletonList("؛"))
-                          : new KeyDef(";", "", Collections.<String>emptyList()),
-            isRtlScript() ? new KeyDef("،", ",", Collections.singletonList(","))
-                          : arabicScriptOn ? new KeyDef(",", "،", Collections.singletonList("،"))
-                          : new KeyDef(",", "", Collections.<String>emptyList()),
-            new KeyDef("⌫", "", Collections.<String>emptyList(), KeyType.BACKSPACE, 1.35f)
+            new KeyDef("⌫", "", none, KeyType.BACKSPACE, 1.35f)
         );
         return Arrays.asList(row1, row2, row3);
     }
@@ -3341,7 +3376,7 @@ public class BlackBerryKeyboardView extends View {
             mainTextPaint.setTextSize(prevSize);
         } else {
             float prevSize = mainTextPaint.getTextSize();
-            if (k.type == KeyType.SYMBOLS) {
+            if (k.type == KeyType.SYMBOLS || k.type == KeyType.SYMBOLS_PAGE) {
                 // ?123 / ABC / أبجد ...: 16sp, a little smaller only if a label would not fit its key.
                 mainTextPaint.setTextSize(16f * scaledDensity);
                 float fitW = k.rect.width() * 0.78f;
@@ -4211,7 +4246,8 @@ public class BlackBerryKeyboardView extends View {
 
     private float materialTopInsetDp(KeyType type, boolean soft) {
         if (soft) return 4.0f;
-        boolean letterRowKey = type == KeyType.CHAR || type == KeyType.SHIFT || type == KeyType.BACKSPACE;
+        boolean letterRowKey = type == KeyType.CHAR || type == KeyType.SHIFT || type == KeyType.BACKSPACE
+                || type == KeyType.SYMBOLS_PAGE;
         boolean bottomRowKey = type == KeyType.SYMBOLS || type == KeyType.EMOJI || type == KeyType.LANGUAGE
                 || type == KeyType.SPACE || type == KeyType.PERIOD || type == KeyType.ENTER;
 
@@ -4222,7 +4258,8 @@ public class BlackBerryKeyboardView extends View {
 
     private float materialBottomInsetDp(KeyType type, boolean soft) {
         if (soft) return 4.0f;
-        boolean letterRowKey = type == KeyType.CHAR || type == KeyType.SHIFT || type == KeyType.BACKSPACE;
+        boolean letterRowKey = type == KeyType.CHAR || type == KeyType.SHIFT || type == KeyType.BACKSPACE
+                || type == KeyType.SYMBOLS_PAGE;
         return letterRowKey ? 5.5f : 4.0f;
     }
 
@@ -5332,6 +5369,9 @@ public class BlackBerryKeyboardView extends View {
             rebuildKeys();
         } else if (type == KeyType.SYMBOLS) {
             isSymbols = !isSymbols;
+            rebuildKeys();
+        } else if (type == KeyType.SYMBOLS_PAGE) {
+            symbolsPage2 = !symbolsPage2;
             rebuildKeys();
         } else if (type == KeyType.LANGUAGE) {
             toggleLanguage();
