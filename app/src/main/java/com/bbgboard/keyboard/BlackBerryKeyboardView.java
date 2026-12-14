@@ -2559,7 +2559,8 @@ public class BlackBerryKeyboardView extends View {
         if (isRtlScript()) alts.add("?");
         else if (arabicEnabled) alts.add("؟");
         if (spanishOn) alts.add("¿");
-        return new KeyDef(isRtlScript() ? "؟" : "?", alts.isEmpty() ? "" : alts.get(0), alts);
+        // No corner hint, as on Gboard: the other question marks are on its long-press.
+        return new KeyDef(isRtlScript() ? "؟" : "?", "", alts);
     }
 
     private List<KeyDef> buildBottomRow() {
