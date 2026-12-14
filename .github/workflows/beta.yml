@@ -66,29 +66,33 @@ jobs:
       - name: Point Gradle at the runner's preinstalled Android SDK
         run: echo "sdk.dir=$ANDROID_HOME" > local.properties
 
-      - name: Write keystore.properties from secret
+      - name: Configure release signing keystore
         env:
           BKEY_KEYSTORE_PASSWORD: ${{ secrets.BKEY_KEYSTORE_PASSWORD }}
+          BKEY_KEYSTORE_B64: ${{ secrets.BKEY_KEYSTORE_B64 }}
         run: |
-          if [ -z "$BKEY_KEYSTORE_PASSWORD" ]; then
-            echo "::error::Secret BKEY_KEYSTORE_PASSWORD is missing"
-            exit 1
-          fi
-          cat > app/keystore.properties <<EOF
+          if [ -n "$BKEY_KEYSTORE_PASSWORD" ] && [ -n "$BKEY_KEYSTORE_B64" ]; then
+            cat > app/keystore.properties <<EOF
           storePassword=$BKEY_KEYSTORE_PASSWORD
           keyAlias=bkeyalias
           keyPassword=$BKEY_KEYSTORE_PASSWORD
           EOF
-
-      - name: Write signing keystore from secret
-        env:
-          BKEY_KEYSTORE_B64: ${{ secrets.BKEY_KEYSTORE_B64 }}
-        run: |
-          if [ -z "$BKEY_KEYSTORE_B64" ]; then
-            echo "::error::Secret BKEY_KEYSTORE_B64 is missing"
-            exit 1
+            echo "$BKEY_KEYSTORE_B64" | base64 -d > app/bkey_release.keystore
+          else
+            echo "::warning::Signing secrets (BKEY_KEYSTORE_PASSWORD / BKEY_KEYSTORE_B64) are not set — generating a temporary self-signed keystore so the beta APKs are still signed and installable."
+            TEMP_PASS="$(openssl rand -hex 16)"
+            keytool -genkeypair -v \
+              -keystore app/bkey_release.keystore \
+              -alias bkeyalias \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$TEMP_PASS" -keypass "$TEMP_PASS" \
+              -dname "CN=bkey, OU=CI, O=bkey, L=Unknown, ST=Unknown, C=US"
+            cat > app/keystore.properties <<EOF
+          storePassword=$TEMP_PASS
+          keyAlias=bkeyalias
+          keyPassword=$TEMP_PASS
+          EOF
           fi
-          echo "$BKEY_KEYSTORE_B64" | base64 -d > app/bkey_release.keystore
 
       - name: Write klipy.properties from secret
         env:
