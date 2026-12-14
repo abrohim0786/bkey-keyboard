@@ -2451,7 +2451,7 @@ public class BlackBerryKeyboardView extends View {
             else if (arabicScriptOn) pct.add("٪");
             pct.add("‰");
             List<KeyDef> p3 = Arrays.asList(
-                new KeyDef(isArabic ? "؟١٢٣" : rtl ? "؟123" : "?123", "", none, KeyType.SYMBOLS_PAGE, 1.35f),
+                new KeyDef(isArabic ? "؟١٢٣" : rtl ? "؟123" : banglaDigitsFirst() ? "?১২৩" : "?123", "", none, KeyType.SYMBOLS_PAGE, 1.35f),
                 new KeyDef(rtl ? "٪" : "%", "", pct),
                 new KeyDef("©"), new KeyDef("®"), new KeyDef("™"), new KeyDef("\u2713"),
                 new KeyDef("["), new KeyDef("]"),
@@ -2563,9 +2563,15 @@ public class BlackBerryKeyboardView extends View {
         return new KeyDef(isRtlScript() ? "؟" : "?", "", alts);
     }
 
+    /** The Bangla BSTI and Probhat layouts type Bangla digits first, so their ?123 key says ?১২৩. */
+    private boolean banglaDigitsFirst() {
+        return isBangla && prefs.getBanglaLayout() >= 1;
+    }
+
     private List<KeyDef> buildBottomRow() {
         String symLabel = isSymbols ? (isArabic ? "أبجد" : (isHindi && prefs.getHindiLayout() == 1 ? "अआइ" : ((isUrdu || isFarsi) ? "ابپ"
-                : (isBangla && prefs.getBanglaLayout() >= 1 ? "অআই" : (isRussian || isUkrainian) ? "АБВ" : "ABC")))) : (isRtlScript() ? "؟123" : "?123");
+                : (isBangla && prefs.getBanglaLayout() >= 1 ? "অআই" : (isRussian || isUkrainian) ? "АБВ" : "ABC"))))
+                : (isRtlScript() ? "؟123" : banglaDigitsFirst() ? "?১২৩" : "?123");
 
         boolean showSwipeArrows = prefs.isSpaceSwipeLangEnabled() && languageEntryCount() >= 2;
         // Typing in two languages: one keyboard for both, named "EN • FR" as on Gboard.
