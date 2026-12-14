@@ -23,6 +23,12 @@ public class KeyboardPreferences {
     public static final int THEME_AUTO = 4;
     /** Navy to plum gradient with see-through keys. */
     public static final int THEME_GRADIENT = 5;
+    /** Deep dark AMOLED shell with animated RGB LED neon key rims and ambient strip. */
+    public static final int THEME_RGB_LED = 6;
+
+    public static final int RGB_MODE_WAVE = 0;
+    public static final int RGB_MODE_BREATHING = 1;
+    public static final int RGB_MODE_STATIC = 2;
 
     public static final int STYLE_BLACKBERRY_FRETS = 0;
     public static final int STYLE_GBOARD_ROUNDED = 1;
@@ -392,6 +398,17 @@ public class KeyboardPreferences {
 
     public void setThemeMode(int mode) {
         prefs.edit().putInt("theme_mode", mode).apply();
+    }
+
+    /** RGB LED lighting mode: 0 = flowing wave, 1 = breathing color cycle, 2 = static spectrum. */
+    public int getRgbLedMode() {
+        int mode = prefs.getInt("rgb_led_mode", RGB_MODE_WAVE);
+        return (mode >= RGB_MODE_WAVE && mode <= RGB_MODE_STATIC) ? mode : RGB_MODE_WAVE;
+    }
+
+    public void setRgbLedMode(int mode) {
+        int clamped = (mode >= RGB_MODE_WAVE && mode <= RGB_MODE_STATIC) ? mode : RGB_MODE_WAVE;
+        prefs.edit().putInt("rgb_led_mode", clamped).apply();
     }
 
     public void registerChangeListener(SharedPreferences.OnSharedPreferenceChangeListener listener) {

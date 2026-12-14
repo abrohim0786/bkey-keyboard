@@ -871,6 +871,15 @@ public class BlackBerryKeyboardView extends View {
         fretLinePaint.setStrokeWidth(2.4f * density);
         keyDividerPaint.setStrokeWidth(0.8f * density);
 
+        rgbStrokePaint.setStyle(Paint.Style.STROKE);
+        rgbStrokePaint.setStrokeJoin(Paint.Join.ROUND);
+        rgbStrokePaint.setStrokeCap(Paint.Cap.ROUND);
+        rgbGlowPaint.setStyle(Paint.Style.STROKE);
+        rgbGlowPaint.setStrokeJoin(Paint.Join.ROUND);
+        rgbGlowPaint.setStrokeCap(Paint.Cap.ROUND);
+        rgbStripPaint.setStyle(Paint.Style.FILL);
+        rgbAmbientPaint.setStyle(Paint.Style.FILL);
+
         setHapticFeedbackEnabled(true);
         reloadAppearanceFromPrefs();
         rebuildKeys();
@@ -880,6 +889,7 @@ public class BlackBerryKeyboardView extends View {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         disableParentClipping();
+        updateRgbAnimationState();
     }
 
     @Override
@@ -888,6 +898,7 @@ public class BlackBerryKeyboardView extends View {
         // ACTION_CANCEL (which is what normally cancels these), a self-rescheduling
         // runnable like the backspace-repeat timer could otherwise keep firing after
         // the view is gone.
+        stopRgbAnimation();
         handler.removeCallbacksAndMessages(null);
         dismissFlyingPopup();
         dismissResizePreviewPopup();
@@ -896,6 +907,26 @@ public class BlackBerryKeyboardView extends View {
             keyLayer = null;
         }
         super.onDetachedFromWindow();
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        if (visibility == VISIBLE) {
+            updateRgbAnimationState();
+        } else {
+            stopRgbAnimation();
+        }
+    }
+
+    @Override
+    protected void onVisibilityChanged(View changedView, int visibility) {
+        super.onVisibilityChanged(changedView, visibility);
+        if (visibility == VISIBLE) {
+            updateRgbAnimationState();
+        } else {
+            stopRgbAnimation();
+        }
     }
 
     private void disableParentClipping() {
@@ -929,6 +960,7 @@ public class BlackBerryKeyboardView extends View {
         this.suggestionBarScale = prefs.getSuggestionBarScale();
         this.sugTextScale = 1f + 0.08f * prefs.getSuggestionTextLevel();
         this.themeMode = prefs.getThemeMode();
+        this.rgbLedMode = prefs.getRgbLedMode();
         this.keyboardStyle = prefs.getKeyboardStyle();
         mainTextPaint.setTypeface(loadKeyTypeface(getContext(), prefs.getKeyFont()));
         sugTextPaint.setTypeface(mainTextPaint.getTypeface());
@@ -937,6 +969,15 @@ public class BlackBerryKeyboardView extends View {
 
         applyThemeColors();
         applyEnterColor();
+        if (!isRgbLedTheme()) {
+            stopRgbAnimation();
+            rgbStrokePaint.setShader(null);
+            rgbGlowPaint.setShader(null);
+            rgbStripPaint.setShader(null);
+            rgbAmbientPaint.setShader(null);
+        } else {
+            updateRgbAnimationState();
+        }
         requestLayout();
         computeKeyBounds(getWidth());
         rebuildKeys();
@@ -944,8 +985,9 @@ public class BlackBerryKeyboardView extends View {
 
     private void applyEnterColor() {
         int c = prefs.getEnterColor();
-        // The gradient theme's own Enter is pink when no color is picked.
+        // The gradient theme's own Enter is pink and RGB LED's is electric cyan when no color is picked.
         if (c == 0 && themeMode == KeyboardPreferences.THEME_GRADIENT) c = GRADIENT_ENTER;
+        else if (c == 0 && themeMode == KeyboardPreferences.THEME_RGB_LED) c = RGB_LED_ENTER;
         enterCustom = c != 0;
         if (enterCustom) {
             enterFillPaint.setColor(c);
@@ -961,8 +1003,154 @@ public class BlackBerryKeyboardView extends View {
     private final Paint gradientGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private int gradientShaderHeight = -1;
 
+    // RGB LED gaming theme: AMOLED obsidian base with animated rainbow neon rim lighting.
+    static final int RGB_LED_SHELL = 0xFF08090D;
+    static final int RGB_LED_SUG_BAR = 0xFF0D0F16;
+    static final int RGB_LED_KEY_BG = 0xFF141722;
+    static final int RGB_LED_SPECIAL_BG = 0xFF0F121B;
+    static final int RGB_LED_PRESSED_BG = 0xFF1E2336;
+    static final int RGB_LED_ENTER = 0xFF00E5FF;
+    static final int[] RGB_SPECTRUM = {
+            0xFFFF1744, 0xFFFF9100, 0xFFFFEA00, 0xFF00E676,
+            0xFF00E5FF, 0xFF2979FF, 0xFFD500F9, 0xFFFF1744
+    };
+    private static final long RGB_FRAME_INTERVAL_MS = 33L;
+    private static final float RGB_WAVE_CYCLE_MS = 4800f;
+    private static final float RGB_BREATH_CYCLE_MS = 6400f;
+    private int rgbLedMode = KeyboardPreferences.RGB_MODE_WAVE;
+    private boolean imeWindowVisible = true;
+    private boolean rgbAnimScheduled = false;
+    private long rgbAnimStartTime = 0L;
+    private LinearGradient rgbSpectrumShader;
+    private int rgbShaderWidth = -1;
+    private final android.graphics.Matrix rgbMatrix = new android.graphics.Matrix();
+    private final Paint rgbStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint rgbGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint rgbStripPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint rgbAmbientPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF rgbKeyRect = new RectF();
+    private final float[] rgbHsv = new float[]{0f, 0.90f, 1f};
+    private final Runnable rgbTickRunnable = new Runnable() {
+        @Override
+        public void run() {
+            rgbAnimScheduled = false;
+            if (!shouldAnimateRgbLed()) return;
+            invalidate();
+        }
+    };
+
     public boolean isGradientTheme() {
         return themeMode == KeyboardPreferences.THEME_GRADIENT;
+    }
+
+    public boolean isRgbLedTheme() {
+        return themeMode == KeyboardPreferences.THEME_RGB_LED;
+    }
+
+    /** Called from BlackBerryImeService onWindowShown/onWindowHidden so RGB animation never runs while hidden. */
+    public void setImeWindowVisible(boolean visible) {
+        if (this.imeWindowVisible == visible) return;
+        this.imeWindowVisible = visible;
+        if (visible) {
+            if (isRgbLedTheme()) {
+                updateRgbAnimationState();
+                invalidate();
+            }
+        } else {
+            stopRgbAnimation();
+        }
+    }
+
+    private boolean areSystemAnimatorsEnabled() {
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            return android.animation.ValueAnimator.areAnimatorsEnabled();
+        }
+        try {
+            return android.provider.Settings.Global.getFloat(
+                    getContext().getContentResolver(),
+                    android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f;
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    private boolean shouldAnimateRgbLed() {
+        return isRgbLedTheme()
+                && rgbLedMode != KeyboardPreferences.RGB_MODE_STATIC
+                && imeWindowVisible
+                && isAttachedToWindow()
+                && getWindowVisibility() == VISIBLE
+                && getVisibility() == VISIBLE
+                && areSystemAnimatorsEnabled();
+    }
+
+    private void scheduleNextRgbFrame() {
+        if (rgbAnimScheduled || !shouldAnimateRgbLed()) return;
+        rgbAnimScheduled = true;
+        postDelayed(rgbTickRunnable, RGB_FRAME_INTERVAL_MS);
+    }
+
+    private void stopRgbAnimation() {
+        if (rgbTickRunnable != null) removeCallbacks(rgbTickRunnable);
+        rgbAnimScheduled = false;
+    }
+
+    private void updateRgbAnimationState() {
+        if (shouldAnimateRgbLed()) {
+            if (rgbAnimStartTime == 0L) rgbAnimStartTime = SystemClock.uptimeMillis();
+            scheduleNextRgbFrame();
+        } else {
+            stopRgbAnimation();
+        }
+    }
+
+    private void prepareRgbPaints(long now) {
+        int w = Math.max(1, getWidth());
+        if (rgbSpectrumShader == null || rgbShaderWidth != w) {
+            rgbShaderWidth = w;
+            rgbSpectrumShader = new LinearGradient(0f, 0f, w, 0f,
+                    RGB_SPECTRUM, null, Shader.TileMode.REPEAT);
+        }
+        boolean animEnabled = areSystemAnimatorsEnabled();
+        if (rgbLedMode == KeyboardPreferences.RGB_MODE_BREATHING && animEnabled) {
+            if (rgbAnimStartTime == 0L) rgbAnimStartTime = now;
+            float elapsed = (float) (now - rgbAnimStartTime);
+            float hue = ((elapsed / RGB_BREATH_CYCLE_MS) * 360f) % 360f;
+            float pulse = 0.5f + 0.5f * (float) Math.sin((elapsed / 1800f) * Math.PI * 2.0);
+            rgbHsv[0] = hue;
+            rgbHsv[1] = 0.90f;
+            rgbHsv[2] = 0.85f + 0.15f * pulse;
+            int breathColor = Color.HSVToColor(rgbHsv);
+            rgbStrokePaint.setShader(null);
+            rgbStrokePaint.setColor(breathColor);
+            rgbStrokePaint.setAlpha(Math.round(165 + 90 * pulse));
+            rgbGlowPaint.setShader(null);
+            rgbGlowPaint.setColor(breathColor);
+            rgbGlowPaint.setAlpha(Math.round(36 + 36 * pulse));
+            rgbStripPaint.setShader(null);
+            rgbStripPaint.setColor(breathColor);
+            rgbStripPaint.setAlpha(Math.round(180 + 75 * pulse));
+            rgbAmbientPaint.setShader(null);
+            rgbAmbientPaint.setColor(breathColor);
+            rgbAmbientPaint.setAlpha(Math.round(10 + 12 * pulse));
+        } else {
+            float phasePx = 0f;
+            if (rgbLedMode == KeyboardPreferences.RGB_MODE_WAVE && animEnabled) {
+                if (rgbAnimStartTime == 0L) rgbAnimStartTime = now;
+                float cycle = ((now - rgbAnimStartTime) % (long) RGB_WAVE_CYCLE_MS) / RGB_WAVE_CYCLE_MS;
+                phasePx = cycle * w;
+            }
+            rgbMatrix.setTranslate(phasePx, 0f);
+            rgbSpectrumShader.setLocalMatrix(rgbMatrix);
+            rgbStrokePaint.setShader(rgbSpectrumShader);
+            rgbStrokePaint.setAlpha(225);
+            rgbGlowPaint.setShader(rgbSpectrumShader);
+            rgbGlowPaint.setAlpha(56);
+            rgbStripPaint.setShader(rgbSpectrumShader);
+            rgbStripPaint.setAlpha(245);
+            rgbAmbientPaint.setShader(rgbSpectrumShader);
+            rgbAmbientPaint.setAlpha(18);
+        }
     }
 
     /** The gradient theme's background for panels (clipboard, emoji) that cover the keyboard. */
@@ -972,12 +1160,28 @@ public class BlackBerryKeyboardView extends View {
                 new int[]{GRADIENT_TOP, GRADIENT_MID, GRADIENT_BOTTOM});
     }
 
-    /** Color for the navigation bar under the keyboard: the bottom of the gradient. */
-    public int getNavBarColor() {
-        return isGradientTheme() ? GRADIENT_BOTTOM : bgShellPaint.getColor();
+    /** Sleek static horizontal rainbow accent bar for RGB LED theme drawers/dividers. */
+    public static android.graphics.drawable.GradientDrawable newRgbAccentStripDrawable() {
+        return new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                RGB_SPECTRUM);
     }
 
-    private void drawShellBackground(Canvas canvas) {
+    /** Color for the navigation bar under the keyboard: the bottom of the gradient. */
+    public int getNavBarColor() {
+        if (isGradientTheme()) return GRADIENT_BOTTOM;
+        if (isRgbLedTheme()) return RGB_LED_SHELL;
+        return bgShellPaint.getColor();
+    }
+
+    private void drawShellBackground(Canvas canvas, long now) {
+        if (isRgbLedTheme()) {
+            bgShellPaint.setShader(null);
+            canvas.drawRect(0f, 0f, getWidth(), getHeight(), bgShellPaint);
+            prepareRgbPaints(now);
+            canvas.drawRect(0f, getSuggestionBarHeight(), getWidth(), getHeight(), rgbAmbientPaint);
+            return;
+        }
         if (!isGradientTheme()) {
             bgShellPaint.setShader(null);
             canvas.drawRect(0f, 0f, getWidth(), getHeight(), bgShellPaint);
@@ -999,7 +1203,31 @@ public class BlackBerryKeyboardView extends View {
 
     private void applyThemeColors() {
         bgShellPaint.setShader(null);
-        if (themeMode == KeyboardPreferences.THEME_GRADIENT) {
+        if (themeMode == KeyboardPreferences.THEME_RGB_LED) {
+            bgShellPaint.setColor(RGB_LED_SHELL);
+            sugBarPaint.setColor(RGB_LED_SUG_BAR);
+            sugCenterHighlightPaint.setColor(0xFF171B28);
+            sugFlashPaint.setColor(0xFF1E293B);
+            keyBgPaint.setColor(RGB_LED_KEY_BG);
+            keyShadowPaint.setColor(0xFF040508);
+            keySpecialBgPaint.setColor(RGB_LED_SPECIAL_BG);
+            keyPressedPaint.setColor(RGB_LED_PRESSED_BG);
+            fretLinePaint.setColor(0xFF22283A);
+            keyDividerPaint.setColor(0xFF1A1F2E);
+            mainTextPaint.setColor(0xFFF8FAFC);
+            subTextPaint.setColor(0xFF94A3B8);
+            sugTextPaint.setColor(0xFFE2E8F0);
+            sugPrimaryTextPaint.setColor(Color.WHITE);
+            flyingWordPaint.setColor(Color.WHITE);
+            flyingBadgeBgPaint.setColor(RGB_LED_KEY_BG);
+            flyingBadgeBorderPaint.setColor(RGB_LED_ENTER);
+            popupCardBgPaint.setColor(RGB_LED_KEY_BG);
+            popupCardBorderPaint.setColor(0xFF2E3750);
+            popupTextPaint.setColor(0xFFF8FAFC);
+            popupEdgePaint.setColor(0xFF23293D);
+            iconStrokePaint.setColor(0xFFE2E8F0);
+            enterArrowPaint.setColor(0xFFF8FAFC);
+        } else if (themeMode == KeyboardPreferences.THEME_GRADIENT) {
             bgShellPaint.setColor(GRADIENT_MID);
             sugBarPaint.setColor(0xFF243C74);
             sugCenterHighlightPaint.setColor(0x1FFFFFFF);
@@ -2888,7 +3116,8 @@ public class BlackBerryKeyboardView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        drawShellBackground(canvas);
+        final long now = SystemClock.uptimeMillis();
+        drawShellBackground(canvas, now);
 
         float baseLetterSp = isHindi && !isSymbols ? 21.0f : ((!isRtlScript() && !isSymbols) ? 23.0f : 22.5f);
         mainTextPaint.setTextSize(baseLetterSp * scaledDensity * keyFontScale);
@@ -2907,7 +3136,7 @@ public class BlackBerryKeyboardView extends View {
         drawToolbarIcon(canvas, menuButtonRect);
         canvas.drawLine(menuButtonRect.right, sugTop + 5f * density, menuButtonRect.right, sugBottom - 5f * density, keyDividerPaint);
         if (voiceEnabled) {
-            long vNow = SystemClock.uptimeMillis();
+            long vNow = now;
             boolean voiceFading = !voiceListening && vNow - voiceStopTime < VOICE_FADE_MS;
             if (micButtonPressed && !voiceListening && !voiceFading) {
                 canvas.drawRect(micButtonRect, sugFlashPaint);
@@ -2920,7 +3149,6 @@ public class BlackBerryKeyboardView extends View {
             canvas.drawLine(micButtonRect.left, sugTop + 5f * density, micButtonRect.left, sugBottom - 5f * density, keyDividerPaint);
         }
 
-        long now = SystemClock.uptimeMillis();
         boolean isFlyingActive = (flyingWordText != null && (now - flyingStartTime) < FLY_OUTSIDE_DURATION_MS);
 
         for (int i = 0; i < 3; i++) {
@@ -2985,11 +3213,20 @@ public class BlackBerryKeyboardView extends View {
 
         }
 
-        // The line under the suggestion bar is a touch softer than the theme's line color.
-        int fretAlpha = fretLinePaint.getAlpha();
-        fretLinePaint.setAlpha(Math.round(fretAlpha * 0.4f));
-        canvas.drawLine(0f, sugBottom, getWidth(), sugBottom, fretLinePaint);
-        fretLinePaint.setAlpha(fretAlpha);
+        if (isRgbLedTheme()) {
+            // Sleek 2dp flowing rainbow LED divider + soft low-alpha glow halo below the suggestion bar.
+            int prevStripAlpha = rgbStripPaint.getAlpha();
+            rgbStripPaint.setAlpha(Math.round(prevStripAlpha * 0.22f));
+            canvas.drawRect(0f, sugBottom - 2.5f * density, getWidth(), sugBottom + 2.5f * density, rgbStripPaint);
+            rgbStripPaint.setAlpha(prevStripAlpha);
+            canvas.drawRect(0f, sugBottom - 1f * density, getWidth(), sugBottom + 1f * density, rgbStripPaint);
+        } else {
+            // The line under the suggestion bar is a touch softer than the theme's line color.
+            int fretAlpha = fretLinePaint.getAlpha();
+            fretLinePaint.setAlpha(Math.round(fretAlpha * 0.4f));
+            canvas.drawLine(0f, sugBottom, getWidth(), sugBottom, fretLinePaint);
+            fretLinePaint.setAlpha(fretAlpha);
+        }
 
         drawKeyRows(canvas, now);
         if (bounceKey != null && now - bounceStartTime < KEY_BOUNCE_MS) {
@@ -2999,8 +3236,12 @@ public class BlackBerryKeyboardView extends View {
         }
 
         for (KeyDef dup : splitDuplicateKeys) {
-            Paint dupBg = (dup == visualPressedKey && !isDragging) ? keyPressedPaint : keyBgPaint;
+            boolean dupPressed = (dup == visualPressedKey && !isDragging);
+            Paint dupBg = dupPressed ? keyPressedPaint : keyBgPaint;
             drawStyledKeyCell(canvas, dup, dupBg);
+            if (isRgbLedTheme()) {
+                drawRgbKeyRim(canvas, dup, dupPressed, false, now);
+            }
             float prevSize = mainTextPaint.getTextSize();
             String displayLabel = hindiDisplay(dup.main);
             if (!isArabic && !isHindi && !isUrdu && !isFarsi && !isBangla && !isRussian && !isUkrainian && !isSymbols && prefs.isAlwaysShowUppercaseKeycapsEn()) {
@@ -3032,6 +3273,10 @@ public class BlackBerryKeyboardView extends View {
             animatingSlotIndex = -1;
         }
 
+        if (isRgbLedTheme()) {
+            scheduleNextRgbFrame();
+        }
+
         // The resize-drag preview (scrim/boundary/Reset/handle/Done) is no longer drawn
         // here at all -- it is drawn by the separate ResizePreviewOverlayView riding in
         // its own popup window above this one, so this view's own onDraw has nothing
@@ -3055,15 +3300,16 @@ public class BlackBerryKeyboardView extends View {
     private final java.util.IdentityHashMap<KeyDef, float[]> keyLayerSubState = new java.util.IdentityHashMap<>();
 
     private void drawKeyRows(Canvas canvas, long now) {
+        KeyDef pressed = (visualPressedKey != null && !isDragging && keyIsInRows(visualPressedKey)) ? visualPressedKey : null;
+        KeyDef bouncing = (bounceKey != null && now - bounceStartTime < KEY_BOUNCE_MS && keyIsInRows(bounceKey)) ? bounceKey : null;
         boolean slide = langSlideOld != null && now - langSlideStart >= 0 && now - langSlideStart < LANG_SLIDE_MS;
         if (slide || keyLayerFailed || rows.isEmpty() || getWidth() <= 0 || getHeight() <= 0 || !ensureKeyLayer(now)) {
             drawKeyRowsDirect(canvas, now, false);
+            if (isRgbLedTheme()) drawRgbKeyOverlay(canvas, now, pressed, bouncing);
             drawFretLines(canvas);
             drawKeyWords(canvas);
             return;
         }
-        KeyDef pressed = (visualPressedKey != null && !isDragging && keyIsInRows(visualPressedKey)) ? visualPressedKey : null;
-        KeyDef bouncing = (bounceKey != null && now - bounceStartTime < KEY_BOUNCE_MS && keyIsInRows(bounceKey)) ? bounceKey : null;
         int save = canvas.save();
         if (pressed != null) clipOut(canvas, pressed.rect);
         if (bouncing != null && bouncing != pressed) clipOut(canvas, bouncing.rect);
@@ -3071,8 +3317,155 @@ public class BlackBerryKeyboardView extends View {
         canvas.restoreToCount(save);
         if (pressed != null) drawKeyAgain(canvas, pressed, now);
         if (bouncing != null && bouncing != pressed) drawKeyAgain(canvas, bouncing, now);
+        if (isRgbLedTheme()) drawRgbKeyOverlay(canvas, now, pressed, bouncing);
         drawFretLines(canvas);
         drawKeyWords(canvas);
+    }
+
+    private void drawRgbKeyOverlay(Canvas canvas, long now, KeyDef pressed, KeyDef bouncing) {
+        for (int rIdx = 0; rIdx < rows.size(); rIdx++) {
+            List<KeyDef> row = rows.get(rIdx);
+            for (int kIdx = 0; kIdx < row.size(); kIdx++) {
+                KeyDef k = row.get(kIdx);
+                if (k == pressed || k == bouncing) continue;
+                drawRgbKeyRim(canvas, k, false, false, now);
+            }
+        }
+        // Draw reactive glowing keys last so their neon aura sits cleanly above adjacent edges.
+        if (bouncing != null && bouncing != pressed) {
+            drawRgbKeyRim(canvas, bouncing, false, true, now);
+        }
+        if (pressed != null) {
+            drawRgbKeyRim(canvas, pressed, true, pressed == bouncing, now);
+        }
+    }
+
+    private void drawRgbKeyRim(Canvas canvas, KeyDef key, boolean pressed, boolean bouncing, long now) {
+        int savedCount = -1;
+        if (bouncing) {
+            long el = now - bounceStartTime;
+            float scale = keyBounceScale(el);
+            float lift = keyBounceLiftPx(el);
+            savedCount = canvas.save();
+            canvas.translate(0f, lift);
+            canvas.scale(scale, scale, key.rect.centerX(), key.rect.centerY());
+        }
+
+        float radius = computeRgbKeyShape(key, pressed, rgbKeyRect);
+        int baseStrokeAlpha = rgbStrokePaint.getAlpha();
+        int baseGlowAlpha = rgbGlowPaint.getAlpha();
+
+        boolean isSpecialKey = (key.type != KeyType.CHAR && key.type != KeyType.SPACE);
+        boolean borderlessSoft = (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_BORDERLESS && !isSpecialKey && !pressed && !bouncing);
+        boolean reactive = pressed || bouncing;
+
+        if (reactive) {
+            // Pure hardware-accelerated multi-pass neon reactive glow (zero BlurMaskFilter / software layer).
+            rgbGlowPaint.setStrokeWidth(5.6f * density);
+            rgbGlowPaint.setAlpha(Math.min(255, Math.round(baseGlowAlpha * 1.35f + 16f)));
+            canvas.drawRoundRect(rgbKeyRect, radius, radius, rgbGlowPaint);
+
+            rgbGlowPaint.setStrokeWidth(3.2f * density);
+            rgbGlowPaint.setAlpha(Math.min(255, Math.round(baseGlowAlpha * 2.1f + 34f)));
+            canvas.drawRoundRect(rgbKeyRect, radius, radius, rgbGlowPaint);
+
+            rgbStrokePaint.setStrokeWidth(1.75f * density);
+            rgbStrokePaint.setAlpha(255);
+            canvas.drawRoundRect(rgbKeyRect, radius, radius, rgbStrokePaint);
+        } else {
+            rgbGlowPaint.setStrokeWidth(3.2f * density);
+            rgbGlowPaint.setAlpha(borderlessSoft ? Math.round(baseGlowAlpha * 0.55f) : baseGlowAlpha);
+            canvas.drawRoundRect(rgbKeyRect, radius, radius, rgbGlowPaint);
+
+            rgbStrokePaint.setStrokeWidth((borderlessSoft ? 1.15f : 1.35f) * density);
+            rgbStrokePaint.setAlpha(borderlessSoft ? Math.round(baseStrokeAlpha * 0.62f) : baseStrokeAlpha);
+            canvas.drawRoundRect(rgbKeyRect, radius, radius, rgbStrokePaint);
+        }
+
+        rgbStrokePaint.setAlpha(baseStrokeAlpha);
+        rgbGlowPaint.setAlpha(baseGlowAlpha);
+        if (savedCount >= 0) {
+            canvas.restoreToCount(savedCount);
+        }
+    }
+
+    /** Computes the exact visible key surface bounds and corner radius across all keyboardStyle modes. */
+    private float computeRgbKeyShape(KeyDef key, boolean pressed, RectF out) {
+        RectF rawRect = key.rect;
+        boolean pillKey = (key.type == KeyType.SYMBOLS || key.type == KeyType.ENTER);
+        final float gx = tabletKeyGapX;
+        final float gy = tabletKeyGapY + (isNumericFieldMode ? -1.9f * density : 0f);
+
+        if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL
+                || keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND) {
+            boolean soft = (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND);
+            float hInset = (soft ? 2.6f : 2.5f) * density + gx;
+            float topInset = materialTopInsetDp(key.type, soft) * density + gy;
+            float bottomInset = materialBottomInsetDp(key.type, soft) * density + gy;
+            out.set(rawRect.left + hInset, rawRect.top + topInset, rawRect.right - hInset, rawRect.bottom - bottomInset);
+            return pillKey ? out.height() / 2f : (soft ? 17f : 9.5f) * density;
+        }
+        if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_BORDERLESS) {
+            float dx = 3.0f * density + gx;
+            float dy = 4.5f * density + gy;
+            out.set(rawRect.left + dx, rawRect.top + dy, rawRect.right - dx, rawRect.bottom - dy);
+            return pillKey ? out.height() / 2f : 13f * density;
+        }
+        if (keyboardStyle == KeyboardPreferences.STYLE_OUTLINED) {
+            float dx = 3.2f * density + gx;
+            float dy = 5.0f * density + gy;
+            out.set(rawRect.left + dx, rawRect.top + dy, rawRect.right - dx, rawRect.bottom - dy);
+            return 11f * density;
+        }
+        if (keyboardStyle == KeyboardPreferences.STYLE_KEYCAP_3D) {
+            float edge = pressed ? 1.2f * density : 3.4f * density;
+            float yOff = pressed ? edge : 0f;
+            out.set(rawRect.left + 2.8f * density + gx,
+                    rawRect.top + 3.2f * density + gy + yOff,
+                    rawRect.right - 2.8f * density - gx,
+                    rawRect.bottom - edge - gy + yOff);
+            return 7.5f * density;
+        }
+        if (keyboardStyle == KeyboardPreferences.STYLE_SOFT_RAISED) {
+            float dx = 2.6f * density + gx;
+            float dy = 5.0f * density + gy;
+            out.set(rawRect.left + dx, rawRect.top + dy, rawRect.right - dx, rawRect.bottom - dy);
+            return 12f * density;
+        }
+        if (keyboardStyle == KeyboardPreferences.STYLE_CIRCLES) {
+            float w = rawRect.width(), h = rawRect.height();
+            float d = Math.min(w, h) - 6f * density;
+            if (w <= h * 1.1f) {
+                out.set(rawRect.centerX() - d / 2f, rawRect.centerY() - d / 2f,
+                        rawRect.centerX() + d / 2f, rawRect.centerY() + d / 2f);
+            } else {
+                out.set(rawRect.left + 3f * density + gx, rawRect.centerY() - d / 2f,
+                        rawRect.right - 3f * density - gx, rawRect.centerY() + d / 2f);
+            }
+            return out.height() / 2f;
+        }
+        if (keyboardStyle == KeyboardPreferences.STYLE_GLASS) {
+            float dx = 2.8f * density + gx;
+            float dy = 5.0f * density + gy;
+            out.set(rawRect.left + dx, rawRect.top + dy, rawRect.right - dx, rawRect.bottom - dy);
+            return 10f * density;
+        }
+        if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_ROUNDED) {
+            float dx = 2.6f * density + gx;
+            float dy = 5.0f * density + gy;
+            out.set(rawRect.left + dx, rawRect.top + dy, rawRect.right - dx, rawRect.bottom - dy);
+            return 6.5f * density;
+        }
+        if (keyboardStyle == KeyboardPreferences.STYLE_MODERN_PILL) {
+            float dx = 3.2f * density + gx;
+            float dy = 4.5f * density + gy;
+            out.set(rawRect.left + dx, rawRect.top + dy, rawRect.right - dx, rawRect.bottom - dy);
+            return 14f * density;
+        }
+        // STYLE_BLACKBERRY_FRETS: crisp backlit perimeter tucked inside each fret cell.
+        float inset = 1.4f * density;
+        out.set(rawRect.left + inset, rawRect.top + inset, rawRect.right - inset, rawRect.bottom - inset);
+        return 2.5f * density;
     }
 
     private void drawKeyAgain(Canvas canvas, KeyDef k, long now) {
@@ -3116,7 +3509,17 @@ public class BlackBerryKeyboardView extends View {
             List<KeyDef> row = rows.get(rIdx);
             if (row.isEmpty()) continue;
             float rowBottom = row.get(0).rect.bottom;
-            canvas.drawLine(0f, rowBottom, getWidth(), rowBottom, fretLinePaint);
+            if (isRgbLedTheme()) {
+                int prevAlpha = rgbStrokePaint.getAlpha();
+                float prevW = rgbStrokePaint.getStrokeWidth();
+                rgbStrokePaint.setStrokeWidth(1.6f * density);
+                rgbStrokePaint.setAlpha(Math.round(prevAlpha * 0.72f));
+                canvas.drawLine(0f, rowBottom, getWidth(), rowBottom, rgbStrokePaint);
+                rgbStrokePaint.setStrokeWidth(prevW);
+                rgbStrokePaint.setAlpha(prevAlpha);
+            } else {
+                canvas.drawLine(0f, rowBottom, getWidth(), rowBottom, fretLinePaint);
+            }
         }
     }
 
@@ -4434,6 +4837,7 @@ public class BlackBerryKeyboardView extends View {
     /** Bar color per theme: the theme's accent; grey like the letter keys on Matte black. */
     private int voiceBarColor() {
         if (themeMode == KeyboardPreferences.THEME_BLACKBERRY_DARK) return Color.parseColor("#8A8A8A");
+        if (themeMode == KeyboardPreferences.THEME_RGB_LED) return RGB_LED_ENTER;
         return flyingBadgeBorderPaint.getColor();
     }
 

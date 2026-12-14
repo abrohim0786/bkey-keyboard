@@ -13,19 +13,29 @@ final class KeyStylePreviewView extends View {
     private final int enterColor;
     private final boolean light;
     private final boolean gradient;
+    private final boolean rgbLed;
     private final float d;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
     private final RectF r2 = new RectF();
+    private android.graphics.LinearGradient rgbShader;
+    private float rgbShaderW = -1f;
 
     KeyStylePreviewView(Context c, int style, int themeMode, int enterColor) {
         super(c);
         this.style = style;
         this.gradient = themeMode == KeyboardPreferences.THEME_GRADIENT;
-        this.enterColor = enterColor == 0 && gradient ? BlackBerryKeyboardView.GRADIENT_ENTER : enterColor;
+        this.rgbLed = themeMode == KeyboardPreferences.THEME_RGB_LED;
+        this.enterColor = enterColor == 0 && gradient ? BlackBerryKeyboardView.GRADIENT_ENTER
+                : (enterColor == 0 && rgbLed ? BlackBerryKeyboardView.RGB_LED_ENTER : enterColor);
         this.d = c.getResources().getDisplayMetrics().density;
         light = themeMode == KeyboardPreferences.THEME_GBOARD_WHITE;
-        if (gradient) {
+        if (rgbLed) {
+            shell = BlackBerryKeyboardView.RGB_LED_SHELL;
+            keyBg = BlackBerryKeyboardView.RGB_LED_KEY_BG;
+            special = BlackBerryKeyboardView.RGB_LED_SPECIAL_BG;
+            shadow = 0xFF040508; divider = 0xFF22283A; outline = 0xFF2E3750; label = 0xFFF8FAFC;
+        } else if (gradient) {
             // See-through keys over the navy-to-plum background, a little stronger for this small tile.
             shell = BlackBerryKeyboardView.GRADIENT_MID; keyBg = 0x33FFFFFF; special = 0x1FFFFFFF;
             shadow = 0x00000000; divider = 0x2EFFFFFF; outline = 0x80FFFFFF; label = Color.WHITE;
@@ -55,7 +65,14 @@ final class KeyStylePreviewView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         float w = getWidth(), h = getHeight();
+        if (rgbLed && (rgbShader == null || rgbShaderW != w)) {
+            rgbShaderW = w;
+            rgbShader = new android.graphics.LinearGradient(0, 0, w, 0,
+                    BlackBerryKeyboardView.RGB_SPECTRUM, null, android.graphics.Shader.TileMode.CLAMP);
+        }
         p.setStyle(Paint.Style.FILL);
+        p.setShader(null);
+        p.setAlpha(255);
         p.setColor(shell);
         if (gradient) {
             p.setShader(new android.graphics.LinearGradient(0, 0, 0, h,
@@ -64,6 +81,13 @@ final class KeyStylePreviewView extends View {
         }
         canvas.drawRoundRect(0, 0, w, h, 14 * d, 14 * d, p);
         p.setShader(null);
+        if (rgbLed) {
+            p.setShader(rgbShader);
+            p.setAlpha(18);
+            canvas.drawRoundRect(0, 0, w, h, 14 * d, 14 * d, p);
+            p.setShader(null);
+            p.setAlpha(255);
+        }
 
         float pad = 7 * d, gap = 0;
         // The bkey shape has no gaps between keys, so it fills the tile edge to edge; pull it in
@@ -82,8 +106,10 @@ final class KeyStylePreviewView extends View {
         float s = 0.8f;
         int fill = isSpecial ? (enterColor != 0 ? enterColor : special) : keyBg;
         RectF raw = r2; raw.set(x, y, x + cw, y + ch);
-        float ix, iy, radius;
+        float ix, iy, radius = 0f;
         p.setStyle(Paint.Style.FILL);
+        p.setShader(null);
+        p.setAlpha(255);
         switch (style) {
             case KeyboardPreferences.STYLE_GBOARD_ROUNDED: {
                 ix = 2.6f * d * s; iy = 3.6f * d * s; radius = 6.5f * d * s;
@@ -102,7 +128,8 @@ final class KeyStylePreviewView extends View {
             }
             case KeyboardPreferences.STYLE_GBOARD_BORDERLESS: {
                 inset(raw, 3f * d * s, 4.5f * d * s);
-                if (isSpecial) { radius = r.height() / 2f; p.setColor(fill); c.drawRoundRect(r, radius, radius, p); }
+                radius = isSpecial ? r.height() / 2f : 11f * d * s;
+                if (isSpecial) { p.setColor(fill); c.drawRoundRect(r, radius, radius, p); }
                 break;
             }
             case KeyboardPreferences.STYLE_OUTLINED: {
@@ -130,7 +157,8 @@ final class KeyStylePreviewView extends View {
                 float dia = Math.min(raw.width(), raw.height()) - 6f * d * s;
                 if (!isSpecial) r.set(raw.centerX() - dia / 2f, raw.centerY() - dia / 2f, raw.centerX() + dia / 2f, raw.centerY() + dia / 2f);
                 else r.set(raw.left + 3f * d * s, raw.centerY() - dia / 2f, raw.right - 3f * d * s, raw.centerY() + dia / 2f);
-                p.setColor(fill); c.drawRoundRect(r, r.height() / 2f, r.height() / 2f, p); break;
+                radius = r.height() / 2f;
+                p.setColor(fill); c.drawRoundRect(r, radius, radius, p); break;
             }
             case KeyboardPreferences.STYLE_GLASS: {
                 inset(raw, 2.8f * d * s, 3.8f * d * s); radius = 10f * d * s;
@@ -142,9 +170,26 @@ final class KeyStylePreviewView extends View {
             }
             default: {
                 r.set(raw);
+                radius = 2f * d * s;
                 p.setColor(fill); c.drawRect(r, p);
-                p.setColor(divider); p.setStrokeWidth(Math.max(1f, d)); c.drawLine(r.right, r.top, r.right, r.bottom, p); break;
+                p.setColor(divider); p.setStrokeWidth(Math.max(1f, d)); c.drawLine(r.right, r.top, r.right, r.bottom, p);
+                inset(raw, 1.2f * d * s, 1.2f * d * s);
+                break;
             }
+        }
+
+        if (rgbLed && rgbShader != null) {
+            boolean softBorderless = (style == KeyboardPreferences.STYLE_GBOARD_BORDERLESS && !isSpecial);
+            p.setStyle(Paint.Style.STROKE);
+            p.setShader(rgbShader);
+            p.setStrokeWidth(Math.max(1.5f, 2.6f * d * s));
+            p.setAlpha(softBorderless ? 40 : 65);
+            c.drawRoundRect(r, radius, radius, p);
+            p.setStrokeWidth(Math.max(1f, 1.25f * d * s));
+            p.setAlpha(softBorderless ? 155 : 230);
+            c.drawRoundRect(r, radius, radius, p);
+            p.setShader(null);
+            p.setAlpha(255);
         }
 
         p.setStyle(Paint.Style.FILL); p.setColor(isSpecial && enterColor != 0 ? (isLightColor(enterColor) ? Color.parseColor("#0B1B3A") : Color.WHITE) : label);

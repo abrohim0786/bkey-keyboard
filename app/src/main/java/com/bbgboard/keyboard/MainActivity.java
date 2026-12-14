@@ -1070,6 +1070,7 @@ public class MainActivity extends Activity {
                 : prefs.getThemeMode() == KeyboardPreferences.THEME_MIDNIGHT_SLATE ? tr("السمة الكحلية", "Midnight theme")
                 : prefs.getThemeMode() == KeyboardPreferences.THEME_FOREST_GREEN ? tr("السمة الخضراء", "Forest theme")
                 : prefs.getThemeMode() == KeyboardPreferences.THEME_GRADIENT ? tr("السمة المتدرجة", "Gradient theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_RGB_LED ? tr("سمة RGB LED", "RGB LED theme")
                 : tr("سمة bkey السوداء", "bkey black theme");
         String[] styleSummariesAr = {"شكل bkey الكلاسيكي", "شكل bkey الحديث", "شكل كبسولات عصرية",
                 "الشكل الافتراضي", "شكل bkey بدون إطار", "شكل كبسولات عصرية", "شكل بإطار خفيف", "شكل أزرار ثلاثية الأبعاد",
@@ -3295,14 +3296,14 @@ public class MainActivity extends Activity {
         themeCard.addView(sectionHeader(tr("لون السمة", "Theme color")));
 
         String[] themeNames = tr(
-                new String[]{"أسود مطفي", "افتراضي", "كحلي داكن", "أخضر غابة", "تلقائي", "متدرج"},
-                new String[]{"Matte black", "Default", "Midnight slate", "Forest green", "Auto", "Gradient"});
+                new String[]{"أسود مطفي", "افتراضي", "كحلي داكن", "أخضر غابة", "تلقائي", "متدرج", "RGB LED"},
+                new String[]{"Matte black", "Default", "Midnight slate", "Forest green", "Auto", "Gradient", "RGB LED"});
         // Each tile is a tiny keyboard (like Gboard's): the theme's background, its space bar and
         // the chosen Enter color. Colors match the keyboard's own theme colors.
         final int curEnter = prefs.getEnterColor();
         List<View> themeTiles = new ArrayList<>();
         // Auto first (leftmost), then Default (white) before Matte black, then the rest.
-        int[] themeOrder = {KeyboardPreferences.THEME_AUTO, 1, 0, 2, 3, KeyboardPreferences.THEME_GRADIENT};
+        int[] themeOrder = {KeyboardPreferences.THEME_AUTO, 1, 0, 2, 3, KeyboardPreferences.THEME_GRADIENT, KeyboardPreferences.THEME_RGB_LED};
         for (int oi = 0; oi < themeOrder.length; oi++) {
             final int i = themeOrder[oi];
             final int idx = i;
@@ -3313,6 +3314,44 @@ public class MainActivity extends Activity {
         }
         // Three per row, the same size as the key shape tiles.
         addTileGrid(themeCard, themeTiles, 3);
+        if (prefs.getRawThemeMode() == KeyboardPreferences.THEME_RGB_LED) {
+            LinearLayout rgbModeBox = new LinearLayout(this);
+            rgbModeBox.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams boxLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            boxLp.topMargin = dp(12);
+            rgbModeBox.setLayoutParams(boxLp);
+
+            TextView rgbTitle = new TextView(this);
+            rgbTitle.setText(tr("إضاءة RGB", "RGB lighting"));
+            rgbTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            rgbTitle.setTypeface(Typeface.DEFAULT_BOLD);
+            rgbTitle.setTextColor(Color.parseColor(dm("#4B5563")));
+            rgbTitle.setPadding(dp(2), 0, dp(2), dp(6));
+            rgbModeBox.addView(rgbTitle);
+
+            LinearLayout segRow = new LinearLayout(this);
+            segRow.setOrientation(LinearLayout.HORIZONTAL);
+            segRow.setPadding(dp(2), dp(2), dp(2), dp(2));
+            segRow.setBackground(roundedCard(dm("#F3F4F6"), 11));
+            String[] rgbLabels = tr(
+                    new String[]{"موجة", "نبض", "ثابت"},
+                    new String[]{"Wave", "Breathing", "Static"});
+            final int curRgbMode = prefs.getRgbLedMode();
+            final TextView[] rgbBtns = new TextView[3];
+            for (int mi = 0; mi < 3; mi++) {
+                final int modeVal = mi;
+                TextView btn = sizerToggleButton(rgbLabels[mi], curRgbMode == modeVal);
+                btn.setOnClickListener(v -> {
+                    prefs.setRgbLedMode(modeVal);
+                    setSizerToggleSelected(rgbBtns, modeVal);
+                });
+                rgbBtns[mi] = btn;
+                segRow.addView(btn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            }
+            rgbModeBox.addView(segRow);
+            themeCard.addView(rgbModeBox);
+        }
         root.addView(themeCard);
 
         LinearLayout styleCard = createGroupedWhiteCard();
@@ -3677,6 +3716,7 @@ public class MainActivity extends Activity {
     /** The default Enter key (the theme's special-key color), nudged a little so it shows in a small tile. */
     private static int swatchDefaultEnter(int theme) {
         if (theme == KeyboardPreferences.THEME_GRADIENT) return BlackBerryKeyboardView.GRADIENT_ENTER;
+        if (theme == KeyboardPreferences.THEME_RGB_LED) return BlackBerryKeyboardView.RGB_LED_ENTER;
         int t = swatchTheme(theme);
         int c = Color.parseColor(SWATCH_SPECIAL[t]);
         int toward = t == KeyboardPreferences.THEME_GBOARD_WHITE ? Color.BLACK : Color.WHITE;
@@ -3705,6 +3745,7 @@ public class MainActivity extends Activity {
         holder.setBackground(roundedCard(selected ? dm("#EFF6FF") : dm("#F3F4F6"), 13));
         holder.setElevation(selected ? dp(3) : dp(1));
         final boolean gradient = theme == KeyboardPreferences.THEME_GRADIENT;
+        final boolean rgbLed = theme == KeyboardPreferences.THEME_RGB_LED;
 
         // A tiny keyboard: background, a space bar and the Enter key at the bottom.
         // "Auto" is split down the middle: light theme on the left, dark on the right.
@@ -3717,12 +3758,21 @@ public class MainActivity extends Activity {
             private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
             private final android.graphics.Path clip = new android.graphics.Path();
             private final android.graphics.RectF rf = new android.graphics.RectF();
+            private android.graphics.LinearGradient rgbShader;
+            private float rgbShaderW = -1f;
             @Override
             protected void onDraw(android.graphics.Canvas c) {
                 float w = getWidth(), h = getHeight(), r = dp(13);
                 // Space bar and Enter grow with the tile (sizes below are for the small 68dp tile).
                 float k = w / dp(68);
+                if (rgbLed && (rgbShader == null || rgbShaderW != w)) {
+                    rgbShaderW = w;
+                    rgbShader = new android.graphics.LinearGradient(0, 0, w, 0,
+                            BlackBerryKeyboardView.RGB_SPECTRUM, null, android.graphics.Shader.TileMode.CLAMP);
+                }
                 p.setStyle(android.graphics.Paint.Style.FILL);
+                p.setShader(null);
+                p.setAlpha(255);
                 clip.reset();
                 rf.set(0, 0, w, h);
                 clip.addRoundRect(rf, r, r, android.graphics.Path.Direction.CW);
@@ -3733,6 +3783,20 @@ public class MainActivity extends Activity {
                     c.drawRect(0, 0, w / 2f, h, p);
                     p.setColor(Color.parseColor(SWATCH_BG[KeyboardPreferences.THEME_BLACKBERRY_DARK]));
                     c.drawRect(w / 2f, 0, w, h, p);
+                } else if (rgbLed) {
+                    p.setColor(BlackBerryKeyboardView.RGB_LED_SHELL);
+                    c.drawRect(0, 0, w, h, p);
+                    // Suggestion bar + sleek rainbow accent divider inside the mini-keyboard.
+                    float sugH = dp(12) * k;
+                    p.setColor(BlackBerryKeyboardView.RGB_LED_SUG_BAR);
+                    c.drawRect(0, 0, w, sugH, p);
+                    p.setShader(rgbShader);
+                    p.setAlpha(24);
+                    c.drawRect(0, sugH, w, h, p);
+                    p.setAlpha(240);
+                    c.drawRect(0, sugH - dp(1) * k, w, sugH + dp(1) * k, p);
+                    p.setShader(null);
+                    p.setAlpha(255);
                 } else if (gradient) {
                     p.setShader(new android.graphics.LinearGradient(0, 0, 0, h,
                             new int[]{BlackBerryKeyboardView.GRADIENT_TOP, BlackBerryKeyboardView.GRADIENT_MID,
@@ -3746,19 +3810,73 @@ public class MainActivity extends Activity {
                     c.drawRect(0, 0, w, h, p);
                 }
                 c.restore();
+                if (rgbLed) {
+                    // Subtle mini key row above the space bar so the backlit RGB look reads immediately.
+                    float rowTop = dp(20) * k;
+                    float rowBot = dp(31) * k;
+                    float margin = dp(7) * k;
+                    float gap = dp(3) * k;
+                    float keyW = (w - margin * 2f - gap * 3f) / 4f;
+                    for (int ki = 0; ki < 4; ki++) {
+                        float kx = margin + ki * (keyW + gap);
+                        rf.set(kx, rowTop, kx + keyW, rowBot);
+                        p.setStyle(android.graphics.Paint.Style.FILL);
+                        p.setShader(null);
+                        p.setColor(BlackBerryKeyboardView.RGB_LED_KEY_BG);
+                        c.drawRoundRect(rf, dp(3) * k, dp(3) * k, p);
+                        p.setStyle(android.graphics.Paint.Style.STROKE);
+                        p.setStrokeWidth(Math.max(1f, dp(1) * 0.9f));
+                        p.setShader(rgbShader);
+                        p.setAlpha(210);
+                        c.drawRoundRect(rf, dp(3) * k, dp(3) * k, p);
+                    }
+                    p.setStyle(android.graphics.Paint.Style.FILL);
+                    p.setShader(null);
+                    p.setAlpha(255);
+                }
                 // Space bar
-                p.setColor(gradient ? 0x33FFFFFF : spaceColor);
+                p.setColor(gradient ? 0x33FFFFFF : (rgbLed ? BlackBerryKeyboardView.RGB_LED_KEY_BG : spaceColor));
                 rf.set(dp(10) * k, h - dp(18) * k, dp(40) * k, h - dp(10) * k);
                 c.drawRoundRect(rf, dp(4) * k, dp(4) * k, p);
+                if (rgbLed) {
+                    p.setStyle(android.graphics.Paint.Style.STROKE);
+                    p.setStrokeWidth(Math.max(1f, dp(1) * 0.9f));
+                    p.setShader(rgbShader);
+                    p.setAlpha(220);
+                    c.drawRoundRect(rf, dp(4) * k, dp(4) * k, p);
+                    p.setStyle(android.graphics.Paint.Style.FILL);
+                    p.setShader(null);
+                    p.setAlpha(255);
+                }
                 // Enter key
-                p.setColor(enterColor);
                 rf.set(w - dp(25) * k, h - dp(19) * k, w - dp(9) * k, h - dp(9) * k);
+                if (rgbLed) {
+                    p.setStyle(android.graphics.Paint.Style.STROKE);
+                    p.setStrokeWidth(dp(2) * k);
+                    p.setColor(enterColor);
+                    p.setAlpha(95);
+                    c.drawRoundRect(rf, dp(5) * k, dp(5) * k, p);
+                    p.setStyle(android.graphics.Paint.Style.FILL);
+                    p.setAlpha(255);
+                }
+                p.setColor(enterColor);
                 c.drawRoundRect(rf, dp(5) * k, dp(5) * k, p);
                 p.setStyle(android.graphics.Paint.Style.STROKE);
-                p.setStrokeWidth(sw);
-                p.setColor(strokeColor);
-                rf.set(sw / 2f, sw / 2f, w - sw / 2f, h - sw / 2f);
-                c.drawRoundRect(rf, r, r, p);
+                if (rgbLed) {
+                    float rgbSw = dp(1) * 1.6f;
+                    p.setStrokeWidth(rgbSw);
+                    p.setShader(rgbShader);
+                    p.setAlpha(235);
+                    rf.set(rgbSw / 2f, rgbSw / 2f, w - rgbSw / 2f, h - rgbSw / 2f);
+                    c.drawRoundRect(rf, r, r, p);
+                    p.setShader(null);
+                    p.setAlpha(255);
+                } else {
+                    p.setStrokeWidth(sw);
+                    p.setColor(strokeColor);
+                    rf.set(sw / 2f, sw / 2f, w - sw / 2f, h - sw / 2f);
+                    c.drawRoundRect(rf, r, r, p);
+                }
             }
         };
         FrameLayout.LayoutParams lpCircle = new FrameLayout.LayoutParams(

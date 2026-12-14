@@ -177,7 +177,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private BlackBerryKeyboardView keyboardView;
 
     private static final java.util.Set<String> APPEARANCE_PREF_KEYS = new java.util.HashSet<>(java.util.Arrays.asList(
-            "theme_mode", "theme_follow_system", "keyboard_style", "key_font", "enter_color",
+            "theme_mode", "rgb_led_mode", "theme_follow_system", "keyboard_style", "key_font", "enter_color",
             "key_font_scale", "keyboard_scale", "suggestion_bar_scale", "suggestion_text_level"));
     private final SharedPreferences.OnSharedPreferenceChangeListener appearanceChangeListener = (sp, key) -> {
         if ("multilingual_pair".equals(key)) {
@@ -1502,9 +1502,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 // copies this style into the password manager's unlock request, and a large
                 // bitmap travels there as a file descriptor, which crashes the browser
                 // ("Not allowed to write file descriptors here") when that request is sent.
+                int chipTint = keyboardView.isGradientTheme() ? Color.parseColor("#3B3C7E")
+                        : keyboardView.isRgbLedTheme() ? BlackBerryKeyboardView.RGB_LED_KEY_BG
+                        : keyboardView.getKeyBgColor();
                 android.graphics.drawable.Icon chipBg = android.graphics.drawable.Icon
                         .createWithResource(this, R.drawable.inline_chip_bg)
-                        .setTint(keyboardView.isGradientTheme() ? Color.parseColor("#3B3C7E") : keyboardView.getKeyBgColor());
+                        .setTint(chipTint);
                 androidx.autofill.inline.common.ViewStyle chipStyle =
                         new androidx.autofill.inline.common.ViewStyle.Builder()
                                 .setBackground(chipBg)
@@ -1538,6 +1541,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                         fbBg = Color.parseColor("#1B3126"); fbText = Color.parseColor("#F0FDF4"); break;
                     case KeyboardPreferences.THEME_GRADIENT:
                         fbBg = Color.parseColor("#3B3C7E"); fbText = Color.WHITE; break;
+                    case KeyboardPreferences.THEME_RGB_LED:
+                        fbBg = BlackBerryKeyboardView.RGB_LED_KEY_BG; fbText = Color.WHITE; break;
                     default:
                         fbBg = Color.parseColor("#303030"); fbText = Color.WHITE;
                 }
@@ -1946,6 +1951,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     public void onWindowShown() {
         super.onWindowShown();
         try {
+            if (keyboardView != null) keyboardView.setImeWindowVisible(true);
             repaintKeyboardSurface();
             if (rootContainer != null) {
                 rootContainer.postDelayed(this::repaintKeyboardSurface, 120);
@@ -1954,6 +1960,16 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         } catch (Exception e) {
             AppLogger.log("BlackBerryImeService", "onWindowShown()", e);
         }
+    }
+
+    @Override
+    public void onWindowHidden() {
+        try {
+            if (keyboardView != null) keyboardView.setImeWindowVisible(false);
+        } catch (Exception e) {
+            AppLogger.log("BlackBerryImeService", "onWindowHidden()", e);
+        }
+        super.onWindowHidden();
     }
 
     private void repaintKeyboardSurface() {
@@ -3897,6 +3913,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private void setShellBackground(View v) {
         if (keyboardView != null && keyboardView.isGradientTheme()) {
             v.setBackground(BlackBerryKeyboardView.newGradientShellDrawable());
+        } else if (keyboardView != null && keyboardView.isRgbLedTheme()) {
+            v.setBackgroundColor(BlackBerryKeyboardView.RGB_LED_SHELL);
         } else {
             v.setBackgroundColor(shellC());
         }
@@ -4300,6 +4318,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         header.addView(editIconBtn);
         header.addView(backIconBtn);
         container.addView(header);
+        if (keyboardView != null && keyboardView.isRgbLedTheme()) {
+            View rgbBar = new View(this);
+            rgbBar.setBackground(BlackBerryKeyboardView.newRgbAccentStripDrawable());
+            container.addView(rgbBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(2)));
+        }
 
         FrameLayout clipContentFrame = new FrameLayout(this);
         clipContentFrame.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -5138,6 +5161,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         header.addView(tabsRow);
         header.addView(backIconBtn);
         container.addView(header);
+        if (keyboardView != null && keyboardView.isRgbLedTheme()) {
+            View rgbBar = new View(this);
+            rgbBar.setBackground(BlackBerryKeyboardView.newRgbAccentStripDrawable());
+            container.addView(rgbBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(2)));
+        }
 
         FrameLayout emojiContentFrame = new FrameLayout(this);
         emojiContentFrame.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
