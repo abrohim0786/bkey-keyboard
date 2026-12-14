@@ -4769,7 +4769,10 @@ public class BlackBerryKeyboardView extends View {
         // 14sp at the default suggestion text level (2, x1.16), growing and shrinking with that setting.
         p.setTextSize(14f * scaledDensity * sugTextScale / 1.16f);
         p.setTypeface(mainTextPaint.getTypeface());
-        p.setColor(mainTextPaint.getColor());
+        // As on the BlackBerry keyboard: light beige words, the typed part white, on a soft black
+        // shadow so they read over any key (a touch lighter than its 3dp shadow).
+        p.setColor(KeyWordOverlay.WORD_COLOR);
+        p.setShadowLayer(2.5f * density, 0f, 0f, 0xE6000000);
         p.setTextAlign(Paint.Align.LEFT);
         keyWords.draw(canvas, getWidth(), 3f * density);
     }

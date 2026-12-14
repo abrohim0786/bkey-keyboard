@@ -157,11 +157,9 @@ public class KeyWordOverlayTest {
     }
 
     @Test
-    public void typedPartDirectionAndColour() {
+    public void typedPartDirection() {
         assertTrue(KeyWordOverlay.isRtl("\u0645\u0631\u062D\u0628\u0627"));
         assertFalse(KeyWordOverlay.isRtl("hello"));
         assertFalse(KeyWordOverlay.isRtl("\u0995\u09BF"));
-        assertEquals(0xFF1E9E48, KeyWordOverlay.typedColor(0xFF202124));   // dark text: light theme
-        assertEquals(0xFF4ADE80, KeyWordOverlay.typedColor(0xFFFFFFFF));   // light text: dark theme
     }
 }

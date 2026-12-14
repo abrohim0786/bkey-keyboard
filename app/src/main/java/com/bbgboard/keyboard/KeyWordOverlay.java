@@ -116,7 +116,10 @@ final class KeyWordOverlay {
     private final Map<BlackBerryKeyboardView.KeyDef, Integer> indexOnKey = new IdentityHashMap<>();
     private final Map<String, String> fittedCache = new HashMap<>();
     final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    /** The typed part of each word, drawn green over the word (as on the BlackBerry keyboards). */
+    /** The BlackBerry keyboard's colours: the rest of the word beige, the typed part white. */
+    static final int WORD_COLOR = 0xFFD1CEC4;
+    static final int TYPED_COLOR = 0xFFFFFFFF;
+    /** The typed part of each word, drawn again over the word in its own colour. */
     final Paint typedPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     /** How many chars of the words are already typed (every word on a key starts with them). */
     private int typedLen = 0;
@@ -199,7 +202,7 @@ final class KeyWordOverlay {
     }
 
     /**
-     * Draws the typed part of the word again in green, over the same text. The whole word is
+     * Draws the typed part of the word again in white, over the same text. The whole word is
      * drawn and only the typed part's width is shown (a clip), so joined letters (Arabic,
      * Bangla, Hindi) keep their shapes instead of being cut into two words.
      */
@@ -210,7 +213,8 @@ final class KeyWordOverlay {
         float adv = Math.abs(paint.getRunAdvance(shown, 0, shown.length(), 0, shown.length(), rtl, n));
         if (adv <= 0f) return;
         typedPaint.set(paint);
-        typedPaint.setColor(typedColor(paint.getColor()));
+        typedPaint.clearShadowLayer();   // the word under it already drew the shadow
+        typedPaint.setColor(TYPED_COLOR);
         float top = baseline + paint.ascent() - 2f, bottom = baseline + paint.descent() + 2f;
         int save = canvas.save();
         if (rtl) canvas.clipRect(left + w - adv, top, left + w, bottom);
@@ -237,13 +241,6 @@ final class KeyWordOverlay {
             i += Character.charCount(cp);
         }
         return false;
-    }
-
-    /** A green that reads on the theme: darker on light keys (dark text), brighter on dark ones. */
-    static int typedColor(int textColor) {
-        int r = (textColor >> 16) & 0xFF, g = (textColor >> 8) & 0xFF, b = textColor & 0xFF;
-        boolean darkText = (r * 299 + g * 587 + b * 114) / 1000 < 128;
-        return darkText ? 0xFF1E9E48 : 0xFF4ADE80;
     }
 
     private String fitted(String word, float maxW) {
