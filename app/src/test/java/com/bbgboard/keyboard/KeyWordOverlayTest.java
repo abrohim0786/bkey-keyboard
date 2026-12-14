@@ -164,4 +164,17 @@ public class KeyWordOverlayTest {
         assertTrue(KeyWordOverlay.isDark(0xFF202124));    // light theme text
         assertFalse(KeyWordOverlay.isDark(0xFFFFFFFF));   // dark theme text
     }
+
+    @Test
+    public void clashSeesTheWordsTriedOnEachKey() {
+        java.util.Map<String, String> wordOf = new java.util.HashMap<>();
+        // Two long words clash; a short one fits beside anything.
+        java.util.function.BiPredicate<String, String> clash = (a, b) ->
+                wordOf.get(a).length() > 4 && wordOf.get(b).length() > 4;
+        String[] out = KeyWordOverlay.placeForKeys(java.util.Arrays.asList("hello", "hippo", "hut"), 3, "h",
+                s -> s.toLowerCase(java.util.Locale.ROOT), clash, wordOf);
+        assertEquals(null, out[0]);   // "hello" would sit too close to "hippo"
+        assertEquals("i", out[1]);    // the best word goes first
+        assertEquals("u", out[2]);    // a short word fits
+    }
 }

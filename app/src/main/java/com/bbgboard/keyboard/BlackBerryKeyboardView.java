@@ -4746,6 +4746,11 @@ public class BlackBerryKeyboardView extends View {
     // Words above the letters (optional). Kept in its own class and drawn over the picture of the
     // keys, so it never touches the suggestion bar or makes the keys be drawn again.
     private final KeyWordOverlay keyWords = new KeyWordOverlay();
+    /** How far up a flick must go to type a word above the letters. */
+    private static final float KEY_WORD_FLICK_DP = 65f;
+    /** As on the BlackBerry keyboard: words in the same row keep this much space between them. */
+    private static final float KEY_WORD_MIN_GAP_X_DP = 20.8f;
+    private static final float KEY_WORD_MIN_GAP_Y_DP = 27.5f;
 
     /** words: the three slots first, then the next-best words (slots = how many are slots). */
     public void setKeyWords(List<String> words, int slots, String prefix, java.util.function.Function<String, String> fold) {
@@ -4753,7 +4758,18 @@ public class BlackBerryKeyboardView extends View {
             if (!keyWords.isEmpty()) { keyWords.clear(); invalidate(); }
             return;
         }
-        keyWords.set(words, slots, prefix, fold, rows);
+        setupKeyWordPaint();
+        final Paint wp = keyWords.paint;
+        final int viewW = getWidth() > 0 ? getWidth() : Integer.MAX_VALUE / 2;
+        final float pad = 3f * density;
+        final float gapX = KEY_WORD_MIN_GAP_X_DP * density, gapY = KEY_WORD_MIN_GAP_Y_DP * density;
+        // Two words clash when their labels (as drawn) come closer than the BlackBerry minimum.
+        keyWords.set(words, slots, prefix, fold, rows, (k1, w1, k2, w2) -> {
+            if (Math.abs(k1.rect.top - k2.rect.top) >= gapY) return false;
+            float[] a = keyWords.labelSpan(k1, w1, viewW, pad), b = keyWords.labelSpan(k2, w2, viewW, pad);
+            float gap = Math.max(a[0], b[0]) - Math.min(a[1], b[1]);
+            return gap < gapX;
+        });
         invalidate();
     }
 
@@ -4763,12 +4779,17 @@ public class BlackBerryKeyboardView extends View {
         invalidate();
     }
 
-    private void drawKeyWords(Canvas canvas) {
-        if (keyWords.isEmpty() || isSymbols || isNumericFieldMode) return;
+    private void setupKeyWordPaint() {
         Paint p = keyWords.paint;
         // 14sp at the default suggestion text level (2, x1.16), growing and shrinking with that setting.
         p.setTextSize(14f * scaledDensity * sugTextScale / 1.16f);
         p.setTypeface(mainTextPaint.getTypeface());
+    }
+
+    private void drawKeyWords(Canvas canvas) {
+        if (keyWords.isEmpty() || isSymbols || isNumericFieldMode) return;
+        setupKeyWordPaint();
+        Paint p = keyWords.paint;
         // As on the BlackBerry keyboard: light beige words, the typed part white, on a soft black
         // shadow so they read over any key (a touch lighter than its 3dp shadow).
         // Light themes (dark letters) get the same look turned over: grey words, the typed part
@@ -5275,9 +5296,10 @@ public class BlackBerryKeyboardView extends View {
 
                 float swipeUpThreshold = 42f * density;
                 if (dy < -swipeUpThreshold && Math.abs(dy) > Math.abs(dx) * 1.15f && !keyWords.isEmpty()) {
-                    // Words above the letters: only a flick up from a key that shows a word types it.
+                    // Words above the letters: only a flick up of at least 65dp from a key that
+                    // shows a word types it; a shorter one does nothing.
                     int idx = keyWords.indexFor(key);
-                    if (idx >= 0) {
+                    if (idx >= 0 && dy <= -KEY_WORD_FLICK_DP * density) {
                         vibrateTap(false);
                         soundController.playSwipeUpSound();
                         // The same fly-out as a word picked from the suggestion bar, from its key.
