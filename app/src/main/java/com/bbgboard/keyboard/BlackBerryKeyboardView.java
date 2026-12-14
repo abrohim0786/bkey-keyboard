@@ -2432,8 +2432,7 @@ public class BlackBerryKeyboardView extends View {
         // BSTI) and the language's own currency key; "=\<" opens the second page.
         if (symbolsPage2) {
             KeyDef cur = currencyKey(arabicEnabled || farsiOn, hindiOn, urduOn);
-            List<String> money = new ArrayList<>(Arrays.asList("£", "¥", "$", "¢", "€"));
-            money.remove(cur.main);
+            List<String> money = secondPageMoney(cur.main);
             List<KeyDef> p1 = Arrays.asList(
                 new KeyDef("~"), new KeyDef("`"), new KeyDef("|"), new KeyDef("•"), new KeyDef("√"),
                 new KeyDef("π", "", Arrays.asList("Ω", "Π", "μ")),
@@ -2446,12 +2445,14 @@ public class BlackBerryKeyboardView extends View {
                 new KeyDef("°", "", Arrays.asList("′", "″")),
                 new KeyDef("=", "", Arrays.asList("∞", "≠", "≈")),
                 new KeyDef("{"), new KeyDef("}"), new KeyDef("\\"));
+            // Gboard: the Arabic-script pages type the Arabic percent sign ٪, the others %.
             List<String> pct = new ArrayList<>();
-            if (arabicScriptOn) pct.add("٪");
+            if (rtl) pct.add("%");
+            else if (arabicScriptOn) pct.add("٪");
             pct.add("‰");
             List<KeyDef> p3 = Arrays.asList(
-                new KeyDef(rtl ? "؟١٢٣" : "?123", "", none, KeyType.SYMBOLS_PAGE, 1.35f),
-                new KeyDef("%", "", pct),
+                new KeyDef(isArabic ? "؟١٢٣" : rtl ? "؟123" : "?123", "", none, KeyType.SYMBOLS_PAGE, 1.35f),
+                new KeyDef(rtl ? "٪" : "%", "", pct),
                 new KeyDef("©"), new KeyDef("®"), new KeyDef("™"), new KeyDef("\u2713"),
                 new KeyDef("["), new KeyDef("]"),
                 new KeyDef("⌫", "", none, KeyType.BACKSPACE, 1.35f));
@@ -2530,6 +2531,30 @@ public class BlackBerryKeyboardView extends View {
         return new KeyDef(own != null ? own : "$", unique.get(0), unique);
     }
 
+    /**
+     * The four currencies on the second symbols page, in Gboard's order for each language,
+     * never repeating the first page's currency.
+     */
+    private List<String> secondPageMoney(String firstPage) {
+        String[] g;
+        if (isArabic || isFarsi) g = new String[]{"£", "¥", "$", "¢"};
+        else if (isUrdu) g = new String[]{"£", "¢", "€", "₹"};
+        else if ("$".equals(firstPage)) g = new String[]{"£", "¢", "€", "¥"};
+        else if ("€".equals(firstPage)) g = new String[]{"£", "¥", "$", "¢"};
+        else g = new String[]{"£", "€", "$", "¢"};
+        List<String> out = new ArrayList<>(Arrays.asList(g));
+        int i = out.indexOf(firstPage);
+        if (i >= 0) {
+            // Arabic keeps $ on its first page, so the rial takes its place here, as on Gboard.
+            String repl = isArabic ? "\uFDFC" : null;
+            if (repl == null || out.contains(repl)) {
+                for (String c : new String[]{"€", "¥", "£", "¢", "$"}) if (!out.contains(c)) { repl = c; break; }
+            }
+            out.set(i, repl);
+        }
+        return out;
+    }
+
     /** "?" on the symbols page: the Arabic ؟ when Arabic is on, and the Spanish ¿ when Spanish is on. */
     private KeyDef questionMarkKey(boolean arabicEnabled) {
         boolean spanishOn = spanishOn();
@@ -2544,9 +2569,12 @@ public class BlackBerryKeyboardView extends View {
         String symLabel = isSymbols ? (isArabic ? "أبجد" : (isHindi && prefs.getHindiLayout() == 1 ? "अआइ" : ((isUrdu || isFarsi) ? "ابپ"
                 : (isBangla && prefs.getBanglaLayout() >= 1 ? "অআই" : (isRussian || isUkrainian) ? "АБВ" : "ABC")))) : (isRtlScript() ? "؟123" : "?123");
 
-        boolean showSwipeArrows = prefs.isSpaceSwipeLangEnabled()
-                && prefs.getEnabledLanguages().size() >= 2;
-        String currentLangName = languageDisplayName(currentLangCode);
+        boolean showSwipeArrows = prefs.isSpaceSwipeLangEnabled() && languageEntryCount() >= 2;
+        // Typing in two languages: one keyboard for both, named "EN • FR" as on Gboard.
+        String partner = prefs.multilingualPartner(currentLangCode);
+        String currentLangName = partner != null
+                ? shortLangCode(currentLangCode) + " • " + shortLangCode(partner)
+                : languageDisplayName(currentLangCode);
         // One language only: there is nothing to switch to, so the spacebar stays blank.
         boolean singleLanguage = prefs.getEnabledLanguages().size() < 2;
         String spaceLabel = singleLanguage ? ""
@@ -2577,6 +2605,19 @@ public class BlackBerryKeyboardView extends View {
                     KeyType.PERIOD, 1.0f),
             new KeyDef("↵", "", Collections.<String>emptyList(), KeyType.ENTER, 1.35f)
         ));
+        // Second symbols page, as on Gboard: the comma and period keys give way to < and >
+        // (« and » for Arabic script).
+        if (isSymbols && symbolsPage2) {
+            boolean rtlPage = isRtlScript();
+            for (int i = 0; i < bottom.size(); i++) {
+                KeyDef k = bottom.get(i);
+                if (k.type == KeyType.PERIOD) {
+                    bottom.set(i, new KeyDef(rtlPage ? "»" : ">", "", Collections.<String>emptyList(), KeyType.CHAR, k.weight));
+                } else if (k.emojiHost) {
+                    bottom.set(i, new KeyDef(rtlPage ? "«" : "<", "", Collections.<String>emptyList(), KeyType.CHAR, k.weight));
+                }
+            }
+        }
         // Persian: a half-space key (zero-width non-joiner) next to the space bar, as on Gboard.
         // It takes 1 of the space bar's width, so the row keeps its total width.
         if (isFarsi) bottom.add(3, new KeyDef(ZWNJ, "", Collections.<String>emptyList(), KeyType.CHAR, 1.0f));
@@ -3992,8 +4033,24 @@ public class BlackBerryKeyboardView extends View {
     }
 
     private boolean languageKeyShown() {
-        return !prefs.isSpaceSwipeLangEnabled()
-                && prefs.getEnabledLanguages().size() >= 2;
+        return !prefs.isSpaceSwipeLangEnabled() && languageEntryCount() >= 2;
+    }
+
+    /** Keyboards to switch between: the two languages typed together count as one. */
+    private int languageEntryCount() {
+        List<String> enabled = prefs.getEnabledLanguages();
+        int n = enabled.size();
+        for (String c : enabled) {
+            if (prefs.multilingualPartner(c) != null) return n - 1;
+        }
+        return n;
+    }
+
+    /** "EN", "FR", "PT"... for the spacebar of two languages typed together. */
+    private static String shortLangCode(String code) {
+        if (code == null) return "";
+        int u = code.indexOf('_');
+        return (u > 0 ? code.substring(0, u) : code).toUpperCase(Locale.ROOT);
     }
 
     public void exitSymbolsIfActive() {
@@ -4059,8 +4116,14 @@ public class BlackBerryKeyboardView extends View {
         int idx = enabled.indexOf(currentLangCode);
         int size = enabled.size();
         int base = idx < 0 ? 0 : idx;
-        int nextIdx = ((base + direction) % size + size) % size;
-        String next = enabled.get(nextIdx);
+        // The language typed together with this one is the same keyboard: it is skipped.
+        String partner = prefs.multilingualPartner(currentLangCode);
+        String next = null;
+        for (int step = 1; step < size; step++) {
+            String c = enabled.get(((base + direction * step) % size + size) % size);
+            if (!c.equals(currentLangCode) && !c.equals(partner)) { next = c; break; }
+        }
+        if (next == null) return;
 
         isSymbols = false;
         setCurrentLanguage(next);
@@ -5279,7 +5342,7 @@ public class BlackBerryKeyboardView extends View {
                 }
 
                 if (key != null && key.type == KeyType.SPACE && prefs.isSpaceSwipeLangEnabled()
-                        && prefs.getEnabledLanguages().size() >= 2) {
+                        && languageEntryCount() >= 2) {
                     float spaceSwipeThreshold = 27f * density;
                     if (Math.abs(dx) > spaceSwipeThreshold && Math.abs(dx) > Math.abs(dy) * 1.2f) {
                         String oldSpaceLabel = key.main;
