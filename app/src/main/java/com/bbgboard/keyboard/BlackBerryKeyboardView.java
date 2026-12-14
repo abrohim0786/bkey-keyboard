@@ -176,7 +176,6 @@ public class BlackBerryKeyboardView extends View {
 
     private KeyDef activePreviewKey = null;
 
-    private Runnable afterDrawAction = null;
 
     private boolean isLongPressPopupVisible = false;
     private boolean longPressAwaitingTap = false;
@@ -2908,11 +2907,6 @@ public class BlackBerryKeyboardView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        if (afterDrawAction != null) {
-            Runnable pending = afterDrawAction;
-            afterDrawAction = null;
-            post(pending);
-        }
         drawShellBackground(canvas);
 
         float baseLetterSp = isHindi && !isSymbols ? 21.0f : ((!isRtlScript() && !isSymbols) ? 23.0f : 22.5f);
@@ -3163,6 +3157,8 @@ public class BlackBerryKeyboardView extends View {
         return h;
     }
 
+    private Paint[] signaturePaints;
+
     /** Everything that shows on the keys in their resting state. */
     private long keyLayerSignature() {
         long h = 0xcbf29ce484222325L;
@@ -3176,9 +3172,13 @@ public class BlackBerryKeyboardView extends View {
         h = mix(h, (long) (prefs.isAlwaysShowUppercaseKeycapsEn() ? 1 : 0));
         h = mix(h, (long) String.valueOf(currentLangCode).hashCode());
         h = mix(h, (long) getResources().getConfiguration().uiMode);
-        for (Paint p : new Paint[]{keyBgPaint, keyShadowPaint, keySpecialBgPaint, keyPressedPaint, fretLinePaint,
-                keyDividerPaint, mainTextPaint, subTextPaint, iconStrokePaint, enterArrowPaint, enterFillPaint,
-                stylePaint, shiftActiveAccentPaint, gradientGlowPaint, outlinePaint, shiftArrowPaint}) {
+        // The paints never change identity, so the list is made once (this runs every frame).
+        if (signaturePaints == null) {
+            signaturePaints = new Paint[]{keyBgPaint, keyShadowPaint, keySpecialBgPaint, keyPressedPaint, fretLinePaint,
+                    keyDividerPaint, mainTextPaint, subTextPaint, iconStrokePaint, enterArrowPaint, enterFillPaint,
+                    stylePaint, shiftActiveAccentPaint, gradientGlowPaint, outlinePaint, shiftArrowPaint};
+        }
+        for (Paint p : signaturePaints) {
             h = mixPaint(h, p);
         }
         for (List<KeyDef> row : rows) {
@@ -5446,13 +5446,8 @@ public class BlackBerryKeyboardView extends View {
 
                 if (key != null) {
                     // Feedback was already given when the finger landed.
-                    if (key.type == KeyType.CHAR || key.type == KeyType.PERIOD) {
-
-                        afterDrawAction = () -> handleKeyTap(key);
-                        invalidate();
-                    } else {
-                        handleKeyTap(key);
-                    }
+                    // The letter goes to the app at once, without waiting for the next frame.
+                    handleKeyTap(key);
                 }
                 return true;
         }

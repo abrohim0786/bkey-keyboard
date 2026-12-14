@@ -1139,6 +1139,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     @Override
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
+        // A new field: nothing known about its text yet; the cursor is where the app says.
+        invalidateTextCache();
+        lastSelStart = info != null ? info.initialSelStart : -1;
+        lastSelEnd = info != null ? info.initialSelEnd : -1;
+        lastCandidatesStart = -1;
         if (inlineHasSuggestions) {
             String pkg = info != null ? info.packageName : null;
             if (inlineOwnerPackage == null || !inlineOwnerPackage.equals(pkg)) {
@@ -1398,6 +1403,35 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private void invalidateTextCache() {
         cachedBefore90 = null;
+        expectedSel = -1;
+    }
+
+    // The cursor as the app last reported it, and where it should land after our own commit.
+    private int lastSelStart = -1, lastSelEnd = -1, lastCandidatesStart = -1;
+    private int expectedSel = -1;
+
+    /**
+     * A plain commit at the cursor (no selection, nothing composing): the text before the cursor
+     * is the known text plus what was committed, so it is kept instead of asked for again. The
+     * app's next cursor report confirms it, or the cache is dropped.
+     */
+    private void noteCommit(CharSequence text, int newCursorPosition) {
+        String c = cachedBefore90;
+        boolean composing = lastCandidatesStart >= 0
+                || (banglaComposer != null && banglaComposer.isComposing())
+                || (hindiComposer != null && hindiComposer.isComposing());
+        int base = expectedSel >= 0 ? expectedSel : lastSelEnd;
+        if (c == null || text == null || newCursorPosition != 1 || composing
+                || base < 0 || lastSelStart != lastSelEnd
+                || SystemClock.uptimeMillis() - cachedBeforeTime >= 1500L) {
+            invalidateTextCache();
+            return;
+        }
+        String t = text.toString().replace('\uFFFC', ' ');
+        String all = c + t;
+        cachedBefore90 = all.length() > 90 ? all.substring(all.length() - 90) : all;
+        cachedBeforeTime = SystemClock.uptimeMillis();
+        expectedSel = base + text.length();
     }
 
     private String textBefore90(InputConnection ic) {
@@ -1422,7 +1456,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private final class CacheInvalidatingConnection extends InputConnectionWrapper {
         CacheInvalidatingConnection(InputConnection target) { super(target, true); }
-        @Override public boolean commitText(CharSequence text, int newCursorPosition) { invalidateTextCache(); return super.commitText(text, newCursorPosition); }
+        @Override public boolean commitText(CharSequence text, int newCursorPosition) { noteCommit(text, newCursorPosition); return super.commitText(text, newCursorPosition); }
         @Override public boolean deleteSurroundingText(int before, int after) { invalidateTextCache(); return super.deleteSurroundingText(before, after); }
         @Override public boolean deleteSurroundingTextInCodePoints(int before, int after) { invalidateTextCache(); return super.deleteSurroundingTextInCodePoints(before, after); }
         @Override public boolean setComposingText(CharSequence text, int newCursorPosition) { invalidateTextCache(); return super.setComposingText(text, newCursorPosition); }
@@ -1786,7 +1820,15 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     @Override
     public void onUpdateSelection(int oldSelStart, int oldSelEnd, int newSelStart, int newSelEnd, int candidatesStart, int candidatesEnd) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd);
-        invalidateTextCache();
+        // Our own commit landing where expected keeps the text we already know; anything
+        // else (a tap elsewhere, the app changing the text) drops it.
+        boolean asExpected = expectedSel >= 0 && newSelStart == expectedSel && newSelEnd == expectedSel
+                && candidatesStart < 0;
+        lastSelStart = newSelStart;
+        lastSelEnd = newSelEnd;
+        lastCandidatesStart = candidatesStart;
+        if (asExpected) expectedSel = -1;
+        else invalidateTextCache();
         if (textEditShowing) updateTextEditKeysState();
         if (undoPending) {
             boolean collapsed = newSelStart == newSelEnd;
@@ -3062,14 +3104,16 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (!keyboardPrefs.isAutoSpaceAfterPunctuation()) return;
         if (!Character.isLetterOrDigit(text.codePointAt(0))) return;
         try {
-            CharSequence sel = ic.getSelectedText(0);
-            if (sel != null && sel.length() > 0) return;
+            // The text before the cursor first (usually already known): only after ? or ! is
+            // the app asked whether text is selected, so a normal letter never waits on it.
             CharSequence cs = textBefore(ic, 64);
             if (cs == null || cs.length() < 2) return;
             String b = cs.toString();
             int n = b.length();
             char p = b.charAt(n - 1);
             if (p != '?' && p != '!' && p != '\u061F') return;
+            CharSequence sel = ic.getSelectedText(0);
+            if (sel != null && sel.length() > 0) return;
             if (!Character.isLetterOrDigit(b.charAt(n - 2))) return;
             int s = n - 1;
             while (s > 0 && !Character.isWhitespace(b.charAt(s - 1))) s--;
