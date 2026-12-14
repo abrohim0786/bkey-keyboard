@@ -3200,8 +3200,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             if (!currentPrefix.isEmpty() && keyboardPrefs.isAutoExpandShortcuts() && !noSuggestionsField) {
                 String expanded = keyboardPrefs.findShortcutExpansion(currentPrefix);
                 if (expanded != null && !expanded.isEmpty()) {
-                    ic.deleteSurroundingText(currentPrefix.length(), 0);
-                    ic.commitText(expanded + " ", 1);
+                    replaceAroundCursor(ic, currentPrefix.length(), 0, expanded + " ");
                     // Not learned: a shortcut's text can be in any language, not the active one.
                     lastSpaceTapTime = 0L;
                     refreshPredictions();
@@ -3231,8 +3230,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     // only covers the letters.
                     correction = keepEdgePunctuation(currentPrefix, correction);
                     // Fixing a word mid-text: the space already after it is reused, not doubled.
-                    ic.deleteSurroundingText(currentPrefix.length(), spaceAfterCursor(ic, 0) ? 1 : 0);
-                    ic.commitText(correction + " ", 1);
+                    replaceAroundCursor(ic, currentPrefix.length(), spaceAfterCursor(ic, 0) ? 1 : 0, correction + " ");
                     learnInBackground(correction, prevWord, prevWord2, keyboardView.isArabic());
                     keyboardPrefs.recordWord(keyboardView.getCurrentLangCode());
                     keyboardPrefs.addStat("stat_autocorrects", 1);
@@ -3719,8 +3717,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             // reuses a space that already follows it instead of adding a second one.
             int tail = wordTailAfterCursor(ic);
             int afterLen = tail + (spaceAfterCursor(ic, tail) ? 1 : 0);
-            ic.deleteSurroundingText(currentPrefix.length(), afterLen);
-            ic.commitText(chosen + " ", 1);
+            replaceAroundCursor(ic, currentPrefix.length(), afterLen, chosen + " ");
             if (learnableChoice) learnInBackground(learnAs, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
             keyboardPrefs.incrementFlickWordCount();
             keyboardPrefs.recordWord(keyboardView.getCurrentLangCode());
@@ -3738,6 +3735,33 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
         lastSuggestionWord = chosen;
         refreshPredictions();
+    }
+
+    /**
+     * Replaces the text around the cursor (before chars before it, after chars after it) with
+     * the given text, as keyboards do: the old word is marked and the new one typed over it, in
+     * one step, so the field is never left empty in between (some apps, e.g. Gemini, reset an
+     * empty field and the new word was lost). Falls back to delete-then-type when the app does
+     * not take the mark.
+     */
+    private void replaceAroundCursor(InputConnection ic, int before, int after, String text) {
+        try {
+            android.view.inputmethod.ExtractedTextRequest req = new android.view.inputmethod.ExtractedTextRequest();
+            req.hintMaxChars = 256;   // only the cursor position is needed, not a long document
+            android.view.inputmethod.ExtractedText et = ic.getExtractedText(req, 0);
+            if (et != null && et.selectionStart >= 0 && et.selectionStart == et.selectionEnd) {
+                int cursor = et.startOffset + et.selectionStart;
+                int start = cursor - before, end = cursor + after;
+                if (start >= 0 && ic.setComposingRegion(start, end)) {
+                    ic.commitText(text, 1);
+                    return;
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // fall through to the plain way
+        }
+        ic.deleteSurroundingText(before, after);
+        ic.commitText(text, 1);
     }
 
     /** How many letters of the current word continue after the cursor ("hel|lo" gives 2). */
