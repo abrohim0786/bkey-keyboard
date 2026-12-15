@@ -289,6 +289,8 @@ public class MainActivity extends Activity {
         btn.setElevation(0f);
     }
 
+    static final String EXTRA_OPEN_ADVANCED_SETTINGS = "open_advanced_settings";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -329,6 +331,18 @@ public class MainActivity extends Activity {
         setContentView(rootContainer);
         updateBackCallback();
         checkFlavorSwitch();
+        if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_OPEN_ADVANCED_SETTINGS, false)) {
+            openAdvancedSettingsScreen();
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null && intent.getBooleanExtra(EXTRA_OPEN_ADVANCED_SETTINGS, false)) {
+            openAdvancedSettingsScreen();
+        }
     }
 
     /** bkey and Plus share one applicationId, so sideloading one over the other replaces the

@@ -2,18 +2,27 @@ package com.bbgboard.keyboard;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
 /**
- * Unit tests for WritingToolsEngine (Proofread, Professional, Friendly, Concise, Fix Punctuation)
+ * Unit tests for WritingToolsEngine (3-tier AI model config, Proofread, Professional, Friendly,
+ * Concise, Rephrase, Emojify, Fix Punctuation, embedded Hinglish/Benglish question detection)
  * and Advanced Voice Typing transcript auto-punctuation.
  */
 public class WritingToolsEngineTest {
 
     @Test
-    public void proofreadFixesCapitalizationContractionsTyposAndSpacing() {
+    public void geminiModelUsesSupportedGemini25FlashNotInvalidHydrogenModel() {
+        assertEquals("gemini-2.5-flash", WritingToolsEngine.GEMINI_MODEL);
+        assertEquals("gemini-2.5-flash-lite", WritingToolsEngine.GEMINI_FALLBACK_MODEL);
+        assertNotEquals("gemini-4-hydrogen", WritingToolsEngine.GEMINI_MODEL);
+    }
+
+    @Test
+    public void proofreadFixesCapitalizationContractionsTyposDuplicatesAndSpacing() {
         String out = WritingToolsEngine.processLocal(
                 "i dont think  thats  becouse  of  you", WritingToolsEngine.ACTION_PROOFREAD);
         assertEquals("I don't think that's because of you.", out);
@@ -25,6 +34,25 @@ public class WritingToolsEngineTest {
         String out3 = WritingToolsEngine.processLocal(
                 "cant believe it didnt work.  wont happen again", WritingToolsEngine.ACTION_PROOFREAD);
         assertEquals("Can't believe it didn't work. Won't happen again.", out3);
+
+        String out4 = WritingToolsEngine.processLocal(
+                "this is is the the final check", WritingToolsEngine.ACTION_PROOFREAD);
+        assertEquals("This is the final check.", out4);
+    }
+
+    @Test
+    public void embeddedHinglishAndBenglishQuestionsReceiveQuestionMark() {
+        assertEquals("Really the hogaya kya hua?",
+                WritingToolsEngine.processLocal("Really the hogaya kya hua", WritingToolsEngine.ACTION_PROOFREAD));
+        assertEquals("Tumi kemon acho?",
+                WritingToolsEngine.processLocal("tumi kemon acho", WritingToolsEngine.ACTION_PROOFREAD));
+        assertEquals("Sab theek ho?",
+                WritingToolsEngine.processLocal("sab theek ho", WritingToolsEngine.ACTION_PROOFREAD));
+        assertEquals("Are you coming na?",
+                WritingToolsEngine.processLocal("are you coming na", WritingToolsEngine.ACTION_PROOFREAD));
+        assertTrue(WritingToolsEngine.looksLikeHinglishOrBenglish("Really the hogaya kya hua"));
+        assertTrue(WritingToolsEngine.looksLikeHinglishOrBenglish("tumi kemon acho"));
+        assertFalse(WritingToolsEngine.looksLikeHinglishOrBenglish("Please send the quarterly report today."));
     }
 
     @Test
@@ -73,6 +101,33 @@ public class WritingToolsEngineTest {
     }
 
     @Test
+    public void rephraseEmojifyAndAllLocalActionsReturnCleanNonEmptyResults() {
+        String rephrased = WritingToolsEngine.processLocal(
+                "make sure we talk about a lot of things right now", WritingToolsEngine.ACTION_REPHRASE);
+        assertEquals("Ensure we discuss plenty of things at the moment.", rephrased);
+
+        String emojified = WritingToolsEngine.processLocal(
+                "thank you so much for your help", WritingToolsEngine.ACTION_EMOJIFY);
+        assertTrue(emojified.startsWith("Thank you so much for your help."));
+        assertTrue(emojified.contains("🙏"));
+
+        int[] allActions = {
+                WritingToolsEngine.ACTION_PROOFREAD,
+                WritingToolsEngine.ACTION_PROFESSIONAL,
+                WritingToolsEngine.ACTION_FRIENDLY,
+                WritingToolsEngine.ACTION_CONCISE,
+                WritingToolsEngine.ACTION_REPHRASE,
+                WritingToolsEngine.ACTION_EMOJIFY,
+                WritingToolsEngine.ACTION_FIX_PUNCTUATION
+        };
+        for (int action : allActions) {
+            String res = WritingToolsEngine.processLocal("i need to send this message today", action);
+            assertFalse("Action " + action + " returned empty", res.trim().isEmpty());
+            assertTrue("Action " + action + " should start capitalized", Character.isUpperCase(res.charAt(0)));
+        }
+    }
+
+    @Test
     public void fixPunctuationNormalizesSpacingAndSentenceCase() {
         String out = WritingToolsEngine.processLocal(
                 "hello ,world!how are u doing", WritingToolsEngine.ACTION_FIX_PUNCTUATION);
@@ -100,6 +155,8 @@ public class WritingToolsEngineTest {
                 VoiceInputController.formatVoiceTranscript("kya haal hai bhai", true));
         assertEquals("Kemon acho tumi?",
                 VoiceInputController.formatVoiceTranscript("kemon acho tumi", true));
+        assertEquals("Really the hogaya kya hua?",
+                VoiceInputController.formatVoiceTranscript("really the hogaya kya hua", true));
 
         // Never duplicates punctuation already inserted by the device speech engine
         assertEquals("Where are you?",
@@ -114,6 +171,8 @@ public class WritingToolsEngineTest {
     public void emptyInputsReturnEmptySafely() {
         assertEquals("", WritingToolsEngine.processLocal("", WritingToolsEngine.ACTION_PROOFREAD));
         assertEquals("", WritingToolsEngine.processLocal("   ", WritingToolsEngine.ACTION_CONCISE));
+        assertEquals("", WritingToolsEngine.processLocal("   ", WritingToolsEngine.ACTION_REPHRASE));
+        assertEquals("", WritingToolsEngine.processLocal("   ", WritingToolsEngine.ACTION_EMOJIFY));
         assertEquals("", VoiceInputController.formatVoiceTranscript(null, true));
         assertEquals("", VoiceInputController.formatVoiceTranscript("   ", true));
     }

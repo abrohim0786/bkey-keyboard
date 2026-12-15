@@ -2740,6 +2740,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     }
 
     private void refreshAiWritingPreview(String badge) {
+        refreshAiWritingPreview(badge, false);
+    }
+
+    private void refreshAiWritingPreview(String badge, boolean loading) {
         if (aiPreviewTextView != null) {
             if (aiCurrentText == null || aiCurrentText.trim().isEmpty()) {
                 aiPreviewTextView.setText(uiText(
@@ -2747,23 +2751,71 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                         "Type or select text to use AI Writing Tools",
                         "Escribe o selecciona texto para usar las herramientas de escritura IA"));
                 aiPreviewTextView.setTextColor(subC());
+                aiPreviewTextView.setAlpha(1f);
             } else {
                 aiPreviewTextView.setText(aiCurrentText);
                 aiPreviewTextView.setTextColor(labelC());
+                aiPreviewTextView.setAlpha(loading ? 0.58f : 1f);
             }
         }
         if (aiStatusBadgeView != null) {
             if (badge != null && !badge.isEmpty()) {
                 aiStatusBadgeView.setText(badge);
             } else {
+                boolean hasNet = WritingToolsEngine.hasInternetPermission(this);
                 boolean hasKey = keyboardPrefs != null && !keyboardPrefs.getAiApiKey().isEmpty();
-                aiStatusBadgeView.setText(hasKey ? "Gemini + Offline" : uiText("بدون إنترنت", "Offline", "Sin conexión"));
+                if (!hasNet) {
+                    aiStatusBadgeView.setText(uiText(
+                            "محلي • استخدم Full APK",
+                            "Offline • Use Full APK",
+                            "Sin conexión • Usa Full APK"));
+                } else if (hasKey) {
+                    aiStatusBadgeView.setText("✦ Gemini AI");
+                } else {
+                    aiStatusBadgeView.setText(uiText(
+                            "محلي • اضغط لمفتاح AI",
+                            "Offline • Tap for AI key",
+                            "Sin conexión • Toca para clave IA"));
+                }
             }
         }
         boolean hasText = aiCurrentText != null && !aiCurrentText.trim().isEmpty();
         boolean changed = hasText && !aiCurrentText.equals(aiOriginalText);
-        if (aiApplyBtn != null) aiApplyBtn.setAlpha(hasText ? 1f : 0.45f);
-        if (aiUndoBtn != null) aiUndoBtn.setAlpha(changed ? 1f : 0.45f);
+        if (aiApplyBtn != null) aiApplyBtn.setAlpha(hasText && !loading ? 1f : 0.45f);
+        if (aiUndoBtn != null) aiUndoBtn.setAlpha(changed && !loading ? 1f : 0.45f);
+    }
+
+    private String formatAiSourceBadge(String sourceBadge, String errorHint) {
+        if (WritingToolsEngine.SOURCE_GEMINI_NANO.equals(sourceBadge)) {
+            return "✦ Gemini Nano";
+        }
+        if (WritingToolsEngine.SOURCE_GEMINI_AI.equals(sourceBadge)) {
+            return "✦ Gemini AI";
+        }
+        if ("Add API key".equals(errorHint)) {
+            return uiText("محلي • اضغط لمفتاح AI", "Offline • Tap for AI key", "Sin conexión • Toca para clave IA");
+        }
+        if ("Lite build (offline)".equals(errorHint)) {
+            return uiText("محلي • استخدم Full APK", "Offline • Use Full APK", "Sin conexión • Usa Full APK");
+        }
+        if (errorHint != null && !errorHint.isEmpty()) {
+            return "Offline • " + errorHint;
+        }
+        return uiText("محلي", "Offline", "Sin conexión");
+    }
+
+    private void openAdvancedSettingsFromKeyboard() {
+        try {
+            showKeyboardMain();
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            intent.putExtra(MainActivity.EXTRA_OPEN_ADVANCED_SETTINGS, true);
+            startActivity(intent);
+        } catch (Exception e) {
+            AppLogger.log("BlackBerryImeService", "openAdvancedSettingsFromKeyboard()", e);
+        }
     }
 
     private void runAiWritingAction(int action) {
@@ -2773,14 +2825,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
         final int token = ++aiRequestToken;
         String apiKey = keyboardPrefs != null ? keyboardPrefs.getAiApiKey() : "";
-        if (!apiKey.isEmpty()) {
-            refreshAiWritingPreview(uiText("جارٍ التحسين...", "Polishing...", "Mejorando..."));
-        }
-        WritingToolsEngine.processAsync(aiOriginalText, action, apiKey, (result, fromCloud) -> uiHandler.post(() -> {
-            if (token != aiRequestToken) return;
-            aiCurrentText = (result == null || result.isEmpty()) ? aiOriginalText : result;
-            refreshAiWritingPreview(fromCloud ? "Gemini" : uiText("محلي", "Offline", "Sin conexión"));
-        }));
+        String langCode = keyboardView != null ? keyboardView.getActiveLanguageCode() : KeyboardPreferences.LANG_EN;
+        refreshAiWritingPreview(uiText("جارٍ التحسين...", "Thinking...", "Pensando..."), true);
+        WritingToolsEngine.processAsync(this, aiOriginalText, action, apiKey, langCode,
+                (result, sourceBadge, errorHint) -> uiHandler.post(() -> {
+                    if (token != aiRequestToken) return;
+                    aiCurrentText = (result == null || result.isEmpty()) ? aiOriginalText : result;
+                    refreshAiWritingPreview(formatAiSourceBadge(sourceBadge, errorHint), false);
+                }));
     }
 
     private void applyAiWritingResult() {
@@ -2827,19 +2879,30 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         titleTv.setTextColor(labelC());
         titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
         titleTv.setTypeface(Typeface.DEFAULT_BOLD);
+        titleTv.setSingleLine(true);
+        titleTv.setEllipsize(android.text.TextUtils.TruncateAt.END);
         header.addView(titleTv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView statusBadge = new TextView(this);
         statusBadge.setTextColor(subC());
         statusBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
-        statusBadge.setPadding(dp(8), dp(3), dp(8), dp(3));
-        GradientDrawable badgeBg = roundedBg(pillCLight(), 10);
+        statusBadge.setSingleLine(true);
+        statusBadge.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        statusBadge.setMaxWidth(dp(172));
+        statusBadge.setPadding(dp(9), dp(4), dp(9), dp(4));
+        GradientDrawable badgeBg = roundedBg(pillCLight(), 11);
         if (keyboardView != null && keyboardView.isNeoRgbLedTheme()) {
             badgeBg.setStroke(dp(1), neoDrawerAccentC(0x99));
         }
         statusBadge.setBackground(badgeBg);
+        statusBadge.setClickable(true);
+        statusBadge.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            openAdvancedSettingsFromKeyboard();
+        });
         aiStatusBadgeView = statusBadge;
         LinearLayout.LayoutParams lpBadge = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpBadge.leftMargin = dp(6);
         lpBadge.rightMargin = dp(8);
         header.addView(statusBadge, lpBadge);
 
@@ -2881,18 +2944,22 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         previewScroll.addView(previewTv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         container.addView(previewScroll, lpPreview);
 
-        // 1-tap action chips row
+        // 1-tap action chips row (with generous right padding so the last chip never clips awkwardly)
         android.widget.HorizontalScrollView chipsScroll = new android.widget.HorizontalScrollView(this);
         chipsScroll.setHorizontalScrollBarEnabled(false);
+        chipsScroll.setClipToPadding(false);
+        chipsScroll.setPadding(0, 0, dp(16), 0);
         LinearLayout chipsRow = new LinearLayout(this);
         chipsRow.setOrientation(LinearLayout.HORIZONTAL);
-        chipsRow.setPadding(dp(12), dp(2), dp(12), dp(6));
+        chipsRow.setPadding(dp(12), dp(2), dp(16), dp(6));
 
         final int[] actionIds = {
                 WritingToolsEngine.ACTION_PROOFREAD,
                 WritingToolsEngine.ACTION_PROFESSIONAL,
                 WritingToolsEngine.ACTION_FRIENDLY,
                 WritingToolsEngine.ACTION_CONCISE,
+                WritingToolsEngine.ACTION_REPHRASE,
+                WritingToolsEngine.ACTION_EMOJIFY,
                 WritingToolsEngine.ACTION_FIX_PUNCTUATION
         };
         final String[] actionLabels = {
@@ -2900,6 +2967,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 uiText("احترافي", "Professional", "Profesional"),
                 uiText("ودّي", "Friendly", "Amigable"),
                 uiText("مختصر", "Concise", "Conciso"),
+                uiText("إعادة صياغة", "Rephrase", "Reformular"),
+                uiText("إيموجي", "Emojify", "Emojify"),
                 uiText("الترقيم", "Fix Punctuation", "Puntuación")
         };
         for (int i = 0; i < actionIds.length; i++) {
@@ -2918,7 +2987,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             }
             chip.setBackground(chipBg);
             LinearLayout.LayoutParams lpChip = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lpChip.rightMargin = dp(8);
+            if (i < actionIds.length - 1) lpChip.rightMargin = dp(8);
             chip.setOnClickListener(v -> {
                 soundController.playKeyClick();
                 runAiWritingAction(act);
@@ -2952,7 +3021,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             soundController.playKeyClick();
             aiRequestToken++;
             aiCurrentText = aiOriginalText;
-            refreshAiWritingPreview(null);
+            refreshAiWritingPreview(null, false);
         });
         aiUndoBtn = undoBtn;
         LinearLayout.LayoutParams lpUndo = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);

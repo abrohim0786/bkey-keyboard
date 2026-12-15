@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- ML Kit GenAI (Gemini Nano on-device) declares minSdk 26; all calls are strictly guarded behind API 26+ checks in OnDeviceGenAiHelper. -->
+    <uses-sdk tools:overrideLibrary="com.google.mlkit.genai.proofreading,com.google.mlkit.genai.rewriting,com.google.mlkit.genai.common" />
+
+</manifest>
