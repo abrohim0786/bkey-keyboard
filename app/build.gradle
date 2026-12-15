@@ -93,6 +93,8 @@ android {
         full.java.srcDirs += 'src/nobilling/java'
     }
 
+    def rootDebugKeystore = rootProject.file('debug.keystore')
+
     signingConfigs {
 
         bkeyStable {
@@ -101,11 +103,24 @@ android {
             keyAlias keystoreProps.getProperty('keyAlias')
             keyPassword keystoreProps.getProperty('keyPassword')
         }
+
+        if (rootDebugKeystore.exists()) {
+            debugConfig {
+                storeFile rootDebugKeystore
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
+        }
     }
 
     buildTypes {
         debug {
-            if (hasReleaseKeystore) signingConfig signingConfigs.bkeyStable
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.bkeyStable
+            } else if (rootDebugKeystore.exists()) {
+                signingConfig signingConfigs.debugConfig
+            }
         }
         release {
             minifyEnabled true
@@ -146,4 +161,26 @@ dependencies {
 // machines, so it is not made. The app works the same without it.
 tasks.configureEach { task ->
     if (task.name.contains("ArtProfile")) task.enabled = false
+    if (task.name == "assembleFullDebug" || task.name == "assembleDebug") {
+        task.doLast {
+            def fullDir = file("${buildDir}/outputs/apk/full/debug")
+            def fullApk = new File(fullDir, "app-full-debug.apk")
+            if (fullApk.exists()) {
+                def outDir = file("${buildDir}/outputs/apk/debug")
+                outDir.mkdirs()
+                copy {
+                    from fullApk
+                    into outDir
+                    rename { "app-debug.apk" }
+                }
+                def fullMeta = new File(fullDir, "output-metadata.json")
+                if (fullMeta.exists()) {
+                    def metaText = fullMeta.getText('UTF-8')
+                            .replace('"variantName": "fullDebug"', '"variantName": "debug"')
+                            .replace('"outputFile": "app-full-debug.apk"', '"outputFile": "app-debug.apk"')
+                    new File(outDir, "output-metadata.json").setText(metaText, 'UTF-8')
+                }
+            }
+        }
+    }
 }
