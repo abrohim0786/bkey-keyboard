@@ -23,12 +23,18 @@ public class KeyboardPreferences {
     public static final int THEME_AUTO = 4;
     /** Navy to plum gradient with see-through keys. */
     public static final int THEME_GRADIENT = 5;
-    /** Deep dark AMOLED shell with animated RGB LED neon key rims and ambient strip. */
-    public static final int THEME_RGB_LED = 6;
+    /** Deep obsidian AMOLED shell with animated Neo RGB LED lighting and reactive tap waves. */
+    public static final int THEME_NEO_RGB_LED = 6;
 
     public static final int RGB_MODE_WAVE = 0;
-    public static final int RGB_MODE_BREATHING = 1;
-    public static final int RGB_MODE_STATIC = 2;
+    public static final int RGB_MODE_TAP_REACTIVE = 1;
+    public static final int RGB_MODE_BREATHING = 2;
+    public static final int RGB_MODE_DIAGONAL = 3;
+    public static final int RGB_MODE_STATIC = 4;
+
+    public static final int RGB_PALETTE_RAINBOW = 0;
+    public static final int RGB_PALETTE_CYBER_NEO = 1;
+    public static final int RGB_PALETTE_HYPER_PLASMA = 2;
 
     public static final int STYLE_BLACKBERRY_FRETS = 0;
     public static final int STYLE_GBOARD_ROUNDED = 1;
@@ -400,7 +406,7 @@ public class KeyboardPreferences {
         prefs.edit().putInt("theme_mode", mode).apply();
     }
 
-    /** RGB LED lighting mode: 0 = flowing wave, 1 = breathing color cycle, 2 = static spectrum. */
+    /** Neo RGB LED mode: 0 = wave, 1 = tap wave only, 2 = breathing, 3 = diagonal, 4 = static. */
     public int getRgbLedMode() {
         int mode = prefs.getInt("rgb_led_mode", RGB_MODE_WAVE);
         return (mode >= RGB_MODE_WAVE && mode <= RGB_MODE_STATIC) ? mode : RGB_MODE_WAVE;
@@ -409,6 +415,37 @@ public class KeyboardPreferences {
     public void setRgbLedMode(int mode) {
         int clamped = (mode >= RGB_MODE_WAVE && mode <= RGB_MODE_STATIC) ? mode : RGB_MODE_WAVE;
         prefs.edit().putInt("rgb_led_mode", clamped).apply();
+    }
+
+    /** Neo RGB LED color palette: 0 = Neo Rainbow, 1 = Cyber Neo, 2 = Hyper Plasma. */
+    public int getRgbLedPalette() {
+        int pal = prefs.getInt("rgb_led_palette", RGB_PALETTE_RAINBOW);
+        return (pal >= RGB_PALETTE_RAINBOW && pal <= RGB_PALETTE_HYPER_PLASMA) ? pal : RGB_PALETTE_RAINBOW;
+    }
+
+    public void setRgbLedPalette(int palette) {
+        int clamped = (palette >= RGB_PALETTE_RAINBOW && palette <= RGB_PALETTE_HYPER_PLASMA) ? palette : RGB_PALETTE_RAINBOW;
+        prefs.edit().putInt("rgb_led_palette", clamped).apply();
+    }
+
+    /** Neo RGB animation speed percent (50..250, default 100 = 1.0x). */
+    public int getRgbLedSpeed() {
+        int speed = prefs.getInt("rgb_led_speed", 100);
+        return Math.max(50, Math.min(250, speed));
+    }
+
+    public void setRgbLedSpeed(int speed) {
+        int clamped = Math.max(50, Math.min(250, speed));
+        prefs.edit().putInt("rgb_led_speed", clamped).apply();
+    }
+
+    /** Whether key taps spawn expanding Neo RGB ripple waves. */
+    public boolean isRgbTapWaveEnabled() {
+        return prefs.getBoolean("rgb_tap_wave", true);
+    }
+
+    public void setRgbTapWaveEnabled(boolean enabled) {
+        prefs.edit().putBoolean("rgb_tap_wave", enabled).apply();
     }
 
     public void registerChangeListener(SharedPreferences.OnSharedPreferenceChangeListener listener) {

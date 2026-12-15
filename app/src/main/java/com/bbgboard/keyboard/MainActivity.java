@@ -243,6 +243,7 @@ public class MainActivity extends Activity {
     }
 
     /** API 30+ code kept in its own class so older phones never load it. */
+    @android.annotation.TargetApi(30)
     private static final class SystemBars {
         static void padForSystemBars(View root) {
             root.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -481,6 +482,7 @@ public class MainActivity extends Activity {
     }
 
     /** API 33+ back-callback code kept in its own class so older phones never load it. */
+    @android.annotation.TargetApi(33)
     private static final class BackCallbacks {
         static Object create(Runnable action) {
             return (android.window.OnBackInvokedCallback) action::run;
@@ -1070,7 +1072,7 @@ public class MainActivity extends Activity {
                 : prefs.getThemeMode() == KeyboardPreferences.THEME_MIDNIGHT_SLATE ? tr("السمة الكحلية", "Midnight theme")
                 : prefs.getThemeMode() == KeyboardPreferences.THEME_FOREST_GREEN ? tr("السمة الخضراء", "Forest theme")
                 : prefs.getThemeMode() == KeyboardPreferences.THEME_GRADIENT ? tr("السمة المتدرجة", "Gradient theme")
-                : prefs.getThemeMode() == KeyboardPreferences.THEME_RGB_LED ? tr("سمة RGB LED", "RGB LED theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_NEO_RGB_LED ? tr("سمة Neo RGB LED", "Neo RGB LED theme")
                 : tr("سمة bkey السوداء", "bkey black theme");
         String[] styleSummariesAr = {"شكل bkey الكلاسيكي", "شكل bkey الحديث", "شكل كبسولات عصرية",
                 "الشكل الافتراضي", "شكل bkey بدون إطار", "شكل كبسولات عصرية", "شكل بإطار خفيف", "شكل أزرار ثلاثية الأبعاد",
@@ -3296,14 +3298,14 @@ public class MainActivity extends Activity {
         themeCard.addView(sectionHeader(tr("لون السمة", "Theme color")));
 
         String[] themeNames = tr(
-                new String[]{"أسود مطفي", "افتراضي", "كحلي داكن", "أخضر غابة", "تلقائي", "متدرج", "RGB LED"},
-                new String[]{"Matte black", "Default", "Midnight slate", "Forest green", "Auto", "Gradient", "RGB LED"});
+                new String[]{"أسود مطفي", "افتراضي", "كحلي داكن", "أخضر غابة", "تلقائي", "متدرج", "Neo RGB LED"},
+                new String[]{"Matte black", "Default", "Midnight slate", "Forest green", "Auto", "Gradient", "Neo RGB LED"});
         // Each tile is a tiny keyboard (like Gboard's): the theme's background, its space bar and
         // the chosen Enter color. Colors match the keyboard's own theme colors.
         final int curEnter = prefs.getEnterColor();
         List<View> themeTiles = new ArrayList<>();
         // Auto first (leftmost), then Default (white) before Matte black, then the rest.
-        int[] themeOrder = {KeyboardPreferences.THEME_AUTO, 1, 0, 2, 3, KeyboardPreferences.THEME_GRADIENT, KeyboardPreferences.THEME_RGB_LED};
+        int[] themeOrder = {KeyboardPreferences.THEME_AUTO, 1, 0, 2, 3, KeyboardPreferences.THEME_GRADIENT, KeyboardPreferences.THEME_NEO_RGB_LED};
         for (int oi = 0; oi < themeOrder.length; oi++) {
             final int i = themeOrder[oi];
             final int idx = i;
@@ -3314,43 +3316,179 @@ public class MainActivity extends Activity {
         }
         // Three per row, the same size as the key shape tiles.
         addTileGrid(themeCard, themeTiles, 3);
-        if (prefs.getRawThemeMode() == KeyboardPreferences.THEME_RGB_LED) {
-            LinearLayout rgbModeBox = new LinearLayout(this);
-            rgbModeBox.setOrientation(LinearLayout.VERTICAL);
+        if (prefs.getRawThemeMode() == KeyboardPreferences.THEME_NEO_RGB_LED) {
+            LinearLayout neoControls = new LinearLayout(this);
+            neoControls.setOrientation(LinearLayout.VERTICAL);
             LinearLayout.LayoutParams boxLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             boxLp.topMargin = dp(12);
-            rgbModeBox.setLayoutParams(boxLp);
+            neoControls.setLayoutParams(boxLp);
 
-            TextView rgbTitle = new TextView(this);
-            rgbTitle.setText(tr("إضاءة RGB", "RGB lighting"));
-            rgbTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-            rgbTitle.setTypeface(Typeface.DEFAULT_BOLD);
-            rgbTitle.setTextColor(Color.parseColor(dm("#4B5563")));
-            rgbTitle.setPadding(dp(2), 0, dp(2), dp(6));
-            rgbModeBox.addView(rgbTitle);
+            // Speed slider box is declared ahead so mode + tap-wave controls can update its enabled state live.
+            final LinearLayout speedBox = new LinearLayout(this);
+            speedBox.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams speedBoxLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            speedBoxLp.topMargin = dp(10);
+            speedBox.setLayoutParams(speedBoxLp);
 
-            LinearLayout segRow = new LinearLayout(this);
-            segRow.setOrientation(LinearLayout.HORIZONTAL);
-            segRow.setPadding(dp(2), dp(2), dp(2), dp(2));
-            segRow.setBackground(roundedCard(dm("#F3F4F6"), 11));
-            String[] rgbLabels = tr(
-                    new String[]{"موجة", "نبض", "ثابت"},
-                    new String[]{"Wave", "Breathing", "Static"});
+            final SeekBar speedSeek = new SeekBar(this);
+            final Runnable syncSpeedEnabled = () -> {
+                boolean active = prefs.getRgbLedMode() != KeyboardPreferences.RGB_MODE_STATIC
+                        || prefs.isRgbTapWaveEnabled();
+                speedSeek.setEnabled(active);
+                speedBox.setAlpha(active ? 1f : 0.45f);
+            };
+
+            // 1) Animation mode (5 modes in 2 clean segmented rows)
+            TextView modeTitle = new TextView(this);
+            modeTitle.setText(tr("نمط الحركة", "Animation mode"));
+            modeTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            modeTitle.setTypeface(Typeface.DEFAULT_BOLD);
+            modeTitle.setTextColor(Color.parseColor(dm("#4B5563")));
+            modeTitle.setPadding(dp(2), 0, dp(2), dp(6));
+            neoControls.addView(modeTitle);
+
+            LinearLayout modeGroup = new LinearLayout(this);
+            modeGroup.setOrientation(LinearLayout.VERTICAL);
+            modeGroup.setPadding(dp(2), dp(2), dp(2), dp(2));
+            modeGroup.setBackground(roundedCard(dm("#F3F4F6"), 11));
+
+            LinearLayout modeRow1 = new LinearLayout(this);
+            modeRow1.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout modeRow2 = new LinearLayout(this);
+            modeRow2.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams modeRow2Lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            modeRow2Lp.topMargin = dp(2);
+            modeRow2.setLayoutParams(modeRow2Lp);
+
+            String[] modeLabels = tr(
+                    new String[]{"موجة Neo", "موجة اللمس", "نبض", "قطري", "ثابت"},
+                    new String[]{"Neo Wave", "Tap Wave", "Breathing", "Diagonal", "Static"});
             final int curRgbMode = prefs.getRgbLedMode();
-            final TextView[] rgbBtns = new TextView[3];
-            for (int mi = 0; mi < 3; mi++) {
+            final TextView[] modeBtns = new TextView[5];
+            for (int mi = 0; mi < 5; mi++) {
                 final int modeVal = mi;
-                TextView btn = sizerToggleButton(rgbLabels[mi], curRgbMode == modeVal);
+                TextView btn = sizerToggleButton(modeLabels[mi], curRgbMode == modeVal);
+                btn.setPadding(dp(6), dp(6), dp(6), dp(6));
+                btn.setMaxLines(1);
+                btn.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 btn.setOnClickListener(v -> {
                     prefs.setRgbLedMode(modeVal);
-                    setSizerToggleSelected(rgbBtns, modeVal);
+                    setSizerToggleSelected(modeBtns, modeVal);
+                    syncSpeedEnabled.run();
                 });
-                rgbBtns[mi] = btn;
-                segRow.addView(btn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                modeBtns[mi] = btn;
+                (mi < 3 ? modeRow1 : modeRow2).addView(btn,
+                        new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             }
-            rgbModeBox.addView(segRow);
-            themeCard.addView(rgbModeBox);
+            modeGroup.addView(modeRow1);
+            modeGroup.addView(modeRow2);
+            neoControls.addView(modeGroup);
+
+            // 2) Neo color palette (3 presets)
+            TextView palTitle = new TextView(this);
+            palTitle.setText(tr("ألوان Neo", "Neo color"));
+            palTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            palTitle.setTypeface(Typeface.DEFAULT_BOLD);
+            palTitle.setTextColor(Color.parseColor(dm("#4B5563")));
+            palTitle.setPadding(dp(2), dp(10), dp(2), dp(6));
+            neoControls.addView(palTitle);
+
+            LinearLayout palRow = new LinearLayout(this);
+            palRow.setOrientation(LinearLayout.HORIZONTAL);
+            palRow.setPadding(dp(2), dp(2), dp(2), dp(2));
+            palRow.setBackground(roundedCard(dm("#F3F4F6"), 11));
+            String[] palLabels = tr(
+                    new String[]{"قوس Neo", "سايبر Neo", "هايبر بلازما"},
+                    new String[]{"Neo Rainbow", "Cyber Neo", "Hyper Plasma"});
+            final int curPal = prefs.getRgbLedPalette();
+            final TextView[] palBtns = new TextView[3];
+            for (int pi = 0; pi < 3; pi++) {
+                final int palVal = pi;
+                TextView btn = sizerToggleButton(palLabels[pi], curPal == palVal);
+                btn.setPadding(dp(6), dp(6), dp(6), dp(6));
+                btn.setMaxLines(1);
+                btn.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                btn.setOnClickListener(v -> {
+                    prefs.setRgbLedPalette(palVal);
+                    setSizerToggleSelected(palBtns, palVal);
+                    refreshThemeScreen(root);
+                });
+                palBtns[pi] = btn;
+                palRow.addView(btn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            }
+            neoControls.addView(palRow);
+
+            // 3) Tap wave animation toggle
+            LinearLayout tapRow = new LinearLayout(this);
+            tapRow.setOrientation(LinearLayout.HORIZONTAL);
+            tapRow.setGravity(Gravity.CENTER_VERTICAL);
+            tapRow.setPadding(dp(2), dp(12), dp(2), dp(2));
+            TextView tapLabel = new TextView(this);
+            tapLabel.setText(tr("موجة اللمس", "Tap wave animation"));
+            tapLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            tapLabel.setTypeface(Typeface.DEFAULT_BOLD);
+            tapLabel.setTextColor(Color.parseColor(dm("#111827")));
+            tapLabel.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            ModernToggleSwitch tapSwitch = new ModernToggleSwitch(this);
+            tapSwitch.setColors(
+                    Color.parseColor(dm("#2563EB")), Color.parseColor(dm("#D1D5DB")),
+                    Color.parseColor(dm("#2563EB")), Color.parseColor(dm("#9CA3AF")));
+            tapSwitch.setChecked(prefs.isRgbTapWaveEnabled());
+            tapSwitch.setOnToggleListener(checked -> {
+                prefs.setRgbTapWaveEnabled(checked);
+                syncSpeedEnabled.run();
+            });
+            tapRow.addView(tapLabel);
+            tapRow.addView(tapSwitch);
+            neoControls.addView(tapRow);
+
+            // 4) Custom animation speed slider (0.5x – 2.5x, step 0.1x)
+            LinearLayout speedHeader = new LinearLayout(this);
+            speedHeader.setOrientation(LinearLayout.HORIZONTAL);
+            speedHeader.setGravity(Gravity.CENTER_VERTICAL);
+            speedHeader.setPadding(dp(2), 0, dp(2), dp(4));
+            TextView speedTitle = new TextView(this);
+            speedTitle.setText(tr("سرعة الحركة", "Animation speed"));
+            speedTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            speedTitle.setTypeface(Typeface.DEFAULT_BOLD);
+            speedTitle.setTextColor(Color.parseColor(dm("#4B5563")));
+            speedTitle.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            final int curSpeed = prefs.getRgbLedSpeed();
+            final TextView speedValTv = new TextView(this);
+            speedValTv.setText(String.format(java.util.Locale.US, "%.1fx", curSpeed / 100f));
+            speedValTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            speedValTv.setTypeface(Typeface.DEFAULT_BOLD);
+            speedValTv.setTextColor(Color.parseColor(dm("#2563EB")));
+            speedHeader.addView(speedTitle);
+            speedHeader.addView(speedValTv);
+            speedBox.addView(speedHeader);
+
+            speedSeek.setMax(20); // 50..250 in steps of 10 (0.5x..2.5x)
+            speedSeek.setProgress(Math.max(0, Math.min(20, (curSpeed - 50) / 10)));
+            speedSeek.setPadding(dp(12), dp(8), dp(12), dp(4));
+            attachValueBubble(speedSeek, pr -> String.format(java.util.Locale.US, "%.1fx", (50 + pr * 10) / 100f));
+            final SaveThrottle speedSave = new SaveThrottle(speedSeek, prefs::setRgbLedSpeed);
+            speedSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    int pct = 50 + progress * 10;
+                    speedValTv.setText(String.format(java.util.Locale.US, "%.1fx", pct / 100f));
+                    if (fromUser) speedSave.set(pct);
+                }
+                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+                @Override
+                public void onStopTrackingTouch(SeekBar seekBar) {
+                    speedSave.flush();
+                }
+            });
+            speedBox.addView(speedSeek);
+            syncSpeedEnabled.run();
+            neoControls.addView(speedBox);
+
+            themeCard.addView(neoControls);
         }
         root.addView(themeCard);
 
@@ -3716,7 +3854,7 @@ public class MainActivity extends Activity {
     /** The default Enter key (the theme's special-key color), nudged a little so it shows in a small tile. */
     private static int swatchDefaultEnter(int theme) {
         if (theme == KeyboardPreferences.THEME_GRADIENT) return BlackBerryKeyboardView.GRADIENT_ENTER;
-        if (theme == KeyboardPreferences.THEME_RGB_LED) return BlackBerryKeyboardView.RGB_LED_ENTER;
+        if (theme == KeyboardPreferences.THEME_NEO_RGB_LED) return BlackBerryKeyboardView.NEO_RGB_ENTER;
         int t = swatchTheme(theme);
         int c = Color.parseColor(SWATCH_SPECIAL[t]);
         int toward = t == KeyboardPreferences.THEME_GBOARD_WHITE ? Color.BLACK : Color.WHITE;
@@ -3745,7 +3883,8 @@ public class MainActivity extends Activity {
         holder.setBackground(roundedCard(selected ? dm("#EFF6FF") : dm("#F3F4F6"), 13));
         holder.setElevation(selected ? dp(3) : dp(1));
         final boolean gradient = theme == KeyboardPreferences.THEME_GRADIENT;
-        final boolean rgbLed = theme == KeyboardPreferences.THEME_RGB_LED;
+        final boolean rgbLed = theme == KeyboardPreferences.THEME_NEO_RGB_LED;
+        final int rgbPalette = prefs.getRgbLedPalette();
 
         // A tiny keyboard: background, a space bar and the Enter key at the bottom.
         // "Auto" is split down the middle: light theme on the left, dark on the right.
@@ -3768,7 +3907,7 @@ public class MainActivity extends Activity {
                 if (rgbLed && (rgbShader == null || rgbShaderW != w)) {
                     rgbShaderW = w;
                     rgbShader = new android.graphics.LinearGradient(0, 0, w, 0,
-                            BlackBerryKeyboardView.RGB_SPECTRUM, null, android.graphics.Shader.TileMode.CLAMP);
+                            BlackBerryKeyboardView.paletteColorsFor(rgbPalette), null, android.graphics.Shader.TileMode.CLAMP);
                 }
                 p.setStyle(android.graphics.Paint.Style.FILL);
                 p.setShader(null);
@@ -3784,11 +3923,11 @@ public class MainActivity extends Activity {
                     p.setColor(Color.parseColor(SWATCH_BG[KeyboardPreferences.THEME_BLACKBERRY_DARK]));
                     c.drawRect(w / 2f, 0, w, h, p);
                 } else if (rgbLed) {
-                    p.setColor(BlackBerryKeyboardView.RGB_LED_SHELL);
+                    p.setColor(BlackBerryKeyboardView.NEO_RGB_SHELL);
                     c.drawRect(0, 0, w, h, p);
-                    // Suggestion bar + sleek rainbow accent divider inside the mini-keyboard.
+                    // Suggestion bar + sleek Neo accent divider inside the mini-keyboard.
                     float sugH = dp(12) * k;
-                    p.setColor(BlackBerryKeyboardView.RGB_LED_SUG_BAR);
+                    p.setColor(BlackBerryKeyboardView.NEO_RGB_SUG_BAR);
                     c.drawRect(0, 0, w, sugH, p);
                     p.setShader(rgbShader);
                     p.setAlpha(24);
@@ -3822,7 +3961,7 @@ public class MainActivity extends Activity {
                         rf.set(kx, rowTop, kx + keyW, rowBot);
                         p.setStyle(android.graphics.Paint.Style.FILL);
                         p.setShader(null);
-                        p.setColor(BlackBerryKeyboardView.RGB_LED_KEY_BG);
+                        p.setColor(BlackBerryKeyboardView.NEO_RGB_KEY_BG);
                         c.drawRoundRect(rf, dp(3) * k, dp(3) * k, p);
                         p.setStyle(android.graphics.Paint.Style.STROKE);
                         p.setStrokeWidth(Math.max(1f, dp(1) * 0.9f));
@@ -3835,7 +3974,7 @@ public class MainActivity extends Activity {
                     p.setAlpha(255);
                 }
                 // Space bar
-                p.setColor(gradient ? 0x33FFFFFF : (rgbLed ? BlackBerryKeyboardView.RGB_LED_KEY_BG : spaceColor));
+                p.setColor(gradient ? 0x33FFFFFF : (rgbLed ? BlackBerryKeyboardView.NEO_RGB_KEY_BG : spaceColor));
                 rf.set(dp(10) * k, h - dp(18) * k, dp(40) * k, h - dp(10) * k);
                 c.drawRoundRect(rf, dp(4) * k, dp(4) * k, p);
                 if (rgbLed) {
@@ -3992,7 +4131,7 @@ public class MainActivity extends Activity {
         holder.setLayoutParams(new LinearLayout.LayoutParams(dp(92), dp(76)));
         holder.setBackground(roundedCard(selected ? dm("#EFF6FF") : dm("#F3F4F6"), 13));
         holder.setElevation(selected ? dp(3) : dp(1));
-        holder.addView(new KeyStylePreviewView(this, styleId, prefs.getThemeMode(), prefs.getEnterColor()),
+        holder.addView(new KeyStylePreviewView(this, styleId, prefs.getThemeMode(), prefs.getEnterColor(), prefs.getRgbLedPalette()),
                 new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         GradientDrawable frame = new GradientDrawable();

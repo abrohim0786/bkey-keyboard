@@ -14,6 +14,7 @@ final class KeyStylePreviewView extends View {
     private final boolean light;
     private final boolean gradient;
     private final boolean rgbLed;
+    private final int rgbPalette;
     private final float d;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
@@ -22,19 +23,24 @@ final class KeyStylePreviewView extends View {
     private float rgbShaderW = -1f;
 
     KeyStylePreviewView(Context c, int style, int themeMode, int enterColor) {
+        this(c, style, themeMode, enterColor, KeyboardPreferences.RGB_PALETTE_RAINBOW);
+    }
+
+    KeyStylePreviewView(Context c, int style, int themeMode, int enterColor, int rgbPalette) {
         super(c);
         this.style = style;
         this.gradient = themeMode == KeyboardPreferences.THEME_GRADIENT;
-        this.rgbLed = themeMode == KeyboardPreferences.THEME_RGB_LED;
+        this.rgbLed = themeMode == KeyboardPreferences.THEME_NEO_RGB_LED;
+        this.rgbPalette = rgbPalette;
         this.enterColor = enterColor == 0 && gradient ? BlackBerryKeyboardView.GRADIENT_ENTER
-                : (enterColor == 0 && rgbLed ? BlackBerryKeyboardView.RGB_LED_ENTER : enterColor);
+                : (enterColor == 0 && rgbLed ? BlackBerryKeyboardView.NEO_RGB_ENTER : enterColor);
         this.d = c.getResources().getDisplayMetrics().density;
         light = themeMode == KeyboardPreferences.THEME_GBOARD_WHITE;
         if (rgbLed) {
-            shell = BlackBerryKeyboardView.RGB_LED_SHELL;
-            keyBg = BlackBerryKeyboardView.RGB_LED_KEY_BG;
-            special = BlackBerryKeyboardView.RGB_LED_SPECIAL_BG;
-            shadow = 0xFF040508; divider = 0xFF22283A; outline = 0xFF2E3750; label = 0xFFF8FAFC;
+            shell = BlackBerryKeyboardView.NEO_RGB_SHELL;
+            keyBg = BlackBerryKeyboardView.NEO_RGB_KEY_BG;
+            special = BlackBerryKeyboardView.NEO_RGB_SPECIAL_BG;
+            shadow = 0xFF040509; divider = 0xFF20253A; outline = 0xFF2D3652; label = 0xFFF8FAFC;
         } else if (gradient) {
             // See-through keys over the navy-to-plum background, a little stronger for this small tile.
             shell = BlackBerryKeyboardView.GRADIENT_MID; keyBg = 0x33FFFFFF; special = 0x1FFFFFFF;
@@ -68,7 +74,7 @@ final class KeyStylePreviewView extends View {
         if (rgbLed && (rgbShader == null || rgbShaderW != w)) {
             rgbShaderW = w;
             rgbShader = new android.graphics.LinearGradient(0, 0, w, 0,
-                    BlackBerryKeyboardView.RGB_SPECTRUM, null, android.graphics.Shader.TileMode.CLAMP);
+                    BlackBerryKeyboardView.paletteColorsFor(rgbPalette), null, android.graphics.Shader.TileMode.CLAMP);
         }
         p.setStyle(Paint.Style.FILL);
         p.setShader(null);
