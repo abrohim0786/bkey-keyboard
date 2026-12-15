@@ -38,6 +38,7 @@ public class ClipboardRepository {
     private static final String KEY_ENC = "clips_v2_enc";
     private static final String KS_ALIAS = "bkey_clip_key";
     private static final long HOUR_MS = 60L * 60L * 1000L;
+    static final int MAX_UNPINNED_ITEMS = 100;
 
     private final SharedPreferences prefs;
     private final KeyboardPreferences keyboardPrefs;
@@ -64,19 +65,40 @@ public class ClipboardRepository {
         return sorted;
     }
 
-    private boolean pruneOld() {
-        int hours = keyboardPrefs.getClipRetentionHours();
-        if (hours <= 0) return false;
-        long limit = System.currentTimeMillis() - hours * HOUR_MS;
+    /** Pure helper for pruning expired unpinned clips and trimming unpinned count to maxUnpinned. */
+    static boolean pruneExpired(List<ClipEntry> list, int retentionHours, long nowMs) {
+        if (list == null || retentionHours <= 0) return false;
+        long limit = nowMs - retentionHours * HOUR_MS;
         boolean changed = false;
-        for (int i = items.size() - 1; i >= 0; i--) {
-            ClipEntry e = items.get(i);
+        for (int i = list.size() - 1; i >= 0; i--) {
+            ClipEntry e = list.get(i);
             if (!e.pinned && e.time < limit) {
-                items.remove(i);
+                list.remove(i);
                 changed = true;
             }
         }
         return changed;
+    }
+
+    static boolean trimUnpinnedToCap(List<ClipEntry> list, int maxUnpinned) {
+        if (list == null || maxUnpinned < 0) return false;
+        int unpinnedCount = 0;
+        for (ClipEntry e : list) {
+            if (!e.pinned) unpinnedCount++;
+        }
+        boolean changed = false;
+        for (int i = list.size() - 1; i >= 0 && unpinnedCount > maxUnpinned; i--) {
+            if (!list.get(i).pinned) {
+                list.remove(i);
+                unpinnedCount--;
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    private boolean pruneOld() {
+        return pruneExpired(items, keyboardPrefs.getClipRetentionHours(), System.currentTimeMillis());
     }
 
     public synchronized void addClip(String rawText, boolean pinned) {
@@ -99,16 +121,9 @@ public class ClipboardRepository {
             items.add(0, existing);
         } else {
             items.add(0, new ClipEntry(clean, pinned));
-            if (items.size() > 35) {
-                for (int i = items.size() - 1; i >= 0; i--) {
-                    if (!items.get(i).pinned) {
-                        items.remove(i);
-                        break;
-                    }
-                }
-            }
         }
         pruneOld();
+        trimUnpinnedToCap(items, MAX_UNPINNED_ITEMS);
         save();
     }
 
@@ -145,6 +160,33 @@ public class ClipboardRepository {
             }
         }
         if (!removed.isEmpty()) save();
+        return removed;
+    }
+
+    public synchronized List<ClipEntry> clearUnpinned() {
+        List<ClipEntry> removed = new ArrayList<>();
+        load();
+        for (int i = items.size() - 1; i >= 0; i--) {
+            ClipEntry e = items.get(i);
+            if (!e.pinned) {
+                removed.add(0, new ClipEntry(e.text, false, e.time));
+                items.remove(i);
+            }
+        }
+        if (!removed.isEmpty()) save();
+        return removed;
+    }
+
+    public synchronized List<ClipEntry> clearAll() {
+        List<ClipEntry> removed = new ArrayList<>();
+        load();
+        for (ClipEntry e : items) {
+            removed.add(new ClipEntry(e.text, e.pinned, e.time));
+        }
+        if (!items.isEmpty()) {
+            items.clear();
+            save();
+        }
         return removed;
     }
 

@@ -97,8 +97,6 @@ public class BlackBerryKeyboardView extends View {
         void onCursorStep(boolean moveRight);
 
         void onEmojiSuggestionAccepted(String emoji);
-
-        default void onAiWritingToolsRequested() {}
     }
 
     private final KeyboardPreferences prefs;
@@ -145,24 +143,12 @@ public class BlackBerryKeyboardView extends View {
 
     private List<String> suggestions = Arrays.asList("السلام", "بسم", "مرحبا");
     private final RectF menuButtonRect = new RectF();
-    private final RectF aiButtonRect = new RectF();
     private final RectF[] suggestionRects = new RectF[]{new RectF(), new RectF(), new RectF()};
     private boolean menuButtonPressed = false;
-    private boolean aiButtonPressed = false;
-    private boolean aiWritingToolsVisible = true;
 
     private final RectF micButtonRect = new RectF();
     private boolean micButtonPressed = false;
     private boolean voiceEnabled = true;
-
-    public void setAiWritingToolsVisible(boolean visible) {
-        if (this.aiWritingToolsVisible == visible) return;
-        this.aiWritingToolsVisible = visible;
-        if (getWidth() > 0) {
-            computeKeyBounds(getWidth());
-        }
-        invalidate();
-    }
     private boolean voiceListening = false;
     private float voiceLevelTarget = 0f;
     private float voiceLevelShown = 0f;
@@ -3312,13 +3298,6 @@ public class BlackBerryKeyboardView extends View {
         float sugEdge = getBottomRowEdgeInsetPx(w);
         float menuW = 42f * density;
         menuButtonRect.set(sugEdge, contentTopOffset, sugEdge + menuW, contentTopOffset + sugH);
-        boolean aiVisible = aiWritingToolsVisible && !passwordFieldMode;
-        float aiW = aiVisible ? 36f * density : 0f;
-        if (aiVisible) {
-            aiButtonRect.set(sugEdge + menuW, contentTopOffset, sugEdge + menuW + aiW, contentTopOffset + sugH);
-        } else {
-            aiButtonRect.setEmpty();
-        }
         // No voice typing in password fields: what is said would go to the speech service.
         voiceEnabled = prefs.isVoiceButtonEnabled() && !passwordFieldMode;
         if (voiceEnabled) {
@@ -3327,8 +3306,8 @@ public class BlackBerryKeyboardView extends View {
             micButtonRect.setEmpty();
         }
 
-        float sugStartX = sugEdge + menuW + aiW;
-        float remW = w - sugEdge * 2f - menuW - aiW - (voiceEnabled ? menuW : 0f);
+        float sugStartX = sugEdge + menuW;
+        float remW = w - sugEdge * 2f - menuW - (voiceEnabled ? menuW : 0f);
         float thirdW = remW / 3f;
         for (int i = 0; i < 3; i++) {
             suggestionRects[i].set(sugStartX + i * thirdW, contentTopOffset, sugStartX + (i + 1) * thirdW, contentTopOffset + sugH);
@@ -3525,17 +3504,6 @@ public class BlackBerryKeyboardView extends View {
 
         drawToolbarIcon(canvas, menuButtonRect);
         drawToolbarDivider(canvas, menuButtonRect.right, sugTop + 5f * density, sugBottom - 5f * density);
-        if (!aiButtonRect.isEmpty()) {
-            if (aiButtonPressed) {
-                if (isNeoRgbLedTheme()) {
-                    drawNeoToolbarButtonPress(canvas, aiButtonRect);
-                } else {
-                    canvas.drawRect(aiButtonRect, sugFlashPaint);
-                }
-            }
-            drawAiSparkleIcon(canvas, aiButtonRect);
-            drawToolbarDivider(canvas, aiButtonRect.right, sugTop + 5f * density, sugBottom - 5f * density);
-        }
         if (voiceEnabled) {
             long vNow = now;
             boolean voiceFading = !voiceListening && vNow - voiceStopTime < VOICE_FADE_MS;
@@ -5771,44 +5739,6 @@ public class BlackBerryKeyboardView extends View {
         iconStrokePaint.setStrokeWidth(prevW);
     }
 
-    /** Crisp 4-point AI sparkle icon (✦) using pre-allocated Path/Paints (zero per-frame allocs). */
-    private void drawAiSparkleIcon(Canvas canvas, RectF rect) {
-        float cx = rect.centerX() - 1.2f * density;
-        float cy = rect.centerY() + 0.5f * density;
-        float outer = 7.4f * density;
-        float inner = 2.2f * density;
-
-        iconScratchPath.reset();
-        iconScratchPath.moveTo(cx, cy - outer);
-        iconScratchPath.quadTo(cx + inner * 0.45f, cy - inner * 0.45f, cx + outer, cy);
-        iconScratchPath.quadTo(cx + inner * 0.45f, cy + inner * 0.45f, cx, cy + outer);
-        iconScratchPath.quadTo(cx - inner * 0.45f, cy + inner * 0.45f, cx - outer, cy);
-        iconScratchPath.quadTo(cx - inner * 0.45f, cy - inner * 0.45f, cx, cy - outer);
-        iconScratchPath.close();
-
-        float sx = cx + 6.4f * density;
-        float sy = cy - 6.0f * density;
-        float so = 2.6f * density;
-
-        if (isNeoRgbLedTheme()) {
-            float prevGlowW = rgbGlowPaint.getStrokeWidth();
-            int prevGlowA = rgbGlowPaint.getAlpha();
-            rgbGlowPaint.setStrokeWidth(2.8f * density);
-            rgbGlowPaint.setAlpha(Math.min(150, Math.round(prevGlowA * 1.5f + 26f)));
-            canvas.drawPath(iconScratchPath, rgbGlowPaint);
-            rgbGlowPaint.setStrokeWidth(prevGlowW);
-            rgbGlowPaint.setAlpha(prevGlowA);
-        }
-
-        Paint.Style prevStyle = iconStrokePaint.getStyle();
-        float prevW = iconStrokePaint.getStrokeWidth();
-        iconStrokePaint.setStyle(Paint.Style.FILL);
-        canvas.drawPath(iconScratchPath, iconStrokePaint);
-        canvas.drawCircle(sx, sy, so * 0.52f, iconStrokePaint);
-        iconStrokePaint.setStyle(prevStyle);
-        iconStrokePaint.setStrokeWidth(prevW);
-    }
-
     // Reused by the icon drawing below instead of a new Path/Paint on every frame.
     private final Path iconScratchPath = new Path();
     private final Paint shiftArrowPaint = newShiftArrowPaint();
@@ -6182,7 +6112,6 @@ public class BlackBerryKeyboardView extends View {
                 suggestionLongPressConsumed = false;
                 touchDownSuggestionSlot = -1;
                 menuButtonPressed = false;
-                aiButtonPressed = false;
                 micButtonPressed = false;
                 touchDownKey = null;
                 visualPressedKey = null;
@@ -6217,15 +6146,6 @@ public class BlackBerryKeyboardView extends View {
                 if (menuButtonRect.contains(x, y)) {
                     menuButtonPressed = true;
                     spawnTapWaveAt(menuButtonRect.centerX(), menuButtonRect.centerY());
-                    vibrateTap(false);
-                    soundController.playKeyClick();
-                    invalidate();
-                    return true;
-                }
-
-                if (!aiButtonRect.isEmpty() && aiButtonRect.contains(x, y)) {
-                    aiButtonPressed = true;
-                    spawnTapWaveAt(aiButtonRect.centerX(), aiButtonRect.centerY());
                     vibrateTap(false);
                     soundController.playKeyClick();
                     invalidate();
@@ -6421,7 +6341,6 @@ public class BlackBerryKeyboardView extends View {
                     boolean newlyDragging = !isDragging;
                     isDragging = true;
                     menuButtonPressed = false;
-                    aiButtonPressed = false;
                     micButtonPressed = false;
                     handler.removeCallbacks(longPressRunnable);
                     handler.removeCallbacks(repeatBackspaceRunnable);
@@ -6520,14 +6439,12 @@ public class BlackBerryKeyboardView extends View {
                 float dy = y - startY;
                 KeyDef key = touchDownKey;
                 boolean wasMenuPressed = menuButtonPressed;
-                boolean wasAiPressed = aiButtonPressed;
                 boolean wasMicPressed = micButtonPressed;
 
                 touchDownKey = null;
                 visualPressedKey = null;
                 activePreviewKey = null;
                 menuButtonPressed = false;
-                aiButtonPressed = false;
                 micButtonPressed = false;
                 isDragging = false;
                 invalidate();
@@ -6548,11 +6465,6 @@ public class BlackBerryKeyboardView extends View {
 
                 if (wasMenuPressed && menuButtonRect.contains(x, y)) {
                     if (listener != null) listener.onToggleClipboardMenu();
-                    return true;
-                }
-
-                if (wasAiPressed && !aiButtonRect.isEmpty() && aiButtonRect.contains(x, y)) {
-                    if (listener != null) listener.onAiWritingToolsRequested();
                     return true;
                 }
 

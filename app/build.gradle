@@ -91,7 +91,7 @@ android {
         // lite and full get a no-op SupportBilling; play has the real one.
         lite.java.srcDirs += 'src/nobilling/java'
         full.java.srcDirs += 'src/nobilling/java'
-        // play shares the no-op OnDeviceGenAiHelper stub with lite (no ML Kit GenAI in play/lite).
+        // play shares the no-op TranslateHelper stub with lite (no ML Kit in play/lite).
         play.java.srcDirs += 'src/lite/java'
     }
 
@@ -137,8 +137,7 @@ android {
     }
 
     lint {
-        // App intentionally uses platform Activity/InputMethodService without AppCompat themes;
-        // androidx.appcompat is only pulled transitively by ML Kit GenAI in the full flavor.
+        // App intentionally uses platform Activity/InputMethodService without AppCompat themes.
         disable 'AppCompatCustomView'
     }
 }
@@ -161,9 +160,7 @@ dependencies {
     implementation 'com.github.bumptech.glide:glide:4.16.0'
     // Play Billing: Google Play flavor only. Version 8 is the minimum Google Play accepts now.
     playImplementation 'com.android.billingclient:billing:8.3.0'
-    // Official Google ML Kit GenAI (Gemini Nano on-device) + Translate for full flavor only.
-    fullImplementation 'com.google.mlkit:genai-proofreading:1.0.0-beta1'
-    fullImplementation 'com.google.mlkit:genai-rewriting:1.0.0-beta1'
+    // Google ML Kit Translate for full flavor only (lite/play stay 100% FOSS/offline).
     fullImplementation 'com.google.mlkit:translate:17.0.3'
     testImplementation 'junit:junit:4.13.2'
 }

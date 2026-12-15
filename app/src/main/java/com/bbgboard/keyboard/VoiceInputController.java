@@ -13,6 +13,9 @@ import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import java.util.ArrayList;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 final class VoiceInputController {
 
@@ -85,9 +88,94 @@ final class VoiceInputController {
         return advancedVoiceTypingEnabled;
     }
 
-    /** Pure-Java post-processor for Advanced Voice Typing capitalization and auto-punctuation. */
+    // Isolated spoken hesitation fillers (English/common dictation fillers), optionally followed by comma/spaces.
+    private static final Pattern SPOKEN_FILLERS = Pattern.compile(
+            "(?i)(?:^|(?<=\\s|[(\\[{\"'\\-,;:]))(?:um+|uh+|erm+|hmm+|ah+)(?=$|\\s|[.,!?;:)\\]\"'\\-])[,\\s]*");
+    // Consecutive duplicate word stutters (e.g. "I I want" -> "I want", "the the cat" -> "the cat").
+    private static final Pattern DUPLICATE_STUTTER = Pattern.compile(
+            "(?iu)\\b(\\p{L}+)\\s+\\1\\b");
+    private static final Pattern STANDALONE_I = Pattern.compile("\\bi\\b");
+    private static final Pattern I_CONTRACTIONS = Pattern.compile("\\bi'(m|ve|ll|d)\\b");
+    private static final Pattern QUESTION_OPENERS = Pattern.compile(
+            "(?i)^(who|what|where|when|why|how|is|are|was|were|do|does|did|can|could|will|would|should|have|has|had|may|might|kya|kyun|kyu|kab|kahan|kaun|kaise|kitna|kitne|kemon|kothay|kobe|keno|ki|ke)\\b.*");
+    private static final Pattern QUESTION_TRAILERS = Pattern.compile(
+            "(?i).*\\b(kya|na|hai na|haina|right|okay|ok|ki|tai na)\\s*$");
+
+    /**
+     * Pure-Java post-processor for Advanced Voice Typing:
+     * strips spoken fillers and consecutive duplicate stutters (unless verbatim is enabled),
+     * normalizes whitespace, capitalizes sentences and standalone "I", and adds natural punctuation.
+     */
     static String formatVoiceTranscript(String raw, boolean atSentenceStart) {
-        return WritingToolsEngine.formatVoiceTranscript(raw, atSentenceStart);
+        return formatVoiceTranscript(raw, atSentenceStart, false);
+    }
+
+    static String formatVoiceTranscript(String raw, boolean atSentenceStart, boolean verbatim) {
+        if (raw == null) return "";
+        String s = raw.trim();
+        if (s.isEmpty()) return "";
+
+        if (!verbatim) {
+            s = SPOKEN_FILLERS.matcher(s).replaceAll(" ");
+            // Clean up any stray punctuation left behind when a filler was surrounded by commas.
+            s = s.replaceAll("\\s+([,.;:?!])", "$1");
+            s = s.replaceAll(",\\s*,+", ",");
+            s = s.replaceAll("^[,;:\\s]+", "");
+            // Collapse repeated consecutive word stutters (loop handles triple stutters like "I I I want").
+            String prev;
+            do {
+                prev = s;
+                s = DUPLICATE_STUTTER.matcher(s).replaceAll("$1");
+            } while (!s.equals(prev));
+        }
+
+        s = s.replaceAll("[ \\t\\r\\n]+", " ").trim();
+        if (s.isEmpty()) return "";
+
+        // Capitalize standalone English "i" and common contractions ("i'm", "i've", "i'll", "i'd").
+        s = STANDALONE_I.matcher(s).replaceAll("I");
+        Matcher cm = I_CONTRACTIONS.matcher(s);
+        StringBuffer cb = new StringBuffer();
+        while (cm.find()) {
+            cm.appendReplacement(cb, "I'" + cm.group(1));
+        }
+        cm.appendTail(cb);
+        s = cb.toString();
+
+        // Capitalize the first letter if starting a sentence, and after sentence-ending punctuation.
+        StringBuilder out = new StringBuilder(s.length() + 1);
+        boolean capNext = atSentenceStart;
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (capNext && Character.isLetter(ch)) {
+                out.append(Character.toUpperCase(ch));
+                capNext = false;
+            } else {
+                out.append(ch);
+                if (ch == '.' || ch == '?' || ch == '!' || ch == '।' || ch == '۔') {
+                    capNext = true;
+                } else if (!Character.isWhitespace(ch) && ch != '"' && ch != '\'' && ch != '(') {
+                    capNext = false;
+                }
+            }
+        }
+        String formatted = out.toString().trim();
+        if (formatted.isEmpty()) return "";
+
+        char last = formatted.charAt(formatted.length() - 1);
+        boolean hasTerminal = (last == '.' || last == '?' || last == '!'
+                || last == '।' || last == '۔' || last == ',' || last == ';' || last == ':');
+        if (!hasTerminal) {
+            String lower = formatted.toLowerCase(Locale.ROOT);
+            boolean hasQuestionMarker = QUESTION_OPENERS.matcher(lower).matches()
+                    || QUESTION_TRAILERS.matcher(lower).matches();
+            if (hasQuestionMarker) {
+                formatted = formatted + "?";
+            } else if (formatted.indexOf(' ') >= 0 || atSentenceStart) {
+                formatted = formatted + ".";
+            }
+        }
+        return formatted;
     }
 
     static boolean hasPermission(Context c) {

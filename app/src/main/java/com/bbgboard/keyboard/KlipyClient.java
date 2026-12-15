@@ -25,12 +25,8 @@ final class KlipyClient {
 
     private KlipyClient() {}
 
-    // Supplied by BuildConfig (app/build.gradle), itself read from the gitignored
-    // app/klipy.properties -- written by CI from a GitHub Actions secret. Never put the
-    // literal key back here: this file is in a public repo, so a hardcoded string is
-    // visible to anyone browsing the source. The key was rotated on KLIPY's side after
-    // the old one briefly existed in source history, so the old value is now dead.
-    private static final String API_KEY = BuildConfig.KLIPY_API_KEY;
+    static final String ERROR_MISSING_KEY =
+            "GIF API key not configured — add a free KLIPY key in Settings";
 
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "bkey-gif-fetch");
@@ -38,8 +34,21 @@ final class KlipyClient {
         t.setDaemon(true);
         return t;
     });
-    private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    private static final String BASE = "https://api.klipy.com/api/v1/" + API_KEY + "/gifs/";
+    private static volatile Handler mainHandler;
+
+    private static Handler mainHandler() {
+        Handler h = mainHandler;
+        if (h == null) {
+            synchronized (KlipyClient.class) {
+                h = mainHandler;
+                if (h == null) {
+                    h = new Handler(Looper.getMainLooper());
+                    mainHandler = h;
+                }
+            }
+        }
+        return h;
+    }
 
     static final class GifResult {
         final String previewUrl;
@@ -54,12 +63,57 @@ final class KlipyClient {
         void onResult(List<GifResult> results, String error);
     }
 
+    /**
+     * Resolves the active KLIPY key: user's custom key takes priority over BuildConfig.KLIPY_API_KEY.
+     */
+    static String resolveApiKey(String customKey) {
+        return resolveApiKey(customKey, BuildConfig.KLIPY_API_KEY);
+    }
+
+    static String resolveApiKey(String customKey, String buildConfigKey) {
+        if (customKey != null) {
+            String trimmed = customKey.trim();
+            if (!trimmed.isEmpty()) return trimmed;
+        }
+        if (buildConfigKey != null) {
+            String trimmed = buildConfigKey.trim();
+            if (!trimmed.isEmpty()) return trimmed;
+        }
+        return "";
+    }
+
+    static String buildTrendingUrl(String apiKey) {
+        return "https://api.klipy.com/api/v1/" + enc(apiKey) + "/gifs/trending?per_page=60";
+    }
+
+    static String buildSearchUrl(String apiKey, String query) {
+        return "https://api.klipy.com/api/v1/" + enc(apiKey) + "/gifs/search?per_page=60&q=" + enc(query);
+    }
+
     static void trending(Callback cb) {
-        fetch(BASE + "trending?per_page=60", cb);
+        trending("", cb);
+    }
+
+    static void trending(String customKey, Callback cb) {
+        String key = resolveApiKey(customKey);
+        if (key.isEmpty()) {
+            postError(cb, ERROR_MISSING_KEY);
+            return;
+        }
+        fetch(buildTrendingUrl(key), cb);
     }
 
     static void search(String query, Callback cb) {
-        fetch(BASE + "search?per_page=60&q=" + enc(query), cb);
+        search("", query, cb);
+    }
+
+    static void search(String customKey, String query, Callback cb) {
+        String key = resolveApiKey(customKey);
+        if (key.isEmpty()) {
+            postError(cb, ERROR_MISSING_KEY);
+            return;
+        }
+        fetch(buildSearchUrl(key, query), cb);
     }
 
     private static String enc(String s) {
@@ -89,7 +143,7 @@ final class KlipyClient {
                     return;
                 }
                 List<GifResult> out = parse(sb.toString());
-                MAIN.post(() -> cb.onResult(out, null));
+                mainHandler().post(() -> cb.onResult(out, null));
             } catch (Exception e) {
                 postError(cb, e.getMessage() == null ? "network error" : e.getMessage());
             } finally {
@@ -99,7 +153,7 @@ final class KlipyClient {
     }
 
     private static void postError(Callback cb, String msg) {
-        MAIN.post(() -> cb.onResult(new ArrayList<>(), msg));
+        mainHandler().post(() -> cb.onResult(new ArrayList<>(), msg));
     }
 
     // KLIPY's response shape: {"result":true,"data":{"data":[{"id":..,"file":{

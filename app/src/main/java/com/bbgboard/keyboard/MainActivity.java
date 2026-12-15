@@ -1117,7 +1117,6 @@ public class MainActivity extends Activity {
 
     private String getAdvancedSettingsSummary() {
         List<String> active = new ArrayList<>();
-        if (prefs.isAiWritingToolsEnabled()) active.add(tr("أدوات الكتابة", "AI Writing Tools"));
         if (prefs.isAdvancedVoiceTypingEnabled()) active.add(tr("إملاء صوتي متقدم", "Advanced voice"));
         if (prefs.isRoundedKeysBelkaEnabled()) active.add(tr("أزرار دائرية", "Rounded keys"));
         if (prefs.isFrequentlyUsedEmojisEnabled()) active.add(tr("إيموجي متكررة", "Frequent emojis"));
@@ -1736,10 +1735,13 @@ public class MainActivity extends Activity {
     }
 
     private View createClipRetentionTile() {
-        final int[] values = {1, 4, 24, 72, 168, 336, 720};
+        final int[] values = {1, 24, 168, 720, KeyboardPreferences.CLIP_RETENTION_NEVER};
         final String[] labels = {
-                tr("ساعة واحدة", "1 hour"), tr("4 ساعات", "4 hours"), tr("يوم واحد", "1 day"), tr("3 أيام", "3 days"), tr("أسبوع", "1 week"),
-                tr("أسبوعين", "2 weeks"), tr("30 يوماً", "30 days")};
+                tr("ساعة واحدة", "1 hour"),
+                tr("24 ساعة", "24 hours"),
+                tr("7 أيام", "7 days"),
+                tr("30 يوماً", "30 days"),
+                tr("أبداً", "Never")};
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackground(roundedCard(dm("#FFFFFF"), 16));
@@ -1764,7 +1766,7 @@ public class MainActivity extends Activity {
         card.addView(value);
         final Runnable refresh = () -> {
             int cur = prefs.getClipRetentionHours();
-            String label = labels[4];
+            String label = labels[1];
             for (int i = 0; i < values.length; i++) if (values[i] == cur) label = labels[i];
             value.setText(tr("المدة: ", "Keep for: ") + label
                     + tr("  (المثبّت لا يُحذف)", "  (pinned items are kept)"));
@@ -1773,7 +1775,7 @@ public class MainActivity extends Activity {
 
         card.setOnClickListener(v -> {
             int cur = prefs.getClipRetentionHours();
-            int sel = 4;
+            int sel = 1;
             for (int i = 0; i < values.length; i++) if (values[i] == cur) sel = i;
             new android.app.AlertDialog.Builder(this)
                     .setTitle(BuildConfig.OTP_FEATURES_ENABLED
@@ -6748,50 +6750,37 @@ public class MainActivity extends Activity {
         root.addView(featuresHdr);
 
         LinearLayout featuresCard = createGroupedWhiteCard();
-        boolean aiEnabled = prefs.isAiWritingToolsEnabled();
+        boolean advVoiceEnabled = prefs.isAdvancedVoiceTypingEnabled();
 
-        final LinearLayout[] allKbRowHolder = new LinearLayout[1];
-        final ModernToggleSwitch[] allKbSwitchHolder = new ModernToggleSwitch[1];
-        final LinearLayout[] cloudCardHolder = new LinearLayout[1];
-
-        featuresCard.addView(createAdvancedToggleRow(
-                tr("تفعيل أدوات الكتابة بالذكاء الاصطناعي", "Enable AI Writing Tools"),
-                tr("إظهار أدوات الكتابة الذكية في شريط الاقتراحات للتدقيق الفوري وإعادة الصياغة.",
-                        "Show AI writing tools in the suggestion strip for instant proofreading, text rewriting, and smart suggestions."),
-                aiEnabled,
-                true,
-                true,
-                null,
-                checked -> {
-                    prefs.setAiWritingToolsEnabled(checked);
-                    if (allKbRowHolder[0] != null) allKbRowHolder[0].setAlpha(checked ? 1f : 0.45f);
-                    if (allKbSwitchHolder[0] != null) allKbSwitchHolder[0].setEnabled(checked);
-                    if (cloudCardHolder[0] != null) cloudCardHolder[0].setVisibility(checked ? View.VISIBLE : View.GONE);
-                }
-        ));
-
-        allKbRowHolder[0] = createAdvancedToggleRow(
-                tr("دعم جميع لوحات المفاتيح", "Support All Keyboards"),
-                tr("تفعيل أدوات الكتابة الذكية عبر جميع اللغات وحقول الإدخال بدون قيود.",
-                        "Enable AI Writing Tools across all language layouts and input fields without restrictions."),
-                prefs.isAiWritingAllKeyboards(),
-                aiEnabled,
-                true,
-                allKbSwitchHolder,
-                prefs::setAiWritingAllKeyboards
-        );
-        featuresCard.addView(allKbRowHolder[0]);
+        final LinearLayout[] verbatimRowHolder = new LinearLayout[1];
+        final ModernToggleSwitch[] verbatimSwitchHolder = new ModernToggleSwitch[1];
 
         featuresCard.addView(createAdvancedToggleRow(
                 tr("تفعيل الإملاء الصوتي المتقدم", "Enable Advanced Voice Typing"),
                 tr("تفعيل التحويل السريع من الصوت إلى نص على الجهاز مع الترقيم التلقائي.",
                         "Activate fast on-device speech-to-text with automatic punctuation."),
-                prefs.isAdvancedVoiceTypingEnabled(),
+                advVoiceEnabled,
                 true,
                 true,
                 null,
-                prefs::setAdvancedVoiceTypingEnabled
+                checked -> {
+                    prefs.setAdvancedVoiceTypingEnabled(checked);
+                    if (verbatimRowHolder[0] != null) verbatimRowHolder[0].setAlpha(checked ? 1f : 0.45f);
+                    if (verbatimSwitchHolder[0] != null) verbatimSwitchHolder[0].setEnabled(checked);
+                }
         ));
+
+        verbatimRowHolder[0] = createAdvancedToggleRow(
+                tr("إملاء حرفي بدون تعديل", "Verbatim dictation"),
+                tr("الاحتفاظ بالكلمات الحشوية مثل (um, uh) والتكرار كما نُطقت تماماً.",
+                        "Keep spoken filler words (um, uh, hmm) and repeated words exactly as dictated."),
+                prefs.isVoiceVerbatimEnabled(),
+                advVoiceEnabled,
+                true,
+                verbatimSwitchHolder,
+                prefs::setVoiceVerbatimEnabled
+        );
+        featuresCard.addView(verbatimRowHolder[0]);
 
         featuresCard.addView(createAdvancedToggleRow(
                 tr("الأزرار الدائرية", "Rounded Keys"),
@@ -6828,116 +6817,126 @@ public class MainActivity extends Activity {
 
         root.addView(featuresCard);
 
-        // Collapsible Optional Cloud AI Key (Gemini) card — shown only when AI Writing Tools is ON.
-        final LinearLayout cloudCard = createGroupedWhiteCard();
-        cloudCard.setPadding(dp(16), dp(14), dp(16), dp(14));
-        cloudCard.setVisibility(aiEnabled ? View.VISIBLE : View.GONE);
-        cloudCardHolder[0] = cloudCard;
+        // GIF API Key (KLIPY) card — shown on full builds where GIF search is enabled.
+        if (BuildConfig.OTP_FEATURES_ENABLED) {
+            final LinearLayout klipyCard = createGroupedWhiteCard();
+            klipyCard.setPadding(dp(16), dp(14), dp(16), dp(14));
 
-        final boolean[] expanded = {false};
-        LinearLayout cloudHeader = new LinearLayout(this);
-        cloudHeader.setOrientation(LinearLayout.HORIZONTAL);
-        cloudHeader.setGravity(Gravity.CENTER_VERTICAL);
+            boolean keyMissingNow = KlipyClient.resolveApiKey(prefs.getCustomKlipyApiKey()).isEmpty();
+            final boolean[] expanded = {keyMissingNow};
 
-        LinearLayout cloudTitles = new LinearLayout(this);
-        cloudTitles.setOrientation(LinearLayout.VERTICAL);
-        cloudTitles.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            LinearLayout klipyHeader = new LinearLayout(this);
+            klipyHeader.setOrientation(LinearLayout.HORIZONTAL);
+            klipyHeader.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView cloudTitle = new TextView(this);
-        cloudTitle.setText(tr("مفتاح الذكاء الاصطناعي السحابي الاختياري (Gemini)", "Optional Cloud AI Key (Gemini)"));
-        styleOptionTitle(cloudTitle);
-        cloudTitles.addView(cloudTitle);
+            LinearLayout klipyTitles = new LinearLayout(this);
+            klipyTitles.setOrientation(LinearLayout.VERTICAL);
+            klipyTitles.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        final TextView cloudSub = new TextView(this);
-        cloudSub.setText(prefs.getAiApiKey().isEmpty()
-                ? tr("يعمل الآن بالمحرك المحلي المدمج 100% بدون إنترنت", "Using built-in 100% offline engine (leave blank for offline)")
-                : tr("تم حفظ مفتاح Gemini (مع التراجع التلقائي للمحرك المحلي)", "Gemini API key saved (automatic offline fallback enabled)"));
-        styleOptionSummary(cloudSub);
-        cloudTitles.addView(cloudSub);
+            TextView klipyTitle = new TextView(this);
+            klipyTitle.setText(tr("مفتاح GIF (KLIPY)", "GIF API Key (KLIPY)"));
+            styleOptionTitle(klipyTitle);
+            klipyTitles.addView(klipyTitle);
 
-        final TextView chevron = new TextView(this);
-        chevron.setText("▾");
-        chevron.setTextColor(Color.parseColor(dm("#6B7280")));
-        chevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
-        chevron.setPadding(dp(10), 0, dp(4), 0);
+            final TextView klipySub = new TextView(this);
+            final Runnable updateKlipySub = () -> {
+                String saved = prefs.getCustomKlipyApiKey();
+                if (!saved.isEmpty()) {
+                    klipySub.setText(tr("تم حفظ مفتاح KLIPY المخصص (يعمل فوراً بدون إعادة تشغيل)",
+                            "Custom KLIPY API key saved (active immediately)"));
+                } else if (!KlipyClient.resolveApiKey("").isEmpty()) {
+                    klipySub.setText(tr("يتم استخدام مفتاح KLIPY الافتراضي المدمج (يمكنك وضع مفتاحك هنا)",
+                            "Using built-in KLIPY key (optional: paste your own key here)"));
+                } else {
+                    klipySub.setText(tr("أضف مفتاح KLIPY مجاني من klipy.com لتشغيل البحث عن صور GIF فوراً",
+                            "Add a free KLIPY key from klipy.com to enable GIF search right away"));
+                }
+            };
+            updateKlipySub.run();
+            styleOptionSummary(klipySub);
+            klipyTitles.addView(klipySub);
 
-        cloudHeader.addView(cloudTitles);
-        cloudHeader.addView(chevron);
-        cloudCard.addView(cloudHeader);
-
-        final LinearLayout keyForm = new LinearLayout(this);
-        keyForm.setOrientation(LinearLayout.VERTICAL);
-        keyForm.setVisibility(View.GONE);
-        LinearLayout.LayoutParams lpForm = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpForm.topMargin = dp(12);
-        keyForm.setLayoutParams(lpForm);
-
-        final EditText keyInput = new EditText(this);
-        keyInput.setHint(tr("الصق مفتاح Gemini API الاختياري هنا...", "Paste optional Gemini API key here..."));
-        keyInput.setText(prefs.getAiApiKey());
-        keyInput.setSingleLine(true);
-        keyInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-                | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        keyInput.setTextColor(Color.parseColor(dm("#111827")));
-        keyInput.setHintTextColor(Color.parseColor(dm("#9CA3AF")));
-        keyInput.setBackground(borderedBox(dm("#F9FAFB"), dm("#D1D5DB"), 12));
-        keyInput.setPadding(dp(12), dp(10), dp(12), dp(10));
-        keyForm.addView(keyInput, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        LinearLayout btnRow = new LinearLayout(this);
-        btnRow.setOrientation(LinearLayout.HORIZONTAL);
-        btnRow.setGravity(Gravity.END);
-        LinearLayout.LayoutParams lpBtns = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpBtns.topMargin = dp(10);
-        btnRow.setLayoutParams(lpBtns);
-
-        TextView clearBtn = new TextView(this);
-        clearBtn.setText(tr("مسح", "Clear"));
-        clearBtn.setTextColor(Color.parseColor(dm("#6B7280")));
-        clearBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        clearBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        clearBtn.setPadding(dp(14), dp(8), dp(14), dp(8));
-        clearBtn.setOnClickListener(v -> {
-            keyInput.setText("");
-            prefs.setAiApiKey("");
-            cloudSub.setText(tr("يعمل الآن بالمحرك المحلي المدمج 100% بدون إنترنت",
-                    "Using built-in 100% offline engine (leave blank for offline)"));
-            Toast.makeText(this, tr("تم استخدام المحرك المحلي", "Switched to built-in offline engine"), Toast.LENGTH_SHORT).show();
-        });
-
-        TextView saveBtn = new TextView(this);
-        saveBtn.setText(tr("حفظ", "Save"));
-        saveBtn.setTextColor(Color.WHITE);
-        saveBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        saveBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        saveBtn.setPadding(dp(18), dp(8), dp(18), dp(8));
-        saveBtn.setBackground(roundedCard("#2563EB", 14));
-        saveBtn.setOnClickListener(v -> {
-            String k = keyInput.getText() != null ? keyInput.getText().toString().trim() : "";
-            prefs.setAiApiKey(k);
-            cloudSub.setText(k.isEmpty()
-                    ? tr("يعمل الآن بالمحرك المحلي المدمج 100% بدون إنترنت", "Using built-in 100% offline engine (leave blank for offline)")
-                    : tr("تم حفظ مفتاح Gemini (مع التراجع التلقائي للمحرك المحلي)", "Gemini API key saved (automatic offline fallback enabled)"));
-            Toast.makeText(this, k.isEmpty()
-                    ? tr("تم مسح المفتاح", "API key cleared")
-                    : tr("تم حفظ مفتاح Gemini", "Gemini API key saved"), Toast.LENGTH_SHORT).show();
-        });
-
-        btnRow.addView(clearBtn);
-        btnRow.addView(saveBtn);
-        keyForm.addView(btnRow);
-        cloudCard.addView(keyForm);
-
-        cloudHeader.setOnClickListener(v -> {
-            expanded[0] = !expanded[0];
-            keyForm.setVisibility(expanded[0] ? View.VISIBLE : View.GONE);
+            final TextView chevron = new TextView(this);
             chevron.setText(expanded[0] ? "▴" : "▾");
-        });
+            chevron.setTextColor(Color.parseColor(dm("#6B7280")));
+            chevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+            chevron.setPadding(dp(10), 0, dp(4), 0);
 
-        root.addView(cloudCard);
+            klipyHeader.addView(klipyTitles);
+            klipyHeader.addView(chevron);
+            klipyCard.addView(klipyHeader);
+
+            final LinearLayout keyForm = new LinearLayout(this);
+            keyForm.setOrientation(LinearLayout.VERTICAL);
+            keyForm.setVisibility(expanded[0] ? View.VISIBLE : View.GONE);
+            LinearLayout.LayoutParams lpForm = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lpForm.topMargin = dp(12);
+            keyForm.setLayoutParams(lpForm);
+
+            final EditText keyInput = new EditText(this);
+            keyInput.setHint(tr("الصق مفتاح KLIPY API هنا...", "Paste KLIPY API key here..."));
+            keyInput.setText(prefs.getCustomKlipyApiKey());
+            keyInput.setSingleLine(true);
+            keyInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                    | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+            keyInput.setTextColor(Color.parseColor(dm("#111827")));
+            keyInput.setHintTextColor(Color.parseColor(dm("#9CA3AF")));
+            keyInput.setBackground(borderedBox(dm("#F9FAFB"), dm("#D1D5DB"), 12));
+            keyInput.setPadding(dp(12), dp(10), dp(12), dp(10));
+            keyForm.addView(keyInput, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            LinearLayout btnRow = new LinearLayout(this);
+            btnRow.setOrientation(LinearLayout.HORIZONTAL);
+            btnRow.setGravity(Gravity.END);
+            LinearLayout.LayoutParams lpBtns = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lpBtns.topMargin = dp(10);
+            btnRow.setLayoutParams(lpBtns);
+
+            TextView clearBtn = new TextView(this);
+            clearBtn.setText(tr("مسح", "Clear"));
+            clearBtn.setTextColor(Color.parseColor(dm("#6B7280")));
+            clearBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            clearBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            clearBtn.setPadding(dp(14), dp(8), dp(14), dp(8));
+            clearBtn.setOnClickListener(v -> {
+                keyInput.setText("");
+                prefs.setCustomKlipyApiKey("");
+                updateKlipySub.run();
+                Toast.makeText(this, tr("تم مسح مفتاح KLIPY", "KLIPY API key cleared"), Toast.LENGTH_SHORT).show();
+            });
+
+            TextView saveBtn = new TextView(this);
+            saveBtn.setText(tr("حفظ", "Save"));
+            saveBtn.setTextColor(Color.WHITE);
+            saveBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            saveBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            saveBtn.setPadding(dp(18), dp(8), dp(18), dp(8));
+            saveBtn.setBackground(roundedCard("#2563EB", 14));
+            saveBtn.setOnClickListener(v -> {
+                String k = keyInput.getText() != null ? keyInput.getText().toString().trim() : "";
+                prefs.setCustomKlipyApiKey(k);
+                updateKlipySub.run();
+                Toast.makeText(this, k.isEmpty()
+                        ? tr("تم مسح مفتاح KLIPY", "KLIPY API key cleared")
+                        : tr("تم حفظ مفتاح KLIPY", "KLIPY API key saved"), Toast.LENGTH_SHORT).show();
+            });
+
+            btnRow.addView(clearBtn);
+            btnRow.addView(saveBtn);
+            keyForm.addView(btnRow);
+            klipyCard.addView(keyForm);
+
+            klipyHeader.setOnClickListener(v -> {
+                expanded[0] = !expanded[0];
+                keyForm.setVisibility(expanded[0] ? View.VISIBLE : View.GONE);
+                chevron.setText(expanded[0] ? "▴" : "▾");
+            });
+
+            root.addView(klipyCard);
+        }
     }
 
     private LinearLayout createAdvancedToggleRow(String title, String subtitle, boolean checked,

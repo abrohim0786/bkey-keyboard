@@ -1127,21 +1127,27 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("clip_mail_button", enabled).apply();
     }
 
+    public static final int CLIP_RETENTION_NEVER = -1;
+
     public int getClipRetentionHours() {
-        // "Never" is no longer offered: anyone who had it keeps the longest choice, 30 days.
+        if (prefs.contains("clipboard_retention_hours")) {
+            int h = prefs.getInt("clipboard_retention_hours", 24);
+            return h <= 0 ? CLIP_RETENTION_NEVER : h;
+        }
         if (prefs.contains("clip_retention_hours")) {
-            int h = prefs.getInt("clip_retention_hours", 168);
-            return h <= 0 ? 720 : h;
+            int h = prefs.getInt("clip_retention_hours", 24);
+            return h <= 0 ? CLIP_RETENTION_NEVER : h;
         }
         if (prefs.contains("clip_retention_days")) {
-            int d = prefs.getInt("clip_retention_days", 7);
-            return d <= 0 ? 720 : d * 24;
+            int d = prefs.getInt("clip_retention_days", 1);
+            return d <= 0 ? CLIP_RETENTION_NEVER : d * 24;
         }
-        return 168;
+        return 24;
     }
 
     public void setClipRetentionHours(int hours) {
-        prefs.edit().putInt("clip_retention_hours", hours).apply();
+        int normalized = hours <= 0 ? CLIP_RETENTION_NEVER : hours;
+        prefs.edit().putInt("clipboard_retention_hours", normalized).apply();
     }
 
     public boolean isIncognitoMode() {
@@ -1633,29 +1639,13 @@ public class KeyboardPreferences {
 
     // ── Advanced settings ────────────────────────────────────────────────────
 
-    public boolean isAiWritingToolsEnabled() {
-        return prefs.getBoolean("ai_writing_tools_enabled", true);
-    }
-
-    public void setAiWritingToolsEnabled(boolean enabled) {
-        prefs.edit().putBoolean("ai_writing_tools_enabled", enabled).apply();
-    }
-
-    public boolean isAiWritingAllKeyboards() {
-        return prefs.getBoolean("ai_writing_all_keyboards", true);
-    }
-
-    public void setAiWritingAllKeyboards(boolean enabled) {
-        prefs.edit().putBoolean("ai_writing_all_keyboards", enabled).apply();
-    }
-
-    public String getAiApiKey() {
-        String raw = prefs.getString("ai_writing_api_key", "");
+    public String getCustomKlipyApiKey() {
+        String raw = prefs.getString("custom_klipy_api_key", "");
         return raw == null ? "" : raw.trim();
     }
 
-    public void setAiApiKey(String key) {
-        prefs.edit().putString("ai_writing_api_key", key == null ? "" : key.trim()).apply();
+    public void setCustomKlipyApiKey(String key) {
+        prefs.edit().putString("custom_klipy_api_key", key == null ? "" : key.trim()).apply();
     }
 
     public boolean isAdvancedVoiceTypingEnabled() {
@@ -1664,6 +1654,14 @@ public class KeyboardPreferences {
 
     public void setAdvancedVoiceTypingEnabled(boolean enabled) {
         prefs.edit().putBoolean("advanced_voice_typing_enabled", enabled).apply();
+    }
+
+    public boolean isVoiceVerbatimEnabled() {
+        return prefs.getBoolean("voice_verbatim_enabled", false);
+    }
+
+    public void setVoiceVerbatimEnabled(boolean enabled) {
+        prefs.edit().putBoolean("voice_verbatim_enabled", enabled).apply();
     }
 
     public boolean isRoundedKeysBelkaEnabled() {
@@ -1753,10 +1751,8 @@ public class KeyboardPreferences {
 
     public void resetAdvancedSettings() {
         SharedPreferences.Editor ed = prefs.edit();
-        ed.putBoolean("ai_writing_tools_enabled", true);
-        ed.putBoolean("ai_writing_all_keyboards", true);
-        ed.putString("ai_writing_api_key", "");
         ed.putBoolean("advanced_voice_typing_enabled", true);
+        ed.putBoolean("voice_verbatim_enabled", false);
         ed.putBoolean("frequently_used_emojis_enabled", false);
         ed.putBoolean("quick_emoji_strip_enabled", true);
         if (getKeyboardStyle() == STYLE_M3_BELKA_ROUNDED) {
