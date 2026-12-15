@@ -49,6 +49,7 @@ public class KeyboardPreferences {
     public static final int STYLE_SOFT_RAISED = 8;
     public static final int STYLE_CIRCLES = 9;
     public static final int STYLE_GLASS = 10;
+    public static final int STYLE_M3_BELKA_ROUNDED = 11;
 
     public static final int SOUND_PROFILE_BB_CLASSIC = 0;
     public static final int SOUND_PROFILE_BB_Q10_SOFT = 1;
@@ -237,10 +238,95 @@ public class KeyboardPreferences {
         try {
             JSONArray arr = new JSONArray();
             for (String e : current) arr.put(e);
-            prefs.edit().putString("recent_emojis_v7", arr.toString()).apply();
+
+            // Track persistent usage frequency for "Frequently used emojis" mode (top 80 entries).
+            Map<String, Integer> freq = loadEmojiFrequencyMap();
+            int nextCount = (freq.containsKey(emoji) ? freq.get(emoji) : 0) + 1;
+            freq.put(emoji, nextCount);
+            if (freq.size() > 80) {
+                List<Map.Entry<String, Integer>> sorted = new ArrayList<>(freq.entrySet());
+                sorted.sort((a, b) -> {
+                    int cmp = Integer.compare(b.getValue(), a.getValue());
+                    if (cmp != 0) return cmp;
+                    int ia = current.indexOf(a.getKey());
+                    int ib = current.indexOf(b.getKey());
+                    if (ia < 0) ia = Integer.MAX_VALUE;
+                    if (ib < 0) ib = Integer.MAX_VALUE;
+                    return Integer.compare(ia, ib);
+                });
+                freq = new java.util.LinkedHashMap<>();
+                for (int i = 0; i < Math.min(80, sorted.size()); i++) {
+                    freq.put(sorted.get(i).getKey(), sorted.get(i).getValue());
+                }
+            }
+            JSONObject freqObj = new JSONObject();
+            for (Map.Entry<String, Integer> entry : freq.entrySet()) {
+                freqObj.put(entry.getKey(), entry.getValue());
+            }
+
+            prefs.edit()
+                    .putString("recent_emojis_v7", arr.toString())
+                    .putString("emoji_freq_v1", freqObj.toString())
+                    .apply();
         } catch (Exception e) {
             AppLogger.log("KeyboardPreferences", "recordUsedEmoji()", e);
         }
+    }
+
+    private Map<String, Integer> loadEmojiFrequencyMap() {
+        Map<String, Integer> map = new java.util.LinkedHashMap<>();
+        try {
+            String raw = prefs.getString("emoji_freq_v1", null);
+            if (raw != null && !raw.isEmpty()) {
+                JSONObject obj = new JSONObject(raw);
+                java.util.Iterator<String> keys = obj.keys();
+                while (keys.hasNext()) {
+                    String k = keys.next();
+                    int c = obj.optInt(k, 0);
+                    if (k != null && !k.isEmpty() && c > 0) {
+                        map.put(k, c);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            AppLogger.log("KeyboardPreferences", "loadEmojiFrequencyMap()", e);
+        }
+        return map;
+    }
+
+    public List<String> getFrequentEmojis(int limit) {
+        int cap = Math.max(1, limit);
+        List<String> recents = getRecentEmojis();
+        Map<String, Integer> freq = loadEmojiFrequencyMap();
+        if (freq.isEmpty()) {
+            return recents.size() > cap ? new ArrayList<>(recents.subList(0, cap)) : recents;
+        }
+        // Include any recent emojis not yet counted in emoji_freq_v1 with count 1 so switching
+        // to Frequent mode immediately populates existing history cleanly.
+        for (String em : recents) {
+            if (!freq.containsKey(em)) freq.put(em, 1);
+        }
+        final Map<String, Integer> recencyRank = new java.util.HashMap<>();
+        for (int i = 0; i < recents.size(); i++) {
+            recencyRank.put(recents.get(i), i);
+        }
+        List<Map.Entry<String, Integer>> entries = new ArrayList<>(freq.entrySet());
+        entries.sort((a, b) -> {
+            int cmp = Integer.compare(b.getValue(), a.getValue());
+            if (cmp != 0) return cmp;
+            int ra = recencyRank.containsKey(a.getKey()) ? recencyRank.get(a.getKey()) : Integer.MAX_VALUE;
+            int rb = recencyRank.containsKey(b.getKey()) ? recencyRank.get(b.getKey()) : Integer.MAX_VALUE;
+            return Integer.compare(ra, rb);
+        });
+        List<String> out = new ArrayList<>(Math.min(cap, entries.size()));
+        for (int i = 0; i < Math.min(cap, entries.size()); i++) {
+            out.add(entries.get(i).getKey());
+        }
+        return out;
+    }
+
+    public List<String> getDisplayRecentEmojis() {
+        return isFrequentlyUsedEmojisEnabled() ? getFrequentEmojis(32) : getRecentEmojis();
     }
 
     public List<String[]> getRecentGifs() {
@@ -815,7 +901,10 @@ public class KeyboardPreferences {
     }
 
     public void clearRecentEmojis() {
-        prefs.edit().putString("recent_emojis_v7", "[]").apply();
+        prefs.edit()
+                .putString("recent_emojis_v7", "[]")
+                .remove("emoji_freq_v1")
+                .apply();
     }
 
     /** The skin tone last picked from an emoji's long-press (0 = default yellow); emoji search uses it. */
@@ -834,7 +923,16 @@ public class KeyboardPreferences {
         try {
             JSONArray arr = new JSONArray();
             for (String e : current) arr.put(e);
-            prefs.edit().putString("recent_emojis_v7", arr.toString()).apply();
+            Map<String, Integer> freq = loadEmojiFrequencyMap();
+            freq.remove(emoji);
+            JSONObject freqObj = new JSONObject();
+            for (Map.Entry<String, Integer> entry : freq.entrySet()) {
+                freqObj.put(entry.getKey(), entry.getValue());
+            }
+            prefs.edit()
+                    .putString("recent_emojis_v7", arr.toString())
+                    .putString("emoji_freq_v1", freqObj.toString())
+                    .apply();
         } catch (Exception e) {
             AppLogger.log("KeyboardPreferences", "removeRecentEmoji()", e);
         }
@@ -1531,5 +1629,82 @@ public class KeyboardPreferences {
         cur.add(word);
         String key = "dismissed_defaults_" + languageCode;
         prefs.edit().putString(key, String.join("\u0001", cur)).apply();
+    }
+
+    // ── Advanced settings ────────────────────────────────────────────────────
+
+    public boolean isAiWritingToolsEnabled() {
+        return prefs.getBoolean("ai_writing_tools_enabled", true);
+    }
+
+    public void setAiWritingToolsEnabled(boolean enabled) {
+        prefs.edit().putBoolean("ai_writing_tools_enabled", enabled).apply();
+    }
+
+    public boolean isAiWritingAllKeyboards() {
+        return prefs.getBoolean("ai_writing_all_keyboards", true);
+    }
+
+    public void setAiWritingAllKeyboards(boolean enabled) {
+        prefs.edit().putBoolean("ai_writing_all_keyboards", enabled).apply();
+    }
+
+    public String getAiApiKey() {
+        String raw = prefs.getString("ai_writing_api_key", "");
+        return raw == null ? "" : raw.trim();
+    }
+
+    public void setAiApiKey(String key) {
+        prefs.edit().putString("ai_writing_api_key", key == null ? "" : key.trim()).apply();
+    }
+
+    public boolean isAdvancedVoiceTypingEnabled() {
+        return prefs.getBoolean("advanced_voice_typing_enabled", true);
+    }
+
+    public void setAdvancedVoiceTypingEnabled(boolean enabled) {
+        prefs.edit().putBoolean("advanced_voice_typing_enabled", enabled).apply();
+    }
+
+    public boolean isRoundedKeysBelkaEnabled() {
+        return getKeyboardStyle() == STYLE_M3_BELKA_ROUNDED;
+    }
+
+    public void setRoundedKeysBelkaEnabled(boolean enabled) {
+        int current = getKeyboardStyle();
+        if (enabled) {
+            SharedPreferences.Editor ed = prefs.edit();
+            if (current != STYLE_M3_BELKA_ROUNDED) {
+                ed.putInt("prev_keyboard_style_before_belka", current);
+            }
+            ed.putInt("keyboard_style", STYLE_M3_BELKA_ROUNDED).apply();
+        } else {
+            int prev = prefs.getInt("prev_keyboard_style_before_belka", STYLE_GBOARD_MATERIAL);
+            if (prev == STYLE_M3_BELKA_ROUNDED) prev = STYLE_GBOARD_MATERIAL;
+            prefs.edit().putInt("keyboard_style", prev).apply();
+        }
+    }
+
+    public boolean isFrequentlyUsedEmojisEnabled() {
+        return prefs.getBoolean("frequently_used_emojis_enabled", false);
+    }
+
+    public void setFrequentlyUsedEmojisEnabled(boolean enabled) {
+        prefs.edit().putBoolean("frequently_used_emojis_enabled", enabled).apply();
+    }
+
+    public void resetAdvancedSettings() {
+        SharedPreferences.Editor ed = prefs.edit();
+        ed.putBoolean("ai_writing_tools_enabled", true);
+        ed.putBoolean("ai_writing_all_keyboards", true);
+        ed.putString("ai_writing_api_key", "");
+        ed.putBoolean("advanced_voice_typing_enabled", true);
+        ed.putBoolean("frequently_used_emojis_enabled", false);
+        if (getKeyboardStyle() == STYLE_M3_BELKA_ROUNDED) {
+            int prev = prefs.getInt("prev_keyboard_style_before_belka", STYLE_GBOARD_MATERIAL);
+            if (prev == STYLE_M3_BELKA_ROUNDED) prev = STYLE_GBOARD_MATERIAL;
+            ed.putInt("keyboard_style", prev);
+        }
+        ed.apply();
     }
 }

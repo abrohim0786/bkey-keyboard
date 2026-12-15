@@ -798,6 +798,16 @@ public class MainActivity extends Activity {
         ));
         root.addView(group3);
 
+        LinearLayout groupAdvanced = createGroupedWhiteCard();
+        groupAdvanced.addView(createMenuRow(
+                ModernIconView.ICON_SETTINGS_GEAR,
+                tr("إعدادات متقدمة", "Advanced settings"),
+                getAdvancedSettingsSummary(),
+                false,
+                this::openAdvancedSettingsScreen
+        ));
+        root.addView(groupAdvanced);
+
         // Typing stats: its own card, separate from the dictionary and clipboard rows.
         LinearLayout groupStats = createGroupedWhiteCard();
         groupStats.addView(createMenuRow(
@@ -1076,14 +1086,24 @@ public class MainActivity extends Activity {
                 : tr("سمة bkey السوداء", "bkey black theme");
         String[] styleSummariesAr = {"شكل bkey الكلاسيكي", "شكل bkey الحديث", "شكل كبسولات عصرية",
                 "الشكل الافتراضي", "شكل bkey بدون إطار", "شكل كبسولات عصرية", "شكل بإطار خفيف", "شكل أزرار ثلاثية الأبعاد",
-                "شكل بارز ناعم", "شكل دوائر", "شكل زجاجي"};
+                "شكل بارز ناعم", "شكل دوائر", "شكل زجاجي", "شكل دائري Belka"};
         String[] styleSummariesEn = {"Classic bkey", "bkey modern", "Modern pill",
                 "Default shape", "bkey borderless", "Modern pill", "Light outline", "3D keycaps",
-                "Soft raised", "Circles", "Glass"};
+                "Soft raised", "Circles", "Glass", "Belka rounded"};
         String[] styleSummaries = tr(styleSummariesAr, styleSummariesEn);
         int styleIdx = prefs.getKeyboardStyle();
         String st = (styleIdx >= 0 && styleIdx < styleSummaries.length) ? styleSummaries[styleIdx] : styleSummaries[0];
         return th + " • " + st;
+    }
+
+    private String getAdvancedSettingsSummary() {
+        List<String> active = new ArrayList<>();
+        if (prefs.isAiWritingToolsEnabled()) active.add(tr("أدوات الكتابة", "AI Writing Tools"));
+        if (prefs.isAdvancedVoiceTypingEnabled()) active.add(tr("إملاء صوتي متقدم", "Advanced voice"));
+        if (prefs.isRoundedKeysBelkaEnabled()) active.add(tr("أزرار دائرية", "Rounded keys"));
+        if (prefs.isFrequentlyUsedEmojisEnabled()) active.add(tr("إيموجي متكررة", "Frequent emojis"));
+        if (active.isEmpty()) return tr("الوضع الأساسي", "Standard mode");
+        return String.join(" • ", active);
     }
 
     /** Rounded input pill with a leading icon, shared by the training, shortcut and search fields. */
@@ -3674,11 +3694,11 @@ public class MainActivity extends Activity {
         styleCard.addView(sectionHeader(tr("شكل أزرار الكيبورد", "Key shape")));
 
         String[] styleNames = tr(
-                new String[]{"افتراضي", "bkey", "bkey حديث", "كبسولات", "بدون إطار", "إطار خفيف", "بارز ناعم", "دوائر", "زجاجي"},
-                new String[]{"Default", "bkey", "bkey modern", "Pill", "Borderless", "Outline", "Soft raised", "Circles", "Glass"});
+                new String[]{"افتراضي", "bkey", "bkey حديث", "كبسولات", "بدون إطار", "إطار خفيف", "بارز ناعم", "دوائر", "زجاجي", "دائري Belka"},
+                new String[]{"Default", "bkey", "bkey modern", "Pill", "Borderless", "Outline", "Soft raised", "Circles", "Glass", "Belka rounded"});
         // Default (bkey material) first.
-        int[] styleIds = {3, 0, 1, 2, 4, 6, 8, 9, 10};
-        int[] styleRadii = {14, 2, 10, 20, 8, 10, 12, 24, 10};
+        int[] styleIds = {3, 0, 1, 2, 4, 6, 8, 9, 10, KeyboardPreferences.STYLE_M3_BELKA_ROUNDED};
+        int[] styleRadii = {14, 2, 10, 20, 8, 10, 12, 24, 10, 15};
         List<View> styleTiles = new ArrayList<>();
         for (int i = 0; i < styleNames.length; i++) {
             final int id = styleIds[i];
@@ -6651,5 +6671,302 @@ public class MainActivity extends Activity {
             row.addView(del);
             container.addView(row);
         }
+    }
+
+    // ── Advanced settings screen ─────────────────────────────────────────────
+
+    private void openAdvancedSettingsScreen() {
+        final LinearLayout root = createSubScreenTemplate(tr("إعدادات متقدمة", "Advanced settings"));
+
+        // Enhance topBar with Back arrow on start and Reset (↺) button on end.
+        if (root.getChildCount() > 0 && root.getChildAt(0) instanceof LinearLayout) {
+            LinearLayout topBar = (LinearLayout) root.getChildAt(0);
+            ModernIconView backBtn = new ModernIconView(this, ModernIconView.ICON_BACK_ARROW,
+                    Color.parseColor(dm("#111827")), Color.TRANSPARENT);
+            backBtn.setStyle(0.95f, 2.0f);
+            LinearLayout.LayoutParams lpBack = new LinearLayout.LayoutParams(dp(36), dp(36));
+            backBtn.setLayoutParams(lpBack);
+            backBtn.setOnClickListener(v -> showHomeGboardSettingsMenu());
+            topBar.addView(backBtn, 0);
+
+            TextView resetBtn = new TextView(this);
+            resetBtn.setText("↺");
+            resetBtn.setTextColor(Color.parseColor(dm("#111827")));
+            resetBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21f);
+            resetBtn.setGravity(Gravity.CENTER);
+            resetBtn.setBackground(roundedCard(dm("#E5E7EB"), 18));
+            resetBtn.setContentDescription(tr("إعادة تعيين الإعدادات المتقدمة", "Reset advanced settings"));
+            LinearLayout.LayoutParams lpReset = new LinearLayout.LayoutParams(dp(38), dp(38));
+            resetBtn.setLayoutParams(lpReset);
+            resetBtn.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
+                    .setTitle(tr("إعادة تعيين الإعدادات المتقدمة؟", "Reset advanced settings?"))
+                    .setMessage(tr("سيتم استعادة جميع الإعدادات المتقدمة إلى قيمها الافتراضية.",
+                            "Restore all Advanced settings to their default values?"))
+                    .setPositiveButton(tr("إعادة تعيين", "Reset"), (d, w) -> {
+                        prefs.resetAdvancedSettings();
+                        fillAdvancedSettingsContent(root);
+                        Toast.makeText(this, tr("تمت استعادة الإعدادات الافتراضية", "Advanced settings reset"), Toast.LENGTH_SHORT).show();
+                    })
+                    .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                    .show());
+            topBar.addView(resetBtn);
+        }
+
+        fillAdvancedSettingsContent(root);
+    }
+
+    private void fillAdvancedSettingsContent(final LinearLayout root) {
+        while (root.getChildCount() > 1) {
+            root.removeViewAt(root.getChildCount() - 1);
+        }
+
+        TextView featuresHdr = sectionHeader(tr("الميزات", "Features"));
+        LinearLayout.LayoutParams lpHdr = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpHdr.bottomMargin = dp(8);
+        lpHdr.setMarginStart(dp(6));
+        featuresHdr.setLayoutParams(lpHdr);
+        root.addView(featuresHdr);
+
+        LinearLayout featuresCard = createGroupedWhiteCard();
+        boolean aiEnabled = prefs.isAiWritingToolsEnabled();
+
+        final LinearLayout[] allKbRowHolder = new LinearLayout[1];
+        final ModernToggleSwitch[] allKbSwitchHolder = new ModernToggleSwitch[1];
+        final LinearLayout[] cloudCardHolder = new LinearLayout[1];
+
+        featuresCard.addView(createAdvancedToggleRow(
+                tr("تفعيل أدوات الكتابة بالذكاء الاصطناعي", "Enable AI Writing Tools"),
+                tr("إظهار أدوات الكتابة الذكية في شريط الاقتراحات للتدقيق الفوري وإعادة الصياغة.",
+                        "Show AI writing tools in the suggestion strip for instant proofreading, text rewriting, and smart suggestions."),
+                aiEnabled,
+                true,
+                true,
+                null,
+                checked -> {
+                    prefs.setAiWritingToolsEnabled(checked);
+                    if (allKbRowHolder[0] != null) allKbRowHolder[0].setAlpha(checked ? 1f : 0.45f);
+                    if (allKbSwitchHolder[0] != null) allKbSwitchHolder[0].setEnabled(checked);
+                    if (cloudCardHolder[0] != null) cloudCardHolder[0].setVisibility(checked ? View.VISIBLE : View.GONE);
+                }
+        ));
+
+        allKbRowHolder[0] = createAdvancedToggleRow(
+                tr("دعم جميع لوحات المفاتيح", "Support All Keyboards"),
+                tr("تفعيل أدوات الكتابة الذكية عبر جميع اللغات وحقول الإدخال بدون قيود.",
+                        "Enable AI Writing Tools across all language layouts and input fields without restrictions."),
+                prefs.isAiWritingAllKeyboards(),
+                aiEnabled,
+                true,
+                allKbSwitchHolder,
+                prefs::setAiWritingAllKeyboards
+        );
+        featuresCard.addView(allKbRowHolder[0]);
+
+        featuresCard.addView(createAdvancedToggleRow(
+                tr("تفعيل الإملاء الصوتي المتقدم", "Enable Advanced Voice Typing"),
+                tr("تفعيل التحويل السريع من الصوت إلى نص على الجهاز مع الترقيم التلقائي.",
+                        "Activate fast on-device speech-to-text with automatic punctuation."),
+                prefs.isAdvancedVoiceTypingEnabled(),
+                true,
+                true,
+                null,
+                prefs::setAdvancedVoiceTypingEnabled
+        ));
+
+        featuresCard.addView(createAdvancedToggleRow(
+                tr("الأزرار الدائرية", "Rounded Keys"),
+                tr("تفعيل شكل الأزرار الدائرية التعبيرية Material 3 (Belka).",
+                        "Enable Material 3 Expressive rounded (Belka) key style."),
+                prefs.isRoundedKeysBelkaEnabled(),
+                true,
+                true,
+                null,
+                prefs::setRoundedKeysBelkaEnabled
+        ));
+
+        featuresCard.addView(createAdvancedToggleRow(
+                tr("الإيموجي الأكثر استخداماً", "Frequently used emojis"),
+                tr("إظهار الإيموجي الأكثر استخداماً بدلاً من المستخدمة حديثاً في درج الإيموجي",
+                        "Show frequently used emojis instead of recently used emojis in the emoji drawer"),
+                prefs.isFrequentlyUsedEmojisEnabled(),
+                true,
+                false,
+                null,
+                prefs::setFrequentlyUsedEmojisEnabled
+        ));
+
+        root.addView(featuresCard);
+
+        // Collapsible Optional Cloud AI Key (Gemini) card — shown only when AI Writing Tools is ON.
+        final LinearLayout cloudCard = createGroupedWhiteCard();
+        cloudCard.setPadding(dp(16), dp(14), dp(16), dp(14));
+        cloudCard.setVisibility(aiEnabled ? View.VISIBLE : View.GONE);
+        cloudCardHolder[0] = cloudCard;
+
+        final boolean[] expanded = {false};
+        LinearLayout cloudHeader = new LinearLayout(this);
+        cloudHeader.setOrientation(LinearLayout.HORIZONTAL);
+        cloudHeader.setGravity(Gravity.CENTER_VERTICAL);
+
+        LinearLayout cloudTitles = new LinearLayout(this);
+        cloudTitles.setOrientation(LinearLayout.VERTICAL);
+        cloudTitles.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView cloudTitle = new TextView(this);
+        cloudTitle.setText(tr("مفتاح الذكاء الاصطناعي السحابي الاختياري (Gemini)", "Optional Cloud AI Key (Gemini)"));
+        styleOptionTitle(cloudTitle);
+        cloudTitles.addView(cloudTitle);
+
+        final TextView cloudSub = new TextView(this);
+        cloudSub.setText(prefs.getAiApiKey().isEmpty()
+                ? tr("يعمل الآن بالمحرك المحلي المدمج 100% بدون إنترنت", "Using built-in 100% offline engine (leave blank for offline)")
+                : tr("تم حفظ مفتاح Gemini (مع التراجع التلقائي للمحرك المحلي)", "Gemini API key saved (automatic offline fallback enabled)"));
+        styleOptionSummary(cloudSub);
+        cloudTitles.addView(cloudSub);
+
+        final TextView chevron = new TextView(this);
+        chevron.setText("▾");
+        chevron.setTextColor(Color.parseColor(dm("#6B7280")));
+        chevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+        chevron.setPadding(dp(10), 0, dp(4), 0);
+
+        cloudHeader.addView(cloudTitles);
+        cloudHeader.addView(chevron);
+        cloudCard.addView(cloudHeader);
+
+        final LinearLayout keyForm = new LinearLayout(this);
+        keyForm.setOrientation(LinearLayout.VERTICAL);
+        keyForm.setVisibility(View.GONE);
+        LinearLayout.LayoutParams lpForm = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpForm.topMargin = dp(12);
+        keyForm.setLayoutParams(lpForm);
+
+        final EditText keyInput = new EditText(this);
+        keyInput.setHint(tr("الصق مفتاح Gemini API الاختياري هنا...", "Paste optional Gemini API key here..."));
+        keyInput.setText(prefs.getAiApiKey());
+        keyInput.setSingleLine(true);
+        keyInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        keyInput.setTextColor(Color.parseColor(dm("#111827")));
+        keyInput.setHintTextColor(Color.parseColor(dm("#9CA3AF")));
+        keyInput.setBackground(borderedBox(dm("#F9FAFB"), dm("#D1D5DB"), 12));
+        keyInput.setPadding(dp(12), dp(10), dp(12), dp(10));
+        keyForm.addView(keyInput, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout btnRow = new LinearLayout(this);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        btnRow.setGravity(Gravity.END);
+        LinearLayout.LayoutParams lpBtns = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpBtns.topMargin = dp(10);
+        btnRow.setLayoutParams(lpBtns);
+
+        TextView clearBtn = new TextView(this);
+        clearBtn.setText(tr("مسح", "Clear"));
+        clearBtn.setTextColor(Color.parseColor(dm("#6B7280")));
+        clearBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        clearBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        clearBtn.setPadding(dp(14), dp(8), dp(14), dp(8));
+        clearBtn.setOnClickListener(v -> {
+            keyInput.setText("");
+            prefs.setAiApiKey("");
+            cloudSub.setText(tr("يعمل الآن بالمحرك المحلي المدمج 100% بدون إنترنت",
+                    "Using built-in 100% offline engine (leave blank for offline)"));
+            Toast.makeText(this, tr("تم استخدام المحرك المحلي", "Switched to built-in offline engine"), Toast.LENGTH_SHORT).show();
+        });
+
+        TextView saveBtn = new TextView(this);
+        saveBtn.setText(tr("حفظ", "Save"));
+        saveBtn.setTextColor(Color.WHITE);
+        saveBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        saveBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        saveBtn.setPadding(dp(18), dp(8), dp(18), dp(8));
+        saveBtn.setBackground(roundedCard("#2563EB", 14));
+        saveBtn.setOnClickListener(v -> {
+            String k = keyInput.getText() != null ? keyInput.getText().toString().trim() : "";
+            prefs.setAiApiKey(k);
+            cloudSub.setText(k.isEmpty()
+                    ? tr("يعمل الآن بالمحرك المحلي المدمج 100% بدون إنترنت", "Using built-in 100% offline engine (leave blank for offline)")
+                    : tr("تم حفظ مفتاح Gemini (مع التراجع التلقائي للمحرك المحلي)", "Gemini API key saved (automatic offline fallback enabled)"));
+            Toast.makeText(this, k.isEmpty()
+                    ? tr("تم مسح المفتاح", "API key cleared")
+                    : tr("تم حفظ مفتاح Gemini", "Gemini API key saved"), Toast.LENGTH_SHORT).show();
+        });
+
+        btnRow.addView(clearBtn);
+        btnRow.addView(saveBtn);
+        keyForm.addView(btnRow);
+        cloudCard.addView(keyForm);
+
+        cloudHeader.setOnClickListener(v -> {
+            expanded[0] = !expanded[0];
+            keyForm.setVisibility(expanded[0] ? View.VISIBLE : View.GONE);
+            chevron.setText(expanded[0] ? "▴" : "▾");
+        });
+
+        root.addView(cloudCard);
+    }
+
+    private LinearLayout createAdvancedToggleRow(String title, String subtitle, boolean checked,
+                                                 boolean enabled, boolean showDivider,
+                                                 ModernToggleSwitch[] outSwitch,
+                                                 final ModernToggleSwitch.OnToggleListener listener) {
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(16), dp(14), dp(16), dp(14));
+
+        LinearLayout textCol = new LinearLayout(this);
+        textCol.setOrientation(LinearLayout.VERTICAL);
+        textCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView titleTv = new TextView(this);
+        titleTv.setText(title);
+        styleOptionTitle(titleTv);
+        textCol.addView(titleTv);
+
+        if (subtitle != null && !subtitle.isEmpty()) {
+            TextView subTv = new TextView(this);
+            subTv.setText(subtitle);
+            styleOptionSummary(subTv);
+            subTv.setMaxLines(3);
+            textCol.addView(subTv);
+        }
+
+        ModernToggleSwitch sw = new ModernToggleSwitch(this);
+        sw.setColors(
+                Color.parseColor(dm("#2563EB")), Color.parseColor(dm("#D1D5DB")),
+                Color.parseColor(dm("#2563EB")), Color.parseColor(dm("#9CA3AF")));
+        sw.setChecked(checked);
+        sw.setEnabled(enabled);
+        sw.setOnToggleListener(listener::onToggle);
+        LinearLayout.LayoutParams lpSw = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpSw.setMarginStart(dp(20));
+        sw.setLayoutParams(lpSw);
+        if (outSwitch != null && outSwitch.length > 0) outSwitch[0] = sw;
+
+        row.addView(textCol);
+        row.addView(sw);
+        wrap.addView(row);
+
+        if (showDivider) {
+            View div = new View(this);
+            div.setBackgroundColor(Color.parseColor(dm("#E5E7EB")));
+            LinearLayout.LayoutParams lpDiv = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(1));
+            lpDiv.setMarginStart(dp(16));
+            lpDiv.setMarginEnd(dp(16));
+            wrap.addView(div, lpDiv);
+        }
+
+        if (!enabled) wrap.setAlpha(0.45f);
+        return wrap;
     }
 }

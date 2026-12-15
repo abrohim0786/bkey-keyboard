@@ -135,6 +135,11 @@ final class KeyStylePreviewView extends View {
                 inset(raw, 3.2f * d * s, 4.5f * d * s); radius = 14f * d * s;
                 p.setColor(fill); c.drawRoundRect(r, radius, radius, p); break;
             }
+            case KeyboardPreferences.STYLE_M3_BELKA_ROUNDED: {
+                inset(raw, 2.8f * d * s, 3.4f * d * s);
+                radius = isSpecial ? r.height() / 2f : 15f * d * s;
+                p.setColor(fill); c.drawRoundRect(r, radius, radius, p); break;
+            }
             case KeyboardPreferences.STYLE_GBOARD_MATERIAL: {
                 inset(raw, 3f * d * s, 4f * d * s);
                 radius = isSpecial ? r.height() / 2f : 9.5f * d * s;

@@ -36,6 +36,9 @@ final class VoiceInputController {
     private final Context context;
     private final Callback callback;
     private SpeechRecognizer recognizer;
+    private boolean recognizerIsOnDevice = false;
+    private boolean advancedVoiceTypingEnabled = true;
+    private boolean offlineFallbackTried = false;
     private boolean listening = false;
     private String pendingLanguageTag = "en-US";
     private long lastSpeechTime;
@@ -67,11 +70,34 @@ final class VoiceInputController {
         this.callback = callback;
     }
 
+    void setAdvancedVoiceTypingEnabled(boolean enabled) {
+        if (this.advancedVoiceTypingEnabled == enabled) return;
+        this.advancedVoiceTypingEnabled = enabled;
+        // Recreate recognizer on next session so on-device vs standard mode matches the toggle.
+        if (!listening && recognizer != null) {
+            recognizer.destroy();
+            recognizer = null;
+            recognizerIsOnDevice = false;
+        }
+    }
+
+    boolean isAdvancedVoiceTypingEnabled() {
+        return advancedVoiceTypingEnabled;
+    }
+
+    /** Pure-Java post-processor for Advanced Voice Typing capitalization and auto-punctuation. */
+    static String formatVoiceTranscript(String raw, boolean atSentenceStart) {
+        return WritingToolsEngine.formatVoiceTranscript(raw, atSentenceStart);
+    }
+
     static boolean hasPermission(Context c) {
         return c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
     }
 
     static boolean isAvailable(Context c) {
+        if (Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(c)) {
+            return true;
+        }
         return SpeechRecognizer.isRecognitionAvailable(c);
     }
 
@@ -81,7 +107,8 @@ final class VoiceInputController {
         if (listening) {
             requestStop();
         } else {
-            start(languageTag);
+            offlineFallbackTried = false;
+            start(languageTag, advancedVoiceTypingEnabled);
         }
     }
 
@@ -98,6 +125,7 @@ final class VoiceInputController {
         if (recognizer != null) {
             recognizer.destroy();
             recognizer = null;
+            recognizerIsOnDevice = false;
         }
         listening = false;
     }
@@ -110,13 +138,36 @@ final class VoiceInputController {
         handler.postDelayed(forceStop, 2500L);
     }
 
-    private void start(String languageTag) {
-        pendingLanguageTag = languageTag;
-        lastSpeechTime = SystemClock.uptimeMillis();
+    private void ensureRecognizer(boolean preferOnDevice) {
+        boolean wantOnDevice = preferOnDevice
+                && Build.VERSION.SDK_INT >= 31
+                && SpeechRecognizer.isOnDeviceRecognitionAvailable(context);
+        if (recognizer != null && recognizerIsOnDevice != wantOnDevice) {
+            recognizer.destroy();
+            recognizer = null;
+        }
         if (recognizer == null) {
-            recognizer = SpeechRecognizer.createSpeechRecognizer(context);
+            if (wantOnDevice && Build.VERSION.SDK_INT >= 31) {
+                try {
+                    recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(context);
+                    recognizerIsOnDevice = true;
+                } catch (Throwable ignored) {
+                    recognizer = SpeechRecognizer.createSpeechRecognizer(context);
+                    recognizerIsOnDevice = false;
+                }
+            } else {
+                recognizer = SpeechRecognizer.createSpeechRecognizer(context);
+                recognizerIsOnDevice = false;
+            }
             recognizer.setRecognitionListener(listener);
         }
+    }
+
+    private void start(String languageTag, boolean preferOfflineAndOnDevice) {
+        pendingLanguageTag = languageTag;
+        lastSpeechTime = SystemClock.uptimeMillis();
+        ensureRecognizer(preferOfflineAndOnDevice);
+
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag);
@@ -124,9 +175,16 @@ final class VoiceInputController {
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
         intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.getPackageName());
         intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, SILENCE_STOP_MS);
+        if (preferOfflineAndOnDevice) {
+            intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+        }
         if (Build.VERSION.SDK_INT >= 33) {
             intent.putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION,
                     RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS);
+            if (advancedVoiceTypingEnabled) {
+                intent.putExtra(RecognizerIntent.EXTRA_ENABLE_FORMATTING,
+                        RecognizerIntent.FORMATTING_OPTIMIZE_QUALITY);
+            }
         }
         handler.removeCallbacks(forceStop);
         setListening(true);
@@ -135,6 +193,11 @@ final class VoiceInputController {
             handler.removeCallbacks(silenceCheck);
             handler.postDelayed(silenceCheck, 1000L);
         } catch (Exception e) {
+            if (preferOfflineAndOnDevice && !offlineFallbackTried) {
+                offlineFallbackTried = true;
+                start(languageTag, false);
+                return;
+            }
             AppLogger.log("VoiceInputController", "startListening()", e);
             setListening(false);
         }
@@ -206,6 +269,18 @@ final class VoiceInputController {
 
         @Override
         public void onError(int error) {
+            // If offline/on-device pack is missing for this language, seamlessly retry once online.
+            boolean isLangUnavailable = Build.VERSION.SDK_INT >= 31
+                    && (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED
+                    || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE);
+            boolean canRetryOnline = advancedVoiceTypingEnabled
+                    && !offlineFallbackTried
+                    && (isLangUnavailable || error == SpeechRecognizer.ERROR_CLIENT);
+            if (canRetryOnline) {
+                offlineFallbackTried = true;
+                start(pendingLanguageTag, false);
+                return;
+            }
             setListening(false);
             switch (error) {
                 case SpeechRecognizer.ERROR_NO_MATCH:
@@ -225,6 +300,7 @@ final class VoiceInputController {
                     // error code -- and whether this was the on-device or online engine --
                     // shows up in the in-app error log instead of being a dead end.
                     AppLogger.log("VoiceInputController", "onError() code=" + error
+                            + " onDevice=" + recognizerIsOnDevice
                             + " lang=" + pendingLanguageTag, null);
                     callback.onError("Voice typing failed");
             }

@@ -212,6 +212,20 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             });
             return;
         }
+        if ("ai_writing_tools_enabled".equals(key) || "ai_writing_all_keyboards".equals(key)) {
+            if (keyboardView == null) return;
+            keyboardView.post(() -> updateAiWritingToolsVisibility(getCurrentInputEditorInfo()));
+            return;
+        }
+        if ("advanced_voice_typing_enabled".equals(key)) {
+            syncAdvancedVoiceTypingPref();
+            return;
+        }
+        if ("frequently_used_emojis_enabled".equals(key)) {
+            if (keyboardView == null) return;
+            keyboardView.post(this::refreshEmojiDrawerIfReady);
+            return;
+        }
         if (key == null || !APPEARANCE_PREF_KEYS.contains(key)) return;
         if (keyboardView != null) {
             keyboardView.reloadAppearanceFromPrefs();
@@ -258,6 +272,17 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private android.animation.ObjectAnimator privacyPulse;
     private boolean privateFieldNow = false;
     private LinearLayout clipboardDrawerView;
+    private LinearLayout aiWritingDrawerView;
+    private TextView aiPreviewTextView;
+    private TextView aiStatusBadgeView;
+    private TextView aiApplyBtn;
+    private TextView aiUndoBtn;
+    private String aiOriginalText = "";
+    private String aiCurrentText = "";
+    private boolean aiFromSelection = false;
+    private int aiBeforeLen = 0;
+    private int aiAfterLen = 0;
+    private int aiRequestToken = 0;
     private LinearLayout clipsListContainer;
     private TextView clipCountTv;
     private LinearLayout clipHeaderRow;
@@ -988,10 +1013,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
         clipboardDrawerView = buildClipboardAndResizeDrawer();
         emojiDrawerView = buildCategorizedEmojiDrawer();
+        aiWritingDrawerView = buildAiWritingToolsDrawer();
 
         rootContainer.addView(keyboardView);
         rootContainer.addView(clipboardDrawerView);
         rootContainer.addView(emojiDrawerView);
+        rootContainer.addView(aiWritingDrawerView);
+        updateAiWritingToolsVisibility(getCurrentInputEditorInfo());
         drawersTheme = keyboardPrefs.getThemeMode();
         drawersPalette = keyboardPrefs.getRgbLedPalette();
         drawersSingleColor = keyboardPrefs.getRgbSingleColor();
@@ -1131,10 +1159,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         drawersSingleColor = singleColor;
         rootContainer.removeView(clipboardDrawerView);
         rootContainer.removeView(emojiDrawerView);
+        if (aiWritingDrawerView != null) rootContainer.removeView(aiWritingDrawerView);
         clipboardDrawerView = buildClipboardAndResizeDrawer();
         emojiDrawerView = buildCategorizedEmojiDrawer();
+        aiWritingDrawerView = buildAiWritingToolsDrawer();
         rootContainer.addView(clipboardDrawerView);
         rootContainer.addView(emojiDrawerView);
+        rootContainer.addView(aiWritingDrawerView);
         refreshGifSearchBarColors();
     }
 
@@ -1219,6 +1250,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 int actionId = info != null ? (info.imeOptions & EditorInfo.IME_MASK_ACTION) : EditorInfo.IME_ACTION_NONE;
                 boolean noEnterAction = info != null && (info.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
                 keyboardView.setEnterActionIcon(noEnterAction ? EditorInfo.IME_ACTION_NONE : actionId);
+                updateAiWritingToolsVisibility(info);
             }
         } catch (Exception e) {
             AppLogger.log("BlackBerryImeService", "onStartInputView() appearance/enterIcon", e);
@@ -1288,7 +1320,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 @Override public void onResult(String text) {
                     InputConnection ic = getCurrentInputConnection();
                     finishBanglaComposing();
-                    if (ic != null) ic.commitText(text + " ", 1);
+                    String toCommit = text;
+                    if (keyboardPrefs != null && keyboardPrefs.isAdvancedVoiceTypingEnabled()) {
+                        boolean sentenceStart = isVoiceAtSentenceStart(ic);
+                        String formatted = VoiceInputController.formatVoiceTranscript(text, sentenceStart);
+                        if (formatted != null && !formatted.isEmpty()) toCommit = formatted;
+                    }
+                    if (ic != null) ic.commitText(toCommit + " ", 1);
                     refreshPredictions();
                 }
                 @Override public void onListeningChanged(boolean listening) {
@@ -1305,8 +1343,37 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     if (keyboardView != null) keyboardView.setVoiceLevel(level);
                 }
             });
+            if (keyboardPrefs != null) {
+                voiceController.setAdvancedVoiceTypingEnabled(keyboardPrefs.isAdvancedVoiceTypingEnabled());
+            }
         }
         return voiceController;
+    }
+
+    private void syncAdvancedVoiceTypingPref() {
+        if (voiceController != null && keyboardPrefs != null) {
+            voiceController.setAdvancedVoiceTypingEnabled(keyboardPrefs.isAdvancedVoiceTypingEnabled());
+        }
+    }
+
+    private void refreshEmojiDrawerIfReady() {
+        if (emojiDrawerView != null) {
+            rebuildEmojiSections();
+        }
+    }
+
+    private boolean isVoiceAtSentenceStart(InputConnection ic) {
+        if (ic == null) return true;
+        try {
+            CharSequence before = ic.getTextBeforeCursor(32, 0);
+            if (before == null) return true;
+            String s = before.toString().trim();
+            if (s.isEmpty()) return true;
+            char last = s.charAt(s.length() - 1);
+            return last == '.' || last == '?' || last == '!' || last == '؟' || last == '\n';
+        } catch (Exception e) {
+            return true;
+        }
     }
 
     @Override
@@ -2236,10 +2303,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             dismissClipMenu();
             if (gifSearchFocused) closeGifSearchKeyboard(false);
             if (gifPanelShown) hideGifPanel();
-            boolean wasDrawer = clipboardDrawerView.getVisibility() == View.VISIBLE || emojiDrawerView.getVisibility() == View.VISIBLE;
+            boolean wasDrawer = clipboardDrawerView.getVisibility() == View.VISIBLE
+                    || emojiDrawerView.getVisibility() == View.VISIBLE
+                    || (aiWritingDrawerView != null && aiWritingDrawerView.getVisibility() == View.VISIBLE);
             keyboardView.setVisibility(View.VISIBLE);
             clipboardDrawerView.setVisibility(View.GONE);
             emojiDrawerView.setVisibility(View.GONE);
+            if (aiWritingDrawerView != null) aiWritingDrawerView.setVisibility(View.GONE);
             if (wasDrawer) fadeIn(keyboardView, 0);
             updateInlineStripVisibility();
             updateOneHandedSwitchButton();
@@ -2252,6 +2322,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 keyboardView.setVisibility(View.VISIBLE);
                 clipboardDrawerView.setVisibility(View.GONE);
                 emojiDrawerView.setVisibility(View.GONE);
+                if (aiWritingDrawerView != null) aiWritingDrawerView.setVisibility(View.GONE);
             } catch (Exception ignored) {
             }
         }
@@ -2290,6 +2361,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             refreshBottomBarGeometry();
             keyboardView.setVisibility(View.GONE);
             emojiDrawerView.setVisibility(View.GONE);
+            if (aiWritingDrawerView != null) aiWritingDrawerView.setVisibility(View.GONE);
             clipboardDrawerView.setVisibility(View.VISIBLE);
             fadeIn(clipboardDrawerView, 10, 260);
             updateInlineStripVisibility();
@@ -2555,12 +2627,358 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         matchDrawerHeightToKeyboard(emojiDrawerView);
         keyboardView.setVisibility(View.GONE);
         clipboardDrawerView.setVisibility(View.GONE);
+        if (aiWritingDrawerView != null) aiWritingDrawerView.setVisibility(View.GONE);
         if (gifTabView != null) gifTabView.setVisibility(keyboardPrefs.isGifTabEnabled() ? View.VISIBLE : View.GONE);
         emojiDrawerView.setVisibility(View.VISIBLE);
         fadeIn(emojiDrawerView, 10, 260);
         updateInlineStripVisibility();
         updateOneHandedSwitchButton();
         forceWindowRepaintAfterResize();
+    }
+
+    @Override
+    public void onAiWritingToolsRequested() {
+        if (!shouldShowAiWritingTools(getCurrentInputEditorInfo())) return;
+        try {
+            dismissClipMenu();
+            if (gifSearchFocused) closeGifSearchKeyboard(false);
+            if (gifPanelShown) hideGifPanel();
+            if (aiWritingDrawerView == null) {
+                aiWritingDrawerView = buildAiWritingToolsDrawer();
+                if (rootContainer != null) rootContainer.addView(aiWritingDrawerView);
+            }
+            captureTextForAiWritingTools();
+            matchDrawerHeightToKeyboard(aiWritingDrawerView);
+            keyboardView.setVisibility(View.GONE);
+            clipboardDrawerView.setVisibility(View.GONE);
+            emojiDrawerView.setVisibility(View.GONE);
+            aiWritingDrawerView.setVisibility(View.VISIBLE);
+            fadeIn(aiWritingDrawerView, 10, 220);
+            updateInlineStripVisibility();
+            updateOneHandedSwitchButton();
+            forceWindowRepaintAfterResize();
+        } catch (Exception e) {
+            AppLogger.log("BlackBerryImeService", "onAiWritingToolsRequested()", e);
+            showKeyboardMain();
+        }
+    }
+
+    private boolean isPasswordEditor(EditorInfo info) {
+        if (passwordFieldActive) return true;
+        if (info == null) return false;
+        int cls = info.inputType & android.text.InputType.TYPE_MASK_CLASS;
+        int var = info.inputType & android.text.InputType.TYPE_MASK_VARIATION;
+        if (cls == android.text.InputType.TYPE_CLASS_TEXT) {
+            return var == android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+                    || var == android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                    || var == android.text.InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD;
+        }
+        if (cls == android.text.InputType.TYPE_CLASS_NUMBER) {
+            return var == android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD;
+        }
+        return false;
+    }
+
+    private boolean shouldShowAiWritingTools(EditorInfo info) {
+        if (keyboardPrefs == null || !keyboardPrefs.isAiWritingToolsEnabled()) return false;
+        if (isPasswordEditor(info)) return false;
+        if (keyboardPrefs.isAiWritingAllKeyboards()) return true;
+
+        // Restricted mode: Latin-script languages and standard text/message fields only.
+        String lang = keyboardView != null ? keyboardView.getActiveLanguageCode() : KeyboardPreferences.LANG_EN;
+        if (!Multilingual.isEligible(lang)) return false;
+        if (info == null) return true;
+        int cls = info.inputType & android.text.InputType.TYPE_MASK_CLASS;
+        if (cls != android.text.InputType.TYPE_CLASS_TEXT && cls != 0) return false;
+        int var = info.inputType & android.text.InputType.TYPE_MASK_VARIATION;
+        if (var == android.text.InputType.TYPE_TEXT_VARIATION_URI
+                || var == android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+                || var == android.text.InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS
+                || var == android.text.InputType.TYPE_TEXT_VARIATION_FILTER) {
+            return false;
+        }
+        int action = info.imeOptions & EditorInfo.IME_MASK_ACTION;
+        return action != EditorInfo.IME_ACTION_SEARCH && action != EditorInfo.IME_ACTION_GO;
+    }
+
+    private void updateAiWritingToolsVisibility(EditorInfo info) {
+        if (keyboardView == null) return;
+        keyboardView.setAiWritingToolsVisible(shouldShowAiWritingTools(info));
+    }
+
+    private void captureTextForAiWritingTools() {
+        aiRequestToken++;
+        aiOriginalText = "";
+        aiCurrentText = "";
+        aiFromSelection = false;
+        aiBeforeLen = 0;
+        aiAfterLen = 0;
+        InputConnection ic = getCurrentInputConnection();
+        if (ic != null) {
+            try {
+                finishBanglaComposing();
+                ic.finishComposingText();
+                CharSequence sel = ic.getSelectedText(0);
+                if (sel != null && sel.length() > 0) {
+                    aiOriginalText = sel.toString();
+                    aiFromSelection = true;
+                } else {
+                    CharSequence before = ic.getTextBeforeCursor(500, 0);
+                    CharSequence after = ic.getTextAfterCursor(100, 0);
+                    String bStr = before != null ? before.toString() : "";
+                    String aStr = after != null ? after.toString() : "";
+                    aiBeforeLen = bStr.length();
+                    aiAfterLen = aStr.length();
+                    aiOriginalText = bStr + aStr;
+                }
+            } catch (Exception e) {
+                AppLogger.log("BlackBerryImeService", "captureTextForAiWritingTools()", e);
+            }
+        }
+        aiCurrentText = aiOriginalText;
+        refreshAiWritingPreview(null);
+    }
+
+    private void refreshAiWritingPreview(String badge) {
+        if (aiPreviewTextView != null) {
+            if (aiCurrentText == null || aiCurrentText.trim().isEmpty()) {
+                aiPreviewTextView.setText(uiText(
+                        "اكتب أو حدد نصاً لاستخدام أدوات الكتابة بالذكاء الاصطناعي",
+                        "Type or select text to use AI Writing Tools",
+                        "Escribe o selecciona texto para usar las herramientas de escritura IA"));
+                aiPreviewTextView.setTextColor(subC());
+            } else {
+                aiPreviewTextView.setText(aiCurrentText);
+                aiPreviewTextView.setTextColor(labelC());
+            }
+        }
+        if (aiStatusBadgeView != null) {
+            if (badge != null && !badge.isEmpty()) {
+                aiStatusBadgeView.setText(badge);
+            } else {
+                boolean hasKey = keyboardPrefs != null && !keyboardPrefs.getAiApiKey().isEmpty();
+                aiStatusBadgeView.setText(hasKey ? "Gemini + Offline" : uiText("بدون إنترنت", "Offline", "Sin conexión"));
+            }
+        }
+        boolean hasText = aiCurrentText != null && !aiCurrentText.trim().isEmpty();
+        boolean changed = hasText && !aiCurrentText.equals(aiOriginalText);
+        if (aiApplyBtn != null) aiApplyBtn.setAlpha(hasText ? 1f : 0.45f);
+        if (aiUndoBtn != null) aiUndoBtn.setAlpha(changed ? 1f : 0.45f);
+    }
+
+    private void runAiWritingAction(int action) {
+        if (aiOriginalText == null || aiOriginalText.trim().isEmpty()) {
+            showKbToast(uiText("لا يوجد نص لتعديله", "No text to rewrite", "No hay texto para reescribir"));
+            return;
+        }
+        final int token = ++aiRequestToken;
+        String apiKey = keyboardPrefs != null ? keyboardPrefs.getAiApiKey() : "";
+        if (!apiKey.isEmpty()) {
+            refreshAiWritingPreview(uiText("جارٍ التحسين...", "Polishing...", "Mejorando..."));
+        }
+        WritingToolsEngine.processAsync(aiOriginalText, action, apiKey, (result, fromCloud) -> uiHandler.post(() -> {
+            if (token != aiRequestToken) return;
+            aiCurrentText = (result == null || result.isEmpty()) ? aiOriginalText : result;
+            refreshAiWritingPreview(fromCloud ? "Gemini" : uiText("محلي", "Offline", "Sin conexión"));
+        }));
+    }
+
+    private void applyAiWritingResult() {
+        if (aiCurrentText == null || aiCurrentText.trim().isEmpty()) return;
+        InputConnection ic = getCurrentInputConnection();
+        if (ic != null) {
+            try {
+                ic.beginBatchEdit();
+                if (aiFromSelection) {
+                    ic.commitText(aiCurrentText, 1);
+                } else {
+                    if (aiBeforeLen > 0 || aiAfterLen > 0) {
+                        ic.deleteSurroundingText(aiBeforeLen, aiAfterLen);
+                    }
+                    ic.commitText(aiCurrentText, 1);
+                }
+                ic.endBatchEdit();
+                invalidateTextCache();
+                refreshPredictions();
+            } catch (Exception e) {
+                AppLogger.log("BlackBerryImeService", "applyAiWritingResult()", e);
+            }
+        }
+        showKeyboardMain();
+    }
+
+    private LinearLayout buildAiWritingToolsDrawer() {
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        setShellBackground(container);
+        container.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(304)));
+        container.setVisibility(View.GONE);
+
+        // Header bar
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setBackgroundColor(sugBarC());
+        header.setPadding(dp(14), dp(8), dp(12), dp(8));
+
+        TextView titleTv = new TextView(this);
+        titleTv.setText("✦ " + uiText("أدوات الكتابة الذكية", "AI Writing Tools", "Herramientas de escritura IA"));
+        titleTv.setTextColor(labelC());
+        titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        titleTv.setTypeface(Typeface.DEFAULT_BOLD);
+        header.addView(titleTv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView statusBadge = new TextView(this);
+        statusBadge.setTextColor(subC());
+        statusBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+        statusBadge.setPadding(dp(8), dp(3), dp(8), dp(3));
+        GradientDrawable badgeBg = roundedBg(pillCLight(), 10);
+        if (keyboardView != null && keyboardView.isNeoRgbLedTheme()) {
+            badgeBg.setStroke(dp(1), neoDrawerAccentC(0x99));
+        }
+        statusBadge.setBackground(badgeBg);
+        aiStatusBadgeView = statusBadge;
+        LinearLayout.LayoutParams lpBadge = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpBadge.rightMargin = dp(8);
+        header.addView(statusBadge, lpBadge);
+
+        ModernIconView backBtn = new ModernIconView(this, ModernIconView.ICON_FORWARD_ARROW, labelC(), pillC());
+        backBtn.setPillBackground(true);
+        backBtn.setStyle(0.85f, 2.3f);
+        backBtn.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            showKeyboardMain();
+        });
+        header.addView(backBtn, new LinearLayout.LayoutParams(dp(48), dp(34)));
+        container.addView(header);
+
+        if (keyboardView != null && keyboardView.isNeoRgbLedTheme()) {
+            View rgbBar = new View(this);
+            rgbBar.setBackground(BlackBerryKeyboardView.newNeoRgbAccentStripDrawable(
+                    keyboardPrefs != null ? keyboardPrefs.getRgbLedPalette() : KeyboardPreferences.RGB_PALETTE_RAINBOW,
+                    keyboardPrefs != null ? keyboardPrefs.getRgbSingleColor() : KeyboardPreferences.DEFAULT_RGB_SINGLE_COLOR));
+            container.addView(rgbBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(2)));
+        }
+
+        // Live preview card
+        ScrollView previewScroll = new ScrollView(this);
+        GradientDrawable previewBg = roundedBg(keyBgC(), 12);
+        if (keyboardView != null && keyboardView.isNeoRgbLedTheme()) {
+            previewBg.setColor(BlackBerryKeyboardView.NEO_RGB_KEY_BG);
+            previewBg.setStroke(dp(1), neoDrawerAccentC(0x99));
+        }
+        previewScroll.setBackground(previewBg);
+        previewScroll.setPadding(dp(12), dp(10), dp(12), dp(10));
+        LinearLayout.LayoutParams lpPreview = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        lpPreview.setMargins(dp(12), dp(10), dp(12), dp(8));
+
+        TextView previewTv = new TextView(this);
+        previewTv.setTextColor(labelC());
+        previewTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        previewTv.setLineSpacing(dp(2), 1f);
+        aiPreviewTextView = previewTv;
+        previewScroll.addView(previewTv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        container.addView(previewScroll, lpPreview);
+
+        // 1-tap action chips row
+        android.widget.HorizontalScrollView chipsScroll = new android.widget.HorizontalScrollView(this);
+        chipsScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout chipsRow = new LinearLayout(this);
+        chipsRow.setOrientation(LinearLayout.HORIZONTAL);
+        chipsRow.setPadding(dp(12), dp(2), dp(12), dp(6));
+
+        final int[] actionIds = {
+                WritingToolsEngine.ACTION_PROOFREAD,
+                WritingToolsEngine.ACTION_PROFESSIONAL,
+                WritingToolsEngine.ACTION_FRIENDLY,
+                WritingToolsEngine.ACTION_CONCISE,
+                WritingToolsEngine.ACTION_FIX_PUNCTUATION
+        };
+        final String[] actionLabels = {
+                uiText("تدقيق", "Proofread", "Corregir"),
+                uiText("احترافي", "Professional", "Profesional"),
+                uiText("ودّي", "Friendly", "Amigable"),
+                uiText("مختصر", "Concise", "Conciso"),
+                uiText("الترقيم", "Fix Punctuation", "Puntuación")
+        };
+        for (int i = 0; i < actionIds.length; i++) {
+            final int act = actionIds[i];
+            TextView chip = new TextView(this);
+            chip.setText(actionLabels[i]);
+            chip.setTextColor(labelC());
+            chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            chip.setTypeface(Typeface.DEFAULT_BOLD);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(dp(13), dp(8), dp(13), dp(8));
+            GradientDrawable chipBg = roundedBg(pillC(), 18);
+            if (keyboardView != null && keyboardView.isNeoRgbLedTheme()) {
+                chipBg.setColor(BlackBerryKeyboardView.NEO_RGB_KEY_BG);
+                chipBg.setStroke(dp(1), neoDrawerAccentC(0xCC));
+            }
+            chip.setBackground(chipBg);
+            LinearLayout.LayoutParams lpChip = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lpChip.rightMargin = dp(8);
+            chip.setOnClickListener(v -> {
+                soundController.playKeyClick();
+                runAiWritingAction(act);
+            });
+            chipsRow.addView(chip, lpChip);
+        }
+        chipsScroll.addView(chipsRow);
+        container.addView(chipsScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // Bottom bar: Undo + Apply / Replace
+        LinearLayout bottomRow = new LinearLayout(this);
+        bottomRow.setOrientation(LinearLayout.HORIZONTAL);
+        bottomRow.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        bottomRow.setGravity(Gravity.CENTER_VERTICAL);
+        bottomRow.setPadding(dp(12), dp(4), dp(12), dp(10));
+
+        TextView undoBtn = new TextView(this);
+        undoBtn.setText(uiText("تراجع", "Undo", "Deshacer"));
+        undoBtn.setTextColor(labelC());
+        undoBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        undoBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        undoBtn.setGravity(Gravity.CENTER);
+        undoBtn.setPadding(dp(16), dp(10), dp(16), dp(10));
+        GradientDrawable undoBg = roundedBg(pillC(), 18);
+        if (keyboardView != null && keyboardView.isNeoRgbLedTheme()) {
+            undoBg.setColor(BlackBerryKeyboardView.NEO_RGB_SPECIAL_BG);
+            undoBg.setStroke(dp(1), neoDrawerAccentC(0x88));
+        }
+        undoBtn.setBackground(undoBg);
+        undoBtn.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            aiRequestToken++;
+            aiCurrentText = aiOriginalText;
+            refreshAiWritingPreview(null);
+        });
+        aiUndoBtn = undoBtn;
+        LinearLayout.LayoutParams lpUndo = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lpUndo.rightMargin = dp(8);
+        bottomRow.addView(undoBtn, lpUndo);
+
+        TextView applyBtn = new TextView(this);
+        applyBtn.setText(uiText("تطبيق واستبدال", "Apply / Replace", "Aplicar / Reemplazar"));
+        int accentFill = (keyboardView != null && keyboardView.isNeoRgbLedTheme())
+                ? neoDrawerAccentC(0xFF)
+                : Color.parseColor("#2563EB");
+        applyBtn.setTextColor(KeyStylePreviewView.isLightColor(accentFill) ? Color.parseColor("#0B1B3A") : Color.WHITE);
+        applyBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        applyBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        applyBtn.setGravity(Gravity.CENTER);
+        applyBtn.setPadding(dp(16), dp(10), dp(16), dp(10));
+        applyBtn.setBackground(roundedBg(accentFill, 18));
+        applyBtn.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            applyAiWritingResult();
+        });
+        aiApplyBtn = applyBtn;
+        bottomRow.addView(applyBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.6f));
+
+        container.addView(bottomRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return container;
     }
 
     @Override
@@ -2574,6 +2992,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             langSwitchWord = null;
         }
         syncEngineLanguage();
+        updateAiWritingToolsVisibility(getCurrentInputEditorInfo());
         refreshPredictions();
 
         if (emojiDrawerView != null && emojiDrawerView.getVisibility() == View.VISIBLE) {
@@ -5347,9 +5766,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         emojiSectionHeaders.clear();
 
         String[] catTitles = emojiCatTitles();
+        boolean frequentMode = keyboardPrefs != null && keyboardPrefs.isFrequentlyUsedEmojisEnabled();
+        String firstTabTitle = frequentMode
+                ? uiText("الأكثر استخداماً", "Frequently used", "Usados con frecuencia")
+                : catTitles[0];
         for (int c = 0; c < catTitles.length; c++) {
             TextView title = new TextView(this);
-            title.setText(catTitles[c]);
+            title.setText(c == 0 ? firstTabTitle : catTitles[c]);
             title.setTextColor(subC());
             title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
             title.setTypeface(Typeface.DEFAULT_BOLD);
@@ -5360,11 +5783,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             GridLayout grid = new GridLayout(this);
             grid.setColumnCount(emojiGridCols);
             if (c == 0) emojiRecentGrid = grid;
-            fillEmojiGrid(grid, c == 0 ? keyboardPrefs.getRecentEmojis() : Arrays.asList(EMOJI_CATEGORIES[c]), c == 0);
+            fillEmojiGrid(grid, c == 0 ? keyboardPrefs.getDisplayRecentEmojis() : Arrays.asList(EMOJI_CATEGORIES[c]), c == 0);
             emojiSectionsHost.addView(grid);
             if (c == 0) {
                 TextView empty = new TextView(this);
-                empty.setText(uiText("لا توجد إيموجي مستخدمة حديثاً", "No recent emojis yet", "Aún no hay emojis recientes"));
+                empty.setText(frequentMode
+                        ? uiText("لا توجد إيموجي متكررة بعد", "No frequently used emojis yet", "Aún no hay emojis frecuentes")
+                        : uiText("لا توجد إيموجي مستخدمة حديثاً", "No recent emojis yet", "Aún no hay emojis recientes"));
                 empty.setTextColor(subC());
                 empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
                 empty.setGravity(Gravity.CENTER);
@@ -5377,11 +5802,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         updateEmojiTabHighlight(firstEmojiTab());
     }
 
-    /** Empty "Recently used": the section stays (its clock tab scrolls to it) and shows a short message. */
+    /** Empty "Recently used" / "Frequently used": the section stays (its clock tab scrolls to it) and shows a short message. */
     private void applyRecentEmojiVisibility() {
-        boolean has = !keyboardPrefs.getRecentEmojis().isEmpty();
+        boolean frequentMode = keyboardPrefs != null && keyboardPrefs.isFrequentlyUsedEmojisEnabled();
+        boolean has = !keyboardPrefs.getDisplayRecentEmojis().isEmpty();
         if (!emojiSectionHeaders.isEmpty() && emojiSectionHeaders.get(0) instanceof TextView) {
-            String title = emojiCatTitles()[0];
+            String title = frequentMode
+                    ? uiText("الأكثر استخداماً", "Frequently used", "Usados con frecuencia")
+                    : emojiCatTitles()[0];
             if (has) title += uiText("  •  اضغط مطولاً على أي رمز لحذفه",
                     "  •  Long-press any emoji to delete it",
                     "  •  Mantén pulsado un emoji para eliminarlo");
@@ -5395,7 +5823,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private void scrollEmojiToStart() {
         if (emojiScroll == null) return;
         emojiScroll.scrollTo(0, 0);
-        if (!keyboardPrefs.getRecentEmojis().isEmpty() || emojiSectionHeaders.size() < 2) return;
+        if (!keyboardPrefs.getDisplayRecentEmojis().isEmpty() || emojiSectionHeaders.size() < 2) return;
         final View faces = emojiSectionHeaders.get(1);
         final ViewTreeObserver vto = emojiScroll.getViewTreeObserver();
         vto.addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
@@ -5413,7 +5841,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     }
 
     private int firstEmojiTab() {
-        return keyboardPrefs.getRecentEmojis().isEmpty() && emojiTabViews.size() > 1 ? 1 : 0;
+        return keyboardPrefs.getDisplayRecentEmojis().isEmpty() && emojiTabViews.size() > 1 ? 1 : 0;
     }
 
     private void fillEmojiGrid(final GridLayout grid, List<String> emojis, final boolean recent) {
@@ -5459,7 +5887,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 tv.setOnLongClickListener(v -> {
                     keyboardPrefs.removeRecentEmoji(em);
                     soundController.playKeyClick();
-                    fillEmojiGrid(grid, keyboardPrefs.getRecentEmojis(), true);
+                    fillEmojiGrid(grid, keyboardPrefs.getDisplayRecentEmojis(), true);
                     applyRecentEmojiVisibility();
                     return true;
                 });
@@ -5703,9 +6131,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (emojiDrawerView != null) emojiDrawerView.setVisibility(View.VISIBLE);
         if (wasEmojiSearch) {
             gifQueryBuilder.setLength(0);
-            // Emoji picked from the search show up in "Recently used" right away.
+            // Emoji picked from the search show up in "Recently used" / "Frequently used" right away.
             if (emojiRecentGrid != null) {
-                fillEmojiGrid(emojiRecentGrid, keyboardPrefs.getRecentEmojis(), true);
+                fillEmojiGrid(emojiRecentGrid, keyboardPrefs.getDisplayRecentEmojis(), true);
                 applyRecentEmojiVisibility();
             }
         } else if (runSearch) {
@@ -5795,7 +6223,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (emojiSearchResultsRow == null) return;
         emojiSearchResultsRow.removeAllViews();
         String q = gifQueryBuilder.toString().trim();
-        List<String> recents = keyboardPrefs.getRecentEmojis();
+        List<String> recents = keyboardPrefs.getDisplayRecentEmojis();
         List<String> results;
         if (q.isEmpty()) {
             // Nothing typed yet: show nothing, only the placeholder.
