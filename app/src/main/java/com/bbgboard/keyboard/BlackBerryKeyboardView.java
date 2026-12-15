@@ -611,6 +611,7 @@ public class BlackBerryKeyboardView extends View {
                     : KeyboardPreferences.LANG_CS.equals(currentLangCode) ? "Obnovit"
                     : KeyboardPreferences.LANG_UK.equals(currentLangCode) ? "Скинути"
                     : KeyboardPreferences.LANG_BN.equals(currentLangCode) ? "রিসেট"
+                    : KeyboardPreferences.LANG_EN_IN.equals(currentLangCode) ? "Reset"
                     : "Reset";
             drawResizePill(canvas, resizeResetButtonRect, resizeResetButtonPressed ? resizeResetBarPressedPaint : resizeResetBarPaint,
                     resetLabel);
@@ -636,6 +637,7 @@ public class BlackBerryKeyboardView extends View {
                     : KeyboardPreferences.LANG_CS.equals(currentLangCode) ? "Hotovo"
                     : KeyboardPreferences.LANG_UK.equals(currentLangCode) ? "Готово"
                     : KeyboardPreferences.LANG_BN.equals(currentLangCode) ? "হয়ে গেছে"
+                    : KeyboardPreferences.LANG_EN_IN.equals(currentLangCode) ? "Done"
                     : "Done";
             drawResizePill(canvas, resizeDoneButtonRect, resizeDoneButtonPressed ? resizeBarPressedPaint : resizeBarPaint,
                     doneLabel);
@@ -3081,7 +3083,7 @@ public class BlackBerryKeyboardView extends View {
      */
     private KeyDef currencyKey(boolean arabicEnabled, boolean hindiOn, boolean urduOn) {
         String own = null;
-        if (isHindi) own = "₹";
+        if (isHindi || KeyboardPreferences.LANG_EN_IN.equals(currentLangCode)) own = "₹";
         else if (isBangla) own = "৳";
         else if (isUrdu) own = "₨";
         else if (isRussian) own = "₽";
@@ -5131,6 +5133,7 @@ public class BlackBerryKeyboardView extends View {
         if (KeyboardPreferences.LANG_RO.equals(code)) return "Română";
         if (KeyboardPreferences.LANG_CS.equals(code)) return "Čeština";
         if (KeyboardPreferences.LANG_UK.equals(code)) return "Українська";
+        if (KeyboardPreferences.LANG_EN_IN.equals(code)) return "English (IN)";
         return "English";
     }
 

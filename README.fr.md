@@ -15,7 +15,7 @@
 ![Release](https://img.shields.io/github/v/release/snooptiger9/bkey-keyboard)
 ![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsnooptiger9%2Fbkey-keyboard%2Fmain%2Fstats%2Fdownloads-badge.json)
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-A4C639?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/Languages-English%20%2B21-blueviolet)
+![Languages](https://img.shields.io/badge/Languages-English%20%2B22-blueviolet)
 ![License](https://img.shields.io/github/license/snooptiger9/bkey-keyboard?color=yellow)
 ![Last Commit](https://img.shields.io/github/last-commit/snooptiger9/bkey-keyboard?color=0891B2)
 [![APKPure](https://img.shields.io/badge/APKPure-v327.0-orange)](https://apkpure.com/p/com.snooptiger9.bkey)
@@ -42,7 +42,7 @@ Si ce projet vous est utile, une <img src="docs/icons/star.svg" width="22" heigh
 Classic**, avec plus de personnalisation et des fonctions en plus : glissez vers le haut sur une
 suggestion pour l'accepter aussitôt, et glissez sur le côté le long des lettres (direction
 configurable) pour effacer vite, au lieu de taper plusieurs fois sur retour arrière. Il prend en
-charge l'arabe, l'anglais, l'espagnol, l'hindi, le français, l'ourdou, l'indonésien, le bengali, le portugais (Portugal et Brésil), le russe, l'allemand, le persan, le turc, le filipino, l'italien, le malais, le polonais, le néerlandais, l'ukrainien, le roumain et le tchèque, avec une expérience soignée pour chaque langue.
+charge 23 langues : l'arabe, l'anglais, l'anglais (Inde), l'espagnol, l'hindi, le français, l'ourdou, l'indonésien, le bengali, le portugais (Portugal et Brésil), le russe, l'allemand, le persan, le turc, le filipino, l'italien, le malais, le polonais, le néerlandais, l'ukrainien, le roumain et le tchèque, avec une expérience soignée pour chaque langue.
 <br>
 
 <a id="fr-features"></a>

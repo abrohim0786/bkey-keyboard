@@ -39,6 +39,8 @@ final class EmojiSuggester {
     private static final Map<String, String> CS_MAP = new HashMap<>();
     // Portuguese (Portugal and Brazil), used only while one of them is active.
     private static final Map<String, String> PT_MAP = new HashMap<>();
+    // English (India): Hinglish, Benglish, and Pan-India Roman everyday emoji triggers.
+    private static final Map<String, String> EN_IN_MAP = new HashMap<>();
     static {
 
         put("مبروك", "🎉");
@@ -197,6 +199,19 @@ final class EmojiSuggester {
             java.util.Arrays.fill(rep, 'ه');
             put(new String(rep), "😂");
         }
+
+        addAllTo(EN_IN_MAP,
+            "namaste|🙏 namaskar|🙏 nomoshkar|🙏 vanakkam|🙏 namaskaram|🙏 pranam|🙏 shukriya|🙏 dhanyavaad|🙏 dhanyawad|🙏 dhonnobad|🙏 nandri|🙏 ",
+            "chai|☕ biryani|🍛 biriyani|🍛 roti|🫓 paratha|🫓 samosa|🥟 mithai|🍬 mishti|🍬 khana|🍽️ khabar|🍽️ tiffin|🍽️ paani|💧 jol|💧 ",
+            "diwali|🪔 deepavali|🪔 diya|🪔 puja|🪔 pujo|🪔 holi|🎨 eid|🌙 ramzan|🌙 navratri|🪔 ganpati|🪔 rakhi|🎁 ",
+            "bhalo|😊 valo|😊 khush|😊 khushi|😊 majama|😊 sukham|😊 bhalobashi|❤️ pyaar|❤️ pyar|❤️ mohabbat|❤️ ishq|❤️ dil|❤️ ",
+            "hasi|😂 hashi|😂 mazaak|😂 mazak|😂 rona|😭 kanna|😭 udaas|😢 dukh|😢 kosto|😢 gussa|😠 neend|😴 ghum|😴 ",
+            "bhai|🤝 bhaiya|🤝 dada|🤝 dost|🤝 yaar|🤝 bondhu|🤝 macha|🤝 machan|🤝 paaji|🤝 bhau|🤝 ",
+            "theek|👍 thik|👍 accha|👍 acha|👍 badiya|👌 badhiya|👌 mast|🔥 zabardast|🔥 jhakaas|🔥 darun|🔥 fatafati|🔥 adipoli|🔥 pwoli|🔥 ",
+            "paisa|💰 paise|💰 rupee|💰 rupees|💰 taka|💰 crore|💰 lakh|💰 cricket|🏏 ipl|🏏 india|🇮🇳 bharat|🇮🇳 hindustan|🇮🇳 ",
+            "mubarak|🎉 badhai|🎉 shuvo|🎉 shubho|🎉 dua|🤲 ameen|🤲 inshallah|🤲 mashallah|🤲 alhamdulillah|🤲 salam|👋 ",
+            "baarish|🌧️ barish|🌧️ brishti|🌧️ subah|☀️ sokal|☀️ raat|🌙 chaand|🌙 suraj|☀️ phool|🌸 ghar|🏠 bari|🏠 "
+        );
     }
 
     static {
@@ -478,6 +493,10 @@ final class EmojiSuggester {
             // Urdu has its own words; the Arabic list would only match by accident.
             String e = UR_MAP.get(k);
             return e != null ? e : MAP.get(k) != null && isLatin(k) ? MAP.get(k) : null;
+        }
+        if (KeyboardPreferences.LANG_EN_IN.equals(langCode)) {
+            String e = EN_IN_MAP.get(k);
+            if (e != null) return e;
         }
         return MAP.get(k);
     }

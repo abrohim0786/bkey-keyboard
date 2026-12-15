@@ -17,7 +17,7 @@ final class Multilingual {
     private Multilingual() {}
 
     private static final Set<String> LATIN = new HashSet<>(Arrays.asList(
-            KeyboardPreferences.LANG_EN, KeyboardPreferences.LANG_ES, KeyboardPreferences.LANG_FR,
+            KeyboardPreferences.LANG_EN, KeyboardPreferences.LANG_EN_IN, KeyboardPreferences.LANG_ES, KeyboardPreferences.LANG_FR,
             KeyboardPreferences.LANG_DE, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_PT,
             KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_PL,
             KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_ID,

@@ -15,7 +15,7 @@
 ![Release](https://img.shields.io/github/v/release/snooptiger9/bkey-keyboard)
 ![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsnooptiger9%2Fbkey-keyboard%2Fmain%2Fstats%2Fdownloads-badge.json)
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-A4C639?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/Languages-English%20%2B21-blueviolet)
+![Languages](https://img.shields.io/badge/Languages-English%20%2B22-blueviolet)
 ![License](https://img.shields.io/github/license/snooptiger9/bkey-keyboard?color=yellow)
 ![Last Commit](https://img.shields.io/github/last-commit/snooptiger9/bkey-keyboard?color=0891B2)
 [![APKPure](https://img.shields.io/badge/APKPure-v327.0-orange)](https://apkpure.com/p/com.snooptiger9.bkey)
@@ -40,7 +40,7 @@
 
 **bkey** كيبورد أندرويد (IME) مبني على إيماءات السحب في تطبيق **BlackBerry Keyboard - Classic**،
 بتخصيص ومميزات أكثر: اسحب للأعلى من أي اقتراح لاختياره فوراً، واسحب جانبياً على صف الحروف (الاتجاه
-قابل للتخصيص) للحذف بدل الضغط المتكرر على الباكسبيس. يدعم العربية والإنجليزية والإسبانية والهندية والفرنسية والأردية والإندونيسية والبنغالية والبرتغالية (البرتغال والبرازيل) والروسية والألمانية والفارسية والتركية والفلبينية والإيطالية والماليزية والبولندية والهولندية والأوكرانية والرومانية والتشيكية بالكامل مع تجربة مخصصة بعناية لكل لغة.
+قابل للتخصيص) للحذف بدل الضغط المتكرر على الباكسبيس. يدعم 23 لغة بالكامل: العربية والإنجليزية والإنجليزية (الهند) والإسبانية والهندية والفرنسية والأردية والإندونيسية والبنغالية والبرتغالية (البرتغال والبرازيل) والروسية والألمانية والفارسية والتركية والفلبينية والإيطالية والماليزية والبولندية والهولندية والأوكرانية والرومانية والتشيكية مع تجربة مخصصة بعناية لكل لغة.
 
 <br>
 

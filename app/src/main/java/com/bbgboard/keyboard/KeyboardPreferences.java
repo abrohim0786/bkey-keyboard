@@ -64,6 +64,7 @@ public class KeyboardPreferences {
 
     public static final String LANG_AR = "ar";
     public static final String LANG_EN = "en";
+    public static final String LANG_EN_IN = "en_in";
     public static final String LANG_ES = "es";
     public static final String LANG_HI = "hi";
     public static final String LANG_FR = "fr";
@@ -86,7 +87,7 @@ public class KeyboardPreferences {
     public static final String LANG_RO = "ro";
     public static final String LANG_CS = "cs";
     // Every language the keyboard knows how to type in, in the order they're offered in settings.
-    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR, LANG_FIL, LANG_IT, LANG_MS, LANG_PL, LANG_NL, LANG_UK, LANG_RO, LANG_CS};
+    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_EN_IN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR, LANG_FIL, LANG_IT, LANG_MS, LANG_PL, LANG_NL, LANG_UK, LANG_RO, LANG_CS};
 
     public static final int SWIPE_SOUND_BB_AIR_FLICK = 0;
     public static final int SWIPE_SOUND_VELVET_BRUSH = 1;
@@ -961,6 +962,8 @@ public class KeyboardPreferences {
                 if ("tl".equals(code)) code = LANG_FIL;
                 // Portuguese: Brazil gets Brazilian Portuguese, every other country Portugal's.
                 if (LANG_PT.equals(code) && "BR".equalsIgnoreCase(locales.get(i).getCountry())) code = LANG_PT_BR;
+                // English (India): India gets English (India) with multi-Indian Roman auto-detection.
+                if (LANG_EN.equals(code) && "IN".equalsIgnoreCase(locales.get(i).getCountry())) code = LANG_EN_IN;
                 if (supported.contains(code) && !out.contains(code)) out.add(code);
             }
             if (!out.isEmpty()) setEnabledLanguages(out);

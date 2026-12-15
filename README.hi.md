@@ -15,7 +15,7 @@
 ![Release](https://img.shields.io/github/v/release/snooptiger9/bkey-keyboard)
 ![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsnooptiger9%2Fbkey-keyboard%2Fmain%2Fstats%2Fdownloads-badge.json)
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-A4C639?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/Languages-English%20%2B21-blueviolet)
+![Languages](https://img.shields.io/badge/Languages-English%20%2B22-blueviolet)
 ![License](https://img.shields.io/github/license/snooptiger9/bkey-keyboard?color=yellow)
 ![Last Commit](https://img.shields.io/github/last-commit/snooptiger9/bkey-keyboard?color=0891B2)
 [![APKPure](https://img.shields.io/badge/APKPure-v327.0-orange)](https://apkpure.com/p/com.snooptiger9.bkey)
@@ -41,7 +41,7 @@
 **bkey** एक Android कीबोर्ड (IME) है जो **BlackBerry Keyboard - Classic** ऐप के स्वाइप जेस्चर पर आधारित है, और
 इसमें ज़्यादा कस्टमाइज़ेशन और अतिरिक्त सुविधाएँ हैं: किसी भी सुझाव पर ऊपर स्वाइप करके उसे तुरंत स्वीकार करें,
 और अक्षरों की पंक्ति पर बग़ल में स्वाइप करके (दिशा आप चुनते हैं) बार-बार बैकस्पेस दबाने के बजाय तेज़ी से मिटाएँ।
-यह अरबी, अंग्रेज़ी, स्पेनिश, हिंदी, फ़्रेंच, उर्दू, इंडोनेशियाई, बांग्ला, पुर्तगाली (पुर्तगाल और ब्राज़ील), रूसी, जर्मन, फ़ारसी, तुर्की, फ़िलिपीनो, इतालवी, मलय, पोलिश, डच, यूक्रेनी, रोमानियाई और चेक को पूरी तरह सपोर्ट करता है, और हर भाषा के लिए अलग से सोच-समझकर बनाया गया अनुभव देता है।
+यह 23 भाषाओं — अरबी, अंग्रेज़ी, अंग्रेज़ी (भारत), स्पेनिश, हिंदी, फ़्रेंच, उर्दू, इंडोनेशियाई, बांग्ला, पुर्तगाली (पुर्तगाल और ब्राज़ील), रूसी, जर्मन, फ़ारसी, तुर्की, फ़िलिपीनो, इतालवी, मलय, पोलिश, डच, यूक्रेनी, रोमानियाई और चेक को पूरी तरह सपोर्ट करता है, और हर भाषा के लिए अलग से सोच-समझकर बनाया गया अनुभव देता है।
 <br>
 
 <a id="hi-features"></a>
