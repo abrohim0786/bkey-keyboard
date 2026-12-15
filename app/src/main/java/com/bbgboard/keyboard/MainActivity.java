@@ -290,6 +290,7 @@ public class MainActivity extends Activity {
     }
 
     static final String EXTRA_OPEN_ADVANCED_SETTINGS = "open_advanced_settings";
+    static final String EXTRA_OPEN_THEME_SETTINGS = "open_theme_settings";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -333,6 +334,8 @@ public class MainActivity extends Activity {
         checkFlavorSwitch();
         if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_OPEN_ADVANCED_SETTINGS, false)) {
             openAdvancedSettingsScreen();
+        } else if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_OPEN_THEME_SETTINGS, false)) {
+            openThemeAndStyleScreen();
         }
     }
 
@@ -342,6 +345,8 @@ public class MainActivity extends Activity {
         setIntent(intent);
         if (intent != null && intent.getBooleanExtra(EXTRA_OPEN_ADVANCED_SETTINGS, false)) {
             openAdvancedSettingsScreen();
+        } else if (intent != null && intent.getBooleanExtra(EXTRA_OPEN_THEME_SETTINGS, false)) {
+            openThemeAndStyleScreen();
         }
     }
 
@@ -6805,9 +6810,20 @@ public class MainActivity extends Activity {
                         "Show frequently used emojis instead of recently used emojis in the emoji drawer"),
                 prefs.isFrequentlyUsedEmojisEnabled(),
                 true,
-                false,
+                true,
                 null,
                 prefs::setFrequentlyUsedEmojisEnabled
+        ));
+
+        featuresCard.addView(createAdvancedToggleRow(
+                tr("شريط الإيموجي السريع", "Quick emoji strip"),
+                tr("إظهار صف أفقي سريع للإيموجي فوق شريط الاقتراحات",
+                        "Show a quick horizontal emoji row above the suggestion strip"),
+                prefs.isQuickEmojiStripEnabled(),
+                true,
+                false,
+                null,
+                prefs::setQuickEmojiStripEnabled
         ));
 
         root.addView(featuresCard);

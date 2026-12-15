@@ -161,9 +161,10 @@ dependencies {
     implementation 'com.github.bumptech.glide:glide:4.16.0'
     // Play Billing: Google Play flavor only. Version 8 is the minimum Google Play accepts now.
     playImplementation 'com.android.billingclient:billing:8.3.0'
-    // Official Google ML Kit GenAI (Gemini Nano on-device) for full flavor only (API 26+ guarded).
+    // Official Google ML Kit GenAI (Gemini Nano on-device) + Translate for full flavor only.
     fullImplementation 'com.google.mlkit:genai-proofreading:1.0.0-beta1'
     fullImplementation 'com.google.mlkit:genai-rewriting:1.0.0-beta1'
+    fullImplementation 'com.google.mlkit:translate:17.0.3'
     testImplementation 'junit:junit:4.13.2'
 }
 

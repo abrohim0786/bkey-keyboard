@@ -115,9 +115,10 @@ public class WritingToolsEngineTest {
                 WritingToolsEngine.ACTION_PROOFREAD,
                 WritingToolsEngine.ACTION_PROFESSIONAL,
                 WritingToolsEngine.ACTION_FRIENDLY,
-                WritingToolsEngine.ACTION_CONCISE,
+                WritingToolsEngine.ACTION_SHORTEN,
                 WritingToolsEngine.ACTION_REPHRASE,
                 WritingToolsEngine.ACTION_EMOJIFY,
+                WritingToolsEngine.ACTION_ELABORATE,
                 WritingToolsEngine.ACTION_FIX_PUNCTUATION
         };
         for (int action : allActions) {
@@ -125,6 +126,34 @@ public class WritingToolsEngineTest {
             assertFalse("Action " + action + " returned empty", res.trim().isEmpty());
             assertTrue("Action " + action + " should start capitalized", Character.isUpperCase(res.charAt(0)));
         }
+
+        // Elaborate enriches brief inputs naturally
+        String elaborated = WritingToolsEngine.processLocal("thanks", WritingToolsEngine.ACTION_ELABORATE);
+        assertTrue(elaborated.length() > "thanks".length());
+
+        // Emoji detection prevents double-emojifying
+        assertTrue(WritingToolsEngine.containsEmoji("Hello there 😊"));
+        assertFalse(WritingToolsEngine.containsEmoji("Hello there"));
+        assertEquals("Your text works better without adding emojis", WritingToolsEngine.MSG_NO_EMOJI_NEEDED);
+        assertEquals("Hello there 😊", WritingToolsEngine.processLocal("Hello there 😊", WritingToolsEngine.ACTION_EMOJIFY));
+    }
+
+    @Test
+    public void compoundWordSplitHandlesNamesEnglishHinglishBenglishAndDictionaryPairs() {
+        WordSplit.WordChecker dict = word -> {
+            String w = word.toLowerCase();
+            return ("hello".equals(w) || "world".equals(w) || "rohim".equals(w) || "khan".equals(w)
+                    || "good".equals(w) || "morning".equals(w) || "something".equals(w)) ? 100 : 0;
+        };
+
+        assertEquals("Rohim Khan", WordSplit.splitCompoundWord("Rohimkhan", dict));
+        assertEquals("good morning", WordSplit.splitCompoundWord("goodmorning", dict));
+        assertEquals("Good morning", WordSplit.splitCompoundWord("Goodmorning", dict));
+        assertEquals("kemon acho", WordSplit.splitCompoundWord("kemonacho", dict));
+        assertEquals("kya hua", WordSplit.splitCompoundWord("kyahua", dict));
+        assertEquals("hello world", WordSplit.splitCompoundWord("helloworld", dict));
+        // Already a known single dictionary word -> do not split
+        assertEquals(null, WordSplit.splitCompoundWord("something", dict));
     }
 
     @Test
@@ -173,6 +202,7 @@ public class WritingToolsEngineTest {
         assertEquals("", WritingToolsEngine.processLocal("   ", WritingToolsEngine.ACTION_CONCISE));
         assertEquals("", WritingToolsEngine.processLocal("   ", WritingToolsEngine.ACTION_REPHRASE));
         assertEquals("", WritingToolsEngine.processLocal("   ", WritingToolsEngine.ACTION_EMOJIFY));
+        assertEquals("", WritingToolsEngine.processLocal("   ", WritingToolsEngine.ACTION_ELABORATE));
         assertEquals("", VoiceInputController.formatVoiceTranscript(null, true));
         assertEquals("", VoiceInputController.formatVoiceTranscript("   ", true));
     }

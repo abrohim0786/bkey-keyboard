@@ -133,6 +133,54 @@ public class ClipboardRepository {
         save();
     }
 
+    public synchronized List<ClipEntry> removeClips(java.util.Collection<String> texts) {
+        List<ClipEntry> removed = new ArrayList<>();
+        if (texts == null || texts.isEmpty()) return removed;
+        load();
+        for (int i = items.size() - 1; i >= 0; i--) {
+            ClipEntry e = items.get(i);
+            if (texts.contains(e.text)) {
+                removed.add(0, new ClipEntry(e.text, e.pinned, e.time));
+                items.remove(i);
+            }
+        }
+        if (!removed.isEmpty()) save();
+        return removed;
+    }
+
+    public synchronized void setPinnedBatch(java.util.Collection<String> texts, boolean pinned) {
+        if (texts == null || texts.isEmpty()) return;
+        load();
+        boolean changed = false;
+        for (ClipEntry item : items) {
+            if (texts.contains(item.text) && item.pinned != pinned) {
+                item.pinned = pinned;
+                changed = true;
+            }
+        }
+        if (changed) save();
+    }
+
+    public synchronized void restoreClips(List<ClipEntry> entries) {
+        if (entries == null || entries.isEmpty()) return;
+        load();
+        for (int i = entries.size() - 1; i >= 0; i--) {
+            ClipEntry e = entries.get(i);
+            if (e == null || e.text == null || e.text.trim().isEmpty()) continue;
+            boolean exists = false;
+            for (ClipEntry cur : items) {
+                if (cur.text.equals(e.text)) {
+                    exists = true;
+                    break;
+                }
+            }
+            if (!exists) {
+                items.add(0, new ClipEntry(e.text, e.pinned, e.time));
+            }
+        }
+        save();
+    }
+
     private void save() {
         try {
             JSONArray arr = new JSONArray();

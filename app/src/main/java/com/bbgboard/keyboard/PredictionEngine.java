@@ -1995,6 +1995,27 @@ public class PredictionEngine {
             }
 
             boolean hadCompletions = !scored.isEmpty();
+            if (!isArabic && exactShortcutExpansion == null && prefixLower.length() >= 5) {
+                String compound = WordSplit.splitCompoundWord(prefix, w -> {
+                    Integer baseScore = baseWords.get(w);
+                    if (baseScore != null && baseScore > 0) return baseScore;
+                    if (!personalOff()) {
+                        List<String> learnedForms = learnedByFold.get(w);
+                        if (learnedForms != null) {
+                            for (String lf : learnedForms) {
+                                Integer lc = learnedWords.get(lf);
+                                if (lc != null && lc > 0 && isTrustedWord(lf)) {
+                                    return lc * 40 + 300;
+                                }
+                            }
+                        }
+                    }
+                    return 0;
+                });
+                if (compound != null && !compound.equalsIgnoreCase(prefix)) {
+                    scored.put(compound, 500000);
+                }
+            }
             if (scored.isEmpty() && prefixLower.length() >= 3) {
                 if (!personalOff()) collectNearMissCandidates(prefixLower, learnedByFold, learnedWords, scored, 30, !isArabic);
                 if (scored.isEmpty()) {

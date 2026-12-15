@@ -1693,6 +1693,64 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("frequently_used_emojis_enabled", enabled).apply();
     }
 
+    public boolean isQuickEmojiStripEnabled() {
+        return prefs.getBoolean("quick_emoji_strip_enabled", true);
+    }
+
+    public void setQuickEmojiStripEnabled(boolean enabled) {
+        prefs.edit().putBoolean("quick_emoji_strip_enabled", enabled).apply();
+    }
+
+    public boolean isClipboardHistoryEnabled() {
+        return prefs.getBoolean("clipboard_history_enabled", true);
+    }
+
+    public void setClipboardHistoryEnabled(boolean enabled) {
+        prefs.edit().putBoolean("clipboard_history_enabled", enabled).apply();
+    }
+
+    public boolean isFloatingKeyboardEnabled() {
+        return prefs.getBoolean("floating_keyboard_enabled", false);
+    }
+
+    public void setFloatingKeyboardEnabled(boolean enabled) {
+        prefs.edit().putBoolean("floating_keyboard_enabled", enabled).apply();
+    }
+
+    public int getFloatingOffsetX() {
+        return prefs.getInt("floating_offset_x", 0);
+    }
+
+    public void setFloatingOffsetX(int px) {
+        prefs.edit().putInt("floating_offset_x", px).apply();
+    }
+
+    public int getFloatingOffsetY() {
+        return prefs.getInt("floating_offset_y", 0);
+    }
+
+    public void setFloatingOffsetY(int px) {
+        prefs.edit().putInt("floating_offset_y", px).apply();
+    }
+
+    public String getTranslateSourceLang() {
+        String s = prefs.getString("translate_source_lang", "en");
+        return (s == null || s.isEmpty()) ? "en" : s;
+    }
+
+    public void setTranslateSourceLang(String code) {
+        prefs.edit().putString("translate_source_lang", code == null ? "en" : code).apply();
+    }
+
+    public String getTranslateTargetLang() {
+        String s = prefs.getString("translate_target_lang", "hi");
+        return (s == null || s.isEmpty()) ? "hi" : s;
+    }
+
+    public void setTranslateTargetLang(String code) {
+        prefs.edit().putString("translate_target_lang", code == null ? "hi" : code).apply();
+    }
+
     public void resetAdvancedSettings() {
         SharedPreferences.Editor ed = prefs.edit();
         ed.putBoolean("ai_writing_tools_enabled", true);
@@ -1700,6 +1758,7 @@ public class KeyboardPreferences {
         ed.putString("ai_writing_api_key", "");
         ed.putBoolean("advanced_voice_typing_enabled", true);
         ed.putBoolean("frequently_used_emojis_enabled", false);
+        ed.putBoolean("quick_emoji_strip_enabled", true);
         if (getKeyboardStyle() == STYLE_M3_BELKA_ROUNDED) {
             int prev = prefs.getInt("prev_keyboard_style_before_belka", STYLE_GBOARD_MATERIAL);
             if (prev == STYLE_M3_BELKA_ROUNDED) prev = STYLE_GBOARD_MATERIAL;

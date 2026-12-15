@@ -11,11 +11,17 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
@@ -27,13 +33,13 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * 3-Tier AI Writing Tools Engine:
- * <ul>
+ * 4-Tier AI Writing Tools Engine:
+ * <ol>
  *   <li>Tier 1: On-device Google ML Kit GenAI (Gemini Nano via AICore) on supported full-flavor API 26+ devices.</li>
- *   <li>Tier 2: Google Gemini Cloud API ({@code gemini-2.5-flash} with automatic {@code gemini-2.5-flash-lite}
- *       fallback) with full English, Hinglish, Benglish, Hindi, Bangla, and multilingual support.</li>
- *   <li>Tier 3: Built-in 100% offline rule-based engine (works with zero latency and zero API key).</li>
- * </ul>
+ *   <li>Tier 2: Optional user Gemini Cloud API ({@code gemini-2.5-flash} -> {@code gemini-2.5-flash-lite}).</li>
+ *   <li>Tier 3: Zero-key open-source LanguageTool ({@code api.languagetool.org/v2/check}) on full flavor for grammar proofreading.</li>
+ *   <li>Tier 4: Built-in 100% offline rule-based engine (zero latency, zero API key required).</li>
+ * </ol>
  */
 final class WritingToolsEngine {
     private WritingToolsEngine() {}
@@ -42,16 +48,22 @@ final class WritingToolsEngine {
     static final int ACTION_PROFESSIONAL = 1;
     static final int ACTION_FRIENDLY = 2;
     static final int ACTION_CONCISE = 3;
+    static final int ACTION_SHORTEN = ACTION_CONCISE;
     static final int ACTION_FIX_PUNCTUATION = 4;
     static final int ACTION_REPHRASE = 5;
     static final int ACTION_EMOJIFY = 6;
+    static final int ACTION_ELABORATE = 7;
 
     static final String SOURCE_GEMINI_NANO = "Gemini Nano";
     static final String SOURCE_GEMINI_AI = "Gemini AI";
+    static final String SOURCE_LANGUAGETOOL = "LanguageTool";
     static final String SOURCE_OFFLINE = "Offline";
+
+    static final String MSG_NO_EMOJI_NEEDED = "Your text works better without adding emojis";
 
     static final String GEMINI_MODEL = "gemini-2.5-flash";
     static final String GEMINI_FALLBACK_MODEL = "gemini-2.5-flash-lite";
+    private static final String LANGUAGETOOL_ENDPOINT = "https://api.languagetool.org/v2/check";
     private static final int CLOUD_TIMEOUT_MS = 10_000;
 
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(r -> {
@@ -61,7 +73,7 @@ final class WritingToolsEngine {
     });
 
     interface Callback {
-        void onComplete(String result, String sourceBadge, String errorHint);
+        void onComplete(List<String> suggestions, String sourceBadge, String statusMessage, String errorHint);
     }
 
     private static final class CloudResult {
@@ -78,6 +90,7 @@ final class WritingToolsEngine {
 
     private static final SureMisspellings MISSPELLINGS = new SureMisspellings();
     private static final Map<String, String> CONTRACTIONS = new LinkedHashMap<>();
+    private static final Map<String, String> EXPAND_CONTRACTIONS = new LinkedHashMap<>();
     private static final Map<String, String> PRO_SHORTHAND = new LinkedHashMap<>();
     private static final Map<String, String> CONCISE_PHRASES = new LinkedHashMap<>();
     private static final Map<String, String> REPHRASE_PHRASES = new LinkedHashMap<>();
@@ -119,7 +132,22 @@ final class WritingToolsEngine {
         CONTRACTIONS.put("wouldve", "would've");
         CONTRACTIONS.put("shouldve", "should've");
 
-        // Chat shorthand expansions for Professional mode.
+        // Expanded formal forms for offline Elaborate mode.
+        EXPAND_CONTRACTIONS.put("don't", "do not");
+        EXPAND_CONTRACTIONS.put("can't", "cannot");
+        EXPAND_CONTRACTIONS.put("won't", "will not");
+        EXPAND_CONTRACTIONS.put("didn't", "did not");
+        EXPAND_CONTRACTIONS.put("doesn't", "does not");
+        EXPAND_CONTRACTIONS.put("isn't", "is not");
+        EXPAND_CONTRACTIONS.put("aren't", "are not");
+        EXPAND_CONTRACTIONS.put("i'm", "I am");
+        EXPAND_CONTRACTIONS.put("i've", "I have");
+        EXPAND_CONTRACTIONS.put("you're", "you are");
+        EXPAND_CONTRACTIONS.put("we're", "we are");
+        EXPAND_CONTRACTIONS.put("they're", "they are");
+        EXPAND_CONTRACTIONS.put("that's", "that is");
+
+        // Chat shorthand expansions for Professional / Elaborate mode.
         PRO_SHORTHAND.put("u", "you");
         PRO_SHORTHAND.put("ur", "your");
         PRO_SHORTHAND.put("pls", "please");
@@ -138,7 +166,7 @@ final class WritingToolsEngine {
         PRO_SHORTHAND.put("tbh", "to be honest");
         PRO_SHORTHAND.put("fyi", "for your information");
 
-        // Redundant filler phrases trimmed in Concise mode (longest first).
+        // Redundant filler phrases trimmed in Shorten/Concise mode (longest first).
         CONCISE_PHRASES.put("at this point in time", "now");
         CONCISE_PHRASES.put("at the present time", "now");
         CONCISE_PHRASES.put("due to the fact that", "because");
@@ -215,6 +243,8 @@ final class WritingToolsEngine {
                 return makeRephrase(trimmed);
             case ACTION_EMOJIFY:
                 return makeEmojify(trimmed);
+            case ACTION_ELABORATE:
+                return makeElaborate(trimmed);
             case ACTION_PROOFREAD:
             default:
                 return proofread(trimmed);
@@ -222,18 +252,19 @@ final class WritingToolsEngine {
     }
 
     /**
-     * Runs the full 3-tier pipeline asynchronously:
+     * Runs the 4-tier pipeline asynchronously:
      * <ol>
-     *   <li>Tier 1: On-device Google ML Kit GenAI (Gemini Nano) on supported API 26+ full-flavor devices.</li>
-     *   <li>Tier 2: Google Gemini Cloud API ({@code gemini-2.5-flash} -> {@code gemini-2.5-flash-lite}).</li>
-     *   <li>Tier 3: Built-in offline engine with an actionable status hint explaining why Cloud wasn't used.</li>
+     *   <li>Tier 1: On-device Google ML Kit GenAI (Gemini Nano) returning up to 3 variations.</li>
+     *   <li>Tier 2: Optional user Gemini API key ({@code gemini-2.5-flash} -> {@code gemini-2.5-flash-lite}).</li>
+     *   <li>Tier 3: Zero-key LanguageTool grammar API on full flavor for proofreading.</li>
+     *   <li>Tier 4: Improved offline engine with clear status/hint messaging.</li>
      * </ol>
      */
     static void processAsync(Context context, String input, int action, String apiKey,
                              String langCode, Callback callback) {
         final String trimmed = input == null ? "" : input.trim();
         if (trimmed.isEmpty()) {
-            callback.onComplete("", SOURCE_OFFLINE, null);
+            callback.onComplete(Collections.emptyList(), SOURCE_OFFLINE, null, null);
             return;
         }
         final String key = apiKey == null ? "" : apiKey.trim();
@@ -242,31 +273,68 @@ final class WritingToolsEngine {
         EXECUTOR.execute(() -> {
             final String localResult = processLocal(trimmed, action);
 
+            // Clean Emojify guard: if text already contains emojis and user runs Emojify,
+            // allow Tier 1/2 to try if available, else return the friendly guidance message.
+            final boolean alreadyHasEmojis = containsEmoji(trimmed);
+
             // Tier 1: Official Google ML Kit GenAI On-Device (Gemini Nano, full flavor API 26+)
-            String nanoResult = OnDeviceGenAiHelper.tryRun(appCtx, trimmed, action, langCode);
-            if (nanoResult != null && !nanoResult.trim().isEmpty()) {
-                callback.onComplete(cleanModelOutput(nanoResult), SOURCE_GEMINI_NANO, null);
-                return;
+            List<String> nanoResults = OnDeviceGenAiHelper.tryRun(appCtx, trimmed, action, langCode);
+            if (nanoResults != null && !nanoResults.isEmpty()) {
+                List<String> cleaned = cleanSuggestionList(nanoResults);
+                if (!cleaned.isEmpty()) {
+                    if (action == ACTION_EMOJIFY && alreadyHasEmojis && cleaned.size() == 1
+                            && cleaned.get(0).equals(trimmed)) {
+                        callback.onComplete(cleaned, SOURCE_GEMINI_NANO, MSG_NO_EMOJI_NEEDED, null);
+                    } else {
+                        callback.onComplete(cleaned, SOURCE_GEMINI_NANO, null, null);
+                    }
+                    return;
+                }
             }
 
-            // Tier 2: Google Gemini Cloud API (gemini-2.5-flash + gemini-2.5-flash-lite fallback)
-            if (appCtx != null && !hasInternetPermission(appCtx)) {
-                callback.onComplete(localResult, SOURCE_OFFLINE, "Lite build (offline)");
-                return;
-            }
-            if (key.isEmpty()) {
-                callback.onComplete(localResult, SOURCE_OFFLINE, "Add API key");
-                return;
+            boolean hasNet = appCtx == null || hasInternetPermission(appCtx);
+
+            // Tier 2: Optional user Gemini Cloud API (gemini-2.5-flash + gemini-2.5-flash-lite fallback)
+            String cloudErrorHint = null;
+            if (hasNet && !key.isEmpty()) {
+                CloudResult cloud = tryGeminiWithFallback(trimmed, action, key);
+                if (cloud.text != null && !cloud.text.trim().isEmpty()) {
+                    List<String> parsed = parseCloudVariations(cloud.text);
+                    if (!parsed.isEmpty()) {
+                        if (action == ACTION_EMOJIFY && alreadyHasEmojis && parsed.size() == 1
+                                && parsed.get(0).equals(trimmed)) {
+                            callback.onComplete(parsed, SOURCE_GEMINI_AI, MSG_NO_EMOJI_NEEDED, null);
+                        } else {
+                            callback.onComplete(parsed, SOURCE_GEMINI_AI, null, null);
+                        }
+                        return;
+                    }
+                }
+                cloudErrorHint = cloud.errorHint;
+            } else if (!hasNet) {
+                cloudErrorHint = "Lite build (offline)";
+            } else {
+                cloudErrorHint = "Add API key";
             }
 
-            CloudResult cloud = tryGeminiWithFallback(trimmed, action, key);
-            if (cloud.text != null && !cloud.text.trim().isEmpty()) {
-                callback.onComplete(cleanModelOutput(cloud.text), SOURCE_GEMINI_AI, null);
-                return;
+            // Tier 3: Zero-key open-source LanguageTool on full flavor for grammar proofreading
+            if (hasNet && (action == ACTION_PROOFREAD || action == ACTION_FIX_PUNCTUATION)) {
+                String ltResult = tryLanguageToolCheck(trimmed);
+                if (ltResult != null && !ltResult.trim().isEmpty()) {
+                    callback.onComplete(Collections.singletonList(ltResult.trim()),
+                            SOURCE_LANGUAGETOOL, null, null);
+                    return;
+                }
             }
 
-            // Tier 3: Improved Offline Fallback with explicit reason
-            callback.onComplete(localResult, SOURCE_OFFLINE, cloud.errorHint);
+            // Tier 4: Improved Offline Fallback
+            if (action == ACTION_EMOJIFY && alreadyHasEmojis) {
+                callback.onComplete(Collections.singletonList(trimmed),
+                        SOURCE_OFFLINE, MSG_NO_EMOJI_NEEDED, cloudErrorHint);
+                return;
+            }
+            callback.onComplete(Collections.singletonList(localResult),
+                    SOURCE_OFFLINE, null, cloudErrorHint);
         });
     }
 
@@ -278,6 +346,18 @@ final class WritingToolsEngine {
         } catch (Throwable ignored) {
             return false;
         }
+    }
+
+    static boolean containsEmoji(String text) {
+        if (text == null || text.isEmpty()) return false;
+        for (int i = 0; i < text.length(); ) {
+            int cp = text.codePointAt(i);
+            i += Character.charCount(cp);
+            if (cp >= 0x1F300 || (cp >= 0x2600 && cp <= 0x27BF)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static boolean looksLikeHinglishOrBenglish(String text) {
@@ -313,13 +393,11 @@ final class WritingToolsEngine {
         s = removeAccidentalDuplicates(s);
         s = replaceWords(s, true, true);
         s = fixStandaloneI(s);
-        // Polish overly casual openings/closings
         s = s.replaceFirst("(?i)^hey(\\s+there)?\\b([,!]?)", "Hello$2");
         s = s.replaceFirst("(?i)^hi\\s+guys\\b([,!]?)", "Hello everyone$1");
         s = s.replaceAll("(?i)\\bthanks\\s+a\\s+lot\\b", "thank you very much");
         s = s.replaceAll("(?i)\\bthanks\\b", "thank you");
         s = s.replaceAll("(?i)\\bokay\\b|\\bok\\b", "understood");
-        // Replace multiple exclamation marks with a single period for a composed tone
         s = s.replaceAll("!{2,}", ".");
         s = normalizePunctuationSpacing(s);
         s = capitalizeSentences(s);
@@ -373,10 +451,25 @@ final class WritingToolsEngine {
         return s.trim();
     }
 
+    static String makeElaborate(String text) {
+        if (text == null || text.trim().isEmpty()) return "";
+        String s = makeProfessional(text);
+        s = applyPhraseMap(s, EXPAND_CONTRACTIONS);
+        s = capitalizeSentences(s);
+        // Add a helpful polite closer when elaborating a very short message.
+        if (s.length() < 48 && !s.endsWith("?")) {
+            String lower = s.toLowerCase(Locale.ROOT);
+            if (!lower.contains("let me know") && !lower.contains("thank")) {
+                s = s + " Please let me know if you need any further details.";
+            }
+        }
+        return s.trim();
+    }
+
     static String makeEmojify(String text) {
         if (text == null || text.trim().isEmpty()) return "";
         String s = proofread(text);
-        if (endsWithEmoji(s)) return s;
+        if (containsEmoji(s)) return s;
         String lower = s.toLowerCase(Locale.ROOT);
         String emoji;
         if (lower.contains("thank") || lower.contains("shukriya") || lower.contains("dhanyavaad")
@@ -411,9 +504,6 @@ final class WritingToolsEngine {
 
     /**
      * Pure-Java voice transcript post-processor used by Advanced Voice Typing.
-     * Capitalizes sentence starts (and after . ? !), inserts automatic ? for clear question
-     * phrases (English + Indian Roman questions), adds . to completed statements, and never
-     * duplicates punctuation already provided by the speech engine.
      */
     static String formatVoiceTranscript(String raw, boolean atSentenceStart) {
         if (raw == null) return "";
@@ -608,24 +698,51 @@ final class WritingToolsEngine {
         return s;
     }
 
+    private static List<String> cleanSuggestionList(List<String> raw) {
+        Set<String> unique = new LinkedHashSet<>();
+        for (String item : raw) {
+            String cleaned = cleanModelOutput(item);
+            if (!cleaned.isEmpty()) {
+                unique.add(cleaned);
+                if (unique.size() >= 3) break;
+            }
+        }
+        return new ArrayList<>(unique);
+    }
+
+    private static List<String> parseCloudVariations(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return Collections.emptyList();
+        String[] parts = raw.split("\\|\\|\\|");
+        List<String> list = new ArrayList<>();
+        for (String p : parts) {
+            String cleaned = cleanModelOutput(p);
+            if (!cleaned.isEmpty()) list.add(cleaned);
+        }
+        return cleanSuggestionList(list);
+    }
+
     static String promptForAction(int action) {
         switch (action) {
             case ACTION_PROFESSIONAL:
                 return "You are a multilingual keyboard writing assistant fluent in English, Hinglish, Benglish, Hindi, Bangla, Arabic, Urdu, and mixed-language chat. "
-                        + "Rewrite the user's message in clear, polite, professional English (or in the user's primary language if clearly written in a single non-English script), cleanly fixing broken grammar or mixed chat phrasing while preserving exact meaning. "
-                        + "Return ONLY the rewritten text with no quotes, labels, or commentary.";
+                        + "Provide 2 distinct clear, polite, professional rewrites of the user's message separated by ||| (in English, or the user's script if clearly written in a single non-English script). "
+                        + "Return ONLY the rewrites separated by ||| with no numbering, quotes, or commentary.";
             case ACTION_FRIENDLY:
                 return "You are a multilingual keyboard writing assistant fluent in English, Hinglish, Benglish, Hindi, Bangla, and mixed-language chat. "
-                        + "Rewrite the user's message in a warm, natural, friendly tone while preserving their intended language and meaning. "
-                        + "Return ONLY the rewritten text with no quotes, labels, or commentary.";
+                        + "Provide 2 warm, natural, friendly rewrites of the user's message separated by ||| while preserving their intended language and meaning. "
+                        + "Return ONLY the rewrites separated by ||| with no numbering, quotes, or commentary.";
             case ACTION_CONCISE:
                 return "You are a multilingual keyboard writing assistant fluent in English, Hinglish, Benglish, Hindi, Bangla, and mixed-language chat. "
-                        + "Make the user's message short, clear, and direct while preserving its meaning and intended language. "
-                        + "Return ONLY the rewritten text with no quotes, labels, or commentary.";
+                        + "Make the user's message shorter, clearer, and direct while preserving its meaning and intended language. "
+                        + "Return ONLY the shortened text with no quotes, labels, or commentary.";
+            case ACTION_ELABORATE:
+                return "You are a multilingual keyboard writing assistant fluent in English, Hinglish, Benglish, Hindi, Bangla, and mixed-language chat. "
+                        + "Expand and elaborate on the user's message with clear, helpful detail while preserving its exact intent and language. "
+                        + "Return ONLY the elaborated text with no quotes, labels, or commentary.";
             case ACTION_REPHRASE:
                 return "You are a multilingual keyboard writing assistant fluent in English, Hinglish, Benglish, Hindi, Bangla, and mixed-language chat. "
-                        + "Rephrase the user's message so it reads more naturally and clearly while keeping the exact meaning and intended language. "
-                        + "Return ONLY the rephrased text with no quotes, labels, or commentary.";
+                        + "Provide 2 natural, clear rephrasings of the user's message separated by ||| while keeping exact meaning and intended language. "
+                        + "Return ONLY the rephrasings separated by ||| with no numbering, quotes, or commentary.";
             case ACTION_EMOJIFY:
                 return "You are a multilingual keyboard writing assistant fluent in English, Hinglish, Benglish, Hindi, Bangla, and mixed-language chat. "
                         + "Lightly polish the user's message and add 1 to 3 tasteful, context-appropriate emojis matching the mood while preserving the intended language. "
@@ -641,12 +758,84 @@ final class WritingToolsEngine {
         }
     }
 
+    /**
+     * Tier 3 zero-key open-source grammar check via LanguageTool public API (full flavor only).
+     */
+    private static String tryLanguageToolCheck(String text) {
+        HttpsURLConnection conn = null;
+        try {
+            conn = (HttpsURLConnection) new URL(LANGUAGETOOL_ENDPOINT).openConnection();
+            conn.setRequestMethod("POST");
+            conn.setConnectTimeout(6_000);
+            conn.setReadTimeout(6_000);
+            conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
+            conn.setRequestProperty("Accept", "application/json");
+            conn.setDoOutput(true);
+
+            String form = "text=" + URLEncoder.encode(text, "UTF-8") + "&language=auto";
+            byte[] payload = form.getBytes(StandardCharsets.UTF_8);
+            try (OutputStream os = conn.getOutputStream()) {
+                os.write(payload);
+            }
+            if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) return null;
+
+            StringBuilder resp = new StringBuilder();
+            try (InputStream is = conn.getInputStream();
+                 BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) resp.append(line);
+            }
+            JSONObject json = new JSONObject(resp.toString());
+            JSONArray matches = json.optJSONArray("matches");
+            if (matches == null || matches.length() == 0) {
+                return proofread(text);
+            }
+
+            List<int[]> edits = new ArrayList<>();
+            List<String> replacements = new ArrayList<>();
+            for (int i = 0; i < matches.length(); i++) {
+                JSONObject m = matches.optJSONObject(i);
+                if (m == null) continue;
+                int offset = m.optInt("offset", -1);
+                int length = m.optInt("length", 0);
+                JSONArray reps = m.optJSONArray("replacements");
+                if (offset < 0 || length < 0 || offset + length > text.length()
+                        || reps == null || reps.length() == 0) continue;
+                JSONObject r0 = reps.optJSONObject(0);
+                String val = r0 != null ? r0.optString("value", "") : "";
+                if (val.isEmpty()) continue;
+                edits.add(new int[]{offset, length, replacements.size()});
+                replacements.add(val);
+            }
+            if (edits.isEmpty()) return proofread(text);
+
+            // Apply non-overlapping replacements from right to left so offsets stay valid.
+            edits.sort(Comparator.comparingInt((int[] a) -> a[0]).reversed());
+            StringBuilder sb = new StringBuilder(text);
+            int lastStart = text.length() + 1;
+            for (int[] e : edits) {
+                int start = e[0];
+                int end = start + e[1];
+                if (end > lastStart) continue;
+                sb.replace(start, end, replacements.get(e[2]));
+                lastStart = start;
+            }
+            String out = normalizePunctuationSpacing(normalizeSpacing(sb.toString()));
+            out = capitalizeSentences(out);
+            out = ensureTrailingPunctuation(out);
+            return out.trim();
+        } catch (Throwable ignored) {
+            return null;
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+    }
+
     private static CloudResult tryGeminiWithFallback(String text, int action, String apiKey) {
         CloudResult primary = callGeminiModel(GEMINI_MODEL, text, action, apiKey);
         if (primary.text != null && !primary.text.trim().isEmpty()) {
             return primary;
         }
-        // Automatically retry with gemini-2.5-flash-lite on 404 / 429 / 503.
         if (primary.httpCode == 404 || primary.httpCode == 429 || primary.httpCode == 503) {
             CloudResult fallback = callGeminiModel(GEMINI_FALLBACK_MODEL, text, action, apiKey);
             if (fallback.text != null && !fallback.text.trim().isEmpty()) {
