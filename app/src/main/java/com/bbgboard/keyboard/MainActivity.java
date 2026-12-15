@@ -6750,10 +6750,40 @@ public class MainActivity extends Activity {
         root.addView(featuresHdr);
 
         LinearLayout featuresCard = createGroupedWhiteCard();
+        boolean aiEnabled = prefs.isAiWritingToolsEnabled();
         boolean advVoiceEnabled = prefs.isAdvancedVoiceTypingEnabled();
 
+        final LinearLayout[] aiAllKbRowHolder = new LinearLayout[1];
+        final ModernToggleSwitch[] aiAllKbSwitchHolder = new ModernToggleSwitch[1];
         final LinearLayout[] verbatimRowHolder = new LinearLayout[1];
         final ModernToggleSwitch[] verbatimSwitchHolder = new ModernToggleSwitch[1];
+
+        featuresCard.addView(createAdvancedToggleRow(
+                tr("تفعيل أدوات الكتابة بالذكاء الاصطناعي", "Enable AI Writing Tools"),
+                tr("تدقيق وإعادة صياغة النص عبر الذكاء على الجهاز أو السحابة الاختيارية أو دون إنترنت.",
+                        "Polish, proofread, and rewrite text using on-device AI, optional cloud AI, or built-in offline tools."),
+                aiEnabled,
+                true,
+                true,
+                null,
+                checked -> {
+                    prefs.setAiWritingToolsEnabled(checked);
+                    if (aiAllKbRowHolder[0] != null) aiAllKbRowHolder[0].setAlpha(checked ? 1f : 0.45f);
+                    if (aiAllKbSwitchHolder[0] != null) aiAllKbSwitchHolder[0].setEnabled(checked);
+                }
+        ));
+
+        aiAllKbRowHolder[0] = createAdvancedToggleRow(
+                tr("دعم جميع اللوحات واللغات", "Support All Keyboards"),
+                tr("إتاحة أدوات الكتابة في جميع اللغات والتخطيطات المفعّلة.",
+                        "Keep AI writing tools available across all active languages and layouts."),
+                prefs.isAiWritingAllKeyboards(),
+                aiEnabled,
+                true,
+                aiAllKbSwitchHolder,
+                prefs::setAiWritingAllKeyboards
+        );
+        featuresCard.addView(aiAllKbRowHolder[0]);
 
         featuresCard.addView(createAdvancedToggleRow(
                 tr("تفعيل الإملاء الصوتي المتقدم", "Enable Advanced Voice Typing"),
@@ -6817,8 +6847,120 @@ public class MainActivity extends Activity {
 
         root.addView(featuresCard);
 
-        // GIF API Key (KLIPY) card — shown on full builds where GIF search is enabled.
+        // Cloud AI Key (Gemini) & GIF API Key (KLIPY) cards — shown on full builds where internet features are enabled.
         if (BuildConfig.OTP_FEATURES_ENABLED) {
+            final LinearLayout aiKeyCard = createGroupedWhiteCard();
+            aiKeyCard.setPadding(dp(16), dp(14), dp(16), dp(14));
+            final boolean[] aiKeyExpanded = {false};
+
+            LinearLayout aiHeader = new LinearLayout(this);
+            aiHeader.setOrientation(LinearLayout.HORIZONTAL);
+            aiHeader.setGravity(Gravity.CENTER_VERTICAL);
+
+            LinearLayout aiTitles = new LinearLayout(this);
+            aiTitles.setOrientation(LinearLayout.VERTICAL);
+            aiTitles.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView aiKeyTitle = new TextView(this);
+            aiKeyTitle.setText(tr("مفتاح الذكاء السحابي (اختياري)", "Cloud AI Key (Optional)"));
+            styleOptionTitle(aiKeyTitle);
+            aiTitles.addView(aiKeyTitle);
+
+            final TextView aiKeySub = new TextView(this);
+            final Runnable updateAiKeySub = () -> {
+                if (!prefs.getAiApiKey().isEmpty()) {
+                    aiKeySub.setText(tr("تم حفظ مفتاح Gemini API (السحابة مفعّلة)",
+                            "Gemini API key saved (cloud fallback enabled)"));
+                } else {
+                    aiKeySub.setText(tr("اختياري: أضف مفتاح Gemini لإعادة الصياغة السحابية (يعمل دون إنترنت بدونه)",
+                            "Optional: add a Gemini API key for cloud multilingual rewrites (works offline without a key)"));
+                }
+            };
+            updateAiKeySub.run();
+            styleOptionSummary(aiKeySub);
+            aiTitles.addView(aiKeySub);
+
+            final TextView aiChevron = new TextView(this);
+            aiChevron.setText("▾");
+            aiChevron.setTextColor(Color.parseColor(dm("#6B7280")));
+            aiChevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+            aiChevron.setPadding(dp(10), 0, dp(4), 0);
+
+            aiHeader.addView(aiTitles);
+            aiHeader.addView(aiChevron);
+            aiKeyCard.addView(aiHeader);
+
+            final LinearLayout aiForm = new LinearLayout(this);
+            aiForm.setOrientation(LinearLayout.VERTICAL);
+            aiForm.setVisibility(View.GONE);
+            LinearLayout.LayoutParams lpAiForm = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lpAiForm.topMargin = dp(12);
+            aiForm.setLayoutParams(lpAiForm);
+
+            final EditText aiKeyInput = new EditText(this);
+            aiKeyInput.setHint(tr("الصق مفتاح Gemini API هنا...", "Paste Gemini API key here..."));
+            aiKeyInput.setText(prefs.getAiApiKey());
+            aiKeyInput.setSingleLine(true);
+            aiKeyInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                    | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+            aiKeyInput.setTextColor(Color.parseColor(dm("#111827")));
+            aiKeyInput.setHintTextColor(Color.parseColor(dm("#9CA3AF")));
+            aiKeyInput.setBackground(borderedBox(dm("#F9FAFB"), dm("#D1D5DB"), 12));
+            aiKeyInput.setPadding(dp(12), dp(10), dp(12), dp(10));
+            aiForm.addView(aiKeyInput, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            LinearLayout aiBtnRow = new LinearLayout(this);
+            aiBtnRow.setOrientation(LinearLayout.HORIZONTAL);
+            aiBtnRow.setGravity(Gravity.END);
+            LinearLayout.LayoutParams lpAiBtns = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lpAiBtns.topMargin = dp(10);
+            aiBtnRow.setLayoutParams(lpAiBtns);
+
+            TextView aiClearBtn = new TextView(this);
+            aiClearBtn.setText(tr("مسح", "Clear"));
+            aiClearBtn.setTextColor(Color.parseColor(dm("#6B7280")));
+            aiClearBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            aiClearBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            aiClearBtn.setPadding(dp(14), dp(8), dp(14), dp(8));
+            aiClearBtn.setOnClickListener(v -> {
+                aiKeyInput.setText("");
+                prefs.setAiApiKey("");
+                updateAiKeySub.run();
+                Toast.makeText(this, tr("تم مسح مفتاح الذكاء السحابي", "Cloud AI key cleared"), Toast.LENGTH_SHORT).show();
+            });
+
+            TextView aiSaveBtn = new TextView(this);
+            aiSaveBtn.setText(tr("حفظ", "Save"));
+            aiSaveBtn.setTextColor(Color.WHITE);
+            aiSaveBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            aiSaveBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            aiSaveBtn.setPadding(dp(18), dp(8), dp(18), dp(8));
+            aiSaveBtn.setBackground(roundedCard("#2563EB", 14));
+            aiSaveBtn.setOnClickListener(v -> {
+                String k = aiKeyInput.getText() != null ? aiKeyInput.getText().toString().trim() : "";
+                prefs.setAiApiKey(k);
+                updateAiKeySub.run();
+                Toast.makeText(this, k.isEmpty()
+                        ? tr("تم مسح مفتاح الذكاء السحابي", "Cloud AI key cleared")
+                        : tr("تم حفظ مفتاح الذكاء السحابي", "Cloud AI key saved"), Toast.LENGTH_SHORT).show();
+            });
+
+            aiBtnRow.addView(aiClearBtn);
+            aiBtnRow.addView(aiSaveBtn);
+            aiForm.addView(aiBtnRow);
+            aiKeyCard.addView(aiForm);
+
+            aiHeader.setOnClickListener(v -> {
+                aiKeyExpanded[0] = !aiKeyExpanded[0];
+                aiForm.setVisibility(aiKeyExpanded[0] ? View.VISIBLE : View.GONE);
+                aiChevron.setText(aiKeyExpanded[0] ? "▴" : "▾");
+            });
+
+            root.addView(aiKeyCard);
+
             final LinearLayout klipyCard = createGroupedWhiteCard();
             klipyCard.setPadding(dp(16), dp(14), dp(16), dp(14));
 

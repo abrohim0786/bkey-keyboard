@@ -123,6 +123,9 @@ public class BkeySpellCheckerService extends SpellCheckerService {
     private static SureMisspellings load(Context ctx) throws Exception {
         SureMisspellings s = new SureMisspellings();
         s.add(KeyboardPreferences.LANG_EN, EnglishTypos.all());
+        // Indian English (LANG_EN_IN) shares English typos while dict_en_in.txt below marks all
+        // Indian English / Hinglish / Benglish words as valid so they are never underlined.
+        s.add(KeyboardPreferences.LANG_EN_IN, EnglishTypos.all());
         s.add(KeyboardPreferences.LANG_DE, GermanTypos.all());
         s.add(KeyboardPreferences.LANG_IT, ItalianTypos.all());
         s.add(KeyboardPreferences.LANG_PL, PolishTypos.all());

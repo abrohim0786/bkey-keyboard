@@ -1,0 +1,81 @@
+package com.bbgboard.keyboard;
+
+import org.junit.Test;
+
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * Unit tests for {@link WritingToolsEngine}: Gemini 2.5 Flash model configuration,
+ * multilingual/Hinglish/Benglish prompt coverage, LanguageTool right-to-left offset replacement,
+ * offline proofreading/rewriting, and instant grammar chips.
+ */
+public class WritingToolsEngineTest {
+
+    @Test
+    public void usesOfficialGemini25FlashModelsAndHeaderEndpoint() {
+        assertEquals("gemini-2.5-flash", WritingToolsEngine.PRIMARY_GEMINI_MODEL);
+        assertEquals("gemini-2.5-flash-lite", WritingToolsEngine.FALLBACK_GEMINI_MODEL);
+        String url = WritingToolsEngine.geminiEndpointUrl(WritingToolsEngine.PRIMARY_GEMINI_MODEL);
+        assertTrue(url.startsWith("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"));
+        assertFalse("API key must never be embedded in URL query string", url.contains("key="));
+    }
+
+    @Test
+    public void promptsSupportHinglishBenglishAndMultilingualChat() {
+        String proofreadPrompt = WritingToolsEngine.promptForAction(WritingToolsEngine.ACTION_PROOFREAD);
+        assertTrue(proofreadPrompt.contains("Hinglish"));
+        assertTrue(proofreadPrompt.contains("Benglish"));
+        assertEquals("Concise", WritingToolsEngine.labelForAction(WritingToolsEngine.ACTION_SHORTEN));
+        assertEquals("Elaborate", WritingToolsEngine.labelForAction(WritingToolsEngine.ACTION_ELABORATE));
+    }
+
+    @Test
+    public void parsesMultiSuggestionGeminiResponse() {
+        String raw = "Option one.\n---\nOption two.\n---\nOption three.\n---\nOption four.";
+        List<String> out = WritingToolsEngine.splitGeminiVariations(raw);
+        assertEquals(3, out.size());
+        assertEquals("Option one.", out.get(0));
+        assertEquals("Option two.", out.get(1));
+        assertEquals("Option three.", out.get(2));
+    }
+
+    @Test
+    public void appliesLanguageToolMatchesRightToLeftWithoutShiftingOffsets() {
+        String original = "i recieve teh message";
+        List<int[]> spans = java.util.Arrays.asList(
+                new int[]{0, 1},
+                new int[]{2, 7},
+                new int[]{10, 3}
+        );
+        List<String> reps = java.util.Arrays.asList("I", "receive", "the");
+        String fixed = WritingToolsEngine.applyRightToLeftReplacements(original, spans, reps);
+        assertEquals("I receive the message", fixed);
+    }
+
+    @Test
+    public void offlineEngineProofreadsRewritesAndExtractsGrammarChips() {
+        List<String> proof = WritingToolsEngine.runOffline("i dont recieve teh file", WritingToolsEngine.ACTION_PROOFREAD);
+        assertFalse(proof.isEmpty());
+        assertEquals("I don't receive the file.", proof.get(0));
+
+        List<String> formal = WritingToolsEngine.runOffline("hey thx for the help", WritingToolsEngine.ACTION_PROFESSIONAL);
+        assertFalse(formal.isEmpty());
+        assertTrue(formal.get(0).contains("Hello"));
+        assertTrue(formal.get(0).contains("Thank you"));
+
+        List<String> emojis = WritingToolsEngine.runOffline("Thank you so much", WritingToolsEngine.ACTION_EMOJIFY);
+        assertFalse(emojis.isEmpty());
+        assertTrue(emojis.get(0).contains("🙏"));
+
+        List<WritingToolsEngine.GrammarChip> chips = WritingToolsEngine.extractGrammarChips("i will recieve it ");
+        assertNotNull(chips);
+        assertFalse(chips.isEmpty());
+        assertEquals("recieve", chips.get(0).wrong);
+        assertEquals("receive", chips.get(0).fix);
+    }
+}

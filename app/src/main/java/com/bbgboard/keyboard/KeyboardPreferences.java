@@ -1639,6 +1639,31 @@ public class KeyboardPreferences {
 
     // ── Advanced settings ────────────────────────────────────────────────────
 
+    public boolean isAiWritingToolsEnabled() {
+        return prefs.getBoolean("ai_writing_tools_enabled", true);
+    }
+
+    public void setAiWritingToolsEnabled(boolean enabled) {
+        prefs.edit().putBoolean("ai_writing_tools_enabled", enabled).apply();
+    }
+
+    public boolean isAiWritingAllKeyboards() {
+        return prefs.getBoolean("ai_writing_all_keyboards", true);
+    }
+
+    public void setAiWritingAllKeyboards(boolean enabled) {
+        prefs.edit().putBoolean("ai_writing_all_keyboards", enabled).apply();
+    }
+
+    public String getAiApiKey() {
+        String raw = prefs.getString("ai_writing_api_key", "");
+        return raw == null ? "" : raw.trim();
+    }
+
+    public void setAiApiKey(String key) {
+        prefs.edit().putString("ai_writing_api_key", key == null ? "" : key.trim()).apply();
+    }
+
     public String getCustomKlipyApiKey() {
         String raw = prefs.getString("custom_klipy_api_key", "");
         return raw == null ? "" : raw.trim();
@@ -1751,6 +1776,8 @@ public class KeyboardPreferences {
 
     public void resetAdvancedSettings() {
         SharedPreferences.Editor ed = prefs.edit();
+        ed.putBoolean("ai_writing_tools_enabled", true);
+        ed.putBoolean("ai_writing_all_keyboards", true);
         ed.putBoolean("advanced_voice_typing_enabled", true);
         ed.putBoolean("voice_verbatim_enabled", false);
         ed.putBoolean("frequently_used_emojis_enabled", false);

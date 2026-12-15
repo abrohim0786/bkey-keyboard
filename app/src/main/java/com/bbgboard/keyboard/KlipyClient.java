@@ -26,7 +26,7 @@ final class KlipyClient {
     private KlipyClient() {}
 
     static final String ERROR_MISSING_KEY =
-            "GIF API key not configured — add a free KLIPY key in Settings";
+            "GIF API key not set — add a free KLIPY key in Settings";
 
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "bkey-gif-fetch");
