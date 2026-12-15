@@ -35,6 +35,8 @@ public class KeyboardPreferences {
     public static final int RGB_PALETTE_RAINBOW = 0;
     public static final int RGB_PALETTE_CYBER_NEO = 1;
     public static final int RGB_PALETTE_HYPER_PLASMA = 2;
+    public static final int RGB_PALETTE_SINGLE = 3;
+    public static final int DEFAULT_RGB_SINGLE_COLOR = 0xFF00F0FF;
 
     public static final int STYLE_BLACKBERRY_FRETS = 0;
     public static final int STYLE_GBOARD_ROUNDED = 1;
@@ -417,15 +419,24 @@ public class KeyboardPreferences {
         prefs.edit().putInt("rgb_led_mode", clamped).apply();
     }
 
-    /** Neo RGB LED color palette: 0 = Neo Rainbow, 1 = Cyber Neo, 2 = Hyper Plasma. */
+    /** Neo RGB LED color palette: 0 = Neo Rainbow, 1 = Cyber Neo, 2 = Hyper Plasma, 3 = Single Neon. */
     public int getRgbLedPalette() {
         int pal = prefs.getInt("rgb_led_palette", RGB_PALETTE_RAINBOW);
-        return (pal >= RGB_PALETTE_RAINBOW && pal <= RGB_PALETTE_HYPER_PLASMA) ? pal : RGB_PALETTE_RAINBOW;
+        return (pal >= RGB_PALETTE_RAINBOW && pal <= RGB_PALETTE_SINGLE) ? pal : RGB_PALETTE_RAINBOW;
     }
 
     public void setRgbLedPalette(int palette) {
-        int clamped = (palette >= RGB_PALETTE_RAINBOW && palette <= RGB_PALETTE_HYPER_PLASMA) ? palette : RGB_PALETTE_RAINBOW;
+        int clamped = (palette >= RGB_PALETTE_RAINBOW && palette <= RGB_PALETTE_SINGLE) ? palette : RGB_PALETTE_RAINBOW;
         prefs.edit().putInt("rgb_led_palette", clamped).apply();
+    }
+
+    /** Single-color Neo RGB accent (ARGB, default Electric Cyan #00F0FF). */
+    public int getRgbSingleColor() {
+        return prefs.getInt("rgb_single_color", DEFAULT_RGB_SINGLE_COLOR);
+    }
+
+    public void setRgbSingleColor(int color) {
+        prefs.edit().putInt("rgb_single_color", color | 0xFF000000).apply();
     }
 
     /** Neo RGB animation speed percent (50..250, default 100 = 1.0x). */
@@ -439,6 +450,17 @@ public class KeyboardPreferences {
         prefs.edit().putInt("rgb_led_speed", clamped).apply();
     }
 
+    /** Neo RGB glow brightness percent (30..100, default 100). */
+    public int getRgbLedBrightness() {
+        int brightness = prefs.getInt("rgb_led_brightness", 100);
+        return Math.max(30, Math.min(100, brightness));
+    }
+
+    public void setRgbLedBrightness(int brightness) {
+        int clamped = Math.max(30, Math.min(100, brightness));
+        prefs.edit().putInt("rgb_led_brightness", clamped).apply();
+    }
+
     /** Whether key taps spawn expanding Neo RGB ripple waves. */
     public boolean isRgbTapWaveEnabled() {
         return prefs.getBoolean("rgb_tap_wave", true);
@@ -446,6 +468,24 @@ public class KeyboardPreferences {
 
     public void setRgbTapWaveEnabled(boolean enabled) {
         prefs.edit().putBoolean("rgb_tap_wave", enabled).apply();
+    }
+
+    /** Whether dragging/swiping renders a tapering Neo RGB light trail. */
+    public boolean isRgbSwipeTrailEnabled() {
+        return prefs.getBoolean("rgb_swipe_trail", true);
+    }
+
+    public void setRgbSwipeTrailEnabled(boolean enabled) {
+        prefs.edit().putBoolean("rgb_swipe_trail", enabled).apply();
+    }
+
+    /** Whether continuous RGB animations auto-pause into Static Neo in Power Saver or <15% battery. */
+    public boolean isRgbAutoBatterySaverEnabled() {
+        return prefs.getBoolean("rgb_auto_battery_saver", true);
+    }
+
+    public void setRgbAutoBatterySaverEnabled(boolean enabled) {
+        prefs.edit().putBoolean("rgb_auto_battery_saver", enabled).apply();
     }
 
     public void registerChangeListener(SharedPreferences.OnSharedPreferenceChangeListener listener) {

@@ -3338,7 +3338,7 @@ public class MainActivity extends Activity {
                 int mode = prefs.getRgbLedMode();
                 boolean continuousMode = mode != KeyboardPreferences.RGB_MODE_STATIC
                         && mode != KeyboardPreferences.RGB_MODE_TAP_REACTIVE;
-                boolean active = continuousMode || prefs.isRgbTapWaveEnabled();
+                boolean active = continuousMode || prefs.isRgbTapWaveEnabled() || prefs.isRgbSwipeTrailEnabled();
                 speedSeek.setEnabled(active);
                 speedBox.setAlpha(active ? 1f : 0.45f);
             };
@@ -3394,7 +3394,7 @@ public class MainActivity extends Activity {
             modeGroup.addView(modeRow2);
             neoControls.addView(modeGroup);
 
-            // 2) Neo color palette (3 presets)
+            // 2) Neo color palette (4 presets in a clean 2x2 segmented group)
             TextView palTitle = new TextView(this);
             palTitle.setText(tr("ألوان Neo", "Neo color"));
             palTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
@@ -3403,16 +3403,25 @@ public class MainActivity extends Activity {
             palTitle.setPadding(dp(2), dp(10), dp(2), dp(6));
             neoControls.addView(palTitle);
 
-            LinearLayout palRow = new LinearLayout(this);
-            palRow.setOrientation(LinearLayout.HORIZONTAL);
-            palRow.setPadding(dp(2), dp(2), dp(2), dp(2));
-            palRow.setBackground(roundedCard(dm("#F3F4F6"), 11));
+            LinearLayout palGroup = new LinearLayout(this);
+            palGroup.setOrientation(LinearLayout.VERTICAL);
+            palGroup.setPadding(dp(2), dp(2), dp(2), dp(2));
+            palGroup.setBackground(roundedCard(dm("#F3F4F6"), 11));
+            LinearLayout palRow1 = new LinearLayout(this);
+            palRow1.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout palRow2 = new LinearLayout(this);
+            palRow2.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams palRow2Lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            palRow2Lp.topMargin = dp(2);
+            palRow2.setLayoutParams(palRow2Lp);
+
             String[] palLabels = tr(
-                    new String[]{"قوس Neo", "سايبر Neo", "هايبر بلازما"},
-                    new String[]{"Neo Rainbow", "Cyber Neo", "Hyper Plasma"});
+                    new String[]{"قوس Neo", "سايبر Neo", "هايبر بلازما", "لون واحد"},
+                    new String[]{"Neo Rainbow", "Cyber Neo", "Hyper Plasma", "Single Neon"});
             final int curPal = prefs.getRgbLedPalette();
-            final TextView[] palBtns = new TextView[3];
-            for (int pi = 0; pi < 3; pi++) {
+            final TextView[] palBtns = new TextView[4];
+            for (int pi = 0; pi < 4; pi++) {
                 final int palVal = pi;
                 TextView btn = sizerToggleButton(palLabels[pi], curPal == palVal);
                 btn.setPadding(dp(6), dp(6), dp(6), dp(6));
@@ -3424,9 +3433,69 @@ public class MainActivity extends Activity {
                     refreshThemeScreen(root);
                 });
                 palBtns[pi] = btn;
-                palRow.addView(btn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                (pi < 2 ? palRow1 : palRow2).addView(btn,
+                        new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             }
-            neoControls.addView(palRow);
+            palGroup.addView(palRow1);
+            palGroup.addView(palRow2);
+            neoControls.addView(palGroup);
+
+            // Single-color neon swatch picker (shown when Single Neon is selected)
+            if (curPal == KeyboardPreferences.RGB_PALETTE_SINGLE) {
+                LinearLayout swatchRow = new LinearLayout(this);
+                swatchRow.setOrientation(LinearLayout.HORIZONTAL);
+                swatchRow.setGravity(Gravity.CENTER_VERTICAL);
+                LinearLayout.LayoutParams swatchRowLp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                swatchRowLp.topMargin = dp(8);
+                swatchRow.setLayoutParams(swatchRowLp);
+
+                final int[] singleColors = {
+                        0xFF00F0FF, // Electric Cyan
+                        0xFF2979FF, // Laser Blue
+                        0xFF00FF87, // Toxic Green
+                        0xFFA855F7, // Neon Purple
+                        0xFFFF007F, // Hot Pink
+                        0xFFFFD600  // Cyber Gold
+                };
+                final int curSingleColor = prefs.getRgbSingleColor();
+                final int ringColor = Color.parseColor(dm("#2563EB"));
+                final int unselectedRing = Color.parseColor(dm("#D1D5DB"));
+                for (int si = 0; si < singleColors.length; si++) {
+                    final int col = singleColors[si];
+                    boolean isSel = (curSingleColor == col);
+                    FrameLayout cell = new FrameLayout(this);
+                    LinearLayout.LayoutParams cellLp = new LinearLayout.LayoutParams(
+                            0, dp(38), 1f);
+                    cell.setLayoutParams(cellLp);
+
+                    FrameLayout ring = new FrameLayout(this);
+                    FrameLayout.LayoutParams ringLp = new FrameLayout.LayoutParams(dp(32), dp(32));
+                    ringLp.gravity = Gravity.CENTER;
+                    GradientDrawable ringBg = new GradientDrawable();
+                    ringBg.setShape(GradientDrawable.OVAL);
+                    ringBg.setColor(Color.TRANSPARENT);
+                    ringBg.setStroke(dp(isSel ? 2 : 1), isSel ? ringColor : unselectedRing);
+                    ring.setBackground(ringBg);
+
+                    View dot = new View(this);
+                    FrameLayout.LayoutParams dotLp = new FrameLayout.LayoutParams(dp(22), dp(22));
+                    dotLp.gravity = Gravity.CENTER;
+                    GradientDrawable dotBg = new GradientDrawable();
+                    dotBg.setShape(GradientDrawable.OVAL);
+                    dotBg.setColor(col);
+                    dot.setBackground(dotBg);
+                    ring.addView(dot, dotLp);
+
+                    cell.addView(ring, ringLp);
+                    cell.setOnClickListener(v -> {
+                        prefs.setRgbSingleColor(col);
+                        refreshThemeScreen(root);
+                    });
+                    swatchRow.addView(cell);
+                }
+                neoControls.addView(swatchRow);
+            }
 
             // 3) Tap wave animation toggle
             LinearLayout tapRow = new LinearLayout(this);
@@ -3451,7 +3520,31 @@ public class MainActivity extends Activity {
             tapRow.addView(tapSwitch);
             neoControls.addView(tapRow);
 
-            // 4) Custom animation speed slider (0.5x – 2.5x, step 0.1x)
+            // 4) Swipe neon trail toggle
+            LinearLayout swipeRow = new LinearLayout(this);
+            swipeRow.setOrientation(LinearLayout.HORIZONTAL);
+            swipeRow.setGravity(Gravity.CENTER_VERTICAL);
+            swipeRow.setPadding(dp(2), dp(8), dp(2), dp(2));
+            TextView swipeLabel = new TextView(this);
+            swipeLabel.setText(tr("أثر السحب المضيء", "Swipe neon trail"));
+            swipeLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            swipeLabel.setTypeface(Typeface.DEFAULT_BOLD);
+            swipeLabel.setTextColor(Color.parseColor(dm("#111827")));
+            swipeLabel.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            ModernToggleSwitch swipeSwitch = new ModernToggleSwitch(this);
+            swipeSwitch.setColors(
+                    Color.parseColor(dm("#2563EB")), Color.parseColor(dm("#D1D5DB")),
+                    Color.parseColor(dm("#2563EB")), Color.parseColor(dm("#9CA3AF")));
+            swipeSwitch.setChecked(prefs.isRgbSwipeTrailEnabled());
+            swipeSwitch.setOnToggleListener(checked -> {
+                prefs.setRgbSwipeTrailEnabled(checked);
+                syncSpeedEnabled.run();
+            });
+            swipeRow.addView(swipeLabel);
+            swipeRow.addView(swipeSwitch);
+            neoControls.addView(swipeRow);
+
+            // 5) Custom animation speed slider (0.5x – 2.5x, step 0.1x)
             LinearLayout speedHeader = new LinearLayout(this);
             speedHeader.setOrientation(LinearLayout.HORIZONTAL);
             speedHeader.setGravity(Gravity.CENTER_VERTICAL);
@@ -3492,6 +3585,76 @@ public class MainActivity extends Activity {
             speedBox.addView(speedSeek);
             syncSpeedEnabled.run();
             neoControls.addView(speedBox);
+
+            // 6) Glow brightness slider (30% – 100%, step 5%)
+            LinearLayout brightBox = new LinearLayout(this);
+            brightBox.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams brightBoxLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            brightBoxLp.topMargin = dp(8);
+            brightBox.setLayoutParams(brightBoxLp);
+
+            LinearLayout brightHeader = new LinearLayout(this);
+            brightHeader.setOrientation(LinearLayout.HORIZONTAL);
+            brightHeader.setGravity(Gravity.CENTER_VERTICAL);
+            brightHeader.setPadding(dp(2), 0, dp(2), dp(4));
+            TextView brightTitle = new TextView(this);
+            brightTitle.setText(tr("سطوع الإضاءة", "Glow brightness"));
+            brightTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            brightTitle.setTypeface(Typeface.DEFAULT_BOLD);
+            brightTitle.setTextColor(Color.parseColor(dm("#4B5563")));
+            brightTitle.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            final int curBright = prefs.getRgbLedBrightness();
+            final TextView brightValTv = new TextView(this);
+            brightValTv.setText(curBright + "%");
+            brightValTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            brightValTv.setTypeface(Typeface.DEFAULT_BOLD);
+            brightValTv.setTextColor(Color.parseColor(dm("#2563EB")));
+            brightHeader.addView(brightTitle);
+            brightHeader.addView(brightValTv);
+            brightBox.addView(brightHeader);
+
+            SeekBar brightSeek = new SeekBar(this);
+            brightSeek.setMax(14); // 30..100 in steps of 5
+            brightSeek.setProgress(Math.max(0, Math.min(14, (curBright - 30) / 5)));
+            brightSeek.setPadding(dp(12), dp(8), dp(12), dp(4));
+            final SaveThrottle brightSave = new SaveThrottle(brightSeek, prefs::setRgbLedBrightness);
+            brightSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    int pct = 30 + progress * 5;
+                    brightValTv.setText(pct + "%");
+                    if (fromUser) brightSave.set(pct);
+                }
+                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+                @Override
+                public void onStopTrackingTouch(SeekBar seekBar) {
+                    brightSave.flush();
+                }
+            });
+            brightBox.addView(brightSeek);
+            neoControls.addView(brightBox);
+
+            // 7) Auto battery saver toggle
+            LinearLayout batteryRow = new LinearLayout(this);
+            batteryRow.setOrientation(LinearLayout.HORIZONTAL);
+            batteryRow.setGravity(Gravity.CENTER_VERTICAL);
+            batteryRow.setPadding(dp(2), dp(10), dp(2), dp(2));
+            TextView batteryLabel = new TextView(this);
+            batteryLabel.setText(tr("توفير البطارية تلقائياً", "Auto battery saver"));
+            batteryLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            batteryLabel.setTypeface(Typeface.DEFAULT_BOLD);
+            batteryLabel.setTextColor(Color.parseColor(dm("#111827")));
+            batteryLabel.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            ModernToggleSwitch batterySwitch = new ModernToggleSwitch(this);
+            batterySwitch.setColors(
+                    Color.parseColor(dm("#2563EB")), Color.parseColor(dm("#D1D5DB")),
+                    Color.parseColor(dm("#2563EB")), Color.parseColor(dm("#9CA3AF")));
+            batterySwitch.setChecked(prefs.isRgbAutoBatterySaverEnabled());
+            batterySwitch.setOnToggleListener(prefs::setRgbAutoBatterySaverEnabled);
+            batteryRow.addView(batteryLabel);
+            batteryRow.addView(batterySwitch);
+            neoControls.addView(batteryRow);
 
             themeCard.addView(neoControls);
         }
@@ -3890,6 +4053,7 @@ public class MainActivity extends Activity {
         final boolean gradient = theme == KeyboardPreferences.THEME_GRADIENT;
         final boolean rgbLed = theme == KeyboardPreferences.THEME_NEO_RGB_LED;
         final int rgbPalette = prefs.getRgbLedPalette();
+        final int rgbSingleColor = prefs.getRgbSingleColor();
 
         // A tiny keyboard: background, a space bar and the Enter key at the bottom.
         // "Auto" is split down the middle: light theme on the left, dark on the right.
@@ -3912,7 +4076,7 @@ public class MainActivity extends Activity {
                 if (rgbLed && (rgbShader == null || rgbShaderW != w)) {
                     rgbShaderW = w;
                     rgbShader = new android.graphics.LinearGradient(0, 0, w, 0,
-                            BlackBerryKeyboardView.paletteColorsFor(rgbPalette), null, android.graphics.Shader.TileMode.CLAMP);
+                            BlackBerryKeyboardView.paletteColorsFor(rgbPalette, rgbSingleColor), null, android.graphics.Shader.TileMode.CLAMP);
                 }
                 p.setStyle(android.graphics.Paint.Style.FILL);
                 p.setShader(null);
@@ -4136,7 +4300,8 @@ public class MainActivity extends Activity {
         holder.setLayoutParams(new LinearLayout.LayoutParams(dp(92), dp(76)));
         holder.setBackground(roundedCard(selected ? dm("#EFF6FF") : dm("#F3F4F6"), 13));
         holder.setElevation(selected ? dp(3) : dp(1));
-        holder.addView(new KeyStylePreviewView(this, styleId, prefs.getThemeMode(), prefs.getEnterColor(), prefs.getRgbLedPalette()),
+        holder.addView(new KeyStylePreviewView(this, styleId, prefs.getThemeMode(), prefs.getEnterColor(),
+                prefs.getRgbLedPalette(), prefs.getRgbSingleColor()),
                 new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         GradientDrawable frame = new GradientDrawable();

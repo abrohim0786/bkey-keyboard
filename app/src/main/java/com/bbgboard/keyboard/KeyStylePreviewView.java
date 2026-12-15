@@ -15,6 +15,7 @@ final class KeyStylePreviewView extends View {
     private final boolean gradient;
     private final boolean rgbLed;
     private final int rgbPalette;
+    private final int rgbSingleColor;
     private final float d;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
@@ -23,15 +24,21 @@ final class KeyStylePreviewView extends View {
     private float rgbShaderW = -1f;
 
     KeyStylePreviewView(Context c, int style, int themeMode, int enterColor) {
-        this(c, style, themeMode, enterColor, KeyboardPreferences.RGB_PALETTE_RAINBOW);
+        this(c, style, themeMode, enterColor, KeyboardPreferences.RGB_PALETTE_RAINBOW,
+                KeyboardPreferences.DEFAULT_RGB_SINGLE_COLOR);
     }
 
     KeyStylePreviewView(Context c, int style, int themeMode, int enterColor, int rgbPalette) {
+        this(c, style, themeMode, enterColor, rgbPalette, KeyboardPreferences.DEFAULT_RGB_SINGLE_COLOR);
+    }
+
+    KeyStylePreviewView(Context c, int style, int themeMode, int enterColor, int rgbPalette, int rgbSingleColor) {
         super(c);
         this.style = style;
         this.gradient = themeMode == KeyboardPreferences.THEME_GRADIENT;
         this.rgbLed = themeMode == KeyboardPreferences.THEME_NEO_RGB_LED;
         this.rgbPalette = rgbPalette;
+        this.rgbSingleColor = rgbSingleColor;
         this.enterColor = enterColor == 0 && gradient ? BlackBerryKeyboardView.GRADIENT_ENTER
                 : (enterColor == 0 && rgbLed ? BlackBerryKeyboardView.NEO_RGB_ENTER : enterColor);
         this.d = c.getResources().getDisplayMetrics().density;
@@ -74,7 +81,8 @@ final class KeyStylePreviewView extends View {
         if (rgbLed && (rgbShader == null || rgbShaderW != w)) {
             rgbShaderW = w;
             rgbShader = new android.graphics.LinearGradient(0, 0, w, 0,
-                    BlackBerryKeyboardView.paletteColorsFor(rgbPalette), null, android.graphics.Shader.TileMode.CLAMP);
+                    BlackBerryKeyboardView.paletteColorsFor(rgbPalette, rgbSingleColor), null,
+                    android.graphics.Shader.TileMode.CLAMP);
         }
         p.setStyle(Paint.Style.FILL);
         p.setShader(null);

@@ -178,7 +178,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private BlackBerryKeyboardView keyboardView;
 
     private static final java.util.Set<String> APPEARANCE_PREF_KEYS = new java.util.HashSet<>(java.util.Arrays.asList(
-            "theme_mode", "rgb_led_mode", "rgb_led_palette", "rgb_led_speed", "rgb_tap_wave",
+            "theme_mode", "rgb_led_mode", "rgb_led_palette", "rgb_single_color", "rgb_led_speed",
+            "rgb_led_brightness", "rgb_tap_wave", "rgb_swipe_trail", "rgb_auto_battery_saver",
             "theme_follow_system", "keyboard_style", "key_font", "enter_color",
             "key_font_scale", "keyboard_scale", "suggestion_bar_scale", "suggestion_text_level"));
     private final SharedPreferences.OnSharedPreferenceChangeListener appearanceChangeListener = (sp, key) -> {
@@ -216,7 +217,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             keyboardView.reloadAppearanceFromPrefs();
             keyboardView.invalidate();
             boolean liveRgbTweak = "rgb_led_speed".equals(key) || "rgb_tap_wave".equals(key)
-                    || "rgb_led_mode".equals(key) || "rgb_led_palette".equals(key);
+                    || "rgb_led_mode".equals(key) || "rgb_led_palette".equals(key)
+                    || "rgb_single_color".equals(key) || "rgb_led_brightness".equals(key)
+                    || "rgb_swipe_trail".equals(key) || "rgb_auto_battery_saver".equals(key);
             if (!liveRgbTweak) {
                 try {
                     keyboardView.animate().cancel();
@@ -990,6 +993,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         rootContainer.addView(emojiDrawerView);
         drawersTheme = keyboardPrefs.getThemeMode();
         drawersPalette = keyboardPrefs.getRgbLedPalette();
+        drawersSingleColor = keyboardPrefs.getRgbSingleColor();
 
         oneHandedSwitchIcon = new ModernIconView(this, ModernIconView.ICON_FORWARD_ARROW, Color.WHITE, Color.parseColor("#33FFFFFF"));
         oneHandedSwitchIcon.setStyle(0.85f, 2.0f);
@@ -1111,15 +1115,19 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private int drawersTheme = -1;
     private int drawersPalette = -1;
+    private int drawersSingleColor = KeyboardPreferences.DEFAULT_RGB_SINGLE_COLOR;
 
     private void rebuildDrawersIfThemeChanged() {
         int theme = keyboardPrefs.getThemeMode();
         int palette = keyboardPrefs.getRgbLedPalette();
+        int singleColor = keyboardPrefs.getRgbSingleColor();
         boolean unchanged = theme == drawersTheme
-                && (theme != KeyboardPreferences.THEME_NEO_RGB_LED || palette == drawersPalette);
+                && (theme != KeyboardPreferences.THEME_NEO_RGB_LED
+                || (palette == drawersPalette && singleColor == drawersSingleColor));
         if (rootContainer == null || clipboardDrawerView == null || emojiDrawerView == null || unchanged) return;
         drawersTheme = theme;
         drawersPalette = palette;
+        drawersSingleColor = singleColor;
         rootContainer.removeView(clipboardDrawerView);
         rootContainer.removeView(emojiDrawerView);
         clipboardDrawerView = buildClipboardAndResizeDrawer();
@@ -3955,13 +3963,33 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         return (0x9CA3AF) | (alpha << 24);
     }
 
+    private int neoDrawerAccentC(int alpha) {
+        int palette = keyboardPrefs != null ? keyboardPrefs.getRgbLedPalette() : KeyboardPreferences.RGB_PALETTE_RAINBOW;
+        int singleColor = keyboardPrefs != null ? keyboardPrefs.getRgbSingleColor() : KeyboardPreferences.DEFAULT_RGB_SINGLE_COLOR;
+        int rgb = BlackBerryKeyboardView.primaryNeoAccentColor(palette, singleColor) & 0x00FFFFFF;
+        return (Math.max(0, Math.min(255, alpha)) << 24) | rgb;
+    }
+
+    private GradientDrawable activeDrawerTabBg() {
+        GradientDrawable gd = roundedBg(pressedC(), 8);
+        if (keyboardView != null && keyboardView.isNeoRgbLedTheme()) {
+            gd.setStroke(dp(1), neoDrawerAccentC(0xCC));
+        }
+        return gd;
+    }
+
     private android.graphics.drawable.Drawable buildFloatingCapsuleDrawable() {
         // A single solid pill now -- the previous version layered this color over an
         // always-present, mostly-opaque black base, which is what made the capsule read
         // as plain black (and vanish into a dark keyboard background) regardless of the
         // color chosen above it.
         android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
-        pill.setColor(floatingPillC());
+        if (keyboardView != null && keyboardView.isNeoRgbLedTheme()) {
+            pill.setColor(BlackBerryKeyboardView.NEO_RGB_KEY_BG);
+            pill.setStroke(dp(1), neoDrawerAccentC(0xB8));
+        } else {
+            pill.setColor(floatingPillC());
+        }
         pill.setCornerRadius(dp(40));
         return new android.graphics.drawable.InsetDrawable(pill, dp(3), dp(6), dp(3), dp(6));
     }
@@ -4334,7 +4362,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (keyboardView != null && keyboardView.isNeoRgbLedTheme()) {
             View rgbBar = new View(this);
             rgbBar.setBackground(BlackBerryKeyboardView.newNeoRgbAccentStripDrawable(
-                    keyboardPrefs != null ? keyboardPrefs.getRgbLedPalette() : KeyboardPreferences.RGB_PALETTE_RAINBOW));
+                    keyboardPrefs != null ? keyboardPrefs.getRgbLedPalette() : KeyboardPreferences.RGB_PALETTE_RAINBOW,
+                    keyboardPrefs != null ? keyboardPrefs.getRgbSingleColor() : KeyboardPreferences.DEFAULT_RGB_SINGLE_COLOR));
             container.addView(rgbBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(2)));
         }
 
@@ -4781,7 +4810,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         row.setGravity(Gravity.CENTER_VERTICAL);
         GradientDrawable cardBg = roundedBg(keyBgC(), 14);
-        cardBg.setStroke(dp(1), clip.pinned ? keyOutlineC() : keyDividerC());
+        int cardStroke = clip.pinned
+                ? (keyboardView != null && keyboardView.isNeoRgbLedTheme() ? neoDrawerAccentC(0xCC) : keyOutlineC())
+                : keyDividerC();
+        cardBg.setStroke(dp(1), cardStroke);
         row.setBackground(cardBg);
         row.setPadding(dp(4), dp(4), dp(4), dp(4));
 
@@ -5178,7 +5210,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (keyboardView != null && keyboardView.isNeoRgbLedTheme()) {
             View rgbBar = new View(this);
             rgbBar.setBackground(BlackBerryKeyboardView.newNeoRgbAccentStripDrawable(
-                    keyboardPrefs != null ? keyboardPrefs.getRgbLedPalette() : KeyboardPreferences.RGB_PALETTE_RAINBOW));
+                    keyboardPrefs != null ? keyboardPrefs.getRgbLedPalette() : KeyboardPreferences.RGB_PALETTE_RAINBOW,
+                    keyboardPrefs != null ? keyboardPrefs.getRgbSingleColor() : KeyboardPreferences.DEFAULT_RGB_SINGLE_COLOR));
             container.addView(rgbBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(2)));
         }
 
@@ -5572,7 +5605,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
         if (gifTabView != null) {
             gifTabView.setAlpha(1.0f);
-            gifTabView.setBackground(roundedBg(pressedC(), 8));
+            gifTabView.setBackground(activeDrawerTabBg());
         }
         for (View t : emojiTabViews) {
             t.setAlpha(0.60f);
@@ -6013,7 +6046,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         for (int i = 0; i < emojiTabViews.size(); i++) {
             View tab = emojiTabViews.get(i);
             if (i == index) {
-                tab.setBackground(roundedBg(pressedC(), 8));
+                tab.setBackground(activeDrawerTabBg());
                 tab.setAlpha(1.0f);
             } else {
                 tab.setBackgroundColor(Color.TRANSPARENT);
