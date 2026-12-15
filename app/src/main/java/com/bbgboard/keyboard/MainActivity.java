@@ -3333,9 +3333,12 @@ public class MainActivity extends Activity {
             speedBox.setLayoutParams(speedBoxLp);
 
             final SeekBar speedSeek = new SeekBar(this);
+            final ModernToggleSwitch tapSwitch = new ModernToggleSwitch(this);
             final Runnable syncSpeedEnabled = () -> {
-                boolean active = prefs.getRgbLedMode() != KeyboardPreferences.RGB_MODE_STATIC
-                        || prefs.isRgbTapWaveEnabled();
+                int mode = prefs.getRgbLedMode();
+                boolean continuousMode = mode != KeyboardPreferences.RGB_MODE_STATIC
+                        && mode != KeyboardPreferences.RGB_MODE_TAP_REACTIVE;
+                boolean active = continuousMode || prefs.isRgbTapWaveEnabled();
                 speedSeek.setEnabled(active);
                 speedBox.setAlpha(active ? 1f : 0.45f);
             };
@@ -3377,6 +3380,10 @@ public class MainActivity extends Activity {
                 btn.setOnClickListener(v -> {
                     prefs.setRgbLedMode(modeVal);
                     setSizerToggleSelected(modeBtns, modeVal);
+                    if (modeVal == KeyboardPreferences.RGB_MODE_TAP_REACTIVE && !prefs.isRgbTapWaveEnabled()) {
+                        prefs.setRgbTapWaveEnabled(true);
+                        tapSwitch.setChecked(true);
+                    }
                     syncSpeedEnabled.run();
                 });
                 modeBtns[mi] = btn;
@@ -3432,7 +3439,6 @@ public class MainActivity extends Activity {
             tapLabel.setTypeface(Typeface.DEFAULT_BOLD);
             tapLabel.setTextColor(Color.parseColor(dm("#111827")));
             tapLabel.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            ModernToggleSwitch tapSwitch = new ModernToggleSwitch(this);
             tapSwitch.setColors(
                     Color.parseColor(dm("#2563EB")), Color.parseColor(dm("#D1D5DB")),
                     Color.parseColor(dm("#2563EB")), Color.parseColor(dm("#9CA3AF")));
@@ -3469,7 +3475,6 @@ public class MainActivity extends Activity {
             speedSeek.setMax(20); // 50..250 in steps of 10 (0.5x..2.5x)
             speedSeek.setProgress(Math.max(0, Math.min(20, (curSpeed - 50) / 10)));
             speedSeek.setPadding(dp(12), dp(8), dp(12), dp(4));
-            attachValueBubble(speedSeek, pr -> String.format(java.util.Locale.US, "%.1fx", (50 + pr * 10) / 100f));
             final SaveThrottle speedSave = new SaveThrottle(speedSeek, prefs::setRgbLedSpeed);
             speedSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override
