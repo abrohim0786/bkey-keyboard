@@ -1819,10 +1819,44 @@ public class KeyboardPreferences {
         prefs.edit().putString("translate_target_lang", code == null ? "hi" : code).apply();
     }
 
+    public boolean isGlideTypingEnabled() {
+        return prefs.getBoolean("glide_typing_enabled", true);
+    }
+
+    public void setGlideTypingEnabled(boolean enabled) {
+        prefs.edit().putBoolean("glide_typing_enabled", enabled).apply();
+    }
+
+    public boolean isAiSmartReplyEnabled() {
+        return prefs.getBoolean("ai_smart_reply_enabled", true);
+    }
+
+    public void setAiSmartReplyEnabled(boolean enabled) {
+        prefs.edit().putBoolean("ai_smart_reply_enabled", enabled).apply();
+    }
+
+    public boolean isAppAwareSmartKeysEnabled() {
+        return prefs.getBoolean("app_aware_smart_keys_enabled", true);
+    }
+
+    public void setAppAwareSmartKeysEnabled(boolean enabled) {
+        prefs.edit().putBoolean("app_aware_smart_keys_enabled", enabled).apply();
+    }
+
+    public int getUnicodeFontStyle() {
+        return BkeyUnicodeFonts.clampStyle(prefs.getInt("unicode_font_style", BkeyUnicodeFonts.STYLE_NORMAL));
+    }
+
+    public void setUnicodeFontStyle(int style) {
+        prefs.edit().putInt("unicode_font_style", BkeyUnicodeFonts.clampStyle(style)).apply();
+    }
+
     public void resetAdvancedSettings() {
         SharedPreferences.Editor ed = prefs.edit();
         ed.putBoolean("ai_writing_tools_enabled", true);
         ed.putBoolean("ai_writing_all_keyboards", true);
+        ed.putBoolean("ai_smart_reply_enabled", true);
+        ed.putBoolean("app_aware_smart_keys_enabled", true);
         ed.putBoolean("advanced_voice_typing_enabled", true);
         ed.putBoolean("voice_verbatim_enabled", false);
         ed.putBoolean("frequently_used_emojis_enabled", false);

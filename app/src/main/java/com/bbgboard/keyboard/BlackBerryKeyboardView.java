@@ -100,6 +100,13 @@ public class BlackBerryKeyboardView extends View {
         void onEmojiSuggestionAccepted(String emoji);
 
         default void onAiWritingToolsRequested() {}
+
+        default void onGlideStrokeFinished(List<BkeyGlideDecoder.TouchPoint> path,
+                                           Map<Character, BkeyGlideDecoder.KeyPoint> keyLayout) {}
+
+        default void onContextChipClicked(String chipText) {}
+
+        default void onFontBadgeResetClicked() {}
     }
 
     private final KeyboardPreferences prefs;
@@ -148,6 +155,12 @@ public class BlackBerryKeyboardView extends View {
     private final RectF menuButtonRect = new RectF();
     private final RectF aiButtonRect = new RectF();
     private final RectF[] suggestionRects = new RectF[]{new RectF(), new RectF(), new RectF()};
+    private List<String> contextChips = Collections.emptyList();
+    private final List<RectF> contextChipRects = new ArrayList<>();
+    private int touchedContextChipIndex = -1;
+    private String activeFontBadge = "";
+    private final RectF fontBadgeRect = new RectF();
+    private boolean fontBadgePressed = false;
     private boolean menuButtonPressed = false;
     private boolean aiButtonPressed = false;
     private boolean aiButtonVisible = true;
@@ -1138,14 +1151,30 @@ public class BlackBerryKeyboardView extends View {
     private final TapWave[] tapWaves = new TapWave[MAX_TAP_WAVES];
     private int tapWaveCursor = 0;
 
-    // Pre-allocated ring buffer for tapering neon swipe/gesture light trail (zero per-frame allocations).
-    private static final int MAX_TRAIL_PTS = 18;
-    private static final float TRAIL_BASE_MS = 260f;
+    // Pre-allocated ring buffer for tapering neon swipe/glide light trail (zero per-frame allocations).
+    private static final int MAX_TRAIL_PTS = 32;
+    private static final float TRAIL_BASE_MS = 280f;
     private final float[] trailX = new float[MAX_TRAIL_PTS];
     private final float[] trailY = new float[MAX_TRAIL_PTS];
     private final long[] trailTime = new long[MAX_TRAIL_PTS];
     private int trailHead = 0;
     private int trailCount = 0;
+
+    // Glide / Swipe-to-Type stroke tracker (activates only on 2+ distinct CHAR keys without breaking vertical/delete swipes).
+    private static final int MAX_GLIDE_PTS = 128;
+    private final List<BkeyGlideDecoder.TouchPoint> glidePoints = new ArrayList<>(64);
+    private final java.util.Set<String> glideDistinctKeys = new java.util.HashSet<>();
+    private boolean glideEligible = false;
+    private boolean glideTrailActive = false;
+    private float glideMinX = 0f;
+    private float glideMaxX = 0f;
+    private float glideMinY = 0f;
+    private float glideMaxY = 0f;
+    private float glideLastAnchorX = 0f;
+    private int glideLastDirX = 0;
+    private boolean glideHasXReversal = false;
+    private final Paint accentTrailGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint accentTrailCorePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     // Cached battery/power-saver check (refreshed at most every 10s; zero extra permissions).
     private static final long BATTERY_CHECK_INTERVAL_MS = 10_000L;
@@ -1312,6 +1341,7 @@ public class BlackBerryKeyboardView extends View {
     private void clearSwipeTrail() {
         trailCount = 0;
         trailHead = 0;
+        glideTrailActive = false;
     }
 
     private boolean hasActiveSwipeTrail(long now) {
@@ -1322,13 +1352,16 @@ public class BlackBerryKeyboardView extends View {
         long age = now - trailTime[newestIdx];
         if (age < 0L || age >= durationMs) {
             trailCount = 0;
+            glideTrailActive = false;
             return false;
         }
         return true;
     }
 
     private void appendSwipeTrailPoint(float x, float y, long now) {
-        if (!isNeoRgbLedTheme() || !rgbSwipeTrailEnabled || !areSystemAnimatorsEnabled()) return;
+        boolean neoTrail = isNeoRgbLedTheme() && rgbSwipeTrailEnabled && areSystemAnimatorsEnabled();
+        boolean glideTrail = glideEligible && prefs.isGlideTypingEnabled();
+        if (!neoTrail && !glideTrail) return;
         if (trailCount > 0) {
             int lastIdx = (trailHead - 1 + MAX_TRAIL_PTS) % MAX_TRAIL_PTS;
             float dx = x - trailX[lastIdx];
@@ -1997,6 +2030,14 @@ public class BlackBerryKeyboardView extends View {
         return toolbarIdleMode;
     }
 
+    public boolean isShift() {
+        return isShift;
+    }
+
+    public boolean isCapsLock() {
+        return isCapsLock;
+    }
+
     public void resetShiftState() {
         if (!isShift && !isCapsLock) return;
         isShift = false;
@@ -2010,6 +2051,27 @@ public class BlackBerryKeyboardView extends View {
             isShift = shouldCapitalizeNext;
             rebuildKeys();
         }
+    }
+
+    public void setContextChips(List<String> chips) {
+        List<String> clean = new ArrayList<>();
+        if (chips != null) {
+            for (String c : chips) {
+                if (c != null && !c.trim().isEmpty()) clean.add(c.trim());
+            }
+        }
+        if (clean.equals(contextChips)) return;
+        contextChips = clean;
+        if (getWidth() > 0) layoutSuggestionStripBounds(getWidth());
+        invalidate();
+    }
+
+    public void setActiveFontBadge(String badge) {
+        String clean = badge == null ? "" : badge.trim();
+        if (clean.equals(activeFontBadge)) return;
+        activeFontBadge = clean;
+        if (getWidth() > 0) layoutSuggestionStripBounds(getWidth());
+        invalidate();
     }
 
     public void setSuggestions(List<String> newSuggestions) {
@@ -3369,11 +3431,7 @@ public class BlackBerryKeyboardView extends View {
         }
 
         float sugStartX = sugEdge + menuW + aiW;
-        float remW = w - sugEdge * 2f - menuW - aiW - (voiceEnabled ? menuW : 0f);
-        float thirdW = remW / 3f;
-        for (int i = 0; i < 3; i++) {
-            suggestionRects[i].set(sugStartX + i * thirdW, contentTopOffset, sugStartX + (i + 1) * thirdW, contentTopOffset + sugH);
-        }
+        layoutSuggestionStripBounds(w, sugEdge, menuW, aiW, sugStartX, contentTopOffset, sugH);
 
         boolean splitActive = isSplitKeyboardActive(w);
         tabletKeyGapX = splitActive ? 2.2f * density : 0f;
@@ -3620,69 +3678,75 @@ public class BlackBerryKeyboardView extends View {
 
         boolean isFlyingActive = (flyingWordText != null && (now - flyingStartTime) < FLY_OUTSIDE_DURATION_MS);
 
-        for (int i = 0; i < 3; i++) {
-            RectF r = suggestionRects[i];
-            if (i < 2 && !toolbarIdleMode) {
-                drawToolbarDivider(canvas, r.right, sugTop + 5f * density, sugBottom - 5f * density);
-            }
+        if (!contextChips.isEmpty()) {
+            drawContextChipsRow(canvas, sugTop, sugBottom);
+        } else {
+            for (int i = 0; i < 3; i++) {
+                RectF r = suggestionRects[i];
+                if (i < 2 && !toolbarIdleMode) {
+                    drawToolbarDivider(canvas, r.right, sugTop + 5f * density, sugBottom - 5f * density);
+                }
 
-            String word = (!toolbarIdleMode && i < suggestions.size()) ? suggestions.get(i) : "";
-            Paint paint = sugTextPaint;
-            float textY = r.centerY() - (paint.descent() + paint.ascent()) / 2f;
+                String word = (!toolbarIdleMode && i < suggestions.size()) ? suggestions.get(i) : "";
+                Paint paint = sugTextPaint;
+                float textY = r.centerY() - (paint.descent() + paint.ascent()) / 2f;
 
-            if (isFlyingActive && i == animatingSlotIndex) {
-                float prog = (float) (now - flyingStartTime) / (float) FLY_OUTSIDE_DURATION_MS;
-                int prevAlpha = paint.getAlpha();
-                paint.setAlpha((int) (Math.min(1f, 0.35f + prog * 2.2f) * 255f));
-                canvas.drawText(ellipsizeWord(word, r.width() - 10f * density, paint), r.centerX(), textY, paint);
-                paint.setAlpha(prevAlpha);
-            } else if (i == undoSideSlot && !word.isEmpty()) {
-                int sideSave = canvas.save();
-                canvas.scale(0.9f, 0.9f, r.centerX(), r.centerY());
-                drawUndoChip(canvas, r, word, paint);
-                canvas.restoreToCount(sideSave);
-            } else if (i == 1 && (middleIconType == 2 && shotThumb != null || middleIconType == 3
-                    || middleIconType == 4) && !word.isEmpty()) {
-                long el = chipAppearStart < 0 ? CHIP_APPEAR_MS : now - chipAppearStart;
-                int chipSave = -1;
-                if (el >= 0 && el < CHIP_APPEAR_MS) {
-                    float t = el / (float) CHIP_APPEAR_MS;
-                    float ease = 1f - (1f - t) * (1f - t) * (1f - t);
-                    float scale = 0.9f + 0.1f * ease;
-                    chipSave = canvas.saveLayerAlpha(r.left, r.top - 10f * density, r.right, r.bottom + 10f * density,
-                            Math.round(255f * Math.min(1f, t * 1.6f)));
-                    canvas.translate(0f, (1f - ease) * 10f * density);
-                    canvas.scale(scale, scale, r.centerX(), r.centerY());
-                    postInvalidateOnAnimation();
+                if (isFlyingActive && i == animatingSlotIndex) {
+                    float prog = (float) (now - flyingStartTime) / (float) FLY_OUTSIDE_DURATION_MS;
+                    int prevAlpha = paint.getAlpha();
+                    paint.setAlpha((int) (Math.min(1f, 0.35f + prog * 2.2f) * 255f));
+                    canvas.drawText(ellipsizeWord(word, r.width() - 10f * density, paint), r.centerX(), textY, paint);
+                    paint.setAlpha(prevAlpha);
+                } else if (i == undoSideSlot && !word.isEmpty()) {
+                    int sideSave = canvas.save();
+                    canvas.scale(0.9f, 0.9f, r.centerX(), r.centerY());
+                    drawUndoChip(canvas, r, word, paint);
+                    canvas.restoreToCount(sideSave);
+                } else if (i == 1 && (middleIconType == 2 && shotThumb != null || middleIconType == 3
+                        || middleIconType == 4) && !word.isEmpty()) {
+                    long el = chipAppearStart < 0 ? CHIP_APPEAR_MS : now - chipAppearStart;
+                    int chipSave = -1;
+                    if (el >= 0 && el < CHIP_APPEAR_MS) {
+                        float t = el / (float) CHIP_APPEAR_MS;
+                        float ease = 1f - (1f - t) * (1f - t) * (1f - t);
+                        float scale = 0.9f + 0.1f * ease;
+                        chipSave = canvas.saveLayerAlpha(r.left, r.top - 10f * density, r.right, r.bottom + 10f * density,
+                                Math.round(255f * Math.min(1f, t * 1.6f)));
+                        canvas.translate(0f, (1f - ease) * 10f * density);
+                        canvas.scale(scale, scale, r.centerX(), r.centerY());
+                        postInvalidateOnAnimation();
+                    } else {
+                        chipAppearStart = -1L;
+                    }
+                    if (middleIconType == 2) drawScreenshotChip(canvas, r, word, paint);
+                    else if (middleIconType == 4) drawClipTextChip(canvas, r, word, paint);
+                    else drawTextChip(canvas, r, word, paint);
+                    if (chipSave >= 0) canvas.restoreToCount(chipSave);
+                } else if (i == 1 && middleIconType == 5 && !word.isEmpty()) {
+                    drawUndoChip(canvas, r, word, paint);
+                } else if (i == 1 && middleIconType != 0 && !word.isEmpty()) {
+
+                    float iconW = 18f * density;
+                    float gap = 6f * density;
+                    String shown = ellipsizeWord(word, r.width() - 14f * density - iconW - gap, paint);
+                    float textW = paint.measureText(shown);
+                    float startX = r.centerX() - (iconW + gap + textW) / 2f;
+                    drawRectB.set(startX, r.top, startX + iconW, r.bottom);
+                    if (middleIconType == 2) drawImageIcon(canvas, drawRectB); else drawClipboardMenuIcon(canvas, drawRectB);
+                    Paint.Align prevAlign = paint.getTextAlign();
+                    paint.setTextAlign(Paint.Align.LEFT);
+                    canvas.drawText(shown, startX + iconW + gap, textY, paint);
+                    paint.setTextAlign(prevAlign);
                 } else {
-                    chipAppearStart = -1L;
+                    if (isNeoRgbLedTheme() && i == 1 && !word.isEmpty()) {
+                        drawNeoPrimarySuggestionAccent(canvas, r);
+                    }
+                    canvas.drawText(ellipsizeWord(word, r.width() - 10f * density, paint), r.centerX(), textY, paint);
                 }
-                if (middleIconType == 2) drawScreenshotChip(canvas, r, word, paint);
-                else if (middleIconType == 4) drawClipTextChip(canvas, r, word, paint);
-                else drawTextChip(canvas, r, word, paint);
-                if (chipSave >= 0) canvas.restoreToCount(chipSave);
-            } else if (i == 1 && middleIconType == 5 && !word.isEmpty()) {
-                drawUndoChip(canvas, r, word, paint);
-            } else if (i == 1 && middleIconType != 0 && !word.isEmpty()) {
-
-                float iconW = 18f * density;
-                float gap = 6f * density;
-                String shown = ellipsizeWord(word, r.width() - 14f * density - iconW - gap, paint);
-                float textW = paint.measureText(shown);
-                float startX = r.centerX() - (iconW + gap + textW) / 2f;
-                drawRectB.set(startX, r.top, startX + iconW, r.bottom);
-                if (middleIconType == 2) drawImageIcon(canvas, drawRectB); else drawClipboardMenuIcon(canvas, drawRectB);
-                Paint.Align prevAlign = paint.getTextAlign();
-                paint.setTextAlign(Paint.Align.LEFT);
-                canvas.drawText(shown, startX + iconW + gap, textY, paint);
-                paint.setTextAlign(prevAlign);
-            } else {
-                if (isNeoRgbLedTheme() && i == 1 && !word.isEmpty()) {
-                    drawNeoPrimarySuggestionAccent(canvas, r);
-                }
-                canvas.drawText(ellipsizeWord(word, r.width() - 10f * density, paint), r.centerX(), textY, paint);
             }
-
+        }
+        if (!fontBadgeRect.isEmpty() && !activeFontBadge.isEmpty()) {
+            drawActiveFontBadge(canvas);
         }
 
         if (isNeoRgbLedTheme()) {
@@ -3728,6 +3792,8 @@ public class BlackBerryKeyboardView extends View {
         if (isNeoRgbLedTheme()) {
             drawNeoTapWaveRings(canvas, sugBottom, now);
             drawNeoSwipeTrail(canvas, now);
+        } else if (glideTrailActive || trailCount >= 2) {
+            drawAccentGlideTrail(canvas, now);
         }
 
         if (activePreviewKey != null) {
@@ -4000,15 +4066,184 @@ public class BlackBerryKeyboardView extends View {
         canvas.restoreToCount(save);
     }
 
+    private void layoutSuggestionStripBounds(int w) {
+        float sugEdge = getBottomRowEdgeInsetPx(w);
+        float sugH = getSuggestionBarHeight();
+        float menuW = 42f * density;
+        boolean showAiBtn = aiButtonVisible && !passwordFieldMode && prefs.isAiWritingToolsEnabled();
+        float aiW = showAiBtn ? 36f * density : 0f;
+        float sugStartX = sugEdge + menuW + aiW;
+        layoutSuggestionStripBounds(w, sugEdge, menuW, aiW, sugStartX, 0f, sugH);
+    }
+
+    private void layoutSuggestionStripBounds(int w, float sugEdge, float menuW, float aiW,
+                                             float sugStartX, float contentTopOffset, float sugH) {
+        float rightEdge = w - sugEdge - (voiceEnabled ? menuW : 0f);
+        float badgeW = 0f;
+        if (!activeFontBadge.isEmpty()) {
+            String badgeLabel = activeFontBadge + " ✕";
+            float prevSz = sugTextPaint.getTextSize();
+            sugTextPaint.setTextSize(11.5f * scaledDensity);
+            float measured = sugTextPaint.measureText(badgeLabel) + 16f * density;
+            sugTextPaint.setTextSize(prevSz);
+            badgeW = Math.min(92f * density, Math.max(54f * density, measured));
+            float badgeTop = contentTopOffset + 6f * density;
+            float badgeBot = contentTopOffset + sugH - 6f * density;
+            fontBadgeRect.set(rightEdge - badgeW - 4f * density, badgeTop, rightEdge - 2f * density, badgeBot);
+            rightEdge -= (badgeW + 6f * density);
+        } else {
+            fontBadgeRect.setEmpty();
+        }
+
+        float remW = Math.max(0f, rightEdge - sugStartX);
+        float thirdW = remW / 3f;
+        for (int i = 0; i < 3; i++) {
+            suggestionRects[i].set(sugStartX + i * thirdW, contentTopOffset,
+                    sugStartX + (i + 1) * thirdW, contentTopOffset + sugH);
+        }
+
+        contextChipRects.clear();
+        if (!contextChips.isEmpty() && remW > 20f * density) {
+            int n = contextChips.size();
+            float gap = 4f * density;
+            float padSide = 4f * density;
+            float avail = Math.max(10f * density, remW - padSide * 2f - gap * (n - 1));
+            float chipW = avail / n;
+            float top = contentTopOffset + 6f * density;
+            float bot = contentTopOffset + sugH - 6f * density;
+            float x = sugStartX + padSide;
+            for (int i = 0; i < n; i++) {
+                contextChipRects.add(new RectF(x, top, x + chipW, bot));
+                x += chipW + gap;
+            }
+        }
+    }
+
+    private void drawContextChipsRow(Canvas canvas, float sugTop, float sugBottom) {
+        float prevSize = sugTextPaint.getTextSize();
+        float chipTextSp = contextChips.size() >= 6 ? 12.0f : 12.8f;
+        sugTextPaint.setTextSize(chipTextSp * scaledDensity);
+        float radius = 10f * density;
+        for (int i = 0; i < contextChips.size() && i < contextChipRects.size(); i++) {
+            RectF r = contextChipRects.get(i);
+            String label = contextChips.get(i);
+            drawChipPillFrame(canvas, r, radius);
+            if (i == touchedContextChipIndex) {
+                canvas.drawRoundRect(r, radius, radius, sugFlashPaint);
+            }
+            String shown = ellipsizeWord(label, Math.max(8f * density, r.width() - 8f * density), sugTextPaint);
+            float ty = r.centerY() - (sugTextPaint.descent() + sugTextPaint.ascent()) / 2f;
+            canvas.drawText(shown, r.centerX(), ty, sugTextPaint);
+        }
+        sugTextPaint.setTextSize(prevSize);
+    }
+
+    private void drawActiveFontBadge(Canvas canvas) {
+        float radius = 10f * density;
+        drawChipPillFrame(canvas, fontBadgeRect, radius);
+        if (fontBadgePressed) {
+            canvas.drawRoundRect(fontBadgeRect, radius, radius, sugFlashPaint);
+        }
+        float prevSize = sugTextPaint.getTextSize();
+        sugTextPaint.setTextSize(11.2f * scaledDensity);
+        String label = activeFontBadge + " ✕";
+        String shown = ellipsizeWord(label, Math.max(8f * density, fontBadgeRect.width() - 8f * density), sugTextPaint);
+        float ty = fontBadgeRect.centerY() - (sugTextPaint.descent() + sugTextPaint.ascent()) / 2f;
+        canvas.drawText(shown, fontBadgeRect.centerX(), ty, sugTextPaint);
+        sugTextPaint.setTextSize(prevSize);
+    }
+
+    private boolean isGlideModeEligible() {
+        return prefs.isGlideTypingEnabled()
+                && !isSymbols
+                && !isNumericFieldMode
+                && !isArabic
+                && !isHindi
+                && !isUrdu
+                && !isFarsi
+                && !isRussian
+                && !isUkrainian
+                && !isBangla;
+    }
+
+    private Map<Character, BkeyGlideDecoder.KeyPoint> buildGlideKeyLayout() {
+        Map<Character, BkeyGlideDecoder.KeyPoint> layout = new HashMap<>(40);
+        for (List<KeyDef> row : rows) {
+            for (KeyDef k : row) {
+                if (k.type != KeyType.CHAR || k.main == null || k.main.isEmpty()) continue;
+                String low = k.main.toLowerCase(isTurkish ? TURKISH : Locale.ROOT);
+                if (low.length() == 1) {
+                    char ch = low.charAt(0);
+                    if (!layout.containsKey(ch) && !k.rect.isEmpty()) {
+                        layout.put(ch, new BkeyGlideDecoder.KeyPoint(ch, k.rect.centerX(), k.rect.centerY()));
+                    }
+                }
+            }
+        }
+        return layout;
+    }
+
+    private void drawAccentGlideTrail(Canvas canvas, long now) {
+        if (trailCount < 2) return;
+        float durationMs = TRAIL_BASE_MS;
+        int newestIdx = (trailHead - 1 + MAX_TRAIL_PTS) % MAX_TRAIL_PTS;
+        long newestAge = now - trailTime[newestIdx];
+        if (newestAge < 0L || newestAge >= durationMs) {
+            trailCount = 0;
+            glideTrailActive = false;
+            return;
+        }
+        int accentCol = enterCustom ? enterFillPaint.getColor() : Color.parseColor("#3B82F6");
+        accentTrailGlowPaint.setStyle(Paint.Style.STROKE);
+        accentTrailGlowPaint.setStrokeJoin(Paint.Join.ROUND);
+        accentTrailGlowPaint.setStrokeCap(Paint.Cap.ROUND);
+        accentTrailGlowPaint.setColor(accentCol);
+
+        accentTrailCorePaint.setStyle(Paint.Style.STROKE);
+        accentTrailCorePaint.setStrokeJoin(Paint.Join.ROUND);
+        accentTrailCorePaint.setStrokeCap(Paint.Cap.ROUND);
+        accentTrailCorePaint.setColor(Color.WHITE);
+
+        int save = canvas.save();
+        canvas.clipRect(0f, 0f, getWidth(), getHeight());
+        int startPos = (trailHead - trailCount + MAX_TRAIL_PTS) % MAX_TRAIL_PTS;
+        int segCount = trailCount - 1;
+        for (int i = 1; i < trailCount; i++) {
+            int i0 = (startPos + i - 1) % MAX_TRAIL_PTS;
+            int i1 = (startPos + i) % MAX_TRAIL_PTS;
+            long dtSeg = trailTime[i1] - trailTime[i0];
+            if (dtSeg < 0L || dtSeg > 140L) continue;
+            long age = now - trailTime[i1];
+            if (age < 0L || age >= durationMs) continue;
+            float ageFade = 1f - (age / durationMs);
+            float taper = i / (float) segCount;
+            float life = taper * ageFade;
+            if (life <= 0.02f) continue;
+
+            float x0 = trailX[i0], y0 = trailY[i0];
+            float x1 = trailX[i1], y1 = trailY[i1];
+            accentTrailGlowPaint.setStrokeWidth((1.5f + 5.0f * life) * density);
+            accentTrailGlowPaint.setAlpha(Math.round(135f * life));
+            canvas.drawLine(x0, y0, x1, y1, accentTrailGlowPaint);
+
+            accentTrailCorePaint.setStrokeWidth((0.6f + 1.7f * life) * density);
+            accentTrailCorePaint.setAlpha(Math.round(210f * life));
+            canvas.drawLine(x0, y0, x1, y1, accentTrailCorePaint);
+        }
+        canvas.restoreToCount(save);
+        postInvalidateOnAnimation();
+    }
+
     /** Draws a tapering hardware-accelerated Neo RGB beam along recent drag/swipe touch points (zero allocs). */
     private void drawNeoSwipeTrail(Canvas canvas, long now) {
-        if (!rgbSwipeTrailEnabled || trailCount < 2) return;
+        if ((!rgbSwipeTrailEnabled && !glideTrailActive) || trailCount < 2) return;
         float speedFactor = rgbLedSpeed / 100f;
         float durationMs = TRAIL_BASE_MS / speedFactor;
         int newestIdx = (trailHead - 1 + MAX_TRAIL_PTS) % MAX_TRAIL_PTS;
         long newestAge = now - trailTime[newestIdx];
         if (newestAge < 0L || newestAge >= durationMs) {
             trailCount = 0;
+            glideTrailActive = false;
             return;
         }
         int save = canvas.save();
@@ -6270,6 +6505,8 @@ public class BlackBerryKeyboardView extends View {
                 longPressConsumed = false;
                 suggestionLongPressConsumed = false;
                 touchDownSuggestionSlot = -1;
+                touchedContextChipIndex = -1;
+                fontBadgePressed = false;
                 menuButtonPressed = false;
                 aiButtonPressed = false;
                 micButtonPressed = false;
@@ -6277,19 +6514,20 @@ public class BlackBerryKeyboardView extends View {
                 visualPressedKey = null;
                 activePreviewKey = null;
                 spaceCursorModeActive = false;
+                glidePoints.clear();
+                glideDistinctKeys.clear();
+                glideEligible = false;
+                glideTrailActive = false;
+                glideMinX = x;
+                glideMaxX = x;
+                glideMinY = y;
+                glideMaxY = y;
+                glideLastAnchorX = x;
+                glideLastDirX = 0;
+                glideHasXReversal = false;
                 handler.removeCallbacks(spaceCursorHoldRunnable);
                 handler.removeCallbacks(spacePickerRunnable);
 
-                // Resize-drag mode is modal: once it's on, nothing else on the keyboard
-                // responds to touch -- never a key, the mic/menu buttons, or a suggestion
-                // tap. The real content is genuinely frozen, not just visually dimmed. All
-                // of the handle/Reset/Done/drag handling itself now lives entirely in the
-                // separate resize-preview popup window floating above this view (see
-                // ResizePreviewOverlayView), which sits on top and should normally
-                // intercept these touches before they ever reach here -- this is kept as a
-                // defensive fallback in case that popup isn't showing for some reason.
-                // never a key, the mic/menu buttons, or a suggestion tap. The real content
-                // is genuinely frozen, not just visually dimmed.
                 if (isResizeDragMode) {
                     return true;
                 }
@@ -6321,6 +6559,29 @@ public class BlackBerryKeyboardView extends View {
                     return true;
                 }
 
+                if (!fontBadgeRect.isEmpty() && !activeFontBadge.isEmpty() && fontBadgeRect.contains(x, y)) {
+                    fontBadgePressed = true;
+                    spawnTapWaveAt(fontBadgeRect.centerX(), fontBadgeRect.centerY());
+                    vibrateTap(false);
+                    soundController.playKeyClick();
+                    invalidate();
+                    return true;
+                }
+
+                if (!contextChips.isEmpty() && y <= sugBottom) {
+                    for (int ci = 0; ci < contextChipRects.size() && ci < contextChips.size(); ci++) {
+                        if (contextChipRects.get(ci).contains(x, y)) {
+                            touchedContextChipIndex = ci;
+                            spawnTapWaveAt(contextChipRects.get(ci).centerX(), contextChipRects.get(ci).centerY());
+                            vibrateTap(false);
+                            soundController.playKeyClick();
+                            invalidate();
+                            return true;
+                        }
+                    }
+                    return true;
+                }
+
                 if (y <= sugBottom) {
                     touchDownSuggestionSlot = getClickedSuggestionSlot(x);
                     if (touchDownSuggestionSlot >= 0 && touchDownSuggestionSlot < suggestionRects.length) {
@@ -6336,12 +6597,14 @@ public class BlackBerryKeyboardView extends View {
                 if (touchDownKey != null) touchDownKey = smartTouch(touchDownKey, x);
                 if (touchDownKey != null && forgivingLongPress(touchDownKey) && gestureInsideDp > 0f
                         && y > getHeight() - gestureInsideDp * density) {
-                    // Inside the system's gesture zone a held press never reaches us (the system
-                    // delivers press and release together), so for keys with a long-press action
-                    // ignore the touch instead of running a wrong plain tap.
                     touchDownKey = null;
                 }
                 if (touchDownKey != null) {
+                    if (touchDownKey.type == KeyType.CHAR && isGlideModeEligible() && touchDownKey.main != null) {
+                        glideEligible = true;
+                        glidePoints.add(new BkeyGlideDecoder.TouchPoint(x, y));
+                        glideDistinctKeys.add(touchDownKey.main.toLowerCase(isTurkish ? TURKISH : Locale.ROOT));
+                    }
                     visualPressedKey = touchDownKey;
                     spawnTapWave(touchDownKey);
                     if (prefs.isKeyBounceAnimationEnabled()) {
@@ -6354,9 +6617,6 @@ public class BlackBerryKeyboardView extends View {
                         activePreviewKey = touchDownKey;
                     }
                     invalidate();
-                    // Vibration and click the moment the finger lands, like other keyboards;
-                    // the letter itself is still typed when the finger lifts. Holding Backspace
-                    // only clicks: the repeated deletes do not vibrate.
                     vibrateTap(false);
                     if (touchDownKey.type == KeyType.BACKSPACE) {
                         soundController.playBackspaceClick();
@@ -6527,6 +6787,34 @@ public class BlackBerryKeyboardView extends View {
                 }
                 if (isDragging) {
                     appendSwipeTrailPoint(x, y, SystemClock.uptimeMillis());
+                    if (glideEligible && !spaceCursorModeActive) {
+                        if (x < glideMinX) glideMinX = x;
+                        if (x > glideMaxX) glideMaxX = x;
+                        if (y < glideMinY) glideMinY = y;
+                        if (y > glideMaxY) glideMaxY = y;
+                        float stepDx = x - glideLastAnchorX;
+                        if (Math.abs(stepDx) >= 16f * density) {
+                            int dir = stepDx > 0f ? 1 : -1;
+                            if (glideLastDirX != 0 && dir != glideLastDirX) {
+                                glideHasXReversal = true;
+                            }
+                            glideLastDirX = dir;
+                            glideLastAnchorX = x;
+                        }
+                        if (glidePoints.size() < MAX_GLIDE_PTS) {
+                            BkeyGlideDecoder.TouchPoint prevPt = glidePoints.isEmpty() ? null : glidePoints.get(glidePoints.size() - 1);
+                            if (prevPt == null || Math.hypot(x - prevPt.x, y - prevPt.y) >= 3f * density) {
+                                glidePoints.add(new BkeyGlideDecoder.TouchPoint(x, y));
+                            }
+                        }
+                        KeyDef movedKey = findKeyAt(x, y);
+                        if (movedKey != null && movedKey.type == KeyType.CHAR && movedKey.main != null) {
+                            glideDistinctKeys.add(movedKey.main.toLowerCase(isTurkish ? TURKISH : Locale.ROOT));
+                            if (glideDistinctKeys.size() >= 2) {
+                                glideTrailActive = true;
+                            }
+                        }
+                    }
                 }
 
                 if (spaceCursorModeActive && listener != null) {
@@ -6611,6 +6899,8 @@ public class BlackBerryKeyboardView extends View {
                 boolean wasMenuPressed = menuButtonPressed;
                 boolean wasAiPressed = aiButtonPressed;
                 boolean wasMicPressed = micButtonPressed;
+                boolean wasFontBadgePressed = fontBadgePressed;
+                int wasContextChipIdx = touchedContextChipIndex;
 
                 touchDownKey = null;
                 visualPressedKey = null;
@@ -6618,6 +6908,8 @@ public class BlackBerryKeyboardView extends View {
                 menuButtonPressed = false;
                 aiButtonPressed = false;
                 micButtonPressed = false;
+                fontBadgePressed = false;
+                touchedContextChipIndex = -1;
                 isDragging = false;
                 invalidate();
 
@@ -6642,6 +6934,18 @@ public class BlackBerryKeyboardView extends View {
 
                 if (wasMenuPressed && menuButtonRect.contains(x, y)) {
                     if (listener != null) listener.onToggleClipboardMenu();
+                    return true;
+                }
+
+                if (wasFontBadgePressed && !fontBadgeRect.isEmpty() && fontBadgeRect.contains(x, y)) {
+                    if (listener != null) listener.onFontBadgeResetClicked();
+                    return true;
+                }
+
+                if (wasContextChipIdx >= 0 && wasContextChipIdx < contextChips.size()
+                        && wasContextChipIdx < contextChipRects.size()
+                        && contextChipRects.get(wasContextChipIdx).contains(x, y)) {
+                    if (listener != null) listener.onContextChipClicked(contextChips.get(wasContextChipIdx));
                     return true;
                 }
 
@@ -6674,8 +6978,14 @@ public class BlackBerryKeyboardView extends View {
                     }
                 }
 
+                boolean multiKeyGlideCandidate = glideEligible && glideDistinctKeys.size() >= 2 && glidePoints.size() >= 3;
+                boolean straightVerticalBand = !multiKeyGlideCandidate
+                        || (!glideHasXReversal && (glideMaxX - glideMinX) < 38f * density);
+                boolean straightHorizontalBand = !multiKeyGlideCandidate
+                        || (!glideHasXReversal && (glideMaxY - glideMinY) < 26f * density);
+
                 float swipeUpThreshold = 32f * density;
-                if (dy < -swipeUpThreshold && Math.abs(dy) > Math.abs(dx) * 1.05f) {
+                if (dy < -swipeUpThreshold && Math.abs(dy) > Math.abs(dx) * 1.05f && straightVerticalBand) {
                     if (!keyWords.isEmpty()) {
                         int idx = keyWords.indexFor(key);
                         if (idx >= 0 && dy <= -KEY_WORD_FLICK_DP * density) {
@@ -6702,7 +7012,7 @@ public class BlackBerryKeyboardView extends View {
                 }
 
                 float swipeDownThreshold = 32f * density;
-                if (dy > swipeDownThreshold && Math.abs(dy) > Math.abs(dx) * 1.05f) {
+                if (dy > swipeDownThreshold && Math.abs(dy) > Math.abs(dx) * 1.05f && straightVerticalBand) {
                     int downMode = prefs.getSwipeDownMode();
                     if (downMode == KeyboardPreferences.SWIPE_DOWN_HIDE_KEYBOARD) {
                         vibrateTap(false);
@@ -6725,10 +7035,11 @@ public class BlackBerryKeyboardView extends View {
 
                 float swipeLeftThreshold = 75f * density;
                 // Swipe to delete: 65dp, and a thumb's natural arc still counts as long as the
-                // swipe goes more sideways than up or down.
+                // swipe goes more sideways than up or down (unless gliding across multiple rows/turning).
                 float deleteThreshold = 65f * density;
                 boolean deleteDirOk = (prefs.getSwipeDeleteDirection() == 1) ? (dx < -deleteThreshold) : (dx > deleteThreshold);
-                if (prefs.isSwipeDeleteWordEnabled() && deleteDirOk && Math.abs(dx) > Math.abs(dy)) {
+                if (prefs.isSwipeDeleteWordEnabled() && deleteDirOk && Math.abs(dx) > Math.abs(dy)
+                        && (!multiKeyGlideCandidate || (straightHorizontalBand && Math.abs(dx) > Math.abs(dy) * 2.0f))) {
                     boolean deleted = listener != null && listener.onSwipeLeftDeleteWord();
                     if (deleted) {
                         startDeleteTagAnimation(startX, startY, dx);
@@ -6739,13 +7050,24 @@ public class BlackBerryKeyboardView extends View {
                 }
 
                 boolean selectAllDirOk = (prefs.getSwipeDeleteDirection() == 1) ? (dx > swipeLeftThreshold) : (dx < -swipeLeftThreshold);
-                if (prefs.isSwipeSelectAllEnabled() && selectAllDirOk && Math.abs(dx) > Math.abs(dy) * 1.5f) {
+                if (prefs.isSwipeSelectAllEnabled() && selectAllDirOk && Math.abs(dx) > Math.abs(dy) * 1.5f
+                        && straightHorizontalBand) {
                     boolean selected = listener != null && listener.onSwipeSelectAll();
                     if (selected) {
                         vibrateTap(true);
                         soundController.playSwipeDeleteSound();
                     }
                     return true;
+                }
+
+                if (multiKeyGlideCandidate && listener != null) {
+                    glidePoints.add(new BkeyGlideDecoder.TouchPoint(x, y));
+                    Map<Character, BkeyGlideDecoder.KeyPoint> layout = buildGlideKeyLayout();
+                    if (layout.size() >= 4) {
+                        vibrateTap(false);
+                        listener.onGlideStrokeFinished(new ArrayList<>(glidePoints), layout);
+                        return true;
+                    }
                 }
 
                 // The finger travelled well away but made no gesture: type nothing, rather than

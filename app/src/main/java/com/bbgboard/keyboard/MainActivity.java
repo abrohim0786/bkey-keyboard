@@ -5265,6 +5265,13 @@ public class MainActivity extends Activity {
             setGroupTileCorners(selectTile, true, true);
         }
         addGroup(root, tr("السحب للأسفل", "Swipe down"), downCard);
+        addGroup(root, tr("الكتابة بالسحب", "Glide typing"), createSwitchTile(
+                tr("السحب للكتابة (Glide Typing)", "Glide / Swipe-to-Type"),
+                tr("مرّر إصبعك بين الحروف لكتابة الكلمات مع مسار النيون السلس",
+                        "Slide across letters to type words smoothly with glowing trail"),
+                prefs.isGlideTypingEnabled(),
+                checked -> prefs.setGlideTypingEnabled(checked)
+        ));
         addGroup(root, tr("تحريك المؤشر", "Cursor movement"), createSwitchTile(
                 tr("اسحب المسافة مع الضغط لتحريك المؤشر", "Hold and drag space to move the cursor"),
                 tr("السحبة السريعة تبقى لتبديل اللغة",
@@ -6825,6 +6832,30 @@ public class MainActivity extends Activity {
                 true,
                 null,
                 prefs::setFrequentlyUsedEmojisEnabled
+        ));
+
+        if (BuildConfig.OTP_FEATURES_ENABLED) {
+            featuresCard.addView(createAdvancedToggleRow(
+                    tr("الرد الذكي بضغطة واحدة (AI Smart Reply)", "AI Smart Reply (1-Tap Replies)"),
+                    tr("اقتراح 3 ردود فورية مناسبة للرسائل المنسوخة باستخدام Gemini AI.",
+                            "Offer 3 instant natural reply chips for copied messages via Gemini AI."),
+                    prefs.isAiSmartReplyEnabled(),
+                    true,
+                    true,
+                    null,
+                    prefs::setAiSmartReplyEnabled
+            ));
+        }
+
+        featuresCard.addView(createAdvancedToggleRow(
+                tr("أزرار ذكية حسب التطبيق", "App-Aware Smart Keys"),
+                tr("إظهار اختصارات الروابط والبريد والبرمجة تلقائياً حسب الحقل المفتوح.",
+                        "Automatically adapt quick chips for URL bars (.com, /), Email (@gmail.com), and Code/Terminal ({ }, =>)."),
+                prefs.isAppAwareSmartKeysEnabled(),
+                true,
+                true,
+                null,
+                prefs::setAppAwareSmartKeysEnabled
         ));
 
         featuresCard.addView(createAdvancedToggleRow(

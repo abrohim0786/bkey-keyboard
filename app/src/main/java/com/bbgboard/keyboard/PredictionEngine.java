@@ -258,6 +258,31 @@ public class PredictionEngine {
     private Map<String, Map<String, Integer>> currentLatinBigrams() { return latinIsHindi ? baseHiBigrams : latinIsBangla ? baseBnBigrams : latinIsRussian ? baseRuBigrams : latinIsGerman ? baseDeBigrams : latinIsFarsi ? baseFaBigrams : latinIsTurkish ? baseTrBigrams : latinIsFilipino ? baseFilBigrams : latinIsItalian ? baseItBigrams : latinIsMalay ? baseMsBigrams : latinIsPolish ? basePlBigrams : latinIsDutch ? baseNlBigrams : latinIsRomanian ? baseRoBigrams : latinIsCzech ? baseCsBigrams : latinIsUkrainian ? baseUkBigrams : latinIsUrdu ? baseUrBigrams : latinIsFrench ? baseFrBigrams : latinIsIndonesian ? baseIdBigrams : latinIsPortugal ? basePtBigrams : latinIsBrazil ? basePtBrBigrams : latinIsEnIn ? baseEnInBigrams : (latinIsSpanish ? baseEsBigrams : baseEnBigrams); }
     private java.util.TreeMap<String, List<String>> currentLatinByFold() { return latinIsHindi ? baseHiByFold : latinIsBangla ? baseBnByFold : latinIsRussian ? baseRuByFold : latinIsGerman ? baseDeByFold : latinIsFarsi ? baseFaByFold : latinIsTurkish ? baseTrByFold : latinIsFilipino ? baseFilByFold : latinIsItalian ? baseItByFold : latinIsMalay ? baseMsByFold : latinIsPolish ? basePlByFold : latinIsDutch ? baseNlByFold : latinIsRomanian ? baseRoByFold : latinIsCzech ? baseCsByFold : latinIsUkrainian ? baseUkByFold : latinIsUrdu ? baseUrByFold : latinIsFrench ? baseFrByFold : latinIsIndonesian ? baseIdByFold : latinIsPortugal ? basePtByFold : latinIsBrazil ? basePtBrByFold : latinIsEnIn ? baseEnInByFold : (latinIsSpanish ? baseEsByFold : baseEnByFold); }
 
+    /**
+     * Returns a lightweight merged dictionary snapshot (base + personal learned words) for the
+     * currently active Latin language so {@link BkeyGlideDecoder} can decode offline in &lt;15ms.
+     */
+    public synchronized Map<String, Integer> snapshotLatinWordWeights() {
+        Map<String, Integer> base = currentLatinWords();
+        if (base == null || base.isEmpty()) base = baseEnWords;
+        Map<String, Integer> merged = new HashMap<>(base.size() + 64);
+        merged.putAll(base);
+        if (!personalOff()) {
+            for (Map.Entry<String, Integer> e : learnedWords.entrySet()) {
+                String w = e.getKey();
+                if (w != null && isTrustedWord(w) && learnedAllowed(w, false)) {
+                    Integer val = e.getValue();
+                    int boost = (val != null ? val : 1) * 40 + 200;
+                    Integer existing = merged.get(w);
+                    if (existing == null || boost > existing) {
+                        merged.put(w, boost);
+                    }
+                }
+            }
+        }
+        return merged;
+    }
+
     // learnedWords/learnedBigrams/learnedByFold below are shared across every language --
     // that's fine between Arabic and Latin (different Unicode ranges keep them apart
     // naturally), but English and Spanish share the same letters, so a word learned under

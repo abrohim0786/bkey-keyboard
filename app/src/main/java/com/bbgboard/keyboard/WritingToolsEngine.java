@@ -235,6 +235,66 @@ final class WritingToolsEngine {
         });
     }
 
+    /**
+     * Generates 3 short, ready-to-send Smart Replies (Casual, Polite/Warm, Quick/Direct)
+     * powered by Cloud Gemini AI on the {@code full} flavor when an API key is saved.
+     * Safe no-op on {@code lite}/{@code play} or when no API key is configured.
+     */
+    static void generateSmartReplies(Context context, String incomingMessage, String langHint, Callback cb) {
+        String key = "";
+        if (context != null) {
+            try {
+                key = new KeyboardPreferences(context.getApplicationContext()).getGeminiApiKey();
+            } catch (Throwable ignored) {}
+        }
+        generateSmartReplies(context, incomingMessage, langHint, key, cb);
+    }
+
+    static void generateSmartReplies(Context context, String incomingMessage, String langHint, String apiKey, Callback cb) {
+        if (cb == null) return;
+        final String msg = incomingMessage == null ? "" : incomingMessage.trim();
+        final String cleanKey = apiKey == null ? "" : apiKey.trim();
+        if (msg.isEmpty()) {
+            mainHandler().post(() -> cb.onComplete(Collections.emptyList(), BADGE_BASIC_OFFLINE, null));
+            return;
+        }
+        if (!BuildConfig.OTP_FEATURES_ENABLED || cleanKey.isEmpty()) {
+            mainHandler().post(() -> cb.onComplete(Collections.emptyList(), BADGE_BASIC_OFFLINE,
+                    "Add a Gemini API key in Settings for AI Smart Reply."));
+            return;
+        }
+        final String prompt = smartReplyPrompt(msg, langHint);
+        EXECUTOR.execute(() -> {
+            CloudResult res = callGeminiPayload(PRIMARY_GEMINI_MODEL, prompt, cleanKey);
+            if ((res.suggestions == null || res.suggestions.isEmpty())
+                    && res.errorHint != null && (res.errorHint.contains("404")
+                    || res.errorHint.contains("429")
+                    || res.errorHint.contains("503"))) {
+                res = callGeminiPayload(FALLBACK_GEMINI_MODEL, prompt, cleanKey);
+            }
+            if (res.suggestions != null && !res.suggestions.isEmpty()) {
+                List<String> finalOut = res.suggestions;
+                mainHandler().post(() -> cb.onComplete(finalOut, BADGE_GEMINI_AI, null));
+            } else {
+                String err = res.errorHint != null ? res.errorHint : "Smart Reply unavailable";
+                mainHandler().post(() -> cb.onComplete(Collections.emptyList(), BADGE_GEMINI_AI, err));
+            }
+        });
+    }
+
+    static String smartReplyPrompt(String incomingMessage, String langHint) {
+        String langNote = (langHint != null && !langHint.trim().isEmpty())
+                ? " Preferred keyboard language hint: " + langHint.trim() + "."
+                : "";
+        return "Generate 3 short, natural, ready-to-send replies to the incoming message below. "
+                + "Match the incoming message's exact language, script, and vibe (English, Hinglish, Benglish, Hindi, Bangla, Urdu, or mixed). "
+                + "Reply 1 should be Casual, Reply 2 should be Polite/Warm, Reply 3 should be Quick/Direct."
+                + langNote
+                + " Keep each reply under 14 words. Return ONLY the 3 replies separated by a line containing only '---', "
+                + "with NO labels, NO numbering, NO quotes, and NO markdown.\n\nIncoming message:\n"
+                + (incomingMessage == null ? "" : incomingMessage.trim());
+    }
+
     static String promptForAction(int action) {
         String multiLangRule = "Handle English, Hinglish, Benglish, Hindi, Bangla, Urdu, and mixed-language chat naturally. "
                 + "Return 2 to 3 distinct rewritten options separated by a line containing only '---', "

@@ -90,4 +90,16 @@ public class WritingToolsEngineTest {
         assertEquals("recieve", chips.get(0).wrong);
         assertEquals("receive", chips.get(0).fix);
     }
+
+    @Test
+    public void buildsMultilingualSmartReplyPrompt() {
+        String prompt = WritingToolsEngine.smartReplyPrompt("Kal milte hai kya?", "en_in");
+        assertTrue(prompt.contains("Casual"));
+        assertTrue(prompt.contains("Polite"));
+        assertTrue(prompt.contains("Quick"));
+        assertTrue(prompt.contains("Hinglish"));
+        assertTrue(prompt.contains("Benglish"));
+        assertTrue(prompt.contains("Kal milte hai kya?"));
+        assertTrue(prompt.contains("---"));
+    }
 }
