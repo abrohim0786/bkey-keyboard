@@ -166,6 +166,7 @@ dependencies {
     fullImplementation 'com.google.mlkit:genai-proofreading:1.0.0-beta1'
     fullImplementation 'com.google.mlkit:genai-rewriting:1.0.0-beta1'
     fullImplementation 'com.google.mlkit:text-recognition:16.0.1'
+    fullImplementation 'com.google.mediapipe:tasks-genai:0.10.22'
     testImplementation 'junit:junit:4.13.2'
 }
 

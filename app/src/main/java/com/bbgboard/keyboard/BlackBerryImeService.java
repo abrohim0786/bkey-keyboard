@@ -1049,6 +1049,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
         if (voiceController != null) voiceController.destroy();
         translateHelper.close();
+        BkeyLocalLlmHelper.releaseModel();
         uiHandler.removeCallbacks(clipChipExpiry);
         predictionExecutor.shutdownNow();
         ioExecutor.shutdown();
@@ -1082,6 +1083,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             AppLogger.log("BlackBerryImeService", "releaseReclaimableCaches()", e);
         }
         if (soundController != null) soundController.releaseSounds();
+        BkeyLocalLlmHelper.releaseModel();
     }
 
     private static BlackBerryImeService activeInstance;
@@ -3741,7 +3743,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         header.addView(title, titleLp);
 
         TextView badge = new TextView(this);
-        badge.setText(WritingToolsEngine.BADGE_OFFLINE);
+        badge.setText(WritingToolsEngine.BADGE_BASIC_OFFLINE);
         badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
         badge.setTypeface(Typeface.DEFAULT_BOLD);
         badge.setTextColor(subC());
@@ -4009,8 +4011,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         final int token = ++writingToolsRequestToken;
         startWritingToolsShimmer();
         if (writingToolsUseBtn != null) writingToolsUseBtn.setVisibility(View.GONE);
-        String apiKey = keyboardPrefs != null ? keyboardPrefs.getAiApiKey() : "";
-        WritingToolsEngine.process(this, writingToolsOriginalSource, action, apiKey,
+        WritingToolsEngine.process(this, writingToolsOriginalSource, action,
                 (suggestions, sourceBadge, errorHint) -> {
                     if (token != writingToolsRequestToken) return;
                     stopWritingToolsShimmer();
@@ -4018,7 +4019,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     if (suggestions != null) writingToolsSuggestions.addAll(suggestions);
                     writingToolsPageIndex = 0;
                     if (writingToolsBadgeTv != null) {
-                        writingToolsBadgeTv.setText(sourceBadge != null ? sourceBadge : WritingToolsEngine.BADGE_OFFLINE);
+                        writingToolsBadgeTv.setText(sourceBadge != null
+                                ? sourceBadge : WritingToolsEngine.BADGE_BASIC_OFFLINE);
                     }
                     renderWritingToolsSuggestions();
                 });

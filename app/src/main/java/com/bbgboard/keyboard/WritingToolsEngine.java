@@ -30,11 +30,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 4-Tier Writing Assistant engine for bkey:
- *   Tier 1: On-device Google ML Kit GenAI (Gemini Nano, full flavor API 26+)
- *   Tier 2: Optional user Gemini API key (gemini-2.5-flash -> gemini-2.5-flash-lite via x-goog-api-key)
- *   Tier 3: Zero-key LanguageTool public grammar API (full flavor)
- *   Tier 4: Built-in offline writing & grammar engine (always available on lite/play/full)
+ * Zero-Key 3-Tier Writing Assistant engine for bkey:
+ *   Tier 1: Zero-Key On-Device AI — Google ML Kit GenAI (Gemini Nano) or downloaded
+ *           open-source MediaPipe {@code .task} LLM ({@link BkeyLocalLlmHelper}, badge: {@code "Offline AI"})
+ *   Tier 2: Zero-Key Online Grammar — open-source LanguageTool public API ({@code full} flavor) +
+ *           local tone polish (badge: {@code "LanguageTool"})
+ *   Tier 3: Built-in instant rule-based fallback (always available on lite/play/full, badge: {@code "Basic Offline"})
  */
 final class WritingToolsEngine {
 
@@ -47,14 +48,13 @@ final class WritingToolsEngine {
     static final int ACTION_EMOJIFY = 5;
     static final int ACTION_ELABORATE = 6;
 
-    static final String PRIMARY_GEMINI_MODEL = "gemini-2.5-flash";
-    static final String FALLBACK_GEMINI_MODEL = "gemini-2.5-flash-lite";
     static final String LANGUAGETOOL_URL = "https://api.languagetool.org/v2/check";
 
     static final String BADGE_ON_DEVICE = "On-device AI";
-    static final String BADGE_CLOUD_AI = "Gemini Cloud";
-    static final String BADGE_GRAMMAR_CLOUD = "Grammar Cloud";
-    static final String BADGE_OFFLINE = "Offline";
+    static final String BADGE_OFFLINE_AI = "Offline AI";
+    static final String BADGE_LANGUAGETOOL = "LanguageTool";
+    static final String BADGE_BASIC_OFFLINE = "Basic Offline";
+    static final String BADGE_OFFLINE = BADGE_BASIC_OFFLINE;
 
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "bkey-writing-tools");
@@ -111,27 +111,27 @@ final class WritingToolsEngine {
         }
     }
 
-    static String geminiEndpointUrl(String model) {
-        return "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
+    /**
+     * Runs the zero-key 3-tier pipeline asynchronously and posts suggestions back on the main thread.
+     */
+    static void process(Context context, String rawText, int action, Callback callback) {
+        process(context, rawText, action, null, callback);
     }
 
     /**
-     * Runs the 4-tier pipeline asynchronously and posts suggestions back on the main thread.
+     * Zero-key entrypoint kept compatible with legacy callers (ignores any API key argument).
      */
-    static void process(Context context, String rawText, int action, String apiKey, Callback callback) {
+    static void process(Context context, String rawText, int action, String unusedApiKey, Callback callback) {
         if (callback == null) return;
         final String input = rawText == null ? "" : rawText.trim();
         if (input.isEmpty()) {
-            mainHandler().post(() -> callback.onComplete(Collections.emptyList(), BADGE_OFFLINE, null));
+            mainHandler().post(() -> callback.onComplete(Collections.emptyList(), BADGE_BASIC_OFFLINE, null));
             return;
         }
         final Context appCtx = context != null ? context.getApplicationContext() : null;
-        final String cleanKey = apiKey == null ? "" : apiKey.trim();
 
         EXECUTOR.execute(() -> {
-            String errorHint = null;
-
-            // Tier 1: On-device Google ML Kit GenAI (Gemini Nano on full flavor API 26+).
+            // Tier 1A: On-device Google ML Kit GenAI (Gemini Nano on full flavor API 26+).
             if (appCtx != null && OnDeviceGenAiHelper.isSupported()) {
                 List<String> onDevice = OnDeviceGenAiHelper.run(appCtx, input, action);
                 if (onDevice != null && !onDevice.isEmpty()) {
@@ -141,43 +141,39 @@ final class WritingToolsEngine {
                 }
             }
 
-            // Tier 2: Optional user Gemini API key (full flavor has INTERNET permission).
-            if (!cleanKey.isEmpty() && BuildConfig.OTP_FEATURES_ENABLED) {
-                CloudResult cloud = callGeminiWithFallback(input, action, cleanKey);
-                if (cloud.suggestions != null && !cloud.suggestions.isEmpty()) {
-                    List<String> finalOut = cloud.suggestions;
-                    mainHandler().post(() -> callback.onComplete(finalOut, BADGE_CLOUD_AI, null));
+            // Tier 1B: On-device open-source MediaPipe .task LLM downloaded/imported by user (zero API key).
+            if (appCtx != null && BkeyLocalLlmHelper.isDeviceSupported(appCtx)
+                    && BkeyLocalLlmHelper.hasReadyModel(appCtx)) {
+                List<String> localLlm = BkeyLocalLlmHelper.run(appCtx, input, action);
+                if (localLlm != null && !localLlm.isEmpty()) {
+                    List<String> finalOut = localLlm;
+                    mainHandler().post(() -> callback.onComplete(finalOut, BADGE_OFFLINE_AI, null));
                     return;
                 }
-                errorHint = cloud.errorHint;
             }
 
-            // Tier 3: Zero-key open-source LanguageTool grammar API on full flavor.
+            // Tier 2: Zero-key open-source LanguageTool grammar API + local tone polish (full flavor).
             if (BuildConfig.OTP_FEATURES_ENABLED) {
                 String ltFixed = callLanguageTool(input);
                 if (ltFixed != null && !ltFixed.isEmpty()) {
                     if (action == ACTION_PROOFREAD) {
                         List<String> ltList = new ArrayList<>();
+                        String polished = runOfflinePrimary(ltFixed, ACTION_PROOFREAD);
                         ltList.add(ltFixed);
-                        String offlineAlt = runOfflinePrimary(ltFixed, ACTION_PROOFREAD);
-                        if (!offlineAlt.equals(ltFixed)) ltList.add(offlineAlt);
-                        String finalHint = errorHint;
-                        mainHandler().post(() -> callback.onComplete(ltList, BADGE_GRAMMAR_CLOUD, finalHint));
+                        if (!polished.equals(ltFixed)) ltList.add(polished);
+                        mainHandler().post(() -> callback.onComplete(ltList, BADGE_LANGUAGETOOL, null));
                         return;
                     } else {
-                        // Use LanguageTool-cleaned text as the base for offline style rewrites.
                         List<String> styled = runOffline(ltFixed, action);
-                        String finalHint = errorHint;
-                        mainHandler().post(() -> callback.onComplete(styled, BADGE_GRAMMAR_CLOUD, finalHint));
+                        mainHandler().post(() -> callback.onComplete(styled, BADGE_LANGUAGETOOL, null));
                         return;
                     }
                 }
             }
 
-            // Tier 4: Built-in offline writing engine (always succeeds immediately).
+            // Tier 3: Instant built-in rule-based offline engine (always succeeds immediately).
             List<String> offline = runOffline(input, action);
-            String finalHint = errorHint;
-            mainHandler().post(() -> callback.onComplete(offline, BADGE_OFFLINE, finalHint));
+            mainHandler().post(() -> callback.onComplete(offline, BADGE_BASIC_OFFLINE, null));
         });
     }
 
@@ -207,100 +203,12 @@ final class WritingToolsEngine {
         }
     }
 
-    private static final class CloudResult {
-        final List<String> suggestions;
-        final String errorHint;
-        CloudResult(List<String> suggestions, String errorHint) {
-            this.suggestions = suggestions;
-            this.errorHint = errorHint;
-        }
-    }
-
-    private static CloudResult callGeminiWithFallback(String input, int action, String apiKey) {
-        CloudResult primary = callGeminiModel(PRIMARY_GEMINI_MODEL, input, action, apiKey);
-        if (primary.suggestions != null && !primary.suggestions.isEmpty()) return primary;
-        if (primary.errorHint != null && (primary.errorHint.contains("404")
-                || primary.errorHint.contains("429")
-                || primary.errorHint.contains("503"))) {
-            CloudResult fallback = callGeminiModel(FALLBACK_GEMINI_MODEL, input, action, apiKey);
-            if (fallback.suggestions != null && !fallback.suggestions.isEmpty()) return fallback;
-            return fallback;
-        }
-        return primary;
-    }
-
-    private static CloudResult callGeminiModel(String model, String input, int action, String apiKey) {
-        HttpURLConnection conn = null;
-        try {
-            URL url = new URL(geminiEndpointUrl(model));
-            conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestMethod("POST");
-            conn.setConnectTimeout(8000);
-            conn.setReadTimeout(12000);
-            conn.setDoOutput(true);
-            conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-            conn.setRequestProperty("x-goog-api-key", apiKey);
-
-            JSONObject part = new JSONObject();
-            part.put("text", promptForAction(action) + "\n\nText:\n" + input);
-            JSONArray parts = new JSONArray().put(part);
-            JSONObject content = new JSONObject().put("parts", parts);
-            JSONObject body = new JSONObject().put("contents", new JSONArray().put(content));
-
-            byte[] payload = body.toString().getBytes(StandardCharsets.UTF_8);
-            try (OutputStream os = conn.getOutputStream()) {
-                os.write(payload);
-            }
-
-            int code = conn.getResponseCode();
-            InputStream stream = (code >= 200 && code < 300) ? conn.getInputStream() : conn.getErrorStream();
-            String resp = readAll(stream);
-            if (code < 200 || code >= 300) {
-                return new CloudResult(null, "Cloud AI HTTP " + code);
-            }
-            List<String> parsed = parseGeminiResponse(resp);
-            if (parsed.isEmpty()) {
-                return new CloudResult(null, "Empty Cloud AI response");
-            }
-            return new CloudResult(parsed, null);
-        } catch (Exception e) {
-            return new CloudResult(null, "Cloud AI unavailable");
-        } finally {
-            if (conn != null) conn.disconnect();
-        }
-    }
-
-    static List<String> parseGeminiResponse(String json) {
-        List<String> out = new ArrayList<>();
-        if (json == null || json.trim().isEmpty()) return out;
-        try {
-            JSONObject root = new JSONObject(json);
-            JSONArray candidates = root.optJSONArray("candidates");
-            if (candidates == null || candidates.length() == 0) return out;
-            JSONObject first = candidates.optJSONObject(0);
-            if (first == null) return out;
-            JSONObject content = first.optJSONObject("content");
-            JSONArray parts = content != null ? content.optJSONArray("parts") : null;
-            if (parts == null || parts.length() == 0) return out;
-            StringBuilder raw = new StringBuilder();
-            for (int i = 0; i < parts.length(); i++) {
-                JSONObject p = parts.optJSONObject(i);
-                if (p != null) {
-                    String t = p.optString("text", "");
-                    if (!t.isEmpty()) raw.append(t);
-                }
-            }
-            return splitGeminiVariations(raw.toString());
-        } catch (Exception ignored) {}
-        return out;
-    }
-
-    static List<String> splitGeminiVariations(String rawText) {
+    static List<String> splitVariations(String rawText) {
         List<String> out = new ArrayList<>();
         if (rawText == null) return out;
         String text = rawText.trim();
         if (text.isEmpty()) return out;
-        String[] segments = text.split("\\r?\\n\\s*---\\s*\\r?\\n");
+        String[] segments = text.split("\\r?\\n\\s*(?:---|\\|\\|\\|)\\s*\\r?\\n");
         Set<String> seen = new LinkedHashSet<>();
         for (String seg : segments) {
             String cleaned = seg.trim().replaceAll("^[\"`]+|[\"`]+$", "").trim();

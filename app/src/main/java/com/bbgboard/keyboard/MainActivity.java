@@ -5336,7 +5336,9 @@ public class MainActivity extends Activity {
 
     private static final int REQ_BACKUP_SAVE = 7101;
     private static final int REQ_BACKUP_OPEN = 7102;
+    private static final int REQ_IMPORT_LLM_MODEL = 7103;
     private static final int BACKUP_MAX_BYTES = 4 * 1024 * 1024;
+    private Runnable refreshOfflineAiCardUi;
 
     private View createActionCard(int iconType, String title, String caption, int colorFrom, int colorTo, long delayMs, View.OnClickListener onClick) {
         LinearLayout card = new LinearLayout(this);
@@ -5386,6 +5388,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        BkeyLocalLlmHelper.setDownloadListener(null);
+        refreshOfflineAiCardUi = null;
         stopWatchingImeEnabled();
         if (supportBilling != null) {
             supportBilling.destroy();
@@ -5717,7 +5721,43 @@ public class MainActivity extends Activity {
                 AppLogger.log("MainActivity", "backup restore", e);
                 showCoolToast(tr("تعذّرت الاستعادة: الملف غير صالح", "Couldn't restore: the file isn't valid"), true);
             }
+        } else if (requestCode == REQ_IMPORT_LLM_MODEL) {
+            String displayName = resolveDocumentDisplayName(uri);
+            if (displayName != null && !displayName.isEmpty()
+                    && !displayName.toLowerCase(java.util.Locale.ROOT).endsWith(".task")) {
+                showCoolToast(tr("يرجى اختيار ملف نموذج بصيغة .task",
+                        "Please select a MediaPipe .task model file"), true);
+                return;
+            }
+            showCoolToast(tr("جارٍ استيراد النموذج...", "Importing .task model..."), true);
+            BkeyLocalLlmHelper.importModelFromUri(this, uri, displayName, new BkeyLocalLlmHelper.DownloadListener() {
+                @Override
+                public void onProgress(int percent, long downloadedBytes, long totalBytes) {}
+
+                @Override
+                public void onCompleted(boolean success, String message) {
+                    if (isFinishing() || isDestroyed()) return;
+                    if (refreshOfflineAiCardUi != null) refreshOfflineAiCardUi.run();
+                    showCoolToast(success
+                                    ? trf("تم تجهيز النموذج المحلي: %s", "Offline AI ready: %s", message)
+                                    : trf("فشل الاستيراد: %s", "Import failed: %s", message),
+                            true);
+                }
+            });
         }
+    }
+
+    private String resolveDocumentDisplayName(android.net.Uri uri) {
+        if (uri == null) return null;
+        try (android.database.Cursor c = getContentResolver().query(
+                uri, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                int idx = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                if (idx >= 0) return c.getString(idx);
+            }
+        } catch (Exception ignored) {}
+        String path = uri.getLastPathSegment();
+        return path != null ? path : "model.task";
     }
 
     // ---------- Typing stats screen: a hero card, square tiles, a bar chart and the typo list ----------
@@ -6760,8 +6800,8 @@ public class MainActivity extends Activity {
 
         featuresCard.addView(createAdvancedToggleRow(
                 tr("تفعيل أدوات الكتابة بالذكاء الاصطناعي", "Enable AI Writing Tools"),
-                tr("تدقيق وإعادة صياغة النص عبر الذكاء على الجهاز أو السحابة الاختيارية أو دون إنترنت.",
-                        "Polish, proofread, and rewrite text using on-device AI, optional cloud AI, or built-in offline tools."),
+                tr("تدقيق وإعادة صياغة النص عبر الذكاء على الجهاز أو النموذج المحلّي أو دون إنترنت (بدون مفتاح API).",
+                        "Polish, proofread, and rewrite text using on-device AI, downloaded offline AI, or built-in tools (no API key needed)."),
                 aiEnabled,
                 true,
                 true,
@@ -6847,119 +6887,199 @@ public class MainActivity extends Activity {
 
         root.addView(featuresCard);
 
-        // Cloud AI Key (Gemini) & GIF API Key (KLIPY) cards — shown on full builds where internet features are enabled.
+        // Offline AI Model Manager & GIF API Key (KLIPY) cards — shown on full builds where downloads/internet features are enabled.
         if (BuildConfig.OTP_FEATURES_ENABLED) {
-            final LinearLayout aiKeyCard = createGroupedWhiteCard();
-            aiKeyCard.setPadding(dp(16), dp(14), dp(16), dp(14));
-            final boolean[] aiKeyExpanded = {false};
+            final LinearLayout offlineAiCard = createGroupedWhiteCard();
+            offlineAiCard.setPadding(dp(16), dp(14), dp(16), dp(14));
 
-            LinearLayout aiHeader = new LinearLayout(this);
-            aiHeader.setOrientation(LinearLayout.HORIZONTAL);
-            aiHeader.setGravity(Gravity.CENTER_VERTICAL);
+            TextView aiModelTitle = new TextView(this);
+            aiModelTitle.setText(tr("نموذج الذكاء المحلي (بدون مفتاح API)", "Offline AI Model (No API Key)"));
+            styleOptionTitle(aiModelTitle);
+            offlineAiCard.addView(aiModelTitle);
 
-            LinearLayout aiTitles = new LinearLayout(this);
-            aiTitles.setOrientation(LinearLayout.VERTICAL);
-            aiTitles.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-            TextView aiKeyTitle = new TextView(this);
-            aiKeyTitle.setText(tr("مفتاح الذكاء السحابي (اختياري)", "Cloud AI Key (Optional)"));
-            styleOptionTitle(aiKeyTitle);
-            aiTitles.addView(aiKeyTitle);
-
-            final TextView aiKeySub = new TextView(this);
-            final Runnable updateAiKeySub = () -> {
-                if (!prefs.getAiApiKey().isEmpty()) {
-                    aiKeySub.setText(tr("تم حفظ مفتاح Gemini API (السحابة مفعّلة)",
-                            "Gemini API key saved (cloud fallback enabled)"));
-                } else {
-                    aiKeySub.setText(tr("اختياري: أضف مفتاح Gemini لإعادة الصياغة السحابية (يعمل دون إنترنت بدونه)",
-                            "Optional: add a Gemini API key for cloud multilingual rewrites (works offline without a key)"));
-                }
-            };
-            updateAiKeySub.run();
-            styleOptionSummary(aiKeySub);
-            aiTitles.addView(aiKeySub);
-
-            final TextView aiChevron = new TextView(this);
-            aiChevron.setText("▾");
-            aiChevron.setTextColor(Color.parseColor(dm("#6B7280")));
-            aiChevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
-            aiChevron.setPadding(dp(10), 0, dp(4), 0);
-
-            aiHeader.addView(aiTitles);
-            aiHeader.addView(aiChevron);
-            aiKeyCard.addView(aiHeader);
-
-            final LinearLayout aiForm = new LinearLayout(this);
-            aiForm.setOrientation(LinearLayout.VERTICAL);
-            aiForm.setVisibility(View.GONE);
-            LinearLayout.LayoutParams lpAiForm = new LinearLayout.LayoutParams(
+            final TextView aiModelStatus = new TextView(this);
+            styleOptionSummary(aiModelStatus);
+            LinearLayout.LayoutParams lpStatus = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lpAiForm.topMargin = dp(12);
-            aiForm.setLayoutParams(lpAiForm);
+            lpStatus.topMargin = dp(4);
+            aiModelStatus.setLayoutParams(lpStatus);
+            offlineAiCard.addView(aiModelStatus);
 
-            final EditText aiKeyInput = new EditText(this);
-            aiKeyInput.setHint(tr("الصق مفتاح Gemini API هنا...", "Paste Gemini API key here..."));
-            aiKeyInput.setText(prefs.getAiApiKey());
-            aiKeyInput.setSingleLine(true);
-            aiKeyInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-                    | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
-            aiKeyInput.setTextColor(Color.parseColor(dm("#111827")));
-            aiKeyInput.setHintTextColor(Color.parseColor(dm("#9CA3AF")));
-            aiKeyInput.setBackground(borderedBox(dm("#F9FAFB"), dm("#D1D5DB"), 12));
-            aiKeyInput.setPadding(dp(12), dp(10), dp(12), dp(10));
-            aiForm.addView(aiKeyInput, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            final android.widget.ProgressBar aiProgressBar = new android.widget.ProgressBar(
+                    this, null, android.R.attr.progressBarStyleHorizontal);
+            aiProgressBar.setMax(100);
+            LinearLayout.LayoutParams lpProg = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(8));
+            lpProg.topMargin = dp(10);
+            aiProgressBar.setLayoutParams(lpProg);
+            offlineAiCard.addView(aiProgressBar);
 
-            LinearLayout aiBtnRow = new LinearLayout(this);
-            aiBtnRow.setOrientation(LinearLayout.HORIZONTAL);
-            aiBtnRow.setGravity(Gravity.END);
+            LinearLayout aiActionRow = new LinearLayout(this);
+            aiActionRow.setOrientation(LinearLayout.HORIZONTAL);
+            aiActionRow.setGravity(Gravity.START);
             LinearLayout.LayoutParams lpAiBtns = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lpAiBtns.topMargin = dp(10);
-            aiBtnRow.setLayoutParams(lpAiBtns);
+            lpAiBtns.topMargin = dp(12);
+            aiActionRow.setLayoutParams(lpAiBtns);
 
-            TextView aiClearBtn = new TextView(this);
-            aiClearBtn.setText(tr("مسح", "Clear"));
-            aiClearBtn.setTextColor(Color.parseColor(dm("#6B7280")));
-            aiClearBtn.setTypeface(Typeface.DEFAULT_BOLD);
-            aiClearBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-            aiClearBtn.setPadding(dp(14), dp(8), dp(14), dp(8));
-            aiClearBtn.setOnClickListener(v -> {
-                aiKeyInput.setText("");
-                prefs.setAiApiKey("");
-                updateAiKeySub.run();
-                Toast.makeText(this, tr("تم مسح مفتاح الذكاء السحابي", "Cloud AI key cleared"), Toast.LENGTH_SHORT).show();
+            final TextView downloadBtn = new TextView(this);
+            downloadBtn.setTextColor(Color.WHITE);
+            downloadBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            downloadBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            downloadBtn.setPadding(dp(14), dp(8), dp(14), dp(8));
+            downloadBtn.setBackground(roundedCard("#2563EB", 14));
+            LinearLayout.LayoutParams lpDl = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lpDl.setMarginEnd(dp(8));
+            downloadBtn.setLayoutParams(lpDl);
+
+            final TextView importBtn = new TextView(this);
+            importBtn.setText(tr("استيراد .task", "Import .task"));
+            importBtn.setTextColor(Color.parseColor(dm("#111827")));
+            importBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            importBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            importBtn.setPadding(dp(12), dp(8), dp(12), dp(8));
+            importBtn.setBackground(borderedBox(dm("#F3F4F6"), dm("#D1D5DB"), 14));
+            LinearLayout.LayoutParams lpImp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lpImp.setMarginEnd(dp(8));
+            importBtn.setLayoutParams(lpImp);
+
+            final TextView deleteBtn = new TextView(this);
+            deleteBtn.setText(tr("حذف النموذج", "Delete Model"));
+            deleteBtn.setTextColor(Color.parseColor(dm("#DC2626")));
+            deleteBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            deleteBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            deleteBtn.setPadding(dp(12), dp(8), dp(12), dp(8));
+            deleteBtn.setBackground(borderedBox(dm("#FEF2F2"), dm("#FECACA"), 14));
+
+            aiActionRow.addView(downloadBtn);
+            aiActionRow.addView(importBtn);
+            aiActionRow.addView(deleteBtn);
+            offlineAiCard.addView(aiActionRow);
+
+            final Runnable updateOfflineAiUi = () -> {
+                boolean supported = BkeyLocalLlmHelper.isDeviceSupported(this);
+                boolean isBusy = BkeyLocalLlmHelper.isDownloading();
+                boolean ready = BkeyLocalLlmHelper.hasReadyModel(this);
+
+                if (isBusy) {
+                    int pct = BkeyLocalLlmHelper.getDownloadProgress();
+                    aiModelStatus.setText(trf("جارٍ التنزيل %s%%... يعمل بدون مفتاح API",
+                            "Downloading %s%%... runs offline with zero API key", pct));
+                    aiProgressBar.setVisibility(View.VISIBLE);
+                    aiProgressBar.setProgress(pct);
+                    downloadBtn.setText(tr("إلغاء", "Cancel"));
+                    downloadBtn.setBackground(roundedCard("#6B7280", 14));
+                    downloadBtn.setEnabled(true);
+                    importBtn.setVisibility(View.GONE);
+                    deleteBtn.setVisibility(View.GONE);
+                } else if (!supported) {
+                    aiProgressBar.setVisibility(View.GONE);
+                    aiModelStatus.setText(tr("يتطلب معالج 64-bit وذاكرة 3 جيجابايت فأكثر (يستمر LanguageTool وBasic Offline بالعمل).",
+                            "Requires 64-bit ARM CPU & 3 GB+ RAM (LanguageTool & Basic Offline still work)."));
+                    downloadBtn.setText(tr("غير مدعوم", "Unsupported"));
+                    downloadBtn.setBackground(roundedCard("#9CA3AF", 14));
+                    downloadBtn.setEnabled(false);
+                    importBtn.setVisibility(View.GONE);
+                    deleteBtn.setVisibility(ready ? View.VISIBLE : View.GONE);
+                } else if (ready) {
+                    aiProgressBar.setVisibility(View.GONE);
+                    long mb = Math.max(1L, BkeyLocalLlmHelper.getModelSizeBytes(this) / (1024L * 1024L));
+                    String savedName = prefs.getLocalAiModelName();
+                    if (savedName.isEmpty()) savedName = "MediaPipe .task";
+                    aiModelStatus.setText(trf("جاهز (ذكاء محلي) • %s (%s م.ب)",
+                            "Ready (Offline AI) • %s (%s MB)", savedName, mb));
+                    downloadBtn.setText(tr("تغيير النموذج", "Download Model"));
+                    downloadBtn.setBackground(roundedCard("#2563EB", 14));
+                    downloadBtn.setEnabled(true);
+                    importBtn.setVisibility(View.VISIBLE);
+                    deleteBtn.setVisibility(View.VISIBLE);
+                } else {
+                    aiProgressBar.setVisibility(View.GONE);
+                    aiModelStatus.setText(tr("غير مُنزّل • يستخدم LanguageTool أو الوضع الأساسي دون إنترنت حتى التنزيل.",
+                            "Not downloaded • Uses LanguageTool or Basic Offline until downloaded."));
+                    downloadBtn.setText(tr("تنزيل النموذج", "Download Model"));
+                    downloadBtn.setBackground(roundedCard("#2563EB", 14));
+                    downloadBtn.setEnabled(true);
+                    importBtn.setVisibility(View.VISIBLE);
+                    deleteBtn.setVisibility(View.GONE);
+                }
+            };
+
+            refreshOfflineAiCardUi = updateOfflineAiUi;
+            updateOfflineAiUi.run();
+
+            BkeyLocalLlmHelper.setDownloadListener(new BkeyLocalLlmHelper.DownloadListener() {
+                @Override
+                public void onProgress(int percent, long downloadedBytes, long totalBytes) {
+                    if (isFinishing() || isDestroyed()) return;
+                    if (refreshOfflineAiCardUi != null) refreshOfflineAiCardUi.run();
+                }
+
+                @Override
+                public void onCompleted(boolean success, String message) {
+                    if (isFinishing() || isDestroyed()) return;
+                    if (refreshOfflineAiCardUi != null) refreshOfflineAiCardUi.run();
+                    showCoolToast(success
+                                    ? trf("نموذج الذكاء المحلي جاهز: %s", "Offline AI ready: %s", message)
+                                    : message,
+                            true);
+                }
             });
 
-            TextView aiSaveBtn = new TextView(this);
-            aiSaveBtn.setText(tr("حفظ", "Save"));
-            aiSaveBtn.setTextColor(Color.WHITE);
-            aiSaveBtn.setTypeface(Typeface.DEFAULT_BOLD);
-            aiSaveBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-            aiSaveBtn.setPadding(dp(18), dp(8), dp(18), dp(8));
-            aiSaveBtn.setBackground(roundedCard("#2563EB", 14));
-            aiSaveBtn.setOnClickListener(v -> {
-                String k = aiKeyInput.getText() != null ? aiKeyInput.getText().toString().trim() : "";
-                prefs.setAiApiKey(k);
-                updateAiKeySub.run();
-                Toast.makeText(this, k.isEmpty()
-                        ? tr("تم مسح مفتاح الذكاء السحابي", "Cloud AI key cleared")
-                        : tr("تم حفظ مفتاح الذكاء السحابي", "Cloud AI key saved"), Toast.LENGTH_SHORT).show();
+            downloadBtn.setOnClickListener(v -> {
+                if (BkeyLocalLlmHelper.isDownloading()) {
+                    BkeyLocalLlmHelper.cancelDownload();
+                    updateOfflineAiUi.run();
+                    return;
+                }
+                if (!BkeyLocalLlmHelper.isDeviceSupported(this)) {
+                    showCoolToast(tr("الجهاز لا يدعم تشغيل النموذج المحلي",
+                            "Device needs 64-bit ARM CPU & 3 GB+ RAM"), true);
+                    return;
+                }
+                final BkeyLocalLlmHelper.ModelPreset[] presets = BkeyLocalLlmHelper.getDownloadPresets();
+                if (presets.length == 0) return;
+                String[] items = new String[presets.length];
+                for (int i = 0; i < presets.length; i++) {
+                    items[i] = presets[i].label + "\n" + presets[i].summary;
+                }
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle(tr("اختر نموذج الذكاء المحلي", "Download Offline AI Model"))
+                        .setItems(items, (d, which) -> {
+                            BkeyLocalLlmHelper.startDownload(this, presets[which]);
+                            updateOfflineAiUi.run();
+                        })
+                        .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                        .show();
             });
 
-            aiBtnRow.addView(aiClearBtn);
-            aiBtnRow.addView(aiSaveBtn);
-            aiForm.addView(aiBtnRow);
-            aiKeyCard.addView(aiForm);
-
-            aiHeader.setOnClickListener(v -> {
-                aiKeyExpanded[0] = !aiKeyExpanded[0];
-                aiForm.setVisibility(aiKeyExpanded[0] ? View.VISIBLE : View.GONE);
-                aiChevron.setText(aiKeyExpanded[0] ? "▴" : "▾");
+            importBtn.setOnClickListener(v -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    startActivityForResult(i, REQ_IMPORT_LLM_MODEL);
+                } catch (Exception e) {
+                    AppLogger.log("MainActivity", "import .task", e);
+                    showCoolToast(tr("تعذّر فتح منتقي الملفات", "Couldn't open file picker"), true);
+                }
             });
 
-            root.addView(aiKeyCard);
+            deleteBtn.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
+                    .setTitle(tr("حذف النموذج المحلي؟", "Delete offline AI model?"))
+                    .setMessage(tr("سيتم حذف ملف النموذج لتحرير المساحة. يمكنك تنزيله مجدداً في أي وقت.",
+                            "This frees up device storage. Writing tools will still work via LanguageTool or Basic Offline."))
+                    .setPositiveButton(tr("حذف", "Delete"), (d, w) -> {
+                        BkeyLocalLlmHelper.deleteModel(this);
+                        updateOfflineAiUi.run();
+                        showCoolToast(tr("تم حذف النموذج المحلي", "Offline AI model deleted"), true);
+                    })
+                    .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                    .show());
+
+            root.addView(offlineAiCard);
 
             final LinearLayout klipyCard = createGroupedWhiteCard();
             klipyCard.setPadding(dp(16), dp(14), dp(16), dp(14));

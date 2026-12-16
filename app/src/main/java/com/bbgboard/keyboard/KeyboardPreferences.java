@@ -1664,6 +1664,15 @@ public class KeyboardPreferences {
         prefs.edit().putString("ai_writing_api_key", key == null ? "" : key.trim()).apply();
     }
 
+    public String getLocalAiModelName() {
+        String raw = prefs.getString("local_ai_model_name", "");
+        return raw == null ? "" : raw.trim();
+    }
+
+    public void setLocalAiModelName(String name) {
+        prefs.edit().putString("local_ai_model_name", name == null ? "" : name.trim()).apply();
+    }
+
     public String getCustomKlipyApiKey() {
         String raw = prefs.getString("custom_klipy_api_key", "");
         return raw == null ? "" : raw.trim();
