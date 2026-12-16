@@ -12,17 +12,17 @@ Warning: SDK processing. This version only understands SDK XML versions up to 3 
 > Task :app:packageLiteReleaseResources
 > Task :app:createLiteReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksLiteRelease
-> Task :app:mergeLiteReleaseResources
 > Task :app:parseLiteReleaseLocalResources
+> Task :app:mergeLiteReleaseResources
 > Task :app:processLiteReleaseMainManifest
 > Task :app:processLiteReleaseManifest
 > Task :app:extractProguardFiles
 > Task :app:mergeLiteReleaseJniLibFolders
 > Task :app:mergeLiteReleaseNativeLibs NO-SOURCE
+> Task :app:processLiteReleaseManifestForPackage
 > Task :app:stripLiteReleaseDebugSymbols NO-SOURCE
 > Task :app:extractLiteReleaseNativeSymbolTables NO-SOURCE
 > Task :app:mergeLiteReleaseNativeDebugMetadata NO-SOURCE
-> Task :app:processLiteReleaseManifestForPackage
 > Task :app:mergeLiteReleaseArtProfile SKIPPED
 > Task :app:processLiteReleaseJavaRes NO-SOURCE
 > Task :app:checkLiteReleaseDuplicateClasses
@@ -48,8 +48,8 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:generateFullReleaseBuildConfig
 > Task :app:javaPreCompileFullRelease
 > Task :app:optimizeLiteReleaseResources
-> Task :app:checkFullReleaseAarMetadata
 > Task :app:generateFullReleaseResValues
+> Task :app:checkFullReleaseAarMetadata
 > Task :app:mapFullReleaseSourceSetPaths
 > Task :app:generateFullReleaseResources
 > Task :app:packageFullReleaseResources
@@ -60,14 +60,16 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:processFullReleaseMainManifest
 > Task :app:processFullReleaseManifest
 > Task :app:mergeFullReleaseJniLibFolders
+> Task :app:lintVitalAnalyzeLiteRelease
 > Task :app:processFullReleaseManifestForPackage
+> Task :app:lintVitalReportLiteRelease
 > Task :app:mergeFullReleaseNativeLibs
+> Task :app:lintVitalLiteRelease
 > Task :app:processFullReleaseResources
+> Task :app:checkFullReleaseDuplicateClasses
 
 > Task :app:stripFullReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libllm_inference_engine_jni.so, libmlkit_google_ocr_pipeline.so, libtranslate_jni.so.
-
-> Task :app:lintVitalAnalyzeLiteRelease
 
 > Task :app:compileFullReleaseJavaWithJavac
 /home/runner/work/bkey-keyboard/bkey-keyboard/app/src/full/java/com/bbgboard/keyboard/BkeyLocalLlmHelper.java:10: error: cannot access LlmInference
@@ -110,4 +112,4 @@ Execution failed for task ':app:compileFullReleaseJavaWithJavac'.
 > Run with --scan to get full insights.
 
 BUILD FAILED in 1m
-48 actionable tasks: 48 executed
+51 actionable tasks: 51 executed
