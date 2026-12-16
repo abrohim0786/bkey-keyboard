@@ -18,9 +18,11 @@ public class SoundController {
     private final AudioManager audioManager;
     private SoundPool soundPool;
 
-    private final int[] tapSoundIds = new int[11];
-    private final int[] swipeSoundIds = new int[11];
+    private final int[] tapSoundIds = new int[15];
+    private final int[] swipeSoundIds = new int[15];
     private int backspaceSoundId = 0;
+    private int typewriterDingSoundId = 0;
+    private final java.util.Random pitchRng = new java.util.Random();
 
     public SoundController(Context context, KeyboardPreferences prefs) {
         this.context = context.getApplicationContext();
@@ -69,31 +71,42 @@ public class SoundController {
         java.util.Arrays.fill(tapSoundIds, 0);
         java.util.Arrays.fill(swipeSoundIds, 0);
         backspaceSoundId = 0;
+        typewriterDingSoundId = 0;
     }
 
     private void loadOrBuildSounds() {
         try {
-            File cacheDir = new File(context.getCacheDir(), "bb_sounds_v10");
+            File cacheDir = new File(context.getCacheDir(), "bb_sounds_v11");
             if (!cacheDir.exists()) {
                 cacheDir.mkdirs();
             }
 
-            final int[] ids = {0, 1, 2, 3, 4, 6, 7, 8, 9, 10};
+            final int[] ids = {0, 1, 2, 3, 4, 6, 7, 8, 9, 10,
+                    KeyboardPreferences.SOUND_PROFILE_CREAMY_THOCK,
+                    KeyboardPreferences.SOUND_PROFILE_BLUE_CLICKY,
+                    KeyboardPreferences.SOUND_PROFILE_SILENT_TACTILE,
+                    KeyboardPreferences.SOUND_PROFILE_TYPEWRITER};
             final String[] tapNames = {"tap_bb_classic.wav", "tap_bb_q10.wav", "tap_gboard_pop.wav", "tap_mech_switch.wav",
-                    "tap_ios_tick.wav", "tap_typewriter.wav", "tap_wooden.wav", "tap_waterdrop.wav", "tap_glass.wav", "tap_bb_original.wav"};
+                    "tap_ios_tick.wav", "tap_typewriter.wav", "tap_wooden.wav", "tap_waterdrop.wav", "tap_glass.wav", "tap_bb_original.wav",
+                    "tap_creamy_thock.wav", "tap_blue_clicky.wav", "tap_silent_tactile.wav", "tap_mech_typewriter.wav"};
+            final int[] swipeIds = {0, 1, 2, 3, 4, 6, 7, 8, 9, 10};
             final String[] swNames = {"sw_air_flick.wav", "sw_velvet.wav", "sw_double_pulse.wav", "sw_harmonic.wav",
                     "sw_whoosh.wav", "sw_glass_ping.wav", "sw_paper.wav", "sw_bubble.wav", "sw_triple_tick.wav", "sw_bb_original.wav"};
             final String bsName = "tap_backspace_soft.wav";
+            final String dingName = "tap_typewriter_ding.wav";
 
-            boolean allCached = new File(cacheDir, bsName).exists();
+            boolean allCached = new File(cacheDir, bsName).exists() && new File(cacheDir, dingName).exists();
             for (String n : tapNames) allCached &= new File(cacheDir, n).exists();
             for (String n : swNames) allCached &= new File(cacheDir, n).exists();
             if (allCached) {
                 for (int i = 0; i < ids.length; i++) {
                     tapSoundIds[ids[i]] = soundPool.load(new File(cacheDir, tapNames[i]).getAbsolutePath(), 1);
-                    swipeSoundIds[ids[i]] = soundPool.load(new File(cacheDir, swNames[i]).getAbsolutePath(), 1);
+                }
+                for (int i = 0; i < swipeIds.length; i++) {
+                    swipeSoundIds[swipeIds[i]] = soundPool.load(new File(cacheDir, swNames[i]).getAbsolutePath(), 1);
                 }
                 backspaceSoundId = soundPool.load(new File(cacheDir, bsName).getAbsolutePath(), 1);
+                typewriterDingSoundId = soundPool.load(new File(cacheDir, dingName).getAbsolutePath(), 1);
                 return;
             }
 
@@ -107,8 +120,13 @@ public class SoundController {
             tapSoundIds[8] = buildWaterDropTapWav(cacheDir, tapNames[7]);
             tapSoundIds[9] = buildSoftGlassTapWav(cacheDir, tapNames[8]);
             tapSoundIds[10] = buildBlackBerryOriginalTapWav(cacheDir, tapNames[9]);
+            tapSoundIds[KeyboardPreferences.SOUND_PROFILE_CREAMY_THOCK] = buildCreamyThockTapWav(cacheDir, tapNames[10]);
+            tapSoundIds[KeyboardPreferences.SOUND_PROFILE_BLUE_CLICKY] = buildBlueClickyTapWav(cacheDir, tapNames[11]);
+            tapSoundIds[KeyboardPreferences.SOUND_PROFILE_SILENT_TACTILE] = buildSilentTactileTapWav(cacheDir, tapNames[12]);
+            tapSoundIds[KeyboardPreferences.SOUND_PROFILE_TYPEWRITER] = buildMechanicalTypewriterTapWav(cacheDir, tapNames[13]);
 
             backspaceSoundId = buildSoftBackspaceWav(cacheDir, bsName);
+            typewriterDingSoundId = buildTypewriterCarriageDingWav(cacheDir, dingName);
 
             swipeSoundIds[0] = buildSwipeAirFlickWav(cacheDir, swNames[0]);
             swipeSoundIds[1] = buildSwipeVelvetShimmerWav(cacheDir, swNames[1]);
@@ -256,6 +274,53 @@ public class SoundController {
         addNoiseBurst(b, 0, 900.0, 1.2, 3.0, 0.4, 61);
         addResonance(b, 0, 205.0, 135.0, 14.0, 1.0, 0.6);
         return finishSound(dir, name, b, 0.70);
+    }
+
+    /** Profile 11: Creamy Thock (deep damped PBT keycap thock). */
+    private int buildCreamyThockTapWav(File dir, String name) {
+        double[] b = new double[ms(48)];
+        addResonance(b, 0, 138.0, 88.0, 15.0, 1.0, 0.5);
+        addResonance(b, ms(1), 275.0, 185.0, 9.5, 0.55, 0.4);
+        addNoiseBurst(b, 0, 520.0, 1.25, 2.8, 0.42, 211);
+        return finishSound(dir, name, b, 0.86);
+    }
+
+    /** Profile 12: Blue Clicky (crisp click-jacket transient + bottom-out). */
+    private int buildBlueClickyTapWav(File dir, String name) {
+        double[] b = new double[ms(52)];
+        addNoiseBurst(b, 0, 4800.0, 2.4, 1.4, 1.0, 221);
+        addResonance(b, 0, 2950.0, 2400.0, 2.6, 0.48, 0.08);
+        int s2 = ms(7);
+        addNoiseBurst(b, s2, 1650.0, 1.5, 2.4, 0.78, 222);
+        addResonance(b, s2, 390.0, 270.0, 11.0, 0.75, 0.35);
+        return finishSound(dir, name, b, 0.84);
+    }
+
+    /** Profile 13: Silent Tactile (soft silicone-dampened muted bump). */
+    private int buildSilentTactileTapWav(File dir, String name) {
+        double[] b = new double[ms(30)];
+        addResonance(b, 0, 215.0, 145.0, 8.5, 0.9, 0.6);
+        addNoiseBurst(b, 0, 640.0, 1.1, 2.0, 0.25, 231);
+        return finishSound(dir, name, b, 0.48);
+    }
+
+    /** Profile 14: Mechanical Typewriter strike (metallic lever clack + platen body). */
+    private int buildMechanicalTypewriterTapWav(File dir, String name) {
+        double[] b = new double[ms(62)];
+        addNoiseBurst(b, 0, 2850.0, 1.2, 2.6, 0.95, 241);
+        addResonance(b, 0, 2080.0, 1820.0, 8.0, 0.82, 0.08);
+        addResonance(b, 0, 3920.0, 3550.0, 5.5, 0.42, 0.08);
+        addResonance(b, ms(2), 145.0, 105.0, 15.0, 0.88, 0.4);
+        return finishSound(dir, name, b, 0.85);
+    }
+
+    /** Carriage return bell ding played on Enter when Mechanical Typewriter profile is selected. */
+    private int buildTypewriterCarriageDingWav(File dir, String name) {
+        double[] b = new double[ms(210)];
+        addNoiseBurst(b, 0, 3200.0, 1.4, 2.0, 0.30, 249);
+        addResonance(b, 0, 2240.0, 2235.0, 72.0, 1.0, 0.2);
+        addResonance(b, 0, 4480.0, 4470.0, 40.0, 0.36, 0.2);
+        return finishSound(dir, name, b, 0.78);
     }
 
     private int buildSwipeBlackBerryOriginalWav(File dir, String name) {
@@ -478,6 +543,12 @@ public class SoundController {
     private static final float KEY_CLICK_OVERLAP_GAIN = 0.65f;
     private long lastKeyClickUptime = 0L;
 
+    private float nextJitterRate(float baseRate) {
+        // Subtle +/- 4% organic pitch variation per keystroke so rapid typing never sounds robotic.
+        float factor = 0.96f + pitchRng.nextFloat() * 0.08f;
+        return Math.max(0.5f, Math.min(2.0f, baseRate * factor));
+    }
+
     public void playKeyClick() {
         if (!prefs.isSoundEnabled()) return;
         long now = SystemClock.uptimeMillis();
@@ -499,8 +570,27 @@ public class SoundController {
         int idx = Math.max(0, Math.min(tapSoundIds.length - 1, profile));
         int soundId = tapSoundIds[idx];
         if (soundPool != null && soundId != 0) {
-            soundPool.play(soundId, vol * 0.85f, vol * 0.85f, 1, 0, 1.0f);
+            soundPool.play(soundId, vol * 0.85f, vol * 0.85f, 1, 0, nextJitterRate(1.0f));
         }
+    }
+
+    /** Plays the Enter key click, including the typewriter carriage-return bell ding when active. */
+    public void playEnterKeyClick() {
+        if (!prefs.isSoundEnabled()) return;
+        int profile = prefs.getSoundProfile();
+        if (profile == KeyboardPreferences.SOUND_PROFILE_TYPEWRITER) {
+            long now = SystemClock.uptimeMillis();
+            long gap = now - lastKeyClickUptime;
+            if (gap < KEY_CLICK_MIN_GAP_MS) return;
+            lastKeyClickUptime = now;
+            float vol = prefs.getSoundVolume() / 100f;
+            if (vol <= 0.01f) return;
+            if (soundPool != null && typewriterDingSoundId != 0) {
+                soundPool.play(typewriterDingSoundId, vol * 0.82f, vol * 0.82f, 1, 0, nextJitterRate(1.0f));
+                return;
+            }
+        }
+        playKeyClick();
     }
 
     /** Backspace press: same overlap rule as a normal key, so a delete plus another key at once is not louder. */
@@ -532,8 +622,39 @@ public class SoundController {
         }
 
         if (soundPool != null && backspaceSoundId != 0) {
-            soundPool.play(backspaceSoundId, vol, vol, 1, 0, rate);
+            soundPool.play(backspaceSoundId, vol, vol, 1, 0, nextJitterRate(rate));
         }
+    }
+
+    /** Shared haptic engine used by both the keyboard view and Haptic Studio preview pad. */
+    public static boolean triggerHaptic(Context ctx, KeyboardPreferences prefs, boolean longPress) {
+        if (ctx == null || prefs == null || !prefs.isVibrationEnabled()) return false;
+        int ms = prefs.getVibrationMs();
+        int intensityPct = prefs.getHapticIntensity();
+        float intensityNorm = Math.max(0.10f, Math.min(1.0f, intensityPct / 100f));
+        try {
+            android.os.Vibrator vib = (android.os.Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+            if (vib != null && vib.hasVibrator() && ms > 0) {
+                int d = longPress ? Math.min(60, ms * 3 / 2) : ms;
+                if (android.os.Build.VERSION.SDK_INT >= 30
+                        && vib.areAllPrimitivesSupported(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK)) {
+                    float durNorm = Math.max(0.25f, Math.min(1.0f, d / 30f));
+                    float scale = longPress ? 1.0f : Math.max(0.15f, Math.min(1.0f, (durNorm * 0.45f) + (intensityNorm * 0.55f)));
+                    vib.vibrate(android.os.VibrationEffect.startComposition()
+                            .addPrimitive(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK, scale)
+                            .compose());
+                    return true;
+                }
+                if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    int amp = Math.max(1, Math.min(255, Math.round(intensityNorm * 255f)));
+                    vib.vibrate(android.os.VibrationEffect.createOneShot(d, amp));
+                } else {
+                    vib.vibrate(d);
+                }
+                return true;
+            }
+        } catch (Exception ignored) {}
+        return false;
     }
 
     private float swipeGain() {
@@ -597,6 +718,14 @@ public class SoundController {
                 return "كريستال ناعم (Soft Glass)";
             case 10:
                 return "الطرقة الأصلية (Original Recorded Tap)";
+            case KeyboardPreferences.SOUND_PROFILE_CREAMY_THOCK:
+                return "طرقة ميكانيكية عميقة (Creamy Thock)";
+            case KeyboardPreferences.SOUND_PROFILE_BLUE_CLICKY:
+                return "مفتاح أزرق متكتك (Blue Clicky)";
+            case KeyboardPreferences.SOUND_PROFILE_SILENT_TACTILE:
+                return "لمسة صامتة ناعمة (Silent Tactile)";
+            case KeyboardPreferences.SOUND_PROFILE_TYPEWRITER:
+                return "آلة كاتبة مع جرس (Mechanical Typewriter)";
             case KeyboardPreferences.SOUND_PROFILE_SYSTEM:
                 return "صوت نظام أندرويد (System Default)";
             default:

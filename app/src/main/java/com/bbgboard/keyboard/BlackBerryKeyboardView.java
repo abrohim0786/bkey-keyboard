@@ -251,6 +251,20 @@ public class BlackBerryKeyboardView extends View {
     private int themeMode = KeyboardPreferences.THEME_BLACKBERRY_DARK;
     private int keyboardStyle = KeyboardPreferences.STYLE_BLACKBERRY_FRETS;
 
+    private boolean customBgActive = false;
+    private int customBgDim = 40;
+    private int customBgBlur = 0;
+    private int customBgKeyAlpha = 75;
+    private long customBgVersion = -1L;
+    private android.graphics.Bitmap cachedPhotoBg = null;
+    private long cachedPhotoBgVersion = -1L;
+    private int cachedPhotoW = -1;
+    private int cachedPhotoH = -1;
+    private String loadingPhotoBgKey = null;
+    private final Paint photoBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final java.util.concurrent.ExecutorService photoBgExecutor =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+
     private final Paint bgShellPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint sugBarPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint sugCenterHighlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -950,6 +964,14 @@ public class BlackBerryKeyboardView extends View {
             keyLayer.recycle();
             keyLayer = null;
         }
+        if (cachedPhotoBg != null) {
+            cachedPhotoBg.recycle();
+            cachedPhotoBg = null;
+        }
+        cachedPhotoBgVersion = -1L;
+        cachedPhotoW = -1;
+        cachedPhotoH = -1;
+        loadingPhotoBgKey = null;
         super.onDetachedFromWindow();
     }
 
@@ -1014,6 +1036,23 @@ public class BlackBerryKeyboardView extends View {
         this.rgbAutoBatterySaverEnabled = prefs.isRgbAutoBatterySaverEnabled();
         this.lastBatteryCheckMs = 0L;
         this.keyboardStyle = prefs.getKeyboardStyle();
+        this.customBgActive = prefs.isCustomBgEnabled() && BkeyPhotoThemeHelper.hasSavedPhoto(getContext());
+        this.customBgDim = prefs.getCustomBgDim();
+        this.customBgBlur = prefs.getCustomBgBlur();
+        this.customBgKeyAlpha = prefs.getCustomBgKeyAlpha();
+        this.customBgVersion = prefs.getCustomBgVersion();
+        if (!this.customBgActive) {
+            if (cachedPhotoBg != null) {
+                cachedPhotoBg.recycle();
+                cachedPhotoBg = null;
+            }
+            cachedPhotoBgVersion = -1L;
+            cachedPhotoW = -1;
+            cachedPhotoH = -1;
+            loadingPhotoBgKey = null;
+        } else {
+            maybeEnsureCustomBgBitmap(getWidth(), getHeight());
+        }
         mainTextPaint.setTypeface(loadKeyTypeface(getContext(), prefs.getKeyFont()));
         sugTextPaint.setTypeface(mainTextPaint.getTypeface());
         popupTextPaint.setTypeface(popupTypefaceFor(prefs.getKeyFont()));
@@ -1570,12 +1609,84 @@ public class BlackBerryKeyboardView extends View {
 
     /** Color for the navigation bar under the keyboard: the bottom of the gradient. */
     public int getNavBarColor() {
+        if (customBgActive) {
+            return isNeoRgbLedTheme() ? NEO_RGB_SHELL : Color.rgb(12, 14, 20);
+        }
         if (isGradientTheme()) return GRADIENT_BOTTOM;
         if (isNeoRgbLedTheme()) return NEO_RGB_SHELL;
         return bgShellPaint.getColor();
     }
 
+    private void maybeEnsureCustomBgBitmap(final int w, final int h) {
+        if (!customBgActive || w <= 0 || h <= 0) return;
+        if (cachedPhotoBg != null && !cachedPhotoBg.isRecycled()
+                && cachedPhotoBgVersion == customBgVersion
+                && cachedPhotoW == w && cachedPhotoH == h) {
+            return;
+        }
+        final long reqVer = customBgVersion;
+        final int reqDim = customBgDim;
+        final int reqBlur = customBgBlur;
+        final String reqKey = reqVer + "_" + w + "x" + h;
+        if (reqKey.equals(loadingPhotoBgKey)) return;
+        loadingPhotoBgKey = reqKey;
+        final Context appCtx = getContext().getApplicationContext();
+        try {
+            photoBgExecutor.execute(() -> {
+                final android.graphics.Bitmap bmp = BkeyPhotoThemeHelper.loadProcessedBitmap(
+                        appCtx, w, h, reqDim, reqBlur);
+                post(() -> {
+                    if (!reqKey.equals(loadingPhotoBgKey)) {
+                        if (bmp != null && !bmp.isRecycled()) bmp.recycle();
+                        return;
+                    }
+                    loadingPhotoBgKey = null;
+                    if (!customBgActive || customBgVersion != reqVer || getWidth() != w || getHeight() != h) {
+                        if (bmp != null && !bmp.isRecycled()) bmp.recycle();
+                        if (customBgActive && getWidth() > 0 && getHeight() > 0) {
+                            maybeEnsureCustomBgBitmap(getWidth(), getHeight());
+                        }
+                        return;
+                    }
+                    if (cachedPhotoBg != null && cachedPhotoBg != bmp && !cachedPhotoBg.isRecycled()) {
+                        cachedPhotoBg.recycle();
+                    }
+                    cachedPhotoBg = bmp;
+                    cachedPhotoBgVersion = reqVer;
+                    cachedPhotoW = w;
+                    cachedPhotoH = h;
+                    invalidate();
+                });
+            });
+        } catch (Throwable t) {
+            loadingPhotoBgKey = null;
+        }
+    }
+
     private void drawShellBackground(Canvas canvas, long now) {
+        if (customBgActive) {
+            int w = getWidth();
+            int h = getHeight();
+            maybeEnsureCustomBgBitmap(w, h);
+            if (cachedPhotoBg != null && !cachedPhotoBg.isRecycled()) {
+                drawRectA.set(0f, 0f, w, h);
+                canvas.drawBitmap(cachedPhotoBg, null, drawRectA, photoBgPaint);
+            } else {
+                bgShellPaint.setShader(null);
+                int prevC = bgShellPaint.getColor();
+                bgShellPaint.setColor(Color.rgb(16, 18, 24));
+                canvas.drawRect(0f, 0f, w, h, bgShellPaint);
+                bgShellPaint.setColor(prevC);
+            }
+            if (isNeoRgbLedTheme()) {
+                prepareRgbPaints(now);
+                int prevA = rgbAmbientPaint.getAlpha();
+                rgbAmbientPaint.setAlpha(Math.min(prevA, 22));
+                canvas.drawRect(0f, getSuggestionBarHeight(), w, h, rgbAmbientPaint);
+                rgbAmbientPaint.setAlpha(prevA);
+            }
+            return;
+        }
         if (isNeoRgbLedTheme()) {
             bgShellPaint.setShader(null);
             canvas.drawRect(0f, 0f, getWidth(), getHeight(), bgShellPaint);
@@ -1749,6 +1860,18 @@ public class BlackBerryKeyboardView extends View {
             iconStrokePaint.setColor(Color.parseColor("#E5E7EB"));
             enterArrowPaint.setColor(Color.WHITE);
         }
+        if (customBgActive) {
+            int keyAlpha = Math.max(64, Math.min(255, Math.round(customBgKeyAlpha * 255f / 100f)));
+            int baseKeyA = Color.alpha(keyBgPaint.getColor());
+            int baseSpecA = Color.alpha(keySpecialBgPaint.getColor());
+            int basePressA = Color.alpha(keyPressedPaint.getColor());
+            int baseShadowA = Color.alpha(keyShadowPaint.getColor());
+            keyBgPaint.setAlpha(Math.min(baseKeyA, keyAlpha));
+            keySpecialBgPaint.setAlpha(Math.min(baseSpecA, Math.max(48, Math.round(keyAlpha * 0.90f))));
+            keyPressedPaint.setAlpha(Math.min(basePressA, Math.min(255, keyAlpha + 35)));
+            keyShadowPaint.setAlpha(Math.round(baseShadowA * keyAlpha / 255f));
+            sugBarPaint.setAlpha(Math.max(125, Math.min(235, keyAlpha + 35)));
+        }
     }
 
     public int getShellColor() {
@@ -1801,32 +1924,7 @@ public class BlackBerryKeyboardView extends View {
 
     private void vibrateTap(boolean longPress) {
         if (!prefs.isVibrationEnabled()) return;
-        int ms = prefs.getVibrationMs();
-        if (ms > 0) {
-            try {
-                android.os.Vibrator vib = (android.os.Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
-                if (vib != null && vib.hasVibrator()) {
-                    int d = longPress ? Math.min(60, ms * 3 / 2) : ms;
-                    // Android 11+: a short, sharp "click" from the phone's haptics, its strength
-                    // following the slider, instead of a buzz of that many milliseconds. Phones
-                    // without it keep the buzz.
-                    if (android.os.Build.VERSION.SDK_INT >= 30
-                            && vib.areAllPrimitivesSupported(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK)) {
-                        float scale = Math.max(0.3f, Math.min(1f, 0.3f + 0.7f * (Math.min(d, 30) - 5) / 25f));
-                        vib.vibrate(android.os.VibrationEffect.startComposition()
-                                .addPrimitive(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK, longPress ? 1f : scale)
-                                .compose());
-                        return;
-                    }
-                    if (android.os.Build.VERSION.SDK_INT >= 26) {
-                        vib.vibrate(android.os.VibrationEffect.createOneShot(d, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
-                    } else {
-                        vib.vibrate(d);
-                    }
-                    return;
-                }
-            } catch (Exception ignored) {}
-        }
+        if (SoundController.triggerHaptic(getContext(), prefs, longPress)) return;
         performHapticFeedback(longPress ? HapticFeedbackConstants.LONG_PRESS : HapticFeedbackConstants.KEYBOARD_TAP);
     }
 
@@ -3387,6 +3485,9 @@ public class BlackBerryKeyboardView extends View {
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
+        if (customBgActive) {
+            maybeEnsureCustomBgBitmap(w, h);
+        }
         computeKeyBounds(w);
     }
 
@@ -6620,6 +6721,8 @@ public class BlackBerryKeyboardView extends View {
                     vibrateTap(false);
                     if (touchDownKey.type == KeyType.BACKSPACE) {
                         soundController.playBackspaceClick();
+                    } else if (touchDownKey.type == KeyType.ENTER) {
+                        soundController.playEnterKeyClick();
                     } else {
                         soundController.playKeyClick();
                     }
@@ -6666,6 +6769,8 @@ public class BlackBerryKeyboardView extends View {
                             vibrateTap(false);
                             if (newKey.type == KeyType.BACKSPACE) {
                                 soundController.playBackspaceClick();
+                            } else if (newKey.type == KeyType.ENTER) {
+                                soundController.playEnterKeyClick();
                             } else {
                                 soundController.playKeyClick();
                             }
@@ -6709,6 +6814,8 @@ public class BlackBerryKeyboardView extends View {
                         vibrateTap(false);
                         if (secondaryKey.type == KeyType.BACKSPACE) {
                             soundController.playBackspaceClick();
+                        } else if (secondaryKey.type == KeyType.ENTER) {
+                            soundController.playEnterKeyClick();
                         } else {
                             soundController.playKeyClick();
                         }

@@ -57,6 +57,10 @@ public class KeyboardPreferences {
     public static final int SOUND_PROFILE_MECHANICAL = 3;
     public static final int SOUND_PROFILE_IOS_TICK = 4;
     public static final int SOUND_PROFILE_SYSTEM = 5;
+    public static final int SOUND_PROFILE_CREAMY_THOCK = 11;
+    public static final int SOUND_PROFILE_BLUE_CLICKY = 12;
+    public static final int SOUND_PROFILE_SILENT_TACTILE = 13;
+    public static final int SOUND_PROFILE_TYPEWRITER = 14;
 
     // Kept only so getEnabledLanguages() can migrate anyone still on the old binary setting.
     private static final int LANGUAGE_MODE_BOTH = 0;
@@ -484,15 +488,132 @@ public class KeyboardPreferences {
         }
     }
 
-    /** Effective theme: "Auto" resolves to white (system light) or Matte black (system dark). */
+    public static final int AUTO_TRIGGER_SYSTEM = 0;
+    public static final int AUTO_TRIGGER_SCHEDULE = 1;
+
+    public int getAutoDayTheme() {
+        int t = prefs.getInt("auto_day_theme", THEME_GBOARD_WHITE);
+        return (t == THEME_AUTO) ? THEME_GBOARD_WHITE : t;
+    }
+
+    public void setAutoDayTheme(int theme) {
+        int safe = (theme == THEME_AUTO) ? THEME_GBOARD_WHITE : theme;
+        prefs.edit().putInt("auto_day_theme", safe).apply();
+    }
+
+    public int getAutoNightTheme() {
+        int t = prefs.getInt("auto_night_theme", THEME_NEO_RGB_LED);
+        return (t == THEME_AUTO) ? THEME_NEO_RGB_LED : t;
+    }
+
+    public void setAutoNightTheme(int theme) {
+        int safe = (theme == THEME_AUTO) ? THEME_NEO_RGB_LED : theme;
+        prefs.edit().putInt("auto_night_theme", safe).apply();
+    }
+
+    public int getAutoTriggerMode() {
+        int m = prefs.getInt("auto_trigger_mode", AUTO_TRIGGER_SYSTEM);
+        return m == AUTO_TRIGGER_SCHEDULE ? AUTO_TRIGGER_SCHEDULE : AUTO_TRIGGER_SYSTEM;
+    }
+
+    public void setAutoTriggerMode(int mode) {
+        prefs.edit().putInt("auto_trigger_mode",
+                mode == AUTO_TRIGGER_SCHEDULE ? AUTO_TRIGGER_SCHEDULE : AUTO_TRIGGER_SYSTEM).apply();
+    }
+
+    /** Minutes from midnight (0..1439) when scheduled Night mode begins (default 19:00 = 1140). */
+    public int getAutoNightStartMinutes() {
+        int m = prefs.getInt("auto_night_start_minutes", 19 * 60);
+        return Math.max(0, Math.min(1439, m));
+    }
+
+    public void setAutoNightStartMinutes(int minutes) {
+        prefs.edit().putInt("auto_night_start_minutes", Math.max(0, Math.min(1439, minutes))).apply();
+    }
+
+    /** Minutes from midnight (0..1439) when scheduled Night mode ends / Day begins (default 07:00 = 420). */
+    public int getAutoNightEndMinutes() {
+        int m = prefs.getInt("auto_night_end_minutes", 7 * 60);
+        return Math.max(0, Math.min(1439, m));
+    }
+
+    public void setAutoNightEndMinutes(int minutes) {
+        prefs.edit().putInt("auto_night_end_minutes", Math.max(0, Math.min(1439, minutes))).apply();
+    }
+
+    public static boolean isScheduleNight(int nowMinutes, int startMinutes, int endMinutes) {
+        if (startMinutes == endMinutes) return false;
+        if (startMinutes < endMinutes) {
+            return nowMinutes >= startMinutes && nowMinutes < endMinutes;
+        }
+        return nowMinutes >= startMinutes || nowMinutes < endMinutes;
+    }
+
+    public boolean isAutoNightActive() {
+        if (getAutoTriggerMode() == AUTO_TRIGGER_SCHEDULE) {
+            java.util.Calendar cal = java.util.Calendar.getInstance();
+            int nowMinutes = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE);
+            return isScheduleNight(nowMinutes, getAutoNightStartMinutes(), getAutoNightEndMinutes());
+        }
+        return systemIsNight();
+    }
+
+    /** Effective theme: "Auto" resolves to user-chosen Day or Night theme via System Dark Mode or Schedule. */
     public int getThemeMode() {
         int raw = getRawThemeMode();
         if (raw != THEME_AUTO) return raw;
-        return systemIsNight() ? THEME_BLACKBERRY_DARK : THEME_GBOARD_WHITE;
+        return isAutoNightActive() ? getAutoNightTheme() : getAutoDayTheme();
     }
 
     public void setThemeMode(int mode) {
         prefs.edit().putInt("theme_mode", mode).apply();
+    }
+
+    // ── Custom Photo Background (Batch 2) ─────────────────────────────────────
+
+    public boolean isCustomBgEnabled() {
+        return prefs.getBoolean("custom_bg_enabled", false);
+    }
+
+    public void setCustomBgEnabled(boolean enabled) {
+        prefs.edit().putBoolean("custom_bg_enabled", enabled).apply();
+    }
+
+    /** Dark overlay percentage over the background photo (0..85, default 40). */
+    public int getCustomBgDim() {
+        return Math.max(0, Math.min(85, prefs.getInt("custom_bg_dim", 40)));
+    }
+
+    public void setCustomBgDim(int dimPct) {
+        prefs.edit().putInt("custom_bg_dim", Math.max(0, Math.min(85, dimPct))).apply();
+        bumpCustomBgVersion();
+    }
+
+    /** Background blur radius in px (0..25, default 0). */
+    public int getCustomBgBlur() {
+        return Math.max(0, Math.min(25, prefs.getInt("custom_bg_blur", 0)));
+    }
+
+    public void setCustomBgBlur(int blurPx) {
+        prefs.edit().putInt("custom_bg_blur", Math.max(0, Math.min(25, blurPx))).apply();
+        bumpCustomBgVersion();
+    }
+
+    /** Keycap opacity percentage when a custom photo is active (25..100, default 75). */
+    public int getCustomBgKeyAlpha() {
+        return Math.max(25, Math.min(100, prefs.getInt("custom_bg_key_alpha", 75)));
+    }
+
+    public void setCustomBgKeyAlpha(int alphaPct) {
+        prefs.edit().putInt("custom_bg_key_alpha", Math.max(25, Math.min(100, alphaPct))).apply();
+    }
+
+    public long getCustomBgVersion() {
+        return prefs.getLong("custom_bg_version", 0L);
+    }
+
+    public void bumpCustomBgVersion() {
+        prefs.edit().putLong("custom_bg_version", prefs.getLong("custom_bg_version", 0L) + 1L).apply();
     }
 
     /** Neo RGB LED mode: 0 = wave, 1 = tap wave only, 2 = breathing, 3 = diagonal, 4 = static. */
@@ -776,14 +897,23 @@ public class KeyboardPreferences {
         prefs.edit().putInt("swipe_sound_volume", clamped).apply();
     }
 
-    /** 0 = system default haptic; otherwise a custom buzz length in ms (5..50). */
+    /** 0 = system default haptic; otherwise a custom buzz length in ms (1..45). */
     public int getVibrationMs() {
         int v = prefs.getInt("vibration_ms", 0);
-        return v <= 0 ? 0 : Math.max(5, Math.min(50, v));
+        return v <= 0 ? 0 : Math.max(1, Math.min(45, v));
     }
 
     public void setVibrationMs(int ms) {
-        prefs.edit().putInt("vibration_ms", ms <= 0 ? 0 : Math.max(5, Math.min(50, ms))).apply();
+        prefs.edit().putInt("vibration_ms", ms <= 0 ? 0 : Math.max(1, Math.min(45, ms))).apply();
+    }
+
+    /** Haptic amplitude intensity percentage (10..100, default 75 -> VibrationEffect amplitude on API 26+). */
+    public int getHapticIntensity() {
+        return Math.max(10, Math.min(100, prefs.getInt("haptic_intensity_pct", 75)));
+    }
+
+    public void setHapticIntensity(int pct) {
+        prefs.edit().putInt("haptic_intensity_pct", Math.max(10, Math.min(100, pct))).apply();
     }
 
     public boolean isVibrationEnabled() {
@@ -1849,6 +1979,40 @@ public class KeyboardPreferences {
 
     public void setUnicodeFontStyle(int style) {
         prefs.edit().putInt("unicode_font_style", BkeyUnicodeFonts.clampStyle(style)).apply();
+    }
+
+    public List<String> getRecentKaomojis() {
+        List<String> list = new ArrayList<>();
+        try {
+            String raw = prefs.getString("recent_kaomojis_v1", null);
+            if (raw != null && !raw.isEmpty()) {
+                JSONArray arr = new JSONArray(raw);
+                for (int i = 0; i < arr.length(); i++) {
+                    String item = arr.optString(i, "");
+                    if (!item.isEmpty()) list.add(item);
+                }
+            }
+        } catch (Exception e) {
+            AppLogger.log("KeyboardPreferences", "getRecentKaomojis()", e);
+        }
+        return list;
+    }
+
+    public void recordUsedKaomoji(String item) {
+        if (item == null || item.isEmpty()) return;
+        List<String> cur = new ArrayList<>(getRecentKaomojis());
+        cur.remove(item);
+        cur.add(0, item);
+        while (cur.size() > 18) {
+            cur.remove(cur.size() - 1);
+        }
+        try {
+            JSONArray arr = new JSONArray();
+            for (String s : cur) arr.put(s);
+            prefs.edit().putString("recent_kaomojis_v1", arr.toString()).apply();
+        } catch (Exception e) {
+            AppLogger.log("KeyboardPreferences", "recordUsedKaomoji()", e);
+        }
     }
 
     public void resetAdvancedSettings() {

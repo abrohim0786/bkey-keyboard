@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
     private View floatingTestFab;
     private EditText quickTestEdit;
     private boolean floatingTesterKeyboardConfirmedOpen = false;
+    private java.lang.ref.WeakReference<LinearLayout> activeThemeRootRef;
 
     private final java.util.ArrayDeque<Integer> scrollStack = new java.util.ArrayDeque<>();
     private boolean returningBack = false;
@@ -3237,6 +3238,7 @@ public class MainActivity extends Activity {
 
     private void openThemeAndStyleScreen() {
         LinearLayout root = createSubScreenTemplate(tr("المظهر وشكل الكيبورد والحجم", "Theme, key style & size"));
+        activeThemeRootRef = new java.lang.ref.WeakReference<>(root);
         fillThemeAndStyleScreen(root);
     }
 
@@ -3302,6 +3304,7 @@ public class MainActivity extends Activity {
     }
 
     private void refreshThemeScreen(LinearLayout root) {
+        activeThemeRootRef = new java.lang.ref.WeakReference<>(root);
         root.removeViews(1, root.getChildCount() - 1);
         fillThemeAndStyleScreen(root);
     }
@@ -3707,7 +3710,350 @@ public class MainActivity extends Activity {
 
             themeCard.addView(neoControls);
         }
+        if (prefs.getRawThemeMode() == KeyboardPreferences.THEME_AUTO) {
+            LinearLayout autoControls = new LinearLayout(this);
+            autoControls.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams autoLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            autoLp.topMargin = dp(12);
+            autoControls.setLayoutParams(autoLp);
+            autoControls.setPadding(dp(12), dp(12), dp(12), dp(12));
+            autoControls.setBackground(roundedCard(dm("#F3F4F6"), 14));
+
+            TextView autoHeader = new TextView(this);
+            autoHeader.setText(tr("إعدادات التبديل التلقائي (النهار / الليل)", "Auto Day / Night Settings"));
+            autoHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            autoHeader.setTypeface(Typeface.DEFAULT_BOLD);
+            autoHeader.setTextColor(Color.parseColor(dm("#111827")));
+            autoControls.addView(autoHeader);
+
+            final int[] concreteThemeIds = {
+                    KeyboardPreferences.THEME_GBOARD_WHITE,
+                    KeyboardPreferences.THEME_BLACKBERRY_DARK,
+                    KeyboardPreferences.THEME_MIDNIGHT_SLATE,
+                    KeyboardPreferences.THEME_FOREST_GREEN,
+                    KeyboardPreferences.THEME_GRADIENT,
+                    KeyboardPreferences.THEME_NEO_RGB_LED
+            };
+            final String[] concreteThemeLabels = tr(
+                    new String[]{"أبيض افتراضي", "أسود مطفي", "كحلي داكن", "أخضر غابة", "متدرج", "Neo RGB"},
+                    new String[]{"Default White", "Matte Black", "Midnight", "Forest", "Gradient", "Neo RGB"});
+
+            // Day Theme picker
+            TextView dayLabel = new TextView(this);
+            dayLabel.setText(tr("سمة النهار", "Day theme"));
+            dayLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            dayLabel.setTypeface(Typeface.DEFAULT_BOLD);
+            dayLabel.setTextColor(Color.parseColor(dm("#4B5563")));
+            dayLabel.setPadding(dp(2), dp(10), dp(2), dp(5));
+            autoControls.addView(dayLabel);
+
+            autoControls.addView(buildThemeChoiceGrid(concreteThemeIds, concreteThemeLabels,
+                    prefs.getAutoDayTheme(), chosen -> {
+                        prefs.setAutoDayTheme(chosen);
+                        refreshThemeScreen(root);
+                    }));
+
+            // Night Theme picker
+            TextView nightLabel = new TextView(this);
+            nightLabel.setText(tr("سمة الليل", "Night theme"));
+            nightLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            nightLabel.setTypeface(Typeface.DEFAULT_BOLD);
+            nightLabel.setTextColor(Color.parseColor(dm("#4B5563")));
+            nightLabel.setPadding(dp(2), dp(10), dp(2), dp(5));
+            autoControls.addView(nightLabel);
+
+            autoControls.addView(buildThemeChoiceGrid(concreteThemeIds, concreteThemeLabels,
+                    prefs.getAutoNightTheme(), chosen -> {
+                        prefs.setAutoNightTheme(chosen);
+                        refreshThemeScreen(root);
+                    }));
+
+            // Trigger mode: Follow System Dark Mode vs Custom Time Schedule
+            TextView trigLabel = new TextView(this);
+            trigLabel.setText(tr("طريقة التبديل", "Switch trigger"));
+            trigLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            trigLabel.setTypeface(Typeface.DEFAULT_BOLD);
+            trigLabel.setTextColor(Color.parseColor(dm("#4B5563")));
+            trigLabel.setPadding(dp(2), dp(10), dp(2), dp(5));
+            autoControls.addView(trigLabel);
+
+            LinearLayout trigRow = new LinearLayout(this);
+            trigRow.setOrientation(LinearLayout.HORIZONTAL);
+            trigRow.setPadding(dp(2), dp(2), dp(2), dp(2));
+            trigRow.setBackground(roundedCard(dm("#FFFFFF"), 11));
+            final int curTrigger = prefs.getAutoTriggerMode();
+            TextView sysBtn = sizerToggleButton(tr("حسب وضع النظام", "Follow System Dark"),
+                    curTrigger == KeyboardPreferences.AUTO_TRIGGER_SYSTEM);
+            TextView schedBtn = sizerToggleButton(tr("جدول زمني مخصص", "Custom Schedule"),
+                    curTrigger == KeyboardPreferences.AUTO_TRIGGER_SCHEDULE);
+            sysBtn.setMaxLines(1);
+            schedBtn.setMaxLines(1);
+            sysBtn.setOnClickListener(v -> {
+                prefs.setAutoTriggerMode(KeyboardPreferences.AUTO_TRIGGER_SYSTEM);
+                refreshThemeScreen(root);
+            });
+            schedBtn.setOnClickListener(v -> {
+                prefs.setAutoTriggerMode(KeyboardPreferences.AUTO_TRIGGER_SCHEDULE);
+                refreshThemeScreen(root);
+            });
+            trigRow.addView(sysBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            trigRow.addView(schedBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            autoControls.addView(trigRow);
+
+            if (curTrigger == KeyboardPreferences.AUTO_TRIGGER_SCHEDULE) {
+                LinearLayout timeRow = new LinearLayout(this);
+                timeRow.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams timeLp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                timeLp.topMargin = dp(8);
+                timeRow.setLayoutParams(timeLp);
+
+                final int startMin = prefs.getAutoNightStartMinutes();
+                final int endMin = prefs.getAutoNightEndMinutes();
+
+                TextView startPill = new TextView(this);
+                startPill.setText(tr("بدء الليل: ", "Night starts: ") + formatTimeOfDay(startMin));
+                startPill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+                startPill.setTypeface(Typeface.DEFAULT_BOLD);
+                startPill.setGravity(Gravity.CENTER);
+                startPill.setTextColor(Color.parseColor(dm("#1E3A8A")));
+                startPill.setBackground(roundedCard(dm("#DBEAFE"), 10));
+                startPill.setPadding(dp(8), dp(9), dp(8), dp(9));
+                startPill.setOnClickListener(v -> {
+                    int h = startMin / 60, m = startMin % 60;
+                    new android.app.TimePickerDialog(this, (tp, hh, mm) -> {
+                        prefs.setAutoNightStartMinutes(hh * 60 + mm);
+                        refreshThemeScreen(root);
+                    }, h, m, true).show();
+                });
+
+                TextView endPill = new TextView(this);
+                endPill.setText(tr("بدء النهار: ", "Day starts: ") + formatTimeOfDay(endMin));
+                endPill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+                endPill.setTypeface(Typeface.DEFAULT_BOLD);
+                endPill.setGravity(Gravity.CENTER);
+                endPill.setTextColor(Color.parseColor(dm("#1E3A8A")));
+                endPill.setBackground(roundedCard(dm("#DBEAFE"), 10));
+                endPill.setPadding(dp(8), dp(9), dp(8), dp(9));
+                endPill.setOnClickListener(v -> {
+                    int h = endMin / 60, m = endMin % 60;
+                    new android.app.TimePickerDialog(this, (tp, hh, mm) -> {
+                        prefs.setAutoNightEndMinutes(hh * 60 + mm);
+                        refreshThemeScreen(root);
+                    }, h, m, true).show();
+                });
+
+                LinearLayout.LayoutParams spLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                spLp.rightMargin = dp(6);
+                timeRow.addView(startPill, spLp);
+                timeRow.addView(endPill, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                autoControls.addView(timeRow);
+            }
+
+            themeCard.addView(autoControls);
+        }
         root.addView(themeCard);
+
+        // Custom Photo Background card (gallery photo + blur/dim/key opacity)
+        LinearLayout photoCard = createGroupedWhiteCard();
+        photoCard.setPadding(dp(14), dp(12), dp(14), dp(14));
+        photoCard.addView(sectionHeader(tr("خلفية صورة مخصصة", "Custom photo background")));
+
+        TextView photoDesc = new TextView(this);
+        photoDesc.setText(tr(
+                "اختر أي صورة من المعرض كخلفية للكيبورد مع تحكم كامل بالتمويه والتعتيم وشفافية الأزرار",
+                "Use any gallery photo behind your keys with blur, dim & key opacity controls"));
+        styleOptionSummary(photoDesc);
+        photoDesc.setPadding(0, dp(2), 0, dp(10));
+        photoCard.addView(photoDesc);
+
+        final boolean hasPhoto = BkeyPhotoThemeHelper.hasSavedPhoto(this);
+        LinearLayout photoBtnRow = new LinearLayout(this);
+        photoBtnRow.setOrientation(LinearLayout.HORIZONTAL);
+
+        TextView pickPhotoBtn = new TextView(this);
+        pickPhotoBtn.setText(hasPhoto
+                ? tr("تغيير الصورة", "Change Photo")
+                : tr("اختيار صورة من المعرض", "Choose Photo from Gallery"));
+        pickPhotoBtn.setTextColor(Color.WHITE);
+        pickPhotoBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        pickPhotoBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        pickPhotoBtn.setGravity(Gravity.CENTER);
+        pickPhotoBtn.setBackground(roundedCard("#2563EB", 12));
+        pickPhotoBtn.setPadding(dp(14), dp(11), dp(14), dp(11));
+        pickPhotoBtn.setOnClickListener(v -> {
+            try {
+                startActivityForResult(BkeyPhotoThemeHelper.createPickPhotoIntent(this), REQ_PICK_BG_PHOTO);
+            } catch (Exception e) {
+                AppLogger.log("MainActivity", "pickBgPhoto()", e);
+                showCoolToast(tr("تعذّر فتح معرض الصور", "Couldn't open photo picker"), true);
+            }
+        });
+        LinearLayout.LayoutParams pickLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        if (hasPhoto) pickLp.rightMargin = dp(8);
+        photoBtnRow.addView(pickPhotoBtn, pickLp);
+
+        if (hasPhoto) {
+            TextView removePhotoBtn = new TextView(this);
+            removePhotoBtn.setText(tr("إزالة الصورة", "Remove Photo"));
+            removePhotoBtn.setTextColor(Color.parseColor("#DC2626"));
+            removePhotoBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            removePhotoBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            removePhotoBtn.setGravity(Gravity.CENTER);
+            removePhotoBtn.setBackground(roundedCard(dm("#FEE2E2"), 12));
+            removePhotoBtn.setPadding(dp(14), dp(11), dp(14), dp(11));
+            removePhotoBtn.setOnClickListener(v -> {
+                BkeyPhotoThemeHelper.deleteSavedPhoto(this, prefs);
+                showCoolToast(tr("تمت إزالة الصورة", "Photo removed"), true);
+                refreshThemeScreen(root);
+            });
+            photoBtnRow.addView(removePhotoBtn, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        photoCard.addView(photoBtnRow);
+
+        if (hasPhoto) {
+            final android.widget.ImageView previewImg = new android.widget.ImageView(this);
+            previewImg.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+            LinearLayout.LayoutParams prevLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(104));
+            prevLp.topMargin = dp(10);
+            previewImg.setLayoutParams(prevLp);
+            previewImg.setClipToOutline(true);
+            previewImg.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, android.graphics.Outline outline) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(12));
+                }
+            });
+            final Runnable reloadPreviewThumb = () -> {
+                final int dPct = prefs.getCustomBgDim();
+                final int bPx = prefs.getCustomBgBlur();
+                new Thread(() -> {
+                    final android.graphics.Bitmap bmp = BkeyPhotoThemeHelper.loadPreviewThumbnail(
+                            MainActivity.this, dp(280), dp(110), dPct, bPx);
+                    runOnUiThread(() -> {
+                        if (bmp != null && previewImg.isAttachedToWindow()) {
+                            previewImg.setImageBitmap(bmp);
+                        }
+                    });
+                }, "photo-thumb").start();
+            };
+            reloadPreviewThumb.run();
+            photoCard.addView(previewImg);
+
+            final LinearLayout photoSlidersWrap = new LinearLayout(this);
+            photoSlidersWrap.setOrientation(LinearLayout.VERTICAL);
+
+            View bgEnableRow = createSwitchTile(
+                    tr("تفعيل خلفية الصورة", "Enable photo background"),
+                    tr("إظهار الصورة خلف أزرار الكيبورد", "Show photo behind keyboard keys"),
+                    prefs.isCustomBgEnabled(),
+                    checked -> {
+                        prefs.setCustomBgEnabled(checked);
+                        setVibrationSliderEnabled(photoSlidersWrap, checked);
+                    });
+            photoCard.addView(cardRow(bgEnableRow));
+
+            // Dim slider (0..85%)
+            LinearLayout dimBlock = sliderBlock();
+            final TextView dimLbl = new TextView(this);
+            dimLbl.setText(tr("تعتيم الخلفية: ", "Background dim: ") + prefs.getCustomBgDim() + "%");
+            dimLbl.setTextColor(Color.parseColor(dm("#111827")));
+            dimLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            dimLbl.setTypeface(Typeface.DEFAULT_BOLD);
+            dimBlock.addView(dimLbl);
+            SeekBar dimSeek = new SeekBar(this);
+            dimSeek.setMax(85);
+            dimSeek.setProgress(prefs.getCustomBgDim());
+            dimSeek.setPadding(dp(12), dp(8), dp(12), dp(4));
+            attachValueBubble(dimSeek, pr -> pr + "%");
+            final SaveThrottle dimSave = new SaveThrottle(dimSeek, val -> {
+                prefs.setCustomBgDim(val);
+                reloadPreviewThumb.run();
+            });
+            dimSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    dimLbl.setText(tr("تعتيم الخلفية: ", "Background dim: ") + progress + "%");
+                    if (fromUser) dimSave.set(progress);
+                }
+                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+                @Override
+                public void onStopTrackingTouch(SeekBar seekBar) {
+                    dimSave.flush();
+                }
+            });
+            dimBlock.addView(dimSeek);
+            photoSlidersWrap.addView(dimBlock);
+
+            // Blur slider (0..25px)
+            LinearLayout blurBlock = sliderBlock();
+            final TextView blurLbl = new TextView(this);
+            blurLbl.setText(tr("تمويه الخلفية: ", "Background blur: ") + prefs.getCustomBgBlur() + " px");
+            blurLbl.setTextColor(Color.parseColor(dm("#111827")));
+            blurLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            blurLbl.setTypeface(Typeface.DEFAULT_BOLD);
+            blurBlock.addView(blurLbl);
+            SeekBar blurSeek = new SeekBar(this);
+            blurSeek.setMax(25);
+            blurSeek.setProgress(prefs.getCustomBgBlur());
+            blurSeek.setPadding(dp(12), dp(8), dp(12), dp(4));
+            attachValueBubble(blurSeek, pr -> pr + " px");
+            final SaveThrottle blurSave = new SaveThrottle(blurSeek, val -> {
+                prefs.setCustomBgBlur(val);
+                reloadPreviewThumb.run();
+            });
+            blurSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    blurLbl.setText(tr("تمويه الخلفية: ", "Background blur: ") + progress + " px");
+                    if (fromUser) blurSave.set(progress);
+                }
+                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+                @Override
+                public void onStopTrackingTouch(SeekBar seekBar) {
+                    blurSave.flush();
+                }
+            });
+            blurBlock.addView(blurSeek);
+            photoSlidersWrap.addView(blurBlock);
+
+            // Key opacity slider (25..100%)
+            LinearLayout alphaBlock = sliderBlock();
+            final TextView alphaLbl = new TextView(this);
+            alphaLbl.setText(tr("شفافية الأزرار: ", "Key opacity: ") + prefs.getCustomBgKeyAlpha() + "%");
+            alphaLbl.setTextColor(Color.parseColor(dm("#111827")));
+            alphaLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            alphaLbl.setTypeface(Typeface.DEFAULT_BOLD);
+            alphaBlock.addView(alphaLbl);
+            SeekBar alphaSeek = new SeekBar(this);
+            alphaSeek.setMax(75); // 25..100%
+            alphaSeek.setProgress(Math.max(0, prefs.getCustomBgKeyAlpha() - 25));
+            alphaSeek.setPadding(dp(12), dp(8), dp(12), dp(4));
+            attachValueBubble(alphaSeek, pr -> (pr + 25) + "%");
+            final SaveThrottle alphaSave = new SaveThrottle(alphaSeek, prefs::setCustomBgKeyAlpha);
+            alphaSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    int pct = 25 + progress;
+                    alphaLbl.setText(tr("شفافية الأزرار: ", "Key opacity: ") + pct + "%");
+                    if (fromUser) alphaSave.set(pct);
+                }
+                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+                @Override
+                public void onStopTrackingTouch(SeekBar seekBar) {
+                    alphaSave.flush();
+                }
+            });
+            alphaBlock.addView(alphaSeek);
+            photoSlidersWrap.addView(alphaBlock);
+
+            photoCard.addView(photoSlidersWrap);
+            setVibrationSliderEnabled(photoSlidersWrap, prefs.isCustomBgEnabled());
+        }
+        root.addView(photoCard);
 
         LinearLayout styleCard = createGroupedWhiteCard();
         styleCard.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -4136,10 +4482,16 @@ public class MainActivity extends Activity {
                 c.save();
                 c.clipPath(clip);
                 if (halfAndHalf) {
-                    p.setColor(Color.parseColor(SWATCH_BG[KeyboardPreferences.THEME_GBOARD_WHITE]));
+                    p.setColor(previewHalfBgColor(prefs.getAutoDayTheme()));
                     c.drawRect(0, 0, w / 2f, h, p);
-                    p.setColor(Color.parseColor(SWATCH_BG[KeyboardPreferences.THEME_BLACKBERRY_DARK]));
+                    p.setColor(previewHalfBgColor(prefs.getAutoNightTheme()));
                     c.drawRect(w / 2f, 0, w, h, p);
+                    if (prefs.getAutoNightTheme() == KeyboardPreferences.THEME_NEO_RGB_LED) {
+                        p.setColor(BlackBerryKeyboardView.NEO_RGB_ENTER);
+                        p.setAlpha(180);
+                        c.drawRect(w / 2f, 0, w, dp(2) * k, p);
+                        p.setAlpha(255);
+                    }
                 } else if (rgbLed) {
                     p.setColor(BlackBerryKeyboardView.NEO_RGB_SHELL);
                     c.drawRect(0, 0, w, h, p);
@@ -4259,6 +4611,51 @@ public class MainActivity extends Activity {
         tile.addView(selectionFrameWrap(holder, selected));
         tile.addView(labelTv);
         return tile;
+    }
+
+    private int previewHalfBgColor(int theme) {
+        if (theme == KeyboardPreferences.THEME_NEO_RGB_LED) return BlackBerryKeyboardView.NEO_RGB_SHELL;
+        if (theme == KeyboardPreferences.THEME_GRADIENT) return BlackBerryKeyboardView.GRADIENT_MID;
+        return Color.parseColor(SWATCH_BG[swatchTheme(theme)]);
+    }
+
+    private String formatTimeOfDay(int minutesFromMidnight) {
+        int clamped = Math.max(0, Math.min(1439, minutesFromMidnight));
+        return String.format(java.util.Locale.US, "%02d:%02d", clamped / 60, clamped % 60);
+    }
+
+    private LinearLayout buildThemeChoiceGrid(int[] ids, String[] labels, int selectedId, IntSetter onPick) {
+        LinearLayout grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        for (int rowStart = 0; rowStart < ids.length; rowStart += 3) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.bottomMargin = dp(4);
+            for (int col = 0; col < 3; col++) {
+                int idx = rowStart + col;
+                if (idx < ids.length) {
+                    final int tid = ids[idx];
+                    boolean sel = (tid == selectedId);
+                    TextView chip = sizerToggleButton(labels[idx], sel);
+                    chip.setMaxLines(1);
+                    chip.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                    chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                    chip.setPadding(dp(6), dp(7), dp(6), dp(7));
+                    if (!sel) chip.setBackground(roundedCard(dm("#FFFFFF"), 9));
+                    chip.setOnClickListener(v -> onPick.set(tid));
+                    LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                    if (col < 2) clp.rightMargin = dp(4);
+                    row.addView(chip, clp);
+                } else {
+                    row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+                }
+            }
+            grid.addView(row, rlp);
+        }
+        return grid;
     }
 
     /** Wraps a tile's square so the selection frame sits just outside it (a small gap all round)
@@ -5336,6 +5733,7 @@ public class MainActivity extends Activity {
 
     private static final int REQ_BACKUP_SAVE = 7101;
     private static final int REQ_BACKUP_OPEN = 7102;
+    private static final int REQ_PICK_BG_PHOTO = 7103;
     private static final int BACKUP_MAX_BYTES = 4 * 1024 * 1024;
 
     private View createActionCard(int iconType, String title, String caption, int colorFrom, int colorTo, long delayMs, View.OnClickListener onClick) {
@@ -5717,6 +6115,21 @@ public class MainActivity extends Activity {
                 AppLogger.log("MainActivity", "backup restore", e);
                 showCoolToast(tr("تعذّرت الاستعادة: الملف غير صالح", "Couldn't restore: the file isn't valid"), true);
             }
+        } else if (requestCode == REQ_PICK_BG_PHOTO) {
+            new Thread(() -> {
+                final boolean ok = BkeyPhotoThemeHelper.importFromUri(MainActivity.this, uri, prefs);
+                runOnUiThread(() -> {
+                    if (ok) {
+                        showCoolToast(tr("تم تعيين خلفية الصورة", "Custom photo background applied"), true);
+                        LinearLayout themeRoot = activeThemeRootRef != null ? activeThemeRootRef.get() : null;
+                        if (themeRoot != null && themeRoot.isAttachedToWindow()) {
+                            refreshThemeScreen(themeRoot);
+                        }
+                    } else {
+                        showCoolToast(tr("تعذّر تحميل الصورة المختارة", "Couldn't load selected photo"), true);
+                    }
+                });
+            }, "import-bg-photo").start();
         }
     }
 
@@ -6301,8 +6714,8 @@ public class MainActivity extends Activity {
         final View[] vibCardRef = new View[1];
         LinearLayout vibGroup = createGroupedWhiteCard();
         vibGroup.addView(cardRow(createSwitchTile(
-                tr("تفعيل الاهتزاز عند اللمس", "Enable vibration on touch"),
-                tr("اهتزاز لمسي خفيف مع الضغط والسحب", "A light haptic buzz on key press and swipe"),
+                tr("تفعيل الاهتزاز عند اللمس (Haptic Studio)", "Haptic Studio & key vibration"),
+                tr("اهتزاز لمسي دقيق مع مدة وشدة مخصصة", "Fine-tuned haptic duration, intensity & live test pad"),
                 prefs.isVibrationEnabled(),
                 checked -> {
                     prefs.setVibrationEnabled(checked);
@@ -6318,46 +6731,112 @@ public class MainActivity extends Activity {
         vibLabel.setText(vibrationLabel(prefs.getVibrationMs()));
         vibCard.addView(vibLabel);
         SeekBar vibSeek = new SeekBar(this);
-        vibSeek.setMax(46); // 0 = system default, 1..46 = 5..50 ms
-        vibSeek.setProgress(prefs.getVibrationMs() == 0 ? 0 : prefs.getVibrationMs() - 4);
-        vibSeek.setPadding(dp(14), dp(12), dp(14), dp(8));
-        attachValueBubble(vibSeek, pr -> pr == 0 ? tr("افتراضي", "Default") : (pr + 4) + " ms");
+        vibSeek.setMax(45); // 0 = system default, 1..45 = 1..45 ms
+        vibSeek.setProgress(prefs.getVibrationMs());
+        vibSeek.setPadding(dp(14), dp(10), dp(14), dp(8));
+        attachValueBubble(vibSeek, pr -> pr == 0 ? tr("افتراضي", "Default") : pr + " ms");
         final SaveThrottle vibSave = new SaveThrottle(vibSeek, prefs::setVibrationMs);
         vibSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                int ms = progress == 0 ? 0 : progress + 4;
-                vibSave.set(ms);
-                vibLabel.setText(vibrationLabel(ms));
+                vibSave.set(progress);
+                vibLabel.setText(vibrationLabel(progress));
             }
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
             @Override
             public void onStopTrackingTouch(SeekBar seekBar) {
                 vibSave.flush();
-                int ms = prefs.getVibrationMs();
-                try {
-                    android.os.Vibrator vib = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
-                    if (vib != null && vib.hasVibrator() && ms > 0) {
-                        // Same feel as the keys: a sharp click on Android 11+, a buzz before that.
-                        if (android.os.Build.VERSION.SDK_INT >= 30
-                                && vib.areAllPrimitivesSupported(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK)) {
-                            float scale = Math.max(0.3f, Math.min(1f, 0.3f + 0.7f * (Math.min(ms, 30) - 5) / 25f));
-                            vib.vibrate(android.os.VibrationEffect.startComposition()
-                                    .addPrimitive(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK, scale).compose());
-                        } else if (android.os.Build.VERSION.SDK_INT >= 26) vib.vibrate(android.os.VibrationEffect.createOneShot(ms, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
-                        else vib.vibrate(ms);
-                    }
-                } catch (Exception ignored) {}
+                SoundController.triggerHaptic(MainActivity.this, prefs, false);
             }
         });
         vibCard.addView(vibSeek);
+
+        // Haptic intensity slider (10..100%)
+        final TextView intensityLabel = new TextView(this);
+        intensityLabel.setTextColor(Color.parseColor(dm("#111827")));
+        intensityLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
+        intensityLabel.setTypeface(Typeface.DEFAULT_BOLD);
+        intensityLabel.setPadding(0, dp(8), 0, 0);
+        intensityLabel.setText(tr("شدة الاهتزاز: ", "Haptic intensity: ") + prefs.getHapticIntensity() + "%");
+        vibCard.addView(intensityLabel);
+
+        SeekBar intensitySeek = new SeekBar(this);
+        intensitySeek.setMax(90); // 10..100%
+        intensitySeek.setProgress(Math.max(0, prefs.getHapticIntensity() - 10));
+        intensitySeek.setPadding(dp(14), dp(10), dp(14), dp(8));
+        attachValueBubble(intensitySeek, pr -> (pr + 10) + "%");
+        final SaveThrottle intensitySave = new SaveThrottle(intensitySeek, prefs::setHapticIntensity);
+        intensitySeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                int pct = 10 + progress;
+                intensitySave.set(pct);
+                intensityLabel.setText(tr("شدة الاهتزاز: ", "Haptic intensity: ") + pct + "%");
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                intensitySave.flush();
+                SoundController.triggerHaptic(MainActivity.this, prefs, false);
+            }
+        });
+        vibCard.addView(intensitySeek);
+
         vibGroup.addView(vibCard);
+
+        // Interactive live Test Tap Feel & Sound pad (outside vibCard so sound still previews when vibration is off)
+        LinearLayout testPadRow = new LinearLayout(this);
+        testPadRow.setOrientation(LinearLayout.HORIZONTAL);
+        testPadRow.setPadding(dp(16), dp(2), dp(16), dp(14));
+
+        TextView testTapBtn = new TextView(this);
+        testTapBtn.setText(tr("تجربة اللمس والصوت", "Test Tap Feel & Sound"));
+        testTapBtn.setTextColor(Color.WHITE);
+        testTapBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        testTapBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        testTapBtn.setGravity(Gravity.CENTER);
+        testTapBtn.setBackground(roundedCard("#2563EB", 11));
+        testTapBtn.setPadding(dp(10), dp(11), dp(10), dp(11));
+        testTapBtn.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            if (prefs.isVibrationEnabled()) {
+                SoundController.triggerHaptic(MainActivity.this, prefs, false);
+            }
+            v.animate().scaleX(0.95f).scaleY(0.95f).setDuration(60)
+                    .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(90).start())
+                    .start();
+        });
+
+        TextView testEnterBtn = new TextView(this);
+        testEnterBtn.setText(tr("تجربة زر Enter", "Test Enter Bell"));
+        testEnterBtn.setTextColor(Color.parseColor(dm("#1E3A8A")));
+        testEnterBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        testEnterBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        testEnterBtn.setGravity(Gravity.CENTER);
+        testEnterBtn.setBackground(roundedCard(dm("#DBEAFE"), 11));
+        testEnterBtn.setPadding(dp(10), dp(11), dp(10), dp(11));
+        testEnterBtn.setOnClickListener(v -> {
+            soundController.playEnterKeyClick();
+            if (prefs.isVibrationEnabled()) {
+                SoundController.triggerHaptic(MainActivity.this, prefs, false);
+            }
+            v.animate().scaleX(0.95f).scaleY(0.95f).setDuration(60)
+                    .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(90).start())
+                    .start();
+        });
+
+        LinearLayout.LayoutParams tapLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.4f);
+        tapLp.rightMargin = dp(8);
+        testPadRow.addView(testTapBtn, tapLp);
+        testPadRow.addView(testEnterBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        vibGroup.addView(testPadRow);
+
         root.addView(vibGroup);
         vibCardRef[0] = vibCard;
         setVibrationSliderEnabled(vibCard, prefs.isVibrationEnabled());
 
         // Each tone list folds into a card showing the current tone; tap it to choose and preview.
-        final int[] soundOrder = {10, 0, 1, 2, 3, 4, 5};
+        final int[] soundOrder = {11, 12, 13, 14, 10, 0, 1, 2, 3, 4, 5};
         String[] keySoundOptions = new String[soundOrder.length];
         int keySel = 0;
         for (int i = 0; i < soundOrder.length; i++) {

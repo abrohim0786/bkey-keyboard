@@ -180,7 +180,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private BlackBerryKeyboardView keyboardView;
 
     private static final java.util.Set<String> APPEARANCE_PREF_KEYS = new java.util.HashSet<>(java.util.Arrays.asList(
-            "theme_mode", "rgb_led_mode", "rgb_led_palette", "rgb_single_color", "rgb_led_speed",
+            "theme_mode", "auto_day_theme", "auto_night_theme", "auto_trigger_mode",
+            "auto_night_start_minutes", "auto_night_end_minutes",
+            "custom_bg_enabled", "custom_bg_dim", "custom_bg_blur", "custom_bg_key_alpha", "custom_bg_version",
+            "rgb_led_mode", "rgb_led_palette", "rgb_single_color", "rgb_led_speed",
             "rgb_led_brightness", "rgb_tap_wave", "rgb_swipe_trail", "rgb_auto_battery_saver",
             "theme_follow_system", "keyboard_style", "key_font", "enter_color",
             "key_font_scale", "keyboard_scale", "suggestion_bar_scale", "suggestion_text_level"));
@@ -256,7 +259,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             boolean liveRgbTweak = "rgb_led_speed".equals(key) || "rgb_tap_wave".equals(key)
                     || "rgb_led_mode".equals(key) || "rgb_led_palette".equals(key)
                     || "rgb_single_color".equals(key) || "rgb_led_brightness".equals(key)
-                    || "rgb_swipe_trail".equals(key) || "rgb_auto_battery_saver".equals(key);
+                    || "rgb_swipe_trail".equals(key) || "rgb_auto_battery_saver".equals(key)
+                    || "custom_bg_dim".equals(key) || "custom_bg_blur".equals(key)
+                    || "custom_bg_key_alpha".equals(key);
             if (!liveRgbTweak) {
                 try {
                     keyboardView.animate().cancel();
@@ -415,6 +420,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private boolean suppressEmojiTabScrollSync = true;
     private TextView clipAbcBackLabel;
     private TextView emojiAbcBackLabel;
+    private TextView kaomojiAbcBackLabel;
+
+    private TextView kaomojiTabView;
+    private BkeyKaomojiPanel.Controller kaomojiController;
+    private boolean kaomojiPanelShown = false;
 
     private TextView gifTabView;
     private FrameLayout gifPanel;
@@ -1360,6 +1370,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 keyboardView.reloadAppearanceFromPrefs();
                 keyboardView.invalidate();
                 rebuildDrawersIfThemeChanged();
+                applyNavigationBarColor();
             }
         } catch (Exception e) {
             AppLogger.log("BlackBerryImeService", "onConfigurationChanged() follow system theme", e);
@@ -2115,6 +2126,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private void resetEmojiAndGifToFirstTab() {
         activeEmojiCategory = 0;
         gifPanelShown = false;
+        kaomojiPanelShown = false;
         gifSearchFocused = false;
         translateBarActive = false;
         translateInputBuilder.setLength(0);
@@ -2130,7 +2142,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         updateGifSearchBoxDisplay(null);
         suppressEmojiTabScrollSync = true;
         if (gifPanel != null) gifPanel.setVisibility(View.GONE);
+        if (kaomojiController != null) kaomojiController.root.setVisibility(View.GONE);
         if (emojiContentFrameView != null) emojiContentFrameView.setVisibility(View.VISIBLE);
+        if (kaomojiTabView != null) {
+            kaomojiTabView.setAlpha(0.60f);
+            kaomojiTabView.setBackgroundColor(Color.TRANSPARENT);
+        }
         if (gifTabView != null) {
             gifTabView.setAlpha(0.60f);
             gifTabView.setBackgroundColor(Color.TRANSPARENT);
@@ -2641,6 +2658,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             dismissClipMenu();
             if (gifSearchFocused) closeGifSearchKeyboard(false);
             if (gifPanelShown) hideGifPanel();
+            if (kaomojiPanelShown) hideKaomojiPanel();
             boolean wasDrawer = clipboardDrawerView.getVisibility() == View.VISIBLE
                     || emojiDrawerView.getVisibility() == View.VISIBLE
                     || (quickToolsDrawerView != null && quickToolsDrawerView.getVisibility() == View.VISIBLE)
@@ -2724,6 +2742,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             dismissClipMenu();
             if (gifSearchFocused) closeGifSearchKeyboard(false);
             if (gifPanelShown) hideGifPanel();
+            if (kaomojiPanelShown) hideKaomojiPanel();
             if (translateBarActive) closeTranslateBar(true);
 
             // Rebuild Quick-Tools grid so live states (One-handed / Floating) stay synced.
@@ -2760,6 +2779,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             dismissClipMenu();
             if (gifSearchFocused) closeGifSearchKeyboard(false);
             if (gifPanelShown) hideGifPanel();
+            if (kaomojiPanelShown) hideKaomojiPanel();
             if (translateBarActive) closeTranslateBar(true);
 
             updateAbcBackLabels(keyboardView == null || keyboardView.isArabic());
@@ -2796,6 +2816,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             dismissClipMenu();
             if (gifSearchFocused) closeGifSearchKeyboard(false);
             if (gifPanelShown) hideGifPanel();
+            if (kaomojiPanelShown) hideKaomojiPanel();
             if (translateBarActive) closeTranslateBar(true);
 
             updateAbcBackLabels(keyboardView == null || keyboardView.isArabic());
@@ -2827,6 +2848,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             dismissClipMenu();
             if (gifSearchFocused) closeGifSearchKeyboard(false);
             if (gifPanelShown) hideGifPanel();
+            if (kaomojiPanelShown) hideKaomojiPanel();
             translateBarActive = true;
             translateLangSearchActive = false;
             translateLangQuery.setLength(0);
@@ -3130,6 +3152,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     public void onToggleEmoji() {
         dismissClipMenu();
         if (gifSearchFocused) closeGifSearchKeyboard(false);
+        if (gifPanelShown) hideGifPanel();
+        if (kaomojiPanelShown) hideKaomojiPanel();
         if (translateBarActive) closeTranslateBar(true);
         refreshBottomBarGeometry();
 
@@ -4214,6 +4238,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             dismissClipMenu();
             if (gifSearchFocused) closeGifSearchKeyboard(false);
             if (gifPanelShown) hideGifPanel();
+            if (kaomojiPanelShown) hideKaomojiPanel();
             if (translateBarActive) closeTranslateBar(true);
 
             matchDrawerHeightToKeyboard(writingToolsDrawerView);
@@ -4677,6 +4702,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         String label = lettersKeyLabel(isArabic);
         if (clipAbcBackLabel != null) clipAbcBackLabel.setText(label);
         if (emojiAbcBackLabel != null) emojiAbcBackLabel.setText(label);
+        if (kaomojiAbcBackLabel != null) kaomojiAbcBackLabel.setText(label);
     }
 
     @Override
@@ -6228,6 +6254,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             dismissClipMenu();
             if (gifSearchFocused) closeGifSearchKeyboard(false);
             if (gifPanelShown) hideGifPanel();
+            if (kaomojiPanelShown) hideKaomojiPanel();
             if (translateBarActive) closeTranslateBar(true);
 
             if (rootContainer != null) {
@@ -8161,6 +8188,28 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             tabsRow.addView(tab);
         }
 
+        // Kaomoji, fancy symbols & dividers tab (100% offline, enabled in all flavors including lite).
+        TextView kaomojiTab = new TextView(this);
+        kaomojiTab.setText("★");
+        kaomojiTab.setGravity(Gravity.CENTER);
+        kaomojiTab.setIncludeFontPadding(false);
+        kaomojiTab.setTextColor(labelC());
+        kaomojiTab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
+        kaomojiTab.setTypeface(Typeface.DEFAULT_BOLD);
+        kaomojiTab.setPadding(dp(2), dp(4), dp(2), dp(4));
+        LinearLayout.LayoutParams lpKaomojiTab = new LinearLayout.LayoutParams(0, dp(38), 1f);
+        lpKaomojiTab.leftMargin = dp(2);
+        lpKaomojiTab.rightMargin = dp(2);
+        kaomojiTab.setLayoutParams(lpKaomojiTab);
+        kaomojiTab.setAlpha(0.60f);
+        kaomojiTab.setContentDescription(uiText("كاوموجي ورموز", "Kaomoji & Symbols", "Kaomoji y símbolos"));
+        kaomojiTabView = kaomojiTab;
+        kaomojiTab.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            showKaomojiPanel();
+        });
+        tabsRow.addView(kaomojiTab);
+
         // GIF search needs INTERNET, which the bkey (lite) flavor's manifest strips entirely
         // (see app/src/lite/AndroidManifest.xml) -- so the tab is skipped there instead of
         // showing a tab that can only ever fail to load. gifTabView stays null in that build;
@@ -8339,6 +8388,42 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         // The KLIPY credit now lives inside the floating search pill (no bar over the GIFs).
         buildGifAttributionBar();
         container.addView(gifPanel);
+
+        BottomBarRefs kaomojiBarRefs = buildBottomLettersBar(true);
+        kaomojiAbcBackLabel = kaomojiBarRefs.abcLabel;
+        boolean isNeoRtl = keyboardView == null || keyboardView.isRtlScript();
+        boolean isNeoRgb = keyboardView != null && keyboardView.isNeoRgbLedTheme();
+        int kaomojiAccent = isNeoRgb ? neoDrawerAccentC(0xFF) : Color.parseColor("#2563EB");
+        kaomojiController = new BkeyKaomojiPanel.Controller(
+                this,
+                keyboardPrefs,
+                labelC(),
+                subC(),
+                pillC(),
+                kaomojiAccent,
+                isNeoRgb,
+                isNeoRtl,
+                kaomojiBarRefs.bar,
+                new BkeyKaomojiPanel.Callback() {
+                    @Override public void onItemSelected(String item) {
+                        InputConnection ic = getCurrentInputConnection();
+                        if (ic != null) {
+                            finishBanglaComposing();
+                            ic.commitText(item, 1);
+                        }
+                        soundController.playKeyClick();
+                        if (kaomojiController != null) kaomojiController.refresh(BlackBerryImeService.this);
+                    }
+                    @Override public void onBackToKeyboard() {
+                        soundController.playKeyClick();
+                        showKeyboardMain();
+                    }
+                    @Override public void onBackspace() {
+                        soundController.playBackspaceClick();
+                        onBackspaceSingle();
+                    }
+                });
+        container.addView(kaomojiController.root);
 
         rebuildEmojiSections();
         return container;
@@ -8574,6 +8659,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private void scrollToEmojiSection(int index) {
         if (gifPanelShown) hideGifPanel();
+        if (kaomojiPanelShown) hideKaomojiPanel();
         if (emojiScroll == null || index < 0 || index >= emojiSectionHeaders.size()) return;
         updateEmojiTabHighlight(index);
         emojiScroll.smoothScrollTo(0, emojiSectionHeaders.get(index).getTop());
@@ -8615,6 +8701,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private void showGifPanel() {
         if (gifPanel == null) return;
+        if (kaomojiPanelShown) hideKaomojiPanel();
         gifPanelShown = true;
         if (emojiContentFrameView != null) emojiContentFrameView.setVisibility(View.GONE);
         gifPanel.setVisibility(View.VISIBLE);
@@ -8622,6 +8709,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (gifTabView != null) {
             gifTabView.setAlpha(1.0f);
             gifTabView.setBackground(activeDrawerTabBg());
+        }
+        if (kaomojiTabView != null) {
+            kaomojiTabView.setAlpha(0.60f);
+            kaomojiTabView.setBackgroundColor(Color.TRANSPARENT);
         }
         for (View t : emojiTabViews) {
             t.setAlpha(0.60f);
@@ -8642,10 +8733,42 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (!gifPanelShown) return;
         gifPanelShown = false;
         if (gifPanel != null) gifPanel.setVisibility(View.GONE);
-        if (emojiContentFrameView != null) emojiContentFrameView.setVisibility(View.VISIBLE);
+        if (emojiContentFrameView != null && !kaomojiPanelShown) emojiContentFrameView.setVisibility(View.VISIBLE);
         if (gifTabView != null) {
             gifTabView.setAlpha(0.60f);
             gifTabView.setBackgroundColor(Color.TRANSPARENT);
+        }
+    }
+
+    private void showKaomojiPanel() {
+        if (kaomojiController == null) return;
+        if (gifPanelShown) hideGifPanel();
+        kaomojiPanelShown = true;
+        if (emojiContentFrameView != null) emojiContentFrameView.setVisibility(View.GONE);
+        kaomojiController.refresh(this);
+        kaomojiController.root.setVisibility(View.VISIBLE);
+        if (kaomojiTabView != null) {
+            kaomojiTabView.setAlpha(1.0f);
+            kaomojiTabView.setBackground(activeDrawerTabBg());
+        }
+        if (gifTabView != null) {
+            gifTabView.setAlpha(0.60f);
+            gifTabView.setBackgroundColor(Color.TRANSPARENT);
+        }
+        for (View t : emojiTabViews) {
+            t.setAlpha(0.60f);
+            t.setBackgroundColor(Color.TRANSPARENT);
+        }
+    }
+
+    private void hideKaomojiPanel() {
+        if (!kaomojiPanelShown) return;
+        kaomojiPanelShown = false;
+        if (kaomojiController != null) kaomojiController.root.setVisibility(View.GONE);
+        if (emojiContentFrameView != null && !gifPanelShown) emojiContentFrameView.setVisibility(View.VISIBLE);
+        if (kaomojiTabView != null) {
+            kaomojiTabView.setAlpha(0.60f);
+            kaomojiTabView.setBackgroundColor(Color.TRANSPARENT);
         }
     }
 
@@ -8740,6 +8863,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private void openEmojiSearchKeyboard() {
         if (keyboardView == null || gifSearchBar == null) return;
         if (gifPanelShown) hideGifPanel();
+        if (kaomojiPanelShown) hideKaomojiPanel();
         emojiSearchMode = true;
         applySearchBarMode();
         // Load the keyword lists off the main thread so the first letters show results at once.
@@ -9102,6 +9226,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             }
         }
 
+        if (kaomojiTabView != null) {
+            kaomojiTabView.setBackgroundColor(Color.TRANSPARENT);
+            kaomojiTabView.setAlpha(0.60f);
+        }
         if (gifTabView != null) {
             gifTabView.setBackgroundColor(Color.TRANSPARENT);
             gifTabView.setAlpha(0.60f);
