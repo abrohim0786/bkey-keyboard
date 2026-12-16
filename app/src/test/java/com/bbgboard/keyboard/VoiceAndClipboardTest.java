@@ -45,12 +45,7 @@ public class VoiceAndClipboardTest {
     }
 
     @Test
-    public void klipyKeyResolutionPrioritizesCustomKeyAndGuardsEmpty() {
-        assertEquals("user-key", KlipyClient.resolveApiKey("  user-key  ", "build-key"));
-        assertEquals("build-key", KlipyClient.resolveApiKey("   ", "build-key"));
-        assertEquals("", KlipyClient.resolveApiKey("", ""));
-        assertEquals("", KlipyClient.resolveApiKey(null, null));
-
+    public void gifClientBuildsKlipyAndWikimediaUrlsWithoutUserKey() {
         String url = KlipyClient.buildTrendingUrl("abc123");
         assertTrue(url.contains("/api/v1/abc123/gifs/trending"));
         assertFalse(url.contains("//gifs/"));
@@ -58,6 +53,12 @@ public class VoiceAndClipboardTest {
         String searchUrl = KlipyClient.buildSearchUrl("abc123", "happy cat");
         assertTrue(searchUrl.contains("/api/v1/abc123/gifs/search"));
         assertTrue(searchUrl.contains("q=happy+cat"));
+
+        String wikiUrl = KlipyClient.buildWikimediaSearchUrl("cat funny");
+        assertTrue(wikiUrl.startsWith("https://commons.wikimedia.org/w/api.php?"));
+        assertTrue(wikiUrl.contains("gsrsearch=filetype:bitmap+filemime:image/gif+cat+funny"));
+        assertTrue(wikiUrl.contains("iiurlwidth=240"));
+        assertEquals(5, KlipyClient.TRENDING_QUERIES.length);
     }
 
     @Test

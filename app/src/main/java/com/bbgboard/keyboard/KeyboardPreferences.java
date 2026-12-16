@@ -1801,53 +1801,6 @@ public class KeyboardPreferences {
 
     // ── Advanced settings ────────────────────────────────────────────────────
 
-    public boolean isAiWritingToolsEnabled() {
-        return prefs.getBoolean("ai_writing_tools_enabled", true);
-    }
-
-    public void setAiWritingToolsEnabled(boolean enabled) {
-        prefs.edit().putBoolean("ai_writing_tools_enabled", enabled).apply();
-    }
-
-    public boolean isAiWritingAllKeyboards() {
-        return prefs.getBoolean("ai_writing_all_keyboards", true);
-    }
-
-    public void setAiWritingAllKeyboards(boolean enabled) {
-        prefs.edit().putBoolean("ai_writing_all_keyboards", enabled).apply();
-    }
-
-    public String getGeminiApiKey() {
-        String raw = prefs.getString("gemini_api_key", null);
-        if (raw == null) raw = prefs.getString("ai_writing_api_key", "");
-        return raw == null ? "" : raw.trim();
-    }
-
-    public void setGeminiApiKey(String key) {
-        String clean = key == null ? "" : key.trim();
-        prefs.edit()
-                .putString("gemini_api_key", clean)
-                .putString("ai_writing_api_key", clean)
-                .apply();
-    }
-
-    public String getAiApiKey() {
-        return getGeminiApiKey();
-    }
-
-    public void setAiApiKey(String key) {
-        setGeminiApiKey(key);
-    }
-
-    public String getCustomKlipyApiKey() {
-        String raw = prefs.getString("custom_klipy_api_key", "");
-        return raw == null ? "" : raw.trim();
-    }
-
-    public void setCustomKlipyApiKey(String key) {
-        prefs.edit().putString("custom_klipy_api_key", key == null ? "" : key.trim()).apply();
-    }
-
     public boolean isAdvancedVoiceTypingEnabled() {
         return prefs.getBoolean("advanced_voice_typing_enabled", true);
     }
@@ -1957,14 +1910,6 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("glide_typing_enabled", enabled).apply();
     }
 
-    public boolean isAiSmartReplyEnabled() {
-        return prefs.getBoolean("ai_smart_reply_enabled", true);
-    }
-
-    public void setAiSmartReplyEnabled(boolean enabled) {
-        prefs.edit().putBoolean("ai_smart_reply_enabled", enabled).apply();
-    }
-
     public boolean isAppAwareSmartKeysEnabled() {
         return prefs.getBoolean("app_aware_smart_keys_enabled", true);
     }
@@ -2017,9 +1962,6 @@ public class KeyboardPreferences {
 
     public void resetAdvancedSettings() {
         SharedPreferences.Editor ed = prefs.edit();
-        ed.putBoolean("ai_writing_tools_enabled", true);
-        ed.putBoolean("ai_writing_all_keyboards", true);
-        ed.putBoolean("ai_smart_reply_enabled", true);
         ed.putBoolean("app_aware_smart_keys_enabled", true);
         ed.putBoolean("advanced_voice_typing_enabled", true);
         ed.putBoolean("voice_verbatim_enabled", false);

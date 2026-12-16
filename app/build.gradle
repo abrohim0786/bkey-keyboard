@@ -13,8 +13,7 @@ def hasReleaseKeystore = file('bkey_release.keystore').exists() && keystoreProps
 
 // KLIPY's production API key -- never committed. CI writes this file from a GitHub
 // Actions secret (same pattern as keystore.properties above) as a single
-// "KLIPY_API_KEY=..." line; a local dev build without the file just gets an empty
-// key (GIF search won't work, everything else does).
+// "KLIPY_API_KEY=..." line; builds without the file automatically use the free Wikimedia Commons fallback.
 def klipyPropsFile = file('klipy.properties')
 def klipyProps = new Properties()
 if (klipyPropsFile.exists()) {
@@ -170,11 +169,9 @@ dependencies {
     implementation 'com.github.bumptech.glide:glide:4.16.0'
     // Play Billing: Google Play flavor only. Version 8 is the minimum Google Play accepts now.
     playImplementation 'com.android.billingclient:billing:8.3.0'
-    // Google ML Kit Translate, GenAI Writing Tools, and Text Recognition (Camera OCR) for full flavor only
+    // Google ML Kit Translate and Text Recognition (Camera OCR) for full flavor only
     // (lite/play stay 100% FOSS/offline with no ML Kit or network dependencies).
     fullImplementation 'com.google.mlkit:translate:17.0.3'
-    fullImplementation 'com.google.mlkit:genai-proofreading:1.0.0-beta1'
-    fullImplementation 'com.google.mlkit:genai-rewriting:1.0.0-beta1'
     fullImplementation 'com.google.mlkit:text-recognition:16.0.1'
     testImplementation 'junit:junit:4.13.2'
 }

@@ -31,7 +31,7 @@ import javax.net.ssl.HttpsURLConnection;
 /**
  * Unlimited live translation helper for the {@code full} flavor.
  * Supports Auto Detect + 100+ languages with zero character limit via automatic chunking:
- *   1. Online: lightweight HTTPS translation (+ optional Gemini AI fallback) for all 100+ languages.
+ *   1. Online: lightweight HTTPS translation for all 100+ languages.
  *   2. Offline / ML Kit fallback: on-device Google ML Kit Translation for all 59 supported offline languages.
  */
 final class BkeyTranslateHelper {
@@ -201,19 +201,6 @@ final class BkeyTranslateHelper {
                     if (webOut != null) {
                         callback.onTranslated(webOut);
                         return;
-                    }
-                    // Fallback 1: Gemini AI if user configured an API key
-                    if (appCtx != null) {
-                        String geminiKey = new KeyboardPreferences(appCtx).getGeminiApiKey();
-                        if (!geminiKey.isEmpty()) {
-                            String geminiOut = WritingToolsEngine.translateWithGeminiSync(
-                                    geminiKey, labelFor(src), labelFor(dst), text);
-                            if (token != requestToken) return;
-                            if (geminiOut != null && !geminiOut.isEmpty()) {
-                                callback.onTranslated(geminiOut);
-                                return;
-                            }
-                        }
                     }
                 }
 
