@@ -301,7 +301,15 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private TextView translateTargetBtn;
     private TextView translateInputTv;
     private TextView translateStatusTv;
+    private LinearLayout translateInputRow;
+    private LinearLayout translatePickerPanel;
+    private TextView translatePickerQueryTv;
+    private LinearLayout translatePickerList;
+    private android.widget.ScrollView translatePickerScroll;
     private boolean translateBarActive = false;
+    private boolean translateLangSearchActive = false;
+    private boolean translateLangSearchIsSource = true;
+    private final StringBuilder translateLangQuery = new StringBuilder();
     private final StringBuilder translateInputBuilder = new StringBuilder();
     private String translateLastOutput = "";
     private final BkeyTranslateHelper translateHelper = new BkeyTranslateHelper();
@@ -1049,7 +1057,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
         if (voiceController != null) voiceController.destroy();
         translateHelper.close();
-        BkeyLocalLlmHelper.releaseModel();
         uiHandler.removeCallbacks(clipChipExpiry);
         predictionExecutor.shutdownNow();
         ioExecutor.shutdown();
@@ -1083,7 +1090,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             AppLogger.log("BlackBerryImeService", "releaseReclaimableCaches()", e);
         }
         if (soundController != null) soundController.releaseSounds();
-        BkeyLocalLlmHelper.releaseModel();
     }
 
     private static BlackBerryImeService activeInstance;
@@ -2425,10 +2431,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
 
         int voiceH = voiceToolbarMinimized ? dp(36) : dp(48);
+        int translateH = translateLangSearchActive ? dp(200) : dp(86);
         int topMargin = 0;
         if (gifSearchFocused || showClipAdd) topMargin = dp(48);
         else if (showVoiceBar) topMargin = voiceH;
-        else if (showTranslate) topMargin = dp(86);
+        else if (showTranslate) topMargin = translateH;
         else if (showEmojiStrip) topMargin = dp(36);
 
         int bottomMargin = showFloatingBar ? dp(34) : 0;
@@ -2466,7 +2473,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 quickEmojiStripView.setTranslationX(tx);
             }
             if (translateBarView != null) {
-                FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(overlayW, dp(86));
+                FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(overlayW, translateH);
                 tlp.gravity = Gravity.TOP | overlayGravity;
                 translateBarView.setLayoutParams(tlp);
                 translateBarView.setTranslationX(tx);
@@ -2778,6 +2785,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             if (gifSearchFocused) closeGifSearchKeyboard(false);
             if (gifPanelShown) hideGifPanel();
             translateBarActive = true;
+            translateLangSearchActive = false;
+            translateLangQuery.setLength(0);
             translateInputBuilder.setLength(0);
             translateLastOutput = "";
             updateTranslateBarUi();
@@ -2826,8 +2835,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             }
         }
         translateBarActive = false;
+        translateLangSearchActive = false;
+        translateLangQuery.setLength(0);
         translateInputBuilder.setLength(0);
         translateLastOutput = "";
+        updateTranslateBarUi();
         syncKeyboardOverlaysAndMargins();
         forceWindowRepaintAfterResize();
     }
@@ -3319,8 +3331,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             soundController.playKeyClick();
             String s = keyboardPrefs.getTranslateSourceLang();
             String t = keyboardPrefs.getTranslateTargetLang();
+            if ("auto".equalsIgnoreCase(s)) s = "en";
             keyboardPrefs.setTranslateSourceLang(t);
-            keyboardPrefs.setTranslateTargetLang(s);
+            keyboardPrefs.setTranslateTargetLang(BkeyTranslateHelper.normalizeTargetCode(s));
             updateTranslateBarUi();
             scheduleLiveTranslation();
         });
@@ -3410,27 +3423,180 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         });
         inputRow.addView(doneBtn, new LinearLayout.LayoutParams(dp(34), dp(30)));
 
+        translateInputRow = inputRow;
         LinearLayout.LayoutParams lpIn = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(38));
         lpIn.topMargin = dp(4);
         bar.addView(inputRow, lpIn);
+
+        // Searchable 100+ language picker panel (kept inside IME container so typing filters live without stealing focus)
+        LinearLayout pickerPanel = new LinearLayout(this);
+        pickerPanel.setOrientation(LinearLayout.VERTICAL);
+        pickerPanel.setVisibility(View.GONE);
+        LinearLayout.LayoutParams lpPicker = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(152));
+        lpPicker.topMargin = dp(4);
+        pickerPanel.setLayoutParams(lpPicker);
+
+        LinearLayout searchRow = new LinearLayout(this);
+        searchRow.setOrientation(LinearLayout.HORIZONTAL);
+        searchRow.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        searchRow.setGravity(Gravity.CENTER_VERTICAL);
+        GradientDrawable searchBg = roundedBg(keyBgC(), 12);
+        if (keyboardView != null && keyboardView.isNeoRgbLedTheme()) {
+            searchBg.setColor(BlackBerryKeyboardView.NEO_RGB_KEY_BG);
+            searchBg.setStroke(dp(1), neoDrawerAccentC(0xAA));
+        } else {
+            searchBg.setStroke(dp(1), keyDividerC());
+        }
+        searchRow.setBackground(searchBg);
+        searchRow.setPadding(dp(10), dp(2), dp(6), dp(2));
+
+        TextView queryTv = new TextView(this);
+        queryTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        queryTv.setSingleLine(true);
+        queryTv.setEllipsize(android.text.TextUtils.TruncateAt.START);
+        queryTv.setGravity(Gravity.CENTER_VERTICAL);
+        translatePickerQueryTv = queryTv;
+        searchRow.addView(queryTv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+
+        TextView pickerCloseBtn = new TextView(this);
+        pickerCloseBtn.setText("✕");
+        pickerCloseBtn.setTextColor(subC());
+        pickerCloseBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        pickerCloseBtn.setGravity(Gravity.CENTER);
+        pickerCloseBtn.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            if (translateLangQuery.length() > 0) {
+                translateLangQuery.setLength(0);
+                refreshTranslateLangList();
+            } else {
+                closeTranslateLangPicker();
+            }
+        });
+        searchRow.addView(pickerCloseBtn, new LinearLayout.LayoutParams(dp(30), dp(28)));
+        pickerPanel.addView(searchRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(32)));
+
+        android.widget.ScrollView pickerScroll = new android.widget.ScrollView(this);
+        pickerScroll.setVerticalScrollBarEnabled(true);
+        LinearLayout pickerList = new LinearLayout(this);
+        pickerList.setOrientation(LinearLayout.VERTICAL);
+        pickerScroll.addView(pickerList);
+        translatePickerScroll = pickerScroll;
+        translatePickerList = pickerList;
+        LinearLayout.LayoutParams lpScroll = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        lpScroll.topMargin = dp(4);
+        pickerPanel.addView(pickerScroll, lpScroll);
+
+        translatePickerPanel = pickerPanel;
+        bar.addView(pickerPanel);
 
         updateTranslateBarUi();
         return bar;
     }
 
     private void showTranslateLangPicker(View anchor, final boolean isSource) {
-        List<View> items = new ArrayList<>();
+        if (translateLangSearchActive && translateLangSearchIsSource == isSource) {
+            closeTranslateLangPicker();
+            return;
+        }
+        translateLangSearchActive = true;
+        translateLangSearchIsSource = isSource;
+        translateLangQuery.setLength(0);
+        updateTranslateBarUi();
+        refreshTranslateLangList();
+        syncKeyboardOverlaysAndMargins();
+        forceWindowRepaintAfterResize();
+    }
+
+    private void closeTranslateLangPicker() {
+        if (!translateLangSearchActive) return;
+        translateLangSearchActive = false;
+        translateLangQuery.setLength(0);
+        updateTranslateBarUi();
+        syncKeyboardOverlaysAndMargins();
+        forceWindowRepaintAfterResize();
+    }
+
+    private void refreshTranslateLangList() {
+        if (translatePickerQueryTv != null) {
+            String q = translateLangQuery.toString();
+            if (q.isEmpty()) {
+                translatePickerQueryTv.setText(uiText(
+                        translateLangSearchIsSource ? "ابحث في +100 لغة (المصدر)..." : "ابحث في +100 لغة (الهدف)...",
+                        translateLangSearchIsSource ? "Search 100+ source languages (type below)..." : "Search 100+ target languages (type below)...",
+                        translateLangSearchIsSource ? "Buscar más de 100 idiomas (origen)..." : "Buscar más de 100 idiomas (destino)..."));
+                translatePickerQueryTv.setTextColor(subC());
+            } else {
+                translatePickerQueryTv.setText(q);
+                translatePickerQueryTv.setTextColor(labelC());
+            }
+        }
+        if (translatePickerList == null) return;
+        translatePickerList.removeAllViews();
+
+        String filter = translateLangQuery.toString().trim().toLowerCase(java.util.Locale.ROOT);
+        String activeCode = translateLangSearchIsSource
+                ? keyboardPrefs.getTranslateSourceLang()
+                : BkeyTranslateHelper.normalizeTargetCode(keyboardPrefs.getTranslateTargetLang());
+
+        int count = 0;
         for (int i = 0; i < BkeyTranslateHelper.LANG_CODES.length; i++) {
             final String code = BkeyTranslateHelper.LANG_CODES[i];
             final String name = BkeyTranslateHelper.LANG_LABELS[i];
-            items.add(buildMenuItemView(ModernIconView.ICON_GLOBE_LANG, name, () -> {
-                if (isSource) keyboardPrefs.setTranslateSourceLang(code);
-                else keyboardPrefs.setTranslateTargetLang(code);
-                updateTranslateBarUi();
+            if (!translateLangSearchIsSource && "auto".equals(code)) continue;
+            if (!filter.isEmpty()) {
+                boolean match = name.toLowerCase(java.util.Locale.ROOT).contains(filter)
+                        || code.toLowerCase(java.util.Locale.ROOT).contains(filter);
+                if (!match) continue;
+            }
+            boolean selected = code.equalsIgnoreCase(activeCode);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(10), dp(7), dp(10), dp(7));
+            if (selected) {
+                row.setBackground(roundedBg(pillC(), 8));
+            }
+            TextView nameTv = new TextView(this);
+            nameTv.setText((selected ? "✓ " : "") + name);
+            nameTv.setTextColor(labelC());
+            nameTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            nameTv.setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            nameTv.setSingleLine(true);
+            row.addView(nameTv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView codeTv = new TextView(this);
+            codeTv.setText(code.toUpperCase(java.util.Locale.ROOT));
+            codeTv.setTextColor(subC());
+            codeTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+            row.addView(codeTv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            row.setOnClickListener(v -> {
+                soundController.playKeyClick();
+                if (translateLangSearchIsSource) {
+                    keyboardPrefs.setTranslateSourceLang(code);
+                } else {
+                    keyboardPrefs.setTranslateTargetLang(code);
+                }
+                closeTranslateLangPicker();
                 scheduleLiveTranslation();
-            }));
+            });
+            translatePickerList.addView(row, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            count++;
         }
-        showThemedMenu(anchor, items.toArray(new View[0]));
+        if (count == 0) {
+            TextView empty = new TextView(this);
+            empty.setText(uiText("لا توجد لغة مطابقة", "No matching language", "Sin coincidencias"));
+            empty.setTextColor(subC());
+            empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            empty.setGravity(Gravity.CENTER);
+            empty.setPadding(dp(12), dp(16), dp(12), dp(16));
+            translatePickerList.addView(empty);
+        }
+        if (translatePickerScroll != null) {
+            translatePickerScroll.scrollTo(0, 0);
+        }
     }
 
     private void updateTranslateBarUi() {
@@ -3438,7 +3604,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             translateSourceBtn.setText(BkeyTranslateHelper.labelFor(keyboardPrefs.getTranslateSourceLang()) + " ▾");
         }
         if (translateTargetBtn != null) {
-            translateTargetBtn.setText(BkeyTranslateHelper.labelFor(keyboardPrefs.getTranslateTargetLang()) + " ▾");
+            translateTargetBtn.setText(BkeyTranslateHelper.labelFor(
+                    BkeyTranslateHelper.normalizeTargetCode(keyboardPrefs.getTranslateTargetLang())) + " ▾");
+        }
+        if (translateInputRow != null) {
+            translateInputRow.setVisibility(translateLangSearchActive ? View.GONE : View.VISIBLE);
+        }
+        if (translatePickerPanel != null) {
+            translatePickerPanel.setVisibility(translateLangSearchActive ? View.VISIBLE : View.GONE);
         }
         if (translateInputTv != null) {
             if (translateInputBuilder.length() == 0) {
@@ -3474,7 +3647,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (text.trim().isEmpty()) return;
         String src = keyboardPrefs.getTranslateSourceLang();
         String tgt = keyboardPrefs.getTranslateTargetLang();
-        translateHelper.translate(src, tgt, text, new BkeyTranslateHelper.Callback() {
+        translateHelper.translate(this, src, tgt, text, new BkeyTranslateHelper.Callback() {
             @Override
             public void onDownloading() {
                 uiHandler.post(() -> {
@@ -4936,6 +5109,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             return;
         }
         if (translateBarActive) {
+            if (translateLangSearchActive) {
+                if (!"\n".equals(text)) {
+                    translateLangQuery.append(text);
+                    refreshTranslateLangList();
+                }
+                return;
+            }
             translateInputBuilder.append(text);
             updateTranslateBarUi();
             scheduleLiveTranslation();
@@ -5113,6 +5293,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             return true;
         }
         if (translateBarActive) {
+            if (translateLangSearchActive) {
+                int len = translateLangQuery.length();
+                if (len <= 0) return false;
+                translateLangQuery.deleteCharAt(len - 1);
+                refreshTranslateLangList();
+                return true;
+            }
             int len = translateInputBuilder.length();
             if (len <= 0) return false;
             translateInputBuilder.deleteCharAt(len - 1);
@@ -5385,46 +5572,73 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private static final long PASTE_WINDOW_MS = 60_000L;
 
     @Override
+    public void onSwipeDownHideKeyboard() {
+        try {
+            requestHideSelf(0);
+        } catch (Exception e) {
+            AppLogger.log("BlackBerryImeService", "onSwipeDownHideKeyboard()", e);
+        }
+    }
+
+    @Override
     public boolean onSwipeDownCopyPaste() {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return false;
         long now = android.os.SystemClock.uptimeMillis();
-        boolean pasteMode = lastCopyTime != 0L && (now - lastCopyTime) < PASTE_WINDOW_MS;
+        CharSequence sel = null;
+        try {
+            sel = ic.getSelectedText(0);
+        } catch (Exception ignored) {}
+        boolean hasSelection = sel != null && sel.length() > 0;
 
-        if (pasteMode) {
-            // The words-training field takes no paste at all, by any route.
-            if (noPasteField) return false;
+        if (hasSelection) {
             try {
-                finishBanglaComposing();
-                if (ic.performContextMenuAction(android.R.id.paste)) {
-                    lastCopyTime = 0L;
+                boolean copied = ic.performContextMenuAction(android.R.id.copy);
+                if (!copied) {
+                    android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(ClipData.newPlainText("bkey", sel));
+                        copied = true;
+                    }
+                }
+                if (copied) {
+                    lastCopyTime = now;
                     return true;
                 }
             } catch (Exception e) {
-                AppLogger.log("BlackBerryImeService", "onSwipeDownCopyPaste()", e);
-            }
-            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-            // getPrimaryClip() can return null even right after hasPrimaryClip() said yes.
-            ClipData primary = cm != null && cm.hasPrimaryClip() ? cm.getPrimaryClip() : null;
-            if (primary != null && primary.getItemCount() > 0) {
-                CharSequence text = primary.getItemAt(0).coerceToText(this);
-                if (text != null) {
-                    finishBanglaComposing();
-                    ic.commitText(text, 1);
-                    lastCopyTime = 0L;
-                    return true;
-                }
+                AppLogger.log("BlackBerryImeService", "onSwipeDownCopyPaste() copy", e);
             }
             return false;
         }
 
+        // The words-training field takes no paste at all, by any route.
+        if (noPasteField) return false;
+        android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        // getPrimaryClip() can return null even right after hasPrimaryClip() said yes.
+        ClipData primary = cm != null && cm.hasPrimaryClip() ? cm.getPrimaryClip() : null;
+        if (primary == null || primary.getItemCount() == 0) {
+            return false;
+        }
+        CharSequence text = primary.getItemAt(0).coerceToText(this);
+        if (text == null || text.length() == 0) {
+            return false;
+        }
         try {
-            if (ic.performContextMenuAction(android.R.id.copy)) {
-                lastCopyTime = now;
+            finishBanglaComposing();
+            if (ic.performContextMenuAction(android.R.id.paste)) {
+                lastCopyTime = 0L;
                 return true;
             }
         } catch (Exception e) {
-            AppLogger.log("BlackBerryImeService", "onSwipeDownCopyPaste()", e);
+            AppLogger.log("BlackBerryImeService", "onSwipeDownCopyPaste() paste", e);
+        }
+        try {
+            finishBanglaComposing();
+            ic.commitText(text, 1);
+            lastCopyTime = 0L;
+            return true;
+        } catch (Exception e) {
+            AppLogger.log("BlackBerryImeService", "onSwipeDownCopyPaste() commit", e);
         }
         return false;
     }

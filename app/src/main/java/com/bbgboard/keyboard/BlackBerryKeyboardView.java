@@ -81,6 +81,7 @@ public class BlackBerryKeyboardView extends View {
         boolean onSwipeSelectAll();
 
         boolean onSwipeDownCopyPaste();
+        default void onSwipeDownHideKeyboard() {}
         void onSwipeUpSuggestion(int zoneIndex);
         /** Long-press on the space bar: the system's keyboard picker. */
         default void onShowKeyboardPicker() {}
@@ -2073,6 +2074,47 @@ public class BlackBerryKeyboardView extends View {
         if (slotIndex < 0 || slotIndex >= suggestions.size()) return false;
         String w = suggestions.get(slotIndex);
         return w != null && !w.isEmpty();
+    }
+
+    private boolean hasAnySuggestion() {
+        if (undoSideSlot >= 0) return true;
+        for (int i = 0; i < suggestions.size(); i++) {
+            String w = suggestions.get(i);
+            if (w != null && !w.isEmpty()) return true;
+        }
+        return false;
+    }
+
+    private void toggleSymbolsPageFromSwipeDown() {
+        vibrateTap(false);
+        soundController.playSwipeUpSound();
+        // Letters -> symbols -> second symbols page -> letters.
+        if (!isSymbols) {
+            isSymbols = true;
+            symbolsPage2 = false;
+        } else if (!symbolsPage2) {
+            symbolsPage2 = true;
+        } else {
+            isSymbols = false;
+        }
+        rebuildKeys();
+        invalidate();
+    }
+
+    private void toggleShiftFromSwipeUp() {
+        vibrateTap(false);
+        soundController.playSwipeUpSound();
+        if (isSymbols) {
+            isSymbols = false;
+            symbolsPage2 = false;
+        } else if (isCapsLock) {
+            isCapsLock = false;
+            isShift = false;
+        } else {
+            isShift = !isShift;
+        }
+        rebuildKeys();
+        invalidate();
     }
 
     private void launchWordOutsideKeyboard(int slotIndex) {
@@ -6632,51 +6674,51 @@ public class BlackBerryKeyboardView extends View {
                     }
                 }
 
-                float swipeUpThreshold = 42f * density;
-                if (dy < -swipeUpThreshold && Math.abs(dy) > Math.abs(dx) * 1.15f && !keyWords.isEmpty()) {
-                    // Words above the letters: only a flick up of at least 65dp from a key that
-                    // shows a word types it; a shorter one does nothing.
-                    int idx = keyWords.indexFor(key);
-                    if (idx >= 0 && dy <= -KEY_WORD_FLICK_DP * density) {
+                float swipeUpThreshold = 32f * density;
+                if (dy < -swipeUpThreshold && Math.abs(dy) > Math.abs(dx) * 1.05f) {
+                    if (!keyWords.isEmpty()) {
+                        int idx = keyWords.indexFor(key);
+                        if (idx >= 0 && dy <= -KEY_WORD_FLICK_DP * density) {
+                            vibrateTap(false);
+                            soundController.playSwipeUpSound();
+                            launchWordFromKey(keyWords.wordFor(key), key.rect.centerX());
+                            keyWords.clear();
+                            if (listener != null) listener.onKeyWordFlick(idx);
+                            return true;
+                        }
+                    }
+                    if (hasAnySuggestion()) {
+                        int zone = getHorizontalSuggestionZone(startX);
                         vibrateTap(false);
-                        soundController.playSwipeUpSound();
-                        // The same fly-out as a word picked from the suggestion bar, from its key.
-                        launchWordFromKey(keyWords.wordFor(key), key.rect.centerX());
-                        keyWords.clear();
-                        if (listener != null) listener.onKeyWordFlick(idx);
+                        if (!(middleBlocked && zone == 1)) {
+                            if (hasSuggestionInSlot(zone)) soundController.playSwipeUpSound();
+                            launchWordOutsideKeyboard(zone);
+                        }
+                        if (listener != null) listener.onSwipeUpSuggestion(zone);
+                    } else {
+                        toggleShiftFromSwipeUp();
                     }
-                    return true;
-                }
-                if (dy < -swipeUpThreshold && Math.abs(dy) > Math.abs(dx) * 1.15f) {
-                    int zone = getHorizontalSuggestionZone(startX);
-                    vibrateTap(false);
-                    if (!(middleBlocked && zone == 1)) {
-                        if (hasSuggestionInSlot(zone)) soundController.playSwipeUpSound();
-                        launchWordOutsideKeyboard(zone);
-                    }
-                    if (listener != null) listener.onSwipeUpSuggestion(zone);
                     return true;
                 }
 
-                float swipeDownThreshold = 42f * density;
-                if (prefs.isSwipeDownSymbolsEnabled() && dy > swipeDownThreshold && Math.abs(dy) > Math.abs(dx) * 1.15f) {
-                    // Same switch the ?123 / ABC key makes, so it behaves identically for every
-                    // language (each language has its own symbols layout) and swiping down again
-                    // on the symbols layout returns to the letters.
-                    vibrateTap(false);
-                    soundController.playSwipeUpSound();
-                    // Letters -> symbols -> second symbols page -> letters.
-                    if (!isSymbols) { isSymbols = true; symbolsPage2 = false; }
-                    else if (!symbolsPage2) symbolsPage2 = true;
-                    else isSymbols = false;
-                    rebuildKeys();
-                    return true;
-                }
-                if (prefs.isSwipeDownCopyPasteEnabled() && dy > swipeDownThreshold && Math.abs(dy) > Math.abs(dx) * 1.15f) {
-                    boolean done = listener != null && listener.onSwipeDownCopyPaste();
-                    if (done) {
-                        vibrateTap(true);
-                        soundController.playSwipeDeleteSound();
+                float swipeDownThreshold = 32f * density;
+                if (dy > swipeDownThreshold && Math.abs(dy) > Math.abs(dx) * 1.05f) {
+                    int downMode = prefs.getSwipeDownMode();
+                    if (downMode == KeyboardPreferences.SWIPE_DOWN_HIDE_KEYBOARD) {
+                        vibrateTap(false);
+                        soundController.playSwipeUpSound();
+                        if (listener != null) listener.onSwipeDownHideKeyboard();
+                    } else if (downMode == KeyboardPreferences.SWIPE_DOWN_COPY_PASTE) {
+                        boolean done = listener != null && listener.onSwipeDownCopyPaste();
+                        if (done) {
+                            vibrateTap(true);
+                            soundController.playSwipeDeleteSound();
+                        } else {
+                            // Fall back cleanly to toggling symbols when nothing is selected and clipboard is empty.
+                            toggleSymbolsPageFromSwipeDown();
+                        }
+                    } else {
+                        toggleSymbolsPageFromSwipeDown();
                     }
                     return true;
                 }

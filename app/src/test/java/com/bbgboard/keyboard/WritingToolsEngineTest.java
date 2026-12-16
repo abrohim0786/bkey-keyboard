@@ -11,16 +11,22 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Unit tests for {@link WritingToolsEngine}: Zero-Key 3-tier badges, LanguageTool endpoint,
- * multilingual/Hinglish/Benglish prompt coverage, right-to-left offset replacement,
- * offline proofreading/rewriting, and instant grammar chips.
+ * Unit tests for {@link WritingToolsEngine}: Gemini 2.5 Flash model configuration & header auth,
+ * 4-tier badges, LanguageTool endpoint, multilingual/Hinglish/Benglish prompts,
+ * right-to-left offset replacement, offline proofreading/rewriting, and instant grammar chips.
  */
 public class WritingToolsEngineTest {
 
     @Test
-    public void exposesZeroKeyThreeTierBadgesAndLanguageToolEndpoint() {
+    public void usesOfficialGemini25FlashModelsAndTierBadges() {
+        assertEquals("gemini-2.5-flash", WritingToolsEngine.PRIMARY_GEMINI_MODEL);
+        assertEquals("gemini-2.5-flash-lite", WritingToolsEngine.FALLBACK_GEMINI_MODEL);
+        String url = WritingToolsEngine.geminiEndpointUrl(WritingToolsEngine.PRIMARY_GEMINI_MODEL);
+        assertTrue(url.startsWith("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"));
+        assertFalse("API key must never be embedded in URL query string", url.contains("key="));
+
+        assertEquals("Gemini AI", WritingToolsEngine.BADGE_GEMINI_AI);
         assertEquals("On-device AI", WritingToolsEngine.BADGE_ON_DEVICE);
-        assertEquals("Offline AI", WritingToolsEngine.BADGE_OFFLINE_AI);
         assertEquals("LanguageTool", WritingToolsEngine.BADGE_LANGUAGETOOL);
         assertEquals("Basic Offline", WritingToolsEngine.BADGE_BASIC_OFFLINE);
         assertEquals("https://api.languagetool.org/v2/check", WritingToolsEngine.LANGUAGETOOL_URL);
@@ -43,7 +49,7 @@ public class WritingToolsEngineTest {
     @Test
     public void parsesMultiSuggestionOutputs() {
         String raw = "Option one.\n---\nOption two.\n---\nOption three.\n---\nOption four.";
-        List<String> out = WritingToolsEngine.splitVariations(raw);
+        List<String> out = WritingToolsEngine.splitGeminiVariations(raw);
         assertEquals(3, out.size());
         assertEquals("Option one.", out.get(0));
         assertEquals("Option two.", out.get(1));

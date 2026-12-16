@@ -836,26 +836,58 @@ public class KeyboardPreferences {
         prefs.edit().putInt("swipe_select_mode", mode).apply();
     }
 
-    public boolean isSwipeDownCopyPasteEnabled() {
-        return prefs.getBoolean("swipe_down_copy_paste_enabled", true);
+    public static final int SWIPE_DOWN_SYMBOLS = 0;
+    public static final int SWIPE_DOWN_HIDE_KEYBOARD = 1;
+    public static final int SWIPE_DOWN_COPY_PASTE = 2;
+
+    /**
+     * What swiping down on the keyboard does:
+     * 0 = Symbols (?123 / ABC toggle — default), 1 = Hide keyboard, 2 = Copy / Paste.
+     * Performs a one-time migration from legacy boolean preferences if unset.
+     */
+    public int getSwipeDownMode() {
+        if (prefs.contains("swipe_down_mode")) {
+            int m = prefs.getInt("swipe_down_mode", SWIPE_DOWN_SYMBOLS);
+            return (m >= SWIPE_DOWN_SYMBOLS && m <= SWIPE_DOWN_COPY_PASTE) ? m : SWIPE_DOWN_SYMBOLS;
+        }
+        int migrated = SWIPE_DOWN_SYMBOLS;
+        if (!prefs.getBoolean("swipe_down_symbols_enabled", false)
+                && prefs.contains("swipe_down_copy_paste_enabled")
+                && prefs.getBoolean("swipe_down_copy_paste_enabled", false)) {
+            migrated = SWIPE_DOWN_COPY_PASTE;
+        }
+        prefs.edit().putInt("swipe_down_mode", migrated).apply();
+        return migrated;
     }
 
-    // Swipe down is a single gesture, so copy/paste and "symbols" can't both own it: turning
-    // either one on turns the other one off (the settings screen mirrors this in its switches).
+    public void setSwipeDownMode(int mode) {
+        int clamped = (mode >= SWIPE_DOWN_SYMBOLS && mode <= SWIPE_DOWN_COPY_PASTE)
+                ? mode : SWIPE_DOWN_SYMBOLS;
+        prefs.edit()
+                .putInt("swipe_down_mode", clamped)
+                .putBoolean("swipe_down_symbols_enabled", clamped == SWIPE_DOWN_SYMBOLS)
+                .putBoolean("swipe_down_copy_paste_enabled", clamped == SWIPE_DOWN_COPY_PASTE)
+                .apply();
+    }
+
+    public boolean isSwipeDownCopyPasteEnabled() {
+        return getSwipeDownMode() == SWIPE_DOWN_COPY_PASTE;
+    }
+
     public boolean isSwipeDownSymbolsEnabled() {
-        return prefs.getBoolean("swipe_down_symbols_enabled", false);
+        return getSwipeDownMode() == SWIPE_DOWN_SYMBOLS;
+    }
+
+    public boolean isSwipeDownHideKeyboardEnabled() {
+        return getSwipeDownMode() == SWIPE_DOWN_HIDE_KEYBOARD;
     }
 
     public void setSwipeDownSymbolsEnabled(boolean enabled) {
-        SharedPreferences.Editor e = prefs.edit().putBoolean("swipe_down_symbols_enabled", enabled);
-        if (enabled) e.putBoolean("swipe_down_copy_paste_enabled", false);
-        e.apply();
+        setSwipeDownMode(enabled ? SWIPE_DOWN_SYMBOLS : SWIPE_DOWN_COPY_PASTE);
     }
 
     public void setSwipeDownCopyPasteEnabled(boolean enabled) {
-        SharedPreferences.Editor e = prefs.edit().putBoolean("swipe_down_copy_paste_enabled", enabled);
-        if (enabled) e.putBoolean("swipe_down_symbols_enabled", false);
-        e.apply();
+        setSwipeDownMode(enabled ? SWIPE_DOWN_COPY_PASTE : SWIPE_DOWN_SYMBOLS);
     }
 
     public boolean isKeyBounceAnimationEnabled() {
@@ -1655,22 +1687,26 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("ai_writing_all_keyboards", enabled).apply();
     }
 
-    public String getAiApiKey() {
-        String raw = prefs.getString("ai_writing_api_key", "");
+    public String getGeminiApiKey() {
+        String raw = prefs.getString("gemini_api_key", null);
+        if (raw == null) raw = prefs.getString("ai_writing_api_key", "");
         return raw == null ? "" : raw.trim();
+    }
+
+    public void setGeminiApiKey(String key) {
+        String clean = key == null ? "" : key.trim();
+        prefs.edit()
+                .putString("gemini_api_key", clean)
+                .putString("ai_writing_api_key", clean)
+                .apply();
+    }
+
+    public String getAiApiKey() {
+        return getGeminiApiKey();
     }
 
     public void setAiApiKey(String key) {
-        prefs.edit().putString("ai_writing_api_key", key == null ? "" : key.trim()).apply();
-    }
-
-    public String getLocalAiModelName() {
-        String raw = prefs.getString("local_ai_model_name", "");
-        return raw == null ? "" : raw.trim();
-    }
-
-    public void setLocalAiModelName(String name) {
-        prefs.edit().putString("local_ai_model_name", name == null ? "" : name.trim()).apply();
+        setGeminiApiKey(key);
     }
 
     public String getCustomKlipyApiKey() {
