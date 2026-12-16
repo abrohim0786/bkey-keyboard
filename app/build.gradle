@@ -91,7 +91,7 @@ android {
         // lite and full get a no-op SupportBilling; play has the real one.
         lite.java.srcDirs += 'src/nobilling/java'
         full.java.srcDirs += 'src/nobilling/java'
-        // play shares the no-op TranslateHelper stub with lite (no ML Kit in play/lite).
+        // play shares the no-op BkeyTranslateHelper stub with lite (no ML Kit in play/lite).
         play.java.srcDirs += 'src/lite/java'
     }
 

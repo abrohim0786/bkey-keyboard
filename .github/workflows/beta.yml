@@ -57,11 +57,11 @@ jobs:
           echo "beta=$BETA_NUMBER" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Point Gradle at the runner's preinstalled Android SDK
         run: echo "sdk.dir=$ANDROID_HOME" > local.properties
