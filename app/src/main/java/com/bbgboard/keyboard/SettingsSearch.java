@@ -127,14 +127,13 @@ final class SettingsSearch {
         opt(GESTURES, "اتجاه السحب للمسح", "Swipe-to-delete direction");
         opt(GESTURES, "السحب الأفقي للتحديد", "Horizontal swipe to select");
         opt(GESTURES, "ماذا تحدد السحبة", "What the swipe selects");
-        opt(GESTURES, "السحب للأسفل للنسخ واللصق", "Swipe down to copy/paste");
-        opt(GESTURES, "السحب للأسفل لقائمة الرموز", "Swipe down for the symbols layout");
+        opt(GESTURES, "السحب للأسفل", "Swipe down");
         opt(GESTURES, "اسحب المسافة مع الضغط لتحريك المؤشر", "Hold and drag space to move the cursor");
 
         opt(SOUND, "تفعيل الصوت", "Enable sound");
         opt(SOUND, "قوة ومستوى الصوت: ", "Sound volume: ");
         opt(SOUND, "مستوى صوت السحب والمسح: ", "Swipe/delete sound level: ");
-        opt(SOUND, "تفعيل الاهتزاز عند اللمس", "Enable vibration on touch");
+        opt(SOUND, "تفعيل الاهتزاز عند اللمس (Haptic Studio)", "Haptic Studio & key vibration");
         opt(SOUND, "قوة الاهتزاز: ", "Vibration strength: ");
         opt(SOUND, "نغمة الكتابة", "Typing tone");
         opt(SOUND, "نغمة السحب والمسح", "Swipe/delete tone");
