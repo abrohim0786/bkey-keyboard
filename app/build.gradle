@@ -21,6 +21,11 @@ if (klipyPropsFile.exists()) {
 }
 
 android {
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+        }
+    }
     namespace 'com.bbgboard.keyboard'
     compileSdk 34
 
@@ -33,11 +38,11 @@ android {
     defaultConfig {
         applicationId "com.snooptiger9.bkey"
         minSdk 24
-        // Only the Google Play bundle built by CI passes -PplayTargetSdk=36; every other build stays on 34.
-        targetSdk Integer.parseInt(String.valueOf(project.findProperty('playTargetSdk') ?: '34'))
+        // lite and play target 36 (lite mirrors the Play build); full (bkey Plus) stays on 34.
+        targetSdk 36
 
-        versionCode 336
-        versionName "336.0"
+        versionCode 343
+        versionName "343.0"
         buildConfigField "int", "BETA_NUMBER", "0"
         ndk {
             abiFilters 'arm64-v8a', 'armeabi-v7a'
@@ -84,10 +89,22 @@ android {
         }
         full {
             dimension "features"
+            targetSdk 34
             versionNameSuffix "-full"
             buildConfigField "boolean", "OTP_FEATURES_ENABLED", "true"
             buildConfigField "String", "KLIPY_API_KEY", "\"${klipyProps.getProperty('KLIPY_API_KEY', '')}\""
         }
+    }
+
+    // Play-only fix build (the manual "Play fix" workflow passes -PplayFix=F): versionCode
+    // N+F, named "N.F", for Google Play alone. The next normal release skips past those codes.
+    if (project.hasProperty('playFix')) {
+        def fixArg = project.property('playFix').toString()
+        def fix = fixArg.isEmpty() ? 1 : Integer.parseInt(fixArg)
+        if (fix < 1 || fix > 9) throw new GradleException("playFix must be 1..9")
+        def baseCode = defaultConfig.versionCode
+        productFlavors.play.versionCode = baseCode + fix
+        productFlavors.play.versionName = "${baseCode}.${fix}"
     }
 
     sourceSets {
@@ -174,6 +191,8 @@ dependencies {
     fullImplementation 'com.google.mlkit:translate:17.0.3'
     fullImplementation 'com.google.mlkit:text-recognition:16.0.1'
     testImplementation 'junit:junit:4.13.2'
+    // Runs the keyboard service on the computer with a stand-in text field (tests only).
+    testImplementation 'org.robolectric:robolectric:4.13'
 }
 
 // Reproducible builds (F-Droid checks that its build matches ours byte for byte): the generated

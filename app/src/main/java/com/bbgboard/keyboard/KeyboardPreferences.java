@@ -37,6 +37,12 @@ public class KeyboardPreferences {
     public static final int RGB_PALETTE_HYPER_PLASMA = 2;
     public static final int RGB_PALETTE_SINGLE = 3;
     public static final int DEFAULT_RGB_SINGLE_COLOR = 0xFF00F0FF;
+    /** Material You: colors from the system palette (Android 12+), light or dark with the system. */
+    public static final int THEME_DYNAMIC = 7;
+    /** Light grey to slate gradient with white keys and soft shadows. */
+    public static final int THEME_SILVER = 8;
+    /** Dark navy keys with a crisp neon blue rim. */
+    public static final int THEME_NEO = 9;
 
     public static final int STYLE_BLACKBERRY_FRETS = 0;
     public static final int STYLE_GBOARD_ROUNDED = 1;
@@ -61,6 +67,8 @@ public class KeyboardPreferences {
     public static final int SOUND_PROFILE_BLUE_CLICKY = 12;
     public static final int SOUND_PROFILE_SILENT_TACTILE = 13;
     public static final int SOUND_PROFILE_TYPEWRITER = 14;
+    public static final int SOUND_PROFILE_CLICKY = 15;
+    public static final int SOUND_PROFILE_CLICKY_DEEP = 16;
 
     // Kept only so getEnabledLanguages() can migrate anyone still on the old binary setting.
     private static final int LANGUAGE_MODE_BOTH = 0;
@@ -91,8 +99,12 @@ public class KeyboardPreferences {
     public static final String LANG_UK = "uk";
     public static final String LANG_RO = "ro";
     public static final String LANG_CS = "cs";
+    public static final String LANG_CA = "ca";
+    public static final String LANG_SV = "sv";
+    public static final String LANG_SW = "sw";
+    public static final String LANG_EL = "el";
     // Every language the keyboard knows how to type in, in the order they're offered in settings.
-    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_EN_IN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR, LANG_FIL, LANG_IT, LANG_MS, LANG_PL, LANG_NL, LANG_UK, LANG_RO, LANG_CS};
+    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_EN_IN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR, LANG_FIL, LANG_IT, LANG_MS, LANG_PL, LANG_NL, LANG_UK, LANG_RO, LANG_CS, LANG_CA, LANG_SV, LANG_SW, LANG_EL};
 
     public static final int SWIPE_SOUND_BB_AIR_FLICK = 0;
     public static final int SWIPE_SOUND_VELVET_BRUSH = 1;
@@ -110,6 +122,14 @@ public class KeyboardPreferences {
         this.appCtx = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         this.prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         removeDefaultShortcutsOnce();
+        turnSoundsOffOnce();
+    }
+
+    /** One time after this update: every keyboard sound turns off for everyone until the person turns it on. */
+    private void turnSoundsOffOnce() {
+        if (prefs.contains("sounds_off_once_v1")) return;
+        prefs.edit().putBoolean("sound_enabled", false).putBoolean("swipe_sound_enabled", false)
+                .putBoolean("sounds_off_once_v1", true).apply();
     }
 
     private void removeDefaultShortcutsOnce() {
@@ -132,6 +152,15 @@ public class KeyboardPreferences {
         }
         if (changed) saveShortcutsMap(current);
         prefs.edit().putBoolean("default_shortcuts_removed_v7", true).apply();
+    }
+
+    // Undo card after deleting. New key so it starts on for everyone (the old "undo_after_delete" key may hold false).
+    public boolean isUndoAfterDeleteEnabled() {
+        return prefs.getBoolean("undo_card_enabled", true);
+    }
+
+    public void setUndoAfterDeleteEnabled(boolean enabled) {
+        prefs.edit().putBoolean("undo_card_enabled", enabled).apply();
     }
 
     public boolean isKeyPreviewPopupEnabled() {
@@ -179,14 +208,6 @@ public class KeyboardPreferences {
 
     public void setPendingAccessOffCheck(String which) {
         prefs.edit().putString("pending_access_off_check", which).commit();
-    }
-
-    public boolean wasOtpFullBuildEverInstalled() {
-        return prefs.getBoolean("otp_full_build_ever_installed", false);
-    }
-
-    public void setOtpFullBuildEverInstalled(boolean value) {
-        prefs.edit().putBoolean("otp_full_build_ever_installed", value).apply();
     }
 
     public void setPendingWhatsAppOtp(String code) {
@@ -333,6 +354,150 @@ public class KeyboardPreferences {
         return isFrequentlyUsedEmojisEnabled() ? getFrequentEmojis(32) : getRecentEmojis();
     }
 
+    /** The longest text a sticker the user makes can have (in characters). */
+    public static final int MY_STICKER_MAX_CHARS = 30;
+    private static final int MY_STICKERS_MAX = 60;
+
+    /** Stickers the user wrote, newest first, as {words, color index}. Only the text is kept. */
+    public List<String[]> getMyStickers() {
+        List<String[]> list = new ArrayList<>();
+        try {
+            String raw = prefs.getString("my_stickers_v1", null);
+            if (raw != null && !raw.isEmpty()) {
+                JSONArray arr = new JSONArray(raw);
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.optJSONObject(i);
+                    if (o == null) continue;
+                    String t = cleanMyStickerText(o.optString("t", ""));
+                    if (t != null) list.add(new String[]{t, String.valueOf(o.optInt("i", 0))});
+                }
+            }
+        } catch (Exception e) {
+            AppLogger.log("KeyboardPreferences", "getMyStickers()", e);
+        }
+        return list;
+    }
+
+    /** Adds a sticker the user wrote at the top; false if the text is empty or too long. */
+    public boolean addMySticker(String words, int color) {
+        String t = cleanMyStickerText(words);
+        if (t == null) return false;
+        List<String[]> current = getMyStickers();
+        removeSticker(current, t, color);
+        current.add(0, new String[]{t, String.valueOf(color)});
+        while (current.size() > MY_STICKERS_MAX) current.remove(current.size() - 1);
+        saveStickers("my_stickers_v1", current);
+        return true;
+    }
+
+    public void removeMySticker(String words, int color) {
+        List<String[]> current = getMyStickers();
+        removeSticker(current, words, color);
+        saveStickers("my_stickers_v1", current);
+    }
+
+    /** One line of text, trimmed, 1 to MY_STICKER_MAX_CHARS characters; null if it isn't. */
+    static String cleanMyStickerText(String words) {
+        if (words == null) return null;
+        String t = words.replace('\n', ' ').replace('\r', ' ').trim();
+        if (t.isEmpty() || t.codePointCount(0, t.length()) > MY_STICKER_MAX_CHARS) return null;
+        return t;
+    }
+
+    /** Word stickers sent, newest first, as {words, index in their language's list}. */
+    public List<String[]> getRecentStickers() {
+        List<String[]> list = new ArrayList<>();
+        try {
+            String raw = prefs.getString("recent_stickers_v1", null);
+            if (raw != null && !raw.isEmpty()) {
+                JSONArray arr = new JSONArray(raw);
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.optJSONObject(i);
+                    if (o == null) continue;
+                    String t = o.optString("t", "");
+                    if (!t.isEmpty()) list.add(new String[]{t, String.valueOf(o.optInt("i", 0))});
+                }
+            }
+        } catch (Exception e) {
+            AppLogger.log("KeyboardPreferences", "getRecentStickers()", e);
+        }
+        return list;
+    }
+
+    public void recordUsedSticker(String words, int index) {
+        if (words == null || words.isEmpty()) return;
+        List<String[]> current = getRecentStickers();
+        removeSticker(current, words, index);
+        current.add(0, new String[]{words, String.valueOf(index)});
+        while (current.size() > 12) current.remove(current.size() - 1);
+        saveRecentStickers(current);
+    }
+
+    public void removeRecentSticker(String words, int index) {
+        List<String[]> current = getRecentStickers();
+        removeSticker(current, words, index);
+        saveRecentStickers(current);
+    }
+
+    private static void removeSticker(List<String[]> list, String words, int index) {
+        String i = String.valueOf(index);
+        for (int k = list.size() - 1; k >= 0; k--) {
+            if (list.get(k)[0].equals(words) && list.get(k)[1].equals(i)) list.remove(k);
+        }
+    }
+
+    private void saveRecentStickers(List<String[]> list) {
+        saveStickers("recent_stickers_v1", list);
+    }
+
+    private void saveStickers(String key, List<String[]> list) {
+        try {
+            JSONArray arr = new JSONArray();
+            for (String[] s : list) {
+                JSONObject o = new JSONObject();
+                o.put("t", s[0]);
+                o.put("i", Integer.parseInt(s[1]));
+                arr.put(o);
+            }
+            prefs.edit().putString(key, arr.toString()).apply();
+        } catch (Exception e) {
+            AppLogger.log("KeyboardPreferences", "saveStickers(" + key + ")", e);
+        }
+    }
+
+    /** Text faces from the :-) tab, newest first. */
+    public List<String> getRecentKaomoji() {
+        List<String> list = new ArrayList<>();
+        try {
+            String raw = prefs.getString("recent_kaomoji_v1", null);
+            if (raw != null && !raw.isEmpty()) {
+                JSONArray arr = new JSONArray(raw);
+                for (int i = 0; i < arr.length(); i++) {
+                    String k = arr.optString(i, "");
+                    if (!k.isEmpty()) list.add(k);
+                }
+            }
+        } catch (Exception e) {
+            AppLogger.log("KeyboardPreferences", "getRecentKaomoji()", e);
+        }
+        return list;
+    }
+
+    public void recordUsedKaomoji(String face) {
+        if (face == null || face.isEmpty()) return;
+        List<String> current = new ArrayList<>(getRecentKaomoji());
+        current.remove(face);
+        current.add(0, face);
+        while (current.size() > 24) current.remove(current.size() - 1);
+        try {
+            JSONArray arr = new JSONArray();
+            for (String k : current) arr.put(k);
+            prefs.edit().putString("recent_kaomoji_v1", arr.toString()).apply();
+        } catch (Exception e) {
+            AppLogger.log("KeyboardPreferences", "recordUsedKaomoji()", e);
+        }
+    }
+
     public List<String[]> getRecentGifs() {
         List<String[]> list = new ArrayList<>();
         try {
@@ -399,13 +564,13 @@ public class KeyboardPreferences {
     }
 
     /** Key letter size shown as 100%. */
-    public static final float DEFAULT_KEY_FONT_SCALE = 1.02f;
+    public static final float DEFAULT_KEY_FONT_SCALE = 1.03f;
     public static final float MAX_KEY_FONT_SCALE = DEFAULT_KEY_FONT_SCALE * 1.30f;
 
     public float getKeyFontScale() {
         float v = prefs.getFloat("key_font_scale", DEFAULT_KEY_FONT_SCALE);
-        // 1.0 was the old default (shown as 100%): keep those users on the default, now 1.02.
-        if (Math.abs(v - 1.0f) < 0.0005f) return DEFAULT_KEY_FONT_SCALE;
+        // 1.0 and 1.02 were earlier defaults (shown as 100%): keep those users on the default.
+        if (Math.abs(v - 1.0f) < 0.0005f || Math.abs(v - 1.02f) < 0.0005f) return DEFAULT_KEY_FONT_SCALE;
         // 130% is the largest size now; bigger values saved before are shown at 130%.
         return Math.min(v, MAX_KEY_FONT_SCALE);
     }
@@ -463,6 +628,16 @@ public class KeyboardPreferences {
         prefs.edit().putInt(key, (int) Math.min(v, 2_000_000_000L)).apply();
     }
 
+    /** Zeroes the typing stats page: every counter and the typo list. Learned words are kept. */
+    public void resetTypingStats() {
+        SharedPreferences.Editor e = prefs.edit();
+        for (String k : prefs.getAll().keySet()) {
+            if (k.startsWith("stat_")) e.remove(k);
+        }
+        e.remove(KEY_TYPO_COUNTS);
+        e.apply();
+    }
+
     /** One finished word, typed, corrected or picked from the bar, credited to a language. */
     public void recordWord(String langCode) {
         addStat("stat_words_total", 1);
@@ -478,9 +653,19 @@ public class KeyboardPreferences {
         return getRawThemeMode() == THEME_AUTO;
     }
 
-    private boolean systemIsNight() {
+    /** Themes that change with the system (day/night, wallpaper colors). */
+    public boolean themeFollowsSystem() {
+        int raw = getRawThemeMode();
+        return raw == THEME_AUTO || raw == THEME_DYNAMIC;
+    }
+
+    boolean systemIsNight() {
+        return isNight(appCtx);
+    }
+
+    static boolean isNight(Context c) {
         try {
-            int ui = appCtx.getResources().getConfiguration().uiMode
+            int ui = c.getResources().getConfiguration().uiMode
                     & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
             return ui == android.content.res.Configuration.UI_MODE_NIGHT_YES;
         } catch (Exception e) {
@@ -561,7 +746,9 @@ public class KeyboardPreferences {
     /** Effective theme: "Auto" resolves to user-chosen Day or Night theme via System Dark Mode or Schedule. */
     public int getThemeMode() {
         int raw = getRawThemeMode();
-        if (raw != THEME_AUTO) return raw;
+        // Dynamic colors need Android 12; older phones get the Auto theme instead.
+        if (raw == THEME_DYNAMIC && DynamicTheme.available()) return raw;
+        if (raw != THEME_AUTO && raw != THEME_DYNAMIC) return raw;
         return isAutoNightActive() ? getAutoNightTheme() : getAutoDayTheme();
     }
 
@@ -831,25 +1018,6 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("sound_enabled", enabled).apply();
     }
 
-    /**
-     * Typing sound follows the phone's System volume (the "System" slider; key sounds play on it):
-     * when that volume goes to zero the typing-sound switch turns off, and when it is raised again
-     * the switch turns on. It only changes when the System volume crosses zero (or is seen for the
-     * first time), so between changes the person can still turn the switch on or off themselves.
-     */
-    public void syncSoundWithSystem() {
-        try {
-            android.media.AudioManager am = (android.media.AudioManager) appCtx.getSystemService(Context.AUDIO_SERVICE);
-            if (am == null) return;
-            int sys = am.getStreamVolume(android.media.AudioManager.STREAM_SYSTEM) > 0 ? 1 : 0;
-            if (prefs.getInt("system_volume_on_seen", -1) == sys) return;
-            // Typing and swipe sounds both follow the system sound switch together.
-            prefs.edit().putInt("system_volume_on_seen", sys).putBoolean("sound_enabled", sys == 1)
-                    .putBoolean("swipe_sound_enabled", sys == 1).apply();
-        } catch (Exception e) {
-            AppLogger.log("KeyboardPreferences", "syncSoundWithSystem()", e);
-        }
-    }
 
     public static final int SOUND_PROFILE_ORIGINAL_RECORDED = 10;
 
@@ -880,7 +1048,12 @@ public class KeyboardPreferences {
     }
 
     public int getSoundVolume() {
-        return prefs.getInt("sound_volume", 35);
+        return prefs.getInt("sound_volume", 20);
+    }
+
+    /** True once the person has set the typing-sound volume; until then the System sound uses Android's own volume. */
+    public boolean hasCustomSoundVolume() {
+        return prefs.contains("sound_volume");
     }
 
     public void setSoundVolume(int volume) {
@@ -889,7 +1062,7 @@ public class KeyboardPreferences {
     }
 
     public int getSwipeSoundVolume() {
-        return prefs.getInt("swipe_sound_volume", 35);
+        return prefs.getInt("swipe_sound_volume", 40);
     }
 
     public void setSwipeSoundVolume(int volume) {
@@ -1020,6 +1193,15 @@ public class KeyboardPreferences {
         setSwipeDownMode(enabled ? SWIPE_DOWN_COPY_PASTE : SWIPE_DOWN_SYMBOLS);
     }
 
+    /** Toolbar icons tuck into the menu button when suggestions show, and come back after. On by default. */
+    public boolean isToolbarAnimationEnabled() {
+        return prefs.getBoolean("toolbar_anim_enabled", true);
+    }
+
+    public void setToolbarAnimationEnabled(boolean enabled) {
+        prefs.edit().putBoolean("toolbar_anim_enabled", enabled).apply();
+    }
+
     public boolean isKeyBounceAnimationEnabled() {
         return prefs.getBoolean("key_bounce_anim_enabled", false);
     }
@@ -1029,7 +1211,7 @@ public class KeyboardPreferences {
     }
 
     /** Emoji size level 1..10 (shown to the user). Level 5 is the default (30 sp). */
-    public static final int EMOJI_LEVEL_DEFAULT = 5;
+    public static final int EMOJI_LEVEL_DEFAULT = 6;
 
     public static float emojiSpForLevel(int level) {
         int l = Math.max(1, Math.min(10, level));
@@ -1140,12 +1322,40 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("number_row_enabled", enabled).apply();
     }
 
+    /** Symbols page: each key's first long-press symbol shown small in its corner. */
+    public boolean isSymbolHintsEnabled() {
+        return prefs.getBoolean("symbol_hints", false);
+    }
+
+    public void setSymbolHintsEnabled(boolean enabled) {
+        prefs.edit().putBoolean("symbol_hints", enabled).apply();
+    }
+
     public boolean isArabicIndicDigits() {
         return prefs.getBoolean("arabic_indic_digits", false);
     }
 
     public void setArabicIndicDigits(boolean enabled) {
         prefs.edit().putBoolean("arabic_indic_digits", enabled).apply();
+    }
+
+    /** Translation (bkey Plus): the user agreed that the text typed into the translate field
+     *  is sent to MyMemory to be translated. Asked once, before the first translation. */
+    public boolean isTranslateConsented() {
+        return prefs.getBoolean("translate_consented", false);
+    }
+
+    public void setTranslateConsented(boolean agreed) {
+        prefs.edit().putBoolean("translate_consented", agreed).apply();
+    }
+
+    /** The language last translated into, or "" for none yet. */
+    public String getTranslateTarget() {
+        return prefs.getString("translate_target", "");
+    }
+
+    public void setTranslateTarget(String code) {
+        prefs.edit().putString("translate_target", code == null ? "" : code).apply();
     }
 
     public boolean isScreenshotClipEnabled() {
@@ -1211,6 +1421,14 @@ public class KeyboardPreferences {
             if (!prefs.contains("enter_color")) prefs.edit().putInt("enter_color", 0xFF8AB4F8).apply();
             // Fresh install: English keycaps follow Shift instead of always showing capitals.
             if (!prefs.contains("always_uppercase_keycaps_en")) prefs.edit().putBoolean("always_uppercase_keycaps_en", false).apply();
+            // Fresh install: old clipboard items are deleted after 1 hour (upgrades keep 7 days).
+            if (!prefs.contains("clip_retention_hours") && !prefs.contains("clip_retention_days")) prefs.edit().putInt("clip_retention_hours", 1).apply();
+            // Fresh install: key taps use the phone's own system click (upgrades keep their sound).
+            if (!prefs.contains("sound_profile")) prefs.edit().putInt("sound_profile", SOUND_PROFILE_SYSTEM).apply();
+            // Fresh install: suggestion text starts at +3 (upgrades keep theirs).
+            if (!prefs.contains("suggestion_text_level")) prefs.edit().putInt("suggestion_text_level", 3).apply();
+            // Fresh install: every keyboard sound starts off until the person turns it on (upgrades keep theirs).
+            prefs.edit().putBoolean("sound_enabled", false).putBoolean("swipe_sound_enabled", false).apply();
             android.os.LocaleList locales = android.content.res.Resources.getSystem().getConfiguration().getLocales();
             List<String> supported = Arrays.asList(ALL_LANGUAGES);
             List<String> out = new ArrayList<>();
@@ -1466,36 +1684,35 @@ public class KeyboardPreferences {
     }
 
     // Buttons that can sit in the clipboard panel's top bar (1 to 4 of them, in this order).
-    public static final String CLIP_BTN_SETTINGS = "settings";
-    public static final String CLIP_BTN_ONE_HAND = "onehand";
-    public static final String CLIP_BTN_RESIZE = "resize";
-    public static final String CLIP_BTN_MIC = "mic";
-    public static final String CLIP_BTN_EDIT = "edit";
-    public static final String[] CLIP_BUTTONS_ALL = {CLIP_BTN_SETTINGS, CLIP_BTN_ONE_HAND, CLIP_BTN_RESIZE, CLIP_BTN_MIC, CLIP_BTN_EDIT};
-    public static final int CLIP_BUTTONS_MAX = 4;
-    private static final String CLIP_BUTTONS_DEFAULT = "settings,onehand,resize,mic";
 
-    public List<String> getClipHeaderButtons() {
-        List<String> out = new ArrayList<>();
-        String raw = prefs.getString("clip_header_buttons", CLIP_BUTTONS_DEFAULT);
-        List<String> known = Arrays.asList(CLIP_BUTTONS_ALL);
-        for (String b : raw.split(",")) {
-            String t = b.trim();
-            if (known.contains(t) && !out.contains(t) && out.size() < CLIP_BUTTONS_MAX) out.add(t);
-        }
-        if (out.isEmpty()) out.addAll(Arrays.asList(CLIP_BUTTONS_DEFAULT.split(",")));
-        return out;
+    /** The tools shown in the suggestion bar while it has no words (StripTools ids, in order).
+     *  Empty when the user removed them all. */
+    public List<String> getStripTools(boolean gifAvailable) {
+        if (!prefs.contains("strip_tools")) return new ArrayList<>(StripTools.DEFAULT_BAR);
+        String raw = prefs.getString("strip_tools", "");
+        List<String> ids = new ArrayList<>();
+        for (String t : raw.split(",")) if (!t.trim().isEmpty()) ids.add(t.trim());
+        return StripTools.clean(ids, gifAvailable);
     }
 
-    public void setClipHeaderButtons(List<String> buttons) {
+    public void setStripTools(List<String> tools) {
         StringBuilder sb = new StringBuilder();
-        for (String b : CLIP_BUTTONS_ALL) {
-            if (buttons.contains(b)) {
-                if (sb.length() > 0) sb.append(',');
-                sb.append(b);
-            }
+        for (String t : tools) {
+            if (sb.length() > 0) sb.append(',');
+            sb.append(t);
         }
-        prefs.edit().putString("clip_header_buttons", sb.toString()).apply();
+        prefs.edit().putString("strip_tools", sb.toString()).apply();
+    }
+
+    /** Every tool in the user's order for the tools panel (StripTools ids). */
+    public List<String> getToolsOrder(boolean gifAvailable) {
+        List<String> ids = new ArrayList<>();
+        for (String t : prefs.getString("tools_order", "").split(",")) if (!t.trim().isEmpty()) ids.add(t.trim());
+        return StripTools.ordered(ids, gifAvailable);
+    }
+
+    public void setToolsOrder(List<String> tools) {
+        prefs.edit().putString("tools_order", android.text.TextUtils.join(",", tools)).apply();
     }
 
     /** Quick swipes to delete in a row start removing two words, then three. Off by default. */
@@ -1513,15 +1730,6 @@ public class KeyboardPreferences {
 
     public void setHideEmojiKey(boolean hide) {
         prefs.edit().putBoolean("hide_emoji_key", hide).apply();
-    }
-
-    /** Draw the emoji key as a simple outlined smiley instead of the colored emoji (off by default). */
-    public boolean isEmojiKeyLineIcon() {
-        return prefs.getBoolean("emoji_key_line_icon", false);
-    }
-
-    public void setEmojiKeyLineIcon(boolean on) {
-        prefs.edit().putBoolean("emoji_key_line_icon", on).apply();
     }
 
     public boolean isSpaceSwipeLangEnabled() {

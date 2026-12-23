@@ -132,12 +132,16 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         s.add(KeyboardPreferences.LANG_NL, DutchTypos.all());
         s.add(KeyboardPreferences.LANG_RO, RomanianTypos.all());
         s.add(KeyboardPreferences.LANG_CS, CzechTypos.all());
+        s.add(KeyboardPreferences.LANG_CA, CatalanTypos.all());
+        s.add(KeyboardPreferences.LANG_SV, SwedishTypos.all());
+        s.add(KeyboardPreferences.LANG_SW, SwahiliTypos.all());
         s.add(KeyboardPreferences.LANG_TR, TurkishTypos.all());
         s.add(KeyboardPreferences.LANG_ID, IndonesianTypos.all());
         s.add(KeyboardPreferences.LANG_MS, MalayTypos.all());
         s.add(KeyboardPreferences.LANG_FIL, FilipinoTypos.all());
         s.add(KeyboardPreferences.LANG_RU, RussianTypos.all());
         s.add(KeyboardPreferences.LANG_UK, UkrainianTypos.all());
+        s.add(KeyboardPreferences.LANG_EL, GreekTypos.all());
         s.add(KeyboardPreferences.LANG_FA, FarsiTypos.all());
         s.add(KeyboardPreferences.LANG_BN, BanglaTypos.all());
         // The keyboard's own certain fixes (the ones it auto-corrects with).
@@ -152,10 +156,16 @@ public class BkeySpellCheckerService extends SpellCheckerService {
             for (String f : files) {
                 if (f.startsWith("dict_") && f.endsWith(".txt")) {
                     s.markRealWords(f.substring(5, f.length() - 4), readWords(ctx, f));
+                } else if (f.startsWith("extra_") && f.endsWith(".txt")) {
+                    s.markRealWords(f.substring(6, f.length() - 4), readWords(ctx, f));
                 }
             }
         }
-        s.removeRealWords(learnedWords(ctx));
+        List<String> taught = learnedWords(ctx);
+        s.removeRealWords(taught);
+        java.util.Set<String> lower = new java.util.HashSet<>();
+        for (String w : taught) lower.add(w.toLowerCase(java.util.Locale.ROOT));
+        learned = lower;
         return s;
     }
 
@@ -171,6 +181,15 @@ public class BkeySpellCheckerService extends SpellCheckerService {
             // This language has no slip list.
         }
         return out;
+    }
+
+    private static boolean hasAsset(Context ctx, String asset) {
+        try {
+            ctx.getAssets().open(asset).close();
+            return true;
+        } catch (java.io.IOException e) {
+            return false;
+        }
     }
 
     private static List<String> readWords(Context ctx, String asset) {
@@ -209,7 +228,7 @@ public class BkeySpellCheckerService extends SpellCheckerService {
     private static final Map<String, Object[]> nearDicts = new java.util.LinkedHashMap<String, Object[]>(4, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Object[]> eldest) {
-            return size() > 3;
+            return size() > 4;
         }
     };
 
@@ -227,6 +246,116 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         Object[] d = new Object[]{rank, SpellNear.alphabetOf(rank.keySet())};
         synchronized (nearDicts) {
             nearDicts.put(lang, d);
+        }
+        return d;
+    }
+
+    /** Words the user taught the keyboard (lower case): never marked. */
+    private static volatile java.util.Set<String> learned = java.util.Collections.emptySet();
+
+    /**
+     * Languages whose dictionaries are full enough to call a missing word a mistake: the ones the
+     * keyboard also auto-corrects to a close word (the others only use their checked lists).
+     */
+    private static final List<String> FULL_DICTS = java.util.Arrays.asList(KeyboardPreferences.LANG_EN,
+            KeyboardPreferences.LANG_ES, KeyboardPreferences.LANG_FR, KeyboardPreferences.LANG_AR);
+    /** The close word must be among a language's most common words. */
+    private static final int NEAR_MAX_RANK = 20000;
+    /** Each word of a split must be among a language's 2000 most common words. */
+    private static final int SPLIT_MAX_RANK = 2000;
+
+    /**
+     * A word that no turned-on language knows, one letter away from a common word of one of
+     * them: that word; or two common words typed without the space: both. Null for a known word, a word the user taught, a capitalised word (a
+     * name or on purpose), or a word with digits or symbols (links, emails).
+     */
+    @SuppressWarnings("unchecked")
+    private String nearNonWord(String typed, List<String> langs) {
+        try {
+            if (langs == null || typed.length() < 3 || typed.length() >= 25 || !SureMisspellings.isPlainWord(typed)) return null;
+            if (!typed.equals(typed.toLowerCase(java.util.Locale.ROOT))) return null;
+            if (userWords.contains(typed) || learned.contains(typed)) return null;
+            String best = null, split = null;
+            int bestRank = NEAR_MAX_RANK;
+            for (String lang : langs) {
+                Object[] d = foldedDict(getApplicationContext(), lang);
+                Map<String, Integer> rank = (Map<String, Integer>) d[0];
+                if (rank.isEmpty()) continue;
+                String t = spellFold(typed, lang);
+                if (rank.containsKey(t) || knownWithClitic(t, rank)) return null;   // a real word of a language that is on
+                if (!FULL_DICTS.contains(lang)) continue;
+                // Two common words without the space between them ("thisis"): the two words,
+                // once no turned-on language knows the letters as one word.
+                if (split == null && !arabicScript(lang)) {
+                    String[] two = SpellNear.missingSpace(t, rank, SPLIT_MAX_RANK, KeyboardPreferences.LANG_EN.equals(lang));
+                    if (two != null) {
+                        Map<String, String> forms = (Map<String, String>) d[2];
+                        String a = forms.get(two[0]), b = forms.get(two[1]);
+                        split = (a != null ? a : two[0]) + " " + (b != null ? b : two[1]);
+                    }
+                }
+                // English and Spanish are typed on QWERTY: a slip onto a neighbouring key wins.
+                boolean qwerty = KeyboardPreferences.LANG_EN.equals(lang) || KeyboardPreferences.LANG_ES.equals(lang);
+                String near = qwerty ? SpellNear.nearWordOnKeys(t, rank, (String) d[1])
+                        : SpellNear.nearWord(t, null, rank, (String) d[1]);
+                Integer r = near == null ? null : rank.get(near);
+                if (r != null && r < bestRank) { bestRank = r; best = ((Map<String, String>) d[2]).get(near); }
+            }
+            return split != null ? split : best;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * app's (a possessive) or l'homme, qu'il (an elision): known when the word inside is, since
+     * dictionaries list the word and not each form with an apostrophe.
+     */
+    static boolean knownWithClitic(String w, Map<String, Integer> rank) {
+        int a = w.indexOf('\'');
+        if (a <= 0 || a != w.lastIndexOf('\'')) return false;
+        if (a == w.length() - 2 && w.charAt(a + 1) == 's') return rank.containsKey(w.substring(0, a));
+        return a <= 2 && rank.containsKey(w.substring(a + 1));
+    }
+
+    /** As LatinIME does: the typographic apostrophe (’) is checked as the plain one ('). */
+    static String plainApostrophes(String w) {
+        return w == null ? null : w.replace('\u2019', '\'');
+    }
+
+    private static boolean arabicScript(String lang) {
+        return KeyboardPreferences.LANG_AR.equals(lang) || KeyboardPreferences.LANG_FA.equals(lang)
+                || KeyboardPreferences.LANG_UR.equals(lang);
+    }
+
+    /**
+     * A word as the dictionary check compares it: lower case; in Arabic script the keyboard's own
+     * folding (hamza forms, ى/ي) and ة written as ه, the usual ways the same word is written.
+     */
+    static String spellFold(String w, String lang) {
+        if (!arabicScript(lang)) return w.toLowerCase(java.util.Locale.ROOT);
+        return PredictionEngine.fold(w).replace('\u0629', '\u0647');
+    }
+
+    /** A language's words by their folded form: {rank, letters, folded form → word}. */
+    private static Object[] foldedDict(Context ctx, String lang) {
+        String key = lang + "#folded";
+        synchronized (nearDicts) {
+            Object[] d = nearDicts.get(key);
+            if (d != null) return d;
+        }
+        List<String> words = readWords(ctx, "dict_" + lang + ".txt");
+        // The language's extra common words count as known too, after the main list.
+        if (!words.isEmpty() && hasAsset(ctx, "extra_" + lang + ".txt")) words.addAll(readWords(ctx, "extra_" + lang + ".txt"));
+        Map<String, Integer> rank = new java.util.HashMap<>(words.size() * 2);
+        Map<String, String> word = new java.util.HashMap<>(words.size() * 2);
+        for (int i = 0; i < words.size(); i++) {
+            String f = spellFold(words.get(i), lang);
+            if (!rank.containsKey(f)) { rank.put(f, i); word.put(f, words.get(i)); }
+        }
+        Object[] d = new Object[]{rank, SpellNear.alphabetOf(rank.keySet()), word};
+        synchronized (nearDicts) {
+            nearDicts.put(key, d);
         }
         return d;
     }
@@ -263,19 +392,27 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         @Override
         public SuggestionsInfo onGetSuggestions(TextInfo textInfo, int suggestionsLimit) {
             SureMisspellings s = lists;
+            String text = textInfo == null ? null : plainApostrophes(textInfo.getText());
             String fix = null;
             try {
-                if (s != null && textInfo != null) fix = s.check(textInfo.getText(), enabled);
-                if (fix != null && userWords.contains(textInfo.getText().trim().toLowerCase(java.util.Locale.ROOT))) fix = null;
+                if (s != null && text != null) fix = s.check(text, enabled);
+                if (fix != null && userWords.contains(text.trim().toLowerCase(java.util.Locale.ROOT))) fix = null;
             } catch (Exception e) {
                 fix = null;
             }
             if (fix == null) {
+                // As LatinIME does: a word in none of the dictionaries, one letter away from a
+                // common word, is marked with that word.
+                String near = s == null || text == null ? null : nearNonWord(text.trim(), enabled);
+                if (near != null) {
+                    return new SuggestionsInfo(SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO
+                            | SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS, new String[]{near});
+                }
                 return new SuggestionsInfo(SuggestionsInfo.RESULT_ATTR_IN_THE_DICTIONARY, new String[0]);
             }
             // The certain fix first, then one close word of the same language, if there is one.
             String near = suggestionsLimit > 1 && s != null
-                    ? closeWord(textInfo.getText().trim(), fix, s.langFor(textInfo.getText(), enabled)) : null;
+                    ? closeWord(text.trim(), fix, s.langFor(text, enabled)) : null;
             String[] out = near == null || near.equalsIgnoreCase(fix) ? new String[]{fix} : new String[]{fix, near};
             return new SuggestionsInfo(SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO
                     | SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS, out);
@@ -299,11 +436,12 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         }
 
         // Languages that repeat words on purpose (Indonesian "anak-anak" typed "anak anak",
-        // Malay, Filipino, Turkish "yavaş yavaş"): with one of them on, repeats are left alone.
+        // Malay, Filipino, Turkish "yavaş yavaş", Swahili "pole pole"): with one of them on,
+        // repeats are left alone.
         private boolean repeatsOk() {
             if (enabled == null) return false;
             for (String l : new String[]{KeyboardPreferences.LANG_ID, KeyboardPreferences.LANG_MS,
-                    KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_TR}) {
+                    KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_SW}) {
                 if (enabled.contains(l)) return false;
             }
             return true;

@@ -138,7 +138,7 @@ jobs:
           done < <(git log $RANGE --no-merges --pretty=format:'%H')
           {
             echo "> [!WARNING]"
-            echo "> **This is a pre-release**, a test version of the next release for people who want the new things early and are happy to report what breaks. It is not on Google Play, F-Droid or IzzyOnDroid."
+            echo "> **This is a pre-release**, a test version of the next release for people who want the new things early and are happy to report what breaks. It is not on IzzyOnDroid or APKPure."
             echo ">"
             echo "> It installs over your current bkey from GitHub and keeps your settings. bkey Plus updates itself to later pre-releases and to the final release when **Settings › About › Include pre-releases** is on."
             echo ">"

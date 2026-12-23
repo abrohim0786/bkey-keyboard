@@ -8,10 +8,11 @@ import org.junit.Test;
 public class SpaceBeforePunctTest {
 
     @Test
-    public void marksAreOnlyPeriodAndComma() {
+    public void marksArePeriodCommaAndQuestionMark() {
         assertTrue(SpaceBeforePunct.isMark("."));
         assertTrue(SpaceBeforePunct.isMark(","));
-        assertFalse(SpaceBeforePunct.isMark("?"));
+        assertTrue(SpaceBeforePunct.isMark("?"));
+        assertTrue(SpaceBeforePunct.isMark("\u061F"));
         assertFalse(SpaceBeforePunct.isMark("!"));
         assertFalse(SpaceBeforePunct.isMark(" "));
         assertFalse(SpaceBeforePunct.isMark("a"));

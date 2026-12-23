@@ -56,14 +56,18 @@ final class TypingTextCache {
         expected = base + committed.length();
     }
 
-    /** The app's cursor report: where our own commit was expected keeps the text, else it goes. */
-    void onSelection(int newSelStart, int newSelEnd, int newCandidatesStart) {
-        boolean asExpected = expected >= 0 && newSelStart == expected && newSelEnd == expected
-                && newCandidatesStart < 0;
+    /**
+     * The app's cursor report: only where our last commit was expected keeps the text and
+     * returns true; anything else (also a late report of an earlier commit) drops it.
+     */
+    boolean onSelection(int newSelStart, int newSelEnd, int newCandidatesStart) {
+        boolean ours = expected >= 0 && newSelStart == expected && newSelEnd == expected
+                && newCandidatesStart < 0 && text != null;
         selStart = newSelStart;
         selEnd = newSelEnd;
         candidatesStart = newCandidatesStart;
-        if (asExpected) expected = -1;
+        if (ours) expected = -1;
         else invalidate();
+        return ours;
     }
 }

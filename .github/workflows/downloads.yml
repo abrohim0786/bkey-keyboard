@@ -39,17 +39,64 @@ jobs:
           fi
           # NOW lower than LAST means releases were deleted: keep the total, just move the marker
 
-          if [ "$TOTAL" -ge 1000000 ]; then
-            MSG=$(awk -v t="$TOTAL" 'BEGIN{printf "%.1fM", t/1000000}')
-          elif [ "$TOTAL" -ge 1000 ]; then
-            MSG=$(awk -v t="$TOTAL" 'BEGIN{printf "%.1fk", t/1000}')
+          # IzzyOnDroid publishes its download counts (weekly files, one total per app per day).
+          # Only days not counted yet are added; if their server is down, the last count stays.
+          python3 -I - <<'PY' || echo "::warning::IzzyOnDroid stats not reachable, keeping the last count"
+          import json, urllib.request
+          base = "https://dlstats.izzyondroid.org/iodstats/apk_downloads/"
+          path = "stats/izzy.json"
+          try:
+              state = json.load(open(path))
+          except Exception:
+              state = {"total": 0, "last_day": ""}
+          get = lambda f: json.load(urllib.request.urlopen(base + f, timeout=30))
+          index = get("index.json")
+          days = sorted(d for d in index if d > state["last_day"])
+          files = sorted({f for d in days for f in index[d]})
+          seen = {}
+          for f in files:
+              for day, apps in get(f).items():
+                  if day in days:
+                      seen[day] = seen.get(day, 0) + int(apps.get("com.snooptiger9.bkey", {}).get("_total", 0))
+          if days:
+              state = {"total": state["total"] + sum(seen.values()), "last_day": days[-1]}
+              json.dump(state, open(path, "w"), indent=2)
+              open(path, "a").write("\n")
+          print("IzzyOnDroid total:", state["total"], "through", state["last_day"])
+          PY
+          IZZY=$(jq -r '.total // 0' stats/izzy.json 2>/dev/null || echo 0)
+
+          # Google Play: the install count on the app's public page (read with google-play-scraper).
+          # It is a running total, so it is added as it is; if the page can't be read, the last one stays.
+          python3 -m venv /tmp/gps && /tmp/gps/bin/pip install -q google-play-scraper==1.4.0 && /tmp/gps/bin/python - <<'PY' || echo "::warning::Google Play not reachable, keeping the last count"
+          import json
+          from google_play_scraper import app
+          path = "stats/play.json"
+          try:
+              last = json.load(open(path)).get("installs", 0)
+          except Exception:
+              last = 0
+          info = app("com.snooptiger9.bkey", lang="en", country="us")
+          now = int(info.get("realInstalls") or info.get("minInstalls") or 0)
+          if now > last:
+              json.dump({"installs": now}, open(path, "w"), indent=2)
+              open(path, "a").write("\n")
+          print("Google Play installs:", max(now, last))
+          PY
+          PLAY=$(jq -r '.installs // 0' stats/play.json 2>/dev/null || echo 0)
+          SHOWN=$((TOTAL + IZZY + PLAY))
+
+          if [ "$SHOWN" -ge 1000000 ]; then
+            MSG=$(awk -v t="$SHOWN" 'BEGIN{printf "%.1fM", t/1000000}')
+          elif [ "$SHOWN" -ge 1000 ]; then
+            MSG=$(awk -v t="$SHOWN" 'BEGIN{printf "%.1fk", t/1000}')
           else
-            MSG="$TOTAL"
+            MSG="$SHOWN"
           fi
 
           printf '{\n  "total": %s,\n  "last": %s\n}\n' "$TOTAL" "$NOW" > stats/downloads.json
           printf '{"schemaVersion":1,"label":"downloads","message":"%s","color":"brightgreen"}\n' "$MSG" > stats/downloads-badge.json
-          echo "Cumulative: $TOTAL ($MSG)"
+          echo "GitHub: $TOTAL, IzzyOnDroid: $IZZY, Google Play: $PLAY, shown: $MSG"
 
       - name: Commit
         run: |

@@ -38,6 +38,25 @@ public class SpellNearTest {
     }
 
     @Test
+    public void aSlipOntoTheNextKeyBeatsAMoreCommonFarLetter() {
+        // "fpr": "far" (p for a, far apart) is more common here than "for" (p next to o).
+        Map<String, Integer> r = rank("far", "for");
+        assertEquals("for", SpellNear.nearWordOnKeys("fpr", r, SpellNear.alphabetOf(r.keySet())));
+        // Letters that sound alike are not far: "grasias" -> "gracias".
+        assertEquals(false, SpellNear.farChange("grasias", "gracias"));
+        assertEquals(true, SpellNear.farChange("ehat", "that"));
+    }
+
+    @Test
+    public void twoCommonWordsWithoutTheSpace() {
+        Map<String, Integer> r = rank("the", "is", "this", "a", "lot", "thesis");
+        assertArrayEquals(new String[]{"this", "is"}, SpellNear.missingSpace("thisis", r, 2000, true));
+        assertArrayEquals(new String[]{"a", "lot"}, SpellNear.missingSpace("alot", r, 2000, true));
+        assertNull(SpellNear.missingSpace("alot", r, 2000, false));      // one letter only in English
+        assertNull(SpellNear.missingSpace("thisis", r, 2, true));        // "this", "is" not common enough
+    }
+
+    @Test
     public void shortOrEmptyGivesNothing() {
         Map<String, Integer> r = rank("an", "as");
         assertNull(SpellNear.nearWord("ab", "an", r, "ans"));

@@ -17,7 +17,7 @@ public class MultilingualTest {
 
     @Test
     public void onlyLatinLanguagesCanBePaired() {
-        for (String c : new String[]{"en", "es", "fr", "de", "it", "pt", "pt_br", "nl", "pl", "ro", "cs", "id", "ms", "fil", "tr"}) {
+        for (String c : new String[]{"en", "es", "fr", "de", "it", "pt", "pt_br", "nl", "pl", "ro", "cs", "ca", "sv", "sw", "id", "ms", "fil", "tr"}) {
             assertTrue(c, Multilingual.isEligible(c));
         }
         for (String c : new String[]{"ar", "fa", "ur", "hi", "bn", "ru", "uk", null, ""}) {

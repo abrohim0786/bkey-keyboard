@@ -31,6 +31,13 @@ CC-BY-SA-4.0, in its frequency order. Words were kept only if they passed the cl
 described in `DICTIONARY_CREDITS.md`; the lists used there as filters are not included.
 See `DICTIONARY_CREDITS.md` for the full credit.
 
+## Extra common words (CC-BY-4.0)
+
+The `app/src/main/assets/extra_*.txt` word lists are derived from the Leipzig Corpora Collection
+(https://wortschatz.uni-leipzig.de/en/download), via the aosp-dictionaries repository of HeliBoard
+(https://codeberg.org/Helium314/aosp-dictionaries), licensed CC-BY-4.0
+(https://creativecommons.org/licenses/by/4.0/). Filtered as described in `DICTIONARY_CREDITS.md`.
+
 ## Emoji search keywords (Unicode-3.0)
 
 The files in `app/src/main/assets/emoji_kw/` (one per typing language) hold emoji names and
@@ -81,3 +88,22 @@ authorization of the copyright holder.
 
 SPDX-License-Identifier: Unicode-3.0
 ```
+
+## Material Symbols icons (Apache-2.0)
+
+The `app/src/main/res/drawable/ms_*.xml` icons are Google's Material Symbols (Rounded style), from
+https://github.com/google/material-design-icons, licensed Apache-2.0
+(https://www.apache.org/licenses/LICENSE-2.0). Used unchanged apart from removing the default
+tint, so bkey can color them for each theme.
+
+## Clicky switch key sound (CC0-1.0)
+
+`app/src/main/res/raw/tap_clicky.wav` is one key press cut from "Typing on a keyboard" by
+samsterbirdies (https://freesound.org/people/samsterbirdies/sounds/489424/), released under
+CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Trimmed, filtered and leveled.
+
+## Deep clicky key sound (CC0-1.0)
+
+`app/src/main/res/raw/tap_clicky_deep.wav` is one key press and its key-up cut from "Computer
+Keyboard - typing sounds.wav" by yottasounds (https://freesound.org/s/380135/), released under
+CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Trimmed and leveled, otherwise unchanged.

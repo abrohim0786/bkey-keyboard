@@ -341,12 +341,29 @@ public final class BanglaPhoneticEngine {
             if (known(typed)) {
                 return new Token(typed, length);
             }
-            String folded = typed.toLowerCase(Locale.ROOT);
+            String folded = fold(typed);
             if (!folded.equals(typed) && known(folded)) {
                 return new Token(folded, length);
             }
         }
         return null;
+    }
+
+    /**
+     * Lowercases only the capitals that are no key of their own, as Avro does: {@code KH}
+     * is {@code kh}, but the {@code O} of {@code roOna} stays ও rather than making {@code oo}.
+     */
+    private static String fold(String typed) {
+        if (typed.length() == 1) {
+            return typed.toLowerCase(Locale.ROOT);
+        }
+        StringBuilder out = new StringBuilder(typed.length());
+        for (int i = 0; i < typed.length(); i++) {
+            char c = typed.charAt(i);
+            out.append(Character.isUpperCase(c) && !known(String.valueOf(c))
+                    ? Character.toLowerCase(c) : c);
+        }
+        return out.toString();
     }
 
     private static boolean known(String key) {

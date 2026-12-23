@@ -755,7 +755,6 @@ pssti	pasti
 pubya	punya
 pumya	punya
 punyq	punya
-punys	punya
 punyw	punya
 pwdaku	padaku
 pwrgi	pergi
@@ -809,7 +808,6 @@ sedabg	sedang
 sedajg	sedang
 sedamg	sedang
 sedanf	sedang
-sedant	sedang
 sedanv	sedang
 sedany	sedang
 sedeorang	seseorang

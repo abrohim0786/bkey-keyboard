@@ -1172,7 +1172,6 @@ vdnku	venku
 velmj	velmi
 velmk	velmi
 vemku	venku
-veniu	venku
 venju	venku
 venkh	venku
 venki	venku

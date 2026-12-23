@@ -27,8 +27,8 @@ public class EmojiSearchTest {
 
     @Test
     public void everyTypingLanguageHasKeywords() throws Exception {
-        String[] codes = {"ar", "en", "en_in", "es", "fr", "hi", "ur", "id", "bn", "pt", "pt_br",
-                "ru", "de", "fa", "tr", "fil", "it", "ms", "pl", "nl", "uk", "ro", "cs"};
+            String[] codes = {"ar", "en", "en_in", "es", "fr", "hi", "ur", "id", "bn", "pt", "pt_br",
+                    "ru", "de", "fa", "tr", "fil", "it", "ms", "pl", "nl", "uk", "ro", "cs", "ca", "sv", "sw", "el"};
         for (String c : codes) {
             assertTrue(c, new File("src/main/assets/emoji_kw/" + c + ".txt").isFile());
             assertTrue(c, load(c).emoji.length > 800);

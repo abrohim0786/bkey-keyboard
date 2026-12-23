@@ -2,30 +2,41 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/banner-light.png?v=2">
-    <img src="docs/images/banner.png?v=2" alt="bkey — BlackBerry शैली का Android कीबोर्ड: सुझाव स्वीकारने के लिए ऊपर स्वाइप करें और मिटाने के लिए बग़ल में स्वाइप करें" width="100%">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/banner-light.png?v=11">
+    <img src="docs/images/banner.png?v=11" alt="bkey — क्लासिक शैली का Android कीबोर्ड: सुझाव स्वीकारने के लिए ऊपर स्वाइप करें और मिटाने के लिए बग़ल में स्वाइप करें" width="100%">
   </picture>
 </p>
 
 # <img src="docs/icons/keyboard.svg" width="36" height="36" align="absmiddle" alt=""> bkey
 
-**BlackBerry Keyboard - Classic के जेस्चर पर आधारित एक Android कीबोर्ड: सुझाव चुनने के लिए ऊपर स्वाइप करें और मिटाने के लिए बग़ल में स्वाइप करें (दिशा बदली जा सकती है)।**
+**क्लासिक कीबोर्ड के जेस्चर पर आधारित एक Android कीबोर्ड: सुझाव चुनने के लिए ऊपर स्वाइप करें और मिटाने के लिए बग़ल में स्वाइप करें (दिशा बदली जा सकती है)।**
 
 ![Build](https://github.com/snooptiger9/bkey-keyboard/actions/workflows/build.yml/badge.svg)
 ![Release](https://img.shields.io/github/v/release/snooptiger9/bkey-keyboard)
 ![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsnooptiger9%2Fbkey-keyboard%2Fmain%2Fstats%2Fdownloads-badge.json)
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-A4C639?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/Languages-English%20%2B22-blueviolet)
+![Languages](https://img.shields.io/badge/Languages-English%20%2B26-blueviolet)
 ![License](https://img.shields.io/github/license/snooptiger9/bkey-keyboard?color=yellow)
 ![Last Commit](https://img.shields.io/github/last-commit/snooptiger9/bkey-keyboard?color=0891B2)
-[![APKPure](https://img.shields.io/badge/APKPure-v327.0-orange)](https://apkpure.com/p/com.snooptiger9.bkey)
+[![Google Play](https://img.shields.io/badge/Google%20Play-v343.0-01875F?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.snooptiger9.bkey)
+[![APKPure](https://img.shields.io/badge/APKPure-v342.0-orange)](https://apkpure.com/p/com.snooptiger9.bkey)
 [![IzzyOnDroid](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapt.izzysoft.de%2Ffdroid%2Fapi%2Fv1%2Fshield%2Fcom.snooptiger9.bkey&query=%24.message&prefix=v&label=IzzyOnDroid&color=64748B)](https://apt.izzysoft.de/packages/com.snooptiger9.bkey)
 [![Sponsor](https://img.shields.io/badge/Sponsor-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/snooptiger)
 
+<p align="center"><b>bkey</b> (अनुशंसित)<br><sub>Google Play, IzzyOnDroid और GitHub पर एक ही ऐप</sub></p>
+
 <p align="center">
-<a href="#hi-download"><img src="docs/images/badges/dl_bkey_en.png" alt="bkey (APK) डाउनलोड करें" width="300"></a>
+<a href="https://play.google.com/store/apps/details?id=com.snooptiger9.bkey"><img src="docs/images/badges/google_play_badge.png" alt="Google Play पर bkey पाएं" height="56"></a>
 &nbsp;
-<a href="#hi-download"><img src="docs/images/badges/dl_plus_en.png" alt="bkey Plus (APK) डाउनलोड करें" width="300"></a>
+<a href="https://apt.izzysoft.de/packages/com.snooptiger9.bkey"><img src="docs/images/badges/izzyondroid_badge.png" alt="bkey को IzzyOnDroid से पाएँ" height="56"></a>
+<br>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v343.apk"><img src="docs/images/badges/gh_bkey_en.png" alt="bkey (APK) डाउनलोड करें" height="56"></a>
+</p>
+
+<p align="center"><b>bkey Plus</b><br><sub>GIF खोज, स्टिकर चिपकाना, सत्यापन कोड सुझाव और ऐप के अंदर अपडेट जोड़ता है। केवल GitHub पर</sub></p>
+
+<p align="center">
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v343.apk"><img src="docs/images/badges/gh_plus_en.png" alt="bkey Plus (APK) डाउनलोड करें" height="56"></a>
 </p>
 
 अगर यह आपके काम आए, तो एक <img src="docs/icons/star.svg" width="22" height="22" align="absmiddle" alt=""> स्टार से बहुत हौसला मिलेगा।
@@ -34,14 +45,14 @@
 ---
 
 
-<img src="docs/icons/link.svg" width="22" height="22" align="absmiddle" alt=""> **त्वरित लिंक:** [सुविधाएँ](#hi-features) · [गोपनीयता और सुरक्षा](#hi-privacy) · [डाउनलोड](#hi-download) · [खुद बनाएँ](BUILDING.md) · [अक्सर पूछे जाने वाले प्रश्न](#hi-faq) · [समुदाय और बग](#hi-community) · [रोडमैप](#hi-roadmap) · [सहयोग](#hi-support) · [ट्रेडमार्क और ब्रांडिंग](#hi-trademark)
+<img src="docs/icons/link.svg" width="22" height="22" align="absmiddle" alt=""> **त्वरित लिंक:** [सुविधाएँ](#hi-features) · [गोपनीयता और सुरक्षा](#hi-privacy) · [डाउनलोड](#hi-download) · [खुद बनाएँ](BUILDING.md) · [अक्सर पूछे जाने वाले प्रश्न](#hi-faq) · [समुदाय और बग](#hi-community) · [सहयोग](#hi-support) · [ट्रेडमार्क और ब्रांडिंग](#hi-trademark)
 
 ### परिचय <img src="docs/icons/sparkles.svg" width="24" height="24" align="absmiddle" alt="">
 
-**bkey** एक Android कीबोर्ड (IME) है जो **BlackBerry Keyboard - Classic** ऐप के स्वाइप जेस्चर पर आधारित है, और
+**bkey** एक Android कीबोर्ड (IME) है जो **क्लासिक कीबोर्ड** के स्वाइप जेस्चर पर आधारित है, और
 इसमें ज़्यादा कस्टमाइज़ेशन और अतिरिक्त सुविधाएँ हैं: किसी भी सुझाव पर ऊपर स्वाइप करके उसे तुरंत स्वीकार करें,
 और अक्षरों की पंक्ति पर बग़ल में स्वाइप करके (दिशा आप चुनते हैं) बार-बार बैकस्पेस दबाने के बजाय तेज़ी से मिटाएँ।
-यह 23 भाषाओं — अरबी, अंग्रेज़ी, अंग्रेज़ी (भारत), स्पेनिश, हिंदी, फ़्रेंच, उर्दू, इंडोनेशियाई, बांग्ला, पुर्तगाली (पुर्तगाल और ब्राज़ील), रूसी, जर्मन, फ़ारसी, तुर्की, फ़िलिपीनो, इतालवी, मलय, पोलिश, डच, यूक्रेनी, रोमानियाई और चेक को पूरी तरह सपोर्ट करता है, और हर भाषा के लिए अलग से सोच-समझकर बनाया गया अनुभव देता है।
+यह अरबी, अंग्रेज़ी, अंग्रेज़ी (भारत), स्पेनिश, हिंदी, फ़्रेंच, उर्दू, इंडोनेशियाई, बांग्ला, पुर्तगाली (पुर्तगाल और ब्राज़ील), रूसी, जर्मन, फ़ारसी, तुर्की, फ़िलिपीनो, इतालवी, मलय, पोलिश, डच, यूक्रेनी, रोमानियाई, चेक, कातालान, स्वीडिश, स्वाहिली और यूनानी को पूरी तरह सपोर्ट करता है, और हर भाषा के लिए अलग से सोच-समझकर बनाया गया अनुभव देता है।
 <br>
 
 <a id="hi-features"></a>
@@ -51,20 +62,20 @@
 <img src="docs/icons/gesture.svg" width="22" height="22" align="absmiddle" alt=""> **जेस्चर**
 - किसी भी सुझाव पर ऊपर स्वाइप करें: वह तुरंत स्वीकार हो जाता है।
 
-  <img src="docs/gifs/swipe_up_suggestion.gif?v=3" alt="सुझाव स्वीकारने के लिए ऊपर स्वाइप करें" width="320">
+  <img src="docs/gifs/swipe_up_suggestion.gif?v=4" alt="सुझाव स्वीकारने के लिए ऊपर स्वाइप करें" width="320">
 - **अक्षरों के ऊपर शब्द** (वैकल्पिक): अनुमानित शब्द अपने अगले अक्षर के ऊपर दिखता है, उसे लिखने के लिए उस अक्षर से ऊपर स्वाइप करें।
 
-  <img src="docs/gifs/words_above_letters.gif?v=3" alt="अक्षरों के ऊपर शब्द" width="320">
+  <img src="docs/gifs/words_above_letters.gif?v=4" alt="अक्षरों के ऊपर शब्द" width="320">
 - कुंजियों पर बग़ल में स्वाइप करें: आख़िरी पूरा शब्द एक बार में मिट जाता है (दिशा सेटिंग्स में चुनें)।
 
-  <img src="docs/gifs/swipe_delete_word.gif?v=3" alt="आख़िरी शब्द मिटाने के लिए बग़ल में स्वाइप करें" width="320">
+  <img src="docs/gifs/swipe_delete_word.gif?v=4" alt="आख़िरी शब्द मिटाने के लिए बग़ल में स्वाइप करें" width="320">
 - ठीक विपरीत दिशा में स्वाइप करें: लिखा हुआ पूरा टेक्स्ट एक साथ चुना जाता है।
 
-  <img src="docs/gifs/swipe_select_all.gif?v=3" alt="सब कुछ चुनने के लिए विपरीत दिशा में स्वाइप करें" width="320">
+  <img src="docs/gifs/swipe_select_all.gif?v=4" alt="सब कुछ चुनने के लिए विपरीत दिशा में स्वाइप करें" width="320">
 - कुंजियों पर नीचे स्वाइप करें: कॉपी/पेस्ट या चिह्न-लेआउट (सेटिंग्स → स्वाइप जेस्चर में चुनें)।
 - स्पेस बार को दबाए रखकर खींचें: कर्सर एक-एक अक्षर आगे-पीछे होता है।
 
-  <img src="docs/gifs/cursor_move.gif?v=3" alt="कर्सर हिलाने के लिए स्पेस बार दबाए रखें और खींचें" width="320">
+  <img src="docs/gifs/cursor_move.gif?v=4" alt="कर्सर हिलाने के लिए स्पेस बार दबाए रखें और खींचें" width="320">
 - स्पेस बार को बाएँ/दाएँ स्वाइप करें: अलग भाषा-बटन के बिना, चालू की गई भाषाओं (अरबी/अंग्रेज़ी/स्पेनिश/हिन्दी/फ़्रेंच/उर्दू/इंडोनेशियाई/बंगला/पुर्तगाली/रूसी/जर्मन/फ़ारसी/तुर्की/फ़िलिपीनो/इतालवी/मलय/पोलिश/डच) के बीच बदलें।
 - फ़्रेंच डिफ़ॉल्ट रूप से AZERTY लेआउट इस्तेमाल करता है; QWERTY सेटिंग्स → भाषाएँ में चुना जा सकता है।
 - डच डिफ़ॉल्ट रूप से QWERTY इस्तेमाल करता है (फ़ोन की भाषा बेल्जियम वाली डच हो तो AZERTY); दूसरा लेआउट सेटिंग्स → भाषाएँ में चुना जा सकता है।
@@ -80,7 +91,7 @@
 - **सीखना:** 10,000 तक सीखे हुए शब्द रखता है, साथ में टाइपिंग आँकड़ों का पृष्ठ (केवल गिनती), सीखे शब्द खोजने और हटाने की स्क्रीन, और JSON फ़ाइल में बैकअप/रीस्टोर।
 - आप जो शब्द या वाक्य लिखते हैं उसके संदर्भ के हिसाब से **अपने-आप इमोजी सुझाव**।
 
-  <img src="docs/gifs/emoji_suggest.gif?v=3" alt="अपने-आप इमोजी सुझाव" width="320">
+  <img src="docs/gifs/emoji_suggest.gif?v=4" alt="अपने-आप इमोजी सुझाव" width="320">
 - टेक्स्ट शॉर्टकट: एक शॉर्टकट लिखें (जैसे "omw") और स्पेस दबाते ही वह पूरे वाक्यांश में बदल जाता है।
 - स्पेस पर डबल टैप से पूर्णविराम + स्पेस (हिन्दी में "।"), और वाक्य का पहला अक्षर अपने-आप बड़ा (अंग्रेज़ी/स्पेनिश/पुर्तगाली/रूसी/जर्मन)।
 - WhatsApp और मैसेज ऐप की नोटिफ़िकेशन से सत्यापन कोड (OTP) के अपने-आप सुझाव — सारा प्रोसेसिंग डिवाइस पर होता है। *(केवल bkey Plus)*
@@ -92,7 +103,7 @@
 - आख़िरी स्क्रीनशॉट अपने-आप सहेजता है (एक ही थंबनेल जो पिछले को बदल देता है)। *(केवल bkey Plus)*
 - आख़िरी कॉपी किया टेक्स्ट बीच वाले सुझाव खाने में दिखता है ताकि दोबारा तेज़ी से पेस्ट हो सके।
 
-  <img src="docs/gifs/copied_text.gif?v=3" alt="सुझाव पट्टी से आख़िरी कॉपी किया टेक्स्ट पेस्ट करें" width="320">
+  <img src="docs/gifs/copied_text.gif?v=4" alt="सुझाव पट्टी से आख़िरी कॉपी किया टेक्स्ट पेस्ट करें" width="320">
 - कॉपी किए फ़ोन नंबर और ईमेल पते पर एक-टैप कॉल / नया-मेल बटन दिखता है (आपकी ओर से कभी कॉल या भेजता नहीं)।
 
 <br>
@@ -157,35 +168,35 @@
 
 ### डाउनलोड <img src="docs/icons/download.svg" width="24" height="24" align="absmiddle" alt="">
 
-> **केवल आधिकारिक स्रोत:** bkey केवल इस रिपॉज़िटरी के Releases, IzzyOnDroid और APKPure पर प्रकाशित होता है। कहीं और की कॉपी, जिसमें fork से बने बदले हुए संस्करण भी शामिल हैं, आधिकारिक नहीं हैं और असुरक्षित हो सकती हैं।
+> **केवल आधिकारिक स्रोत:** bkey केवल इस रिपॉज़िटरी के Releases, Google Play, IzzyOnDroid और APKPure पर प्रकाशित होता है। कहीं और की कॉपी, जिसमें fork से बने बदले हुए संस्करण भी शामिल हैं, आधिकारिक नहीं हैं और असुरक्षित हो सकती हैं।
 
 दो संस्करण: जो आपके लिए बेहतर हो वह चुनें:
 
-| | <img src="docs/icons/dot-green.svg" width="18" height="18" align="absmiddle" alt=""> bkey (अनुशंसित) | <img src="docs/icons/dot-blue.svg" width="18" height="18" align="absmiddle" alt=""> bkey Plus |
+| | <img src="docs/icons/dot-green.svg" width="16" height="16" align="absmiddle" alt=""> bkey<br><sub>(अनुशंसित)</sub> | <img src="docs/icons/dot-blue.svg" width="16" height="16" align="absmiddle" alt=""> bkey Plus |
 |---|:---:|:---:|
-| Play Protect चेतावनी के बिना इंस्टॉल होता है | <img src="docs/icons/check.svg" width="18" height="18" align="absmiddle" alt=""> | <img src="docs/icons/alert.svg" width="22" height="22" align="absmiddle" alt=""> [देखें गोपनीयता और सुरक्षा](#hi-privacy) |
-| GIF खोज और छवि/स्टिकर पेस्ट | — | <img src="docs/icons/check.svg" width="18" height="18" align="absmiddle" alt=""> |
-| इन-ऐप अपडेट जाँच | — | <img src="docs/icons/check.svg" width="18" height="18" align="absmiddle" alt=""> |
-| सत्यापन कोड (OTP) सुझाव | — | <img src="docs/icons/check.svg" width="18" height="18" align="absmiddle" alt=""> (वैकल्पिक, डिफ़ॉल्ट रूप से बंद) |
-| क्लिपबोर्ड में स्क्रीनशॉट | — | <img src="docs/icons/check.svg" width="18" height="18" align="absmiddle" alt=""> |
-| कॉपी किए टेक्स्ट का सुझाव | <img src="docs/icons/check.svg" width="18" height="18" align="absmiddle" alt=""> | <img src="docs/icons/check.svg" width="18" height="18" align="absmiddle" alt=""> |
+| <sub>Play Protect चेतावनी के बिना इंस्टॉल होता है</sub> | <img src="docs/icons/check.svg" width="16" height="16" align="absmiddle" alt=""> | <img src="docs/icons/alert.svg" width="18" height="18" align="absmiddle" alt=""><br><sub>[देखें गोपनीयता और सुरक्षा](#hi-privacy)</sub> |
+| <sub>GIF खोज और छवि/स्टिकर पेस्ट</sub> | — | <img src="docs/icons/check.svg" width="16" height="16" align="absmiddle" alt=""> |
+| <sub>इन-ऐप अपडेट जाँच</sub> | — | <img src="docs/icons/check.svg" width="16" height="16" align="absmiddle" alt=""> |
+| <sub>सत्यापन कोड (OTP) सुझाव</sub> | — | <img src="docs/icons/check.svg" width="16" height="16" align="absmiddle" alt=""><br><sub>(वैकल्पिक, डिफ़ॉल्ट रूप से बंद)</sub> |
+| <sub>क्लिपबोर्ड में स्क्रीनशॉट</sub> | — | <img src="docs/icons/check.svg" width="16" height="16" align="absmiddle" alt=""> |
+| <sub>कॉपी किए टेक्स्ट का सुझाव</sub> | <img src="docs/icons/check.svg" width="16" height="16" align="absmiddle" alt=""> | <img src="docs/icons/check.svg" width="16" height="16" align="absmiddle" alt=""> |
 
 #### <img src="docs/icons/dot-green.svg" width="18" height="18" align="absmiddle" alt=""> bkey (अनुशंसित)
 
 <p>
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v336.apk"><img src="docs/images/badges/dl_bkey_en.png" alt="bkey (APK) डाउनलोड करें" width="300"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v343.apk"><img src="docs/images/badges/dl_bkey_en.png" alt="bkey (APK) डाउनलोड करें" width="300"></a>
+&nbsp;
+<a href="https://play.google.com/store/apps/details?id=com.snooptiger9.bkey"><img src="docs/images/badges/gp_bkey.png" alt="Google Play पर bkey पाएं" width="300"></a>
 &nbsp;
 <a href="https://apkpure.com/p/com.snooptiger9.bkey"><img src="docs/images/badges/ap_bkey_en.png" alt="bkey को APKPure से पाएँ" width="300"></a>
 &nbsp;
 <a href="https://apt.izzysoft.de/packages/com.snooptiger9.bkey"><img src="docs/images/badges/iz_bkey_en.png" alt="bkey को IzzyOnDroid से पाएँ" width="300"></a>
-&nbsp;
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.snooptiger9.bkey%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fsnooptiger9%2Fbkey-keyboard%22%2C%22author%22%3A%22snooptiger9%22%2C%22name%22%3A%22bkey%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ebkey-v%5B0-9%5D%2B%5C%5C%5C%5C.apk%24%5C%22%7D%22%7D"><img src="docs/images/badges/ob_bkey_en.png" alt="bkey को Obtainium में जोड़ें" width="300"></a>
 </p>
 
 #### <img src="docs/icons/dot-blue.svg" width="18" height="18" align="absmiddle" alt=""> bkey Plus
 
 <p>
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v336.apk"><img src="docs/images/badges/dl_plus_en.png" alt="bkey Plus (APK) डाउनलोड करें" width="300"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v343.apk"><img src="docs/images/badges/dl_plus_en.png" alt="bkey Plus (APK) डाउनलोड करें" width="300"></a>
 &nbsp;
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.snooptiger9.bkey%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fsnooptiger9%2Fbkey-keyboard%22%2C%22author%22%3A%22snooptiger9%22%2C%22name%22%3A%22bkey%20Plus%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ebkey-plus-v%5B0-9%5D%2B%5C%5C%5C%5C.apk%24%5C%22%7D%22%7D"><img src="docs/images/badges/ob_plus_en.png" alt="bkey Plus को Obtainium में जोड़ें" width="300"></a>
 </p>
@@ -244,18 +255,6 @@
 ### समुदाय और बग <img src="docs/icons/users.svg" width="24" height="24" align="absmiddle" alt="">
 
 सेटिंग्स → **ऐप के बारे में और बैकअप** → **Error log** → **"Email developer"** क्रैश का विवरण सीधे **lvl60me@gmail.com** पर भेजता है: सुझाव या फ़ीडबैक के लिए भी यही पता है, और डेवलपर से संपर्क का यही एकमात्र तरीक़ा है।
-
-<br>
-
-<a id="hi-roadmap"></a>
-
-### रोडमैप <img src="docs/icons/map.svg" width="24" height="24" align="absmiddle" alt="">
-
-<a href="ROADMAP.md"><img src="docs/images/roadmap-card.svg" alt="रोडमैप" width="520"></a>
-
-bkey में आगे: **8 से 10 और भाषाएँ**, **कुंजियों पर सुझाव** और **एक साथ कई भाषाओं में टाइपिंग**।
-
-[**पूरा रोडमैप देखें (अंग्रेज़ी में)**](ROADMAP.md)
 
 <br>
 

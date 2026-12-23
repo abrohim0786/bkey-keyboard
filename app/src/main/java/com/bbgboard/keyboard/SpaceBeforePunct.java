@@ -5,7 +5,7 @@ final class SpaceBeforePunct {
     private SpaceBeforePunct() {}
 
     static boolean isMark(String typed) {
-        return ".".equals(typed) || ",".equals(typed);
+        return ".".equals(typed) || ",".equals(typed) || "?".equals(typed) || "\u061F".equals(typed);
     }
 
     /** True only when the text before the cursor ends with exactly the accepted word and one space. */

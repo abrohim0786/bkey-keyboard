@@ -20,7 +20,7 @@ final class Multilingual {
             KeyboardPreferences.LANG_EN, KeyboardPreferences.LANG_EN_IN, KeyboardPreferences.LANG_ES, KeyboardPreferences.LANG_FR,
             KeyboardPreferences.LANG_DE, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_PT,
             KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_PL,
-            KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_ID,
+            KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_CA, KeyboardPreferences.LANG_SV, KeyboardPreferences.LANG_SW, KeyboardPreferences.LANG_ID,
             KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_TR));
 
     static boolean isEligible(String code) {

@@ -121,7 +121,7 @@ jobs:
         continue-on-error: true
         run: |
           # Same versionCode as the GitHub release, so Play and GitHub stay on one number.
-          ./gradlew bundlePlayRelease --no-daemon -PplayTargetSdk=36 || true
+          ./gradlew bundlePlayRelease --no-daemon || true
 
       - name: Upload Google Play app bundle
         uses: actions/upload-artifact@v4
@@ -130,6 +130,18 @@ jobs:
           path: |
             app/build/outputs/bundle/playRelease/*.aab
             app/build/outputs/mapping/playRelease/mapping.txt
+          if-no-files-found: warn
+
+      # The same play build as one signed APK, for stores that take APKs (APKPure).
+      - name: Build Google Play APK
+        continue-on-error: true
+        run: ./gradlew assemblePlayRelease --no-daemon || true
+
+      - name: Upload Google Play APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: bkey-play-apk
+          path: app/build/outputs/apk/play/release/*.apk
           if-no-files-found: warn
 
       - name: Check whether the app version changed
@@ -204,6 +216,10 @@ jobs:
           # release can never be reused by accident.
           if [ -f RELEASE_NOTES.md ] && [ "$(head -n 1 RELEASE_NOTES.md)" = "<!-- versionCode: ${{ steps.verdiff.outputs.new }} -->" ]; then
             LOG="$(tail -n +2 RELEASE_NOTES.md)"$'\n'
+          fi
+          # The support note sits on top of every release, the same each time.
+          if [ -f .github/RELEASE_SUPPORT.md ]; then
+            LOG="$(cat .github/RELEASE_SUPPORT.md)"$'\n\n'"$LOG"
           fi
           {
             echo "body<<CHANGELOG_EOF"

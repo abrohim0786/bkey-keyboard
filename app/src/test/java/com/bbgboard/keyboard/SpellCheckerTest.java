@@ -41,6 +41,9 @@ public class SpellCheckerTest {
         real.add("nl", DutchTypos.all());
         real.add("ro", RomanianTypos.all());
         real.add("cs", CzechTypos.all());
+        real.add("ca", CatalanTypos.all());
+        real.add("sv", SwedishTypos.all());
+        real.add("sw", SwahiliTypos.all());
         real.add("tr", TurkishTypos.all());
         real.add("id", IndonesianTypos.all());
         real.add("ms", MalayTypos.all());
@@ -154,6 +157,12 @@ public class SpellCheckerTest {
         assertNull(real.check("dekuji", Arrays.asList("en", "ar")));
         assertEquals("děkuji", real.check("dekuji", Arrays.asList("cs")));
         assertNull(real.check("absolutly", Collections.singletonList("cs")));
+        assertNull(real.check("perque", Arrays.asList("es", "en")));
+        assertEquals("perquè", real.check("perque", Arrays.asList("ca")));
+        assertEquals("perquè", real.check("perque", Arrays.asList("es", "ca")));
+        assertNull(real.check("varfor", Arrays.asList("en", "de")));
+        assertEquals("varför", real.check("varfor", Arrays.asList("sv")));
+        assertEquals("ambayo", real.check("ambyo", Arrays.asList("sw")));
     }
 
     @Test

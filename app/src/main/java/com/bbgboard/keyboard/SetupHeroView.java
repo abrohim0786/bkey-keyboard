@@ -75,6 +75,9 @@ final class SetupHeroView extends View {
             bg = new LinearGradient(0, 0, w, h,
                     new int[]{0xFF1D4ED8, 0xFF4F46E5, 0xFF7C3AED}, null, Shader.TileMode.CLAMP);
         }
+        // A paint with a shader still takes its alpha from its colour: keep it opaque, or the
+        // card fades whenever the last thing drawn in the previous frame was see-through.
+        fill.setColor(Color.BLACK);
         fill.setShader(bg);
         c.drawRect(0, 0, w, h, fill);
         fill.setShader(null);

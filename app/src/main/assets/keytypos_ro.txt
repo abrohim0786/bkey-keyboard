@@ -897,7 +897,6 @@ sighr	sigur
 sigjr	sigur
 sigud	sigur
 siguf	sigur
-sigut	sigur
 sigyr	sigur
 sihur	sigur
 sinfur	singur

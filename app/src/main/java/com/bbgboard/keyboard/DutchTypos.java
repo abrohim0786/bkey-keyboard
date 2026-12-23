@@ -25,7 +25,7 @@ final class DutchTypos {
 
     // "typo=fix" pairs joined by "|", kept as text so the list stays small in the app.
     private static final String[] EVERYDAY = {
-            "interresant=interessant|interressant=interessant|intressant=interessant|"
+            "interresant=interessant|interressant=interessant|"
             + "interresante=interessante|eigelijk=eigenlijk|eigenlyk=eigenlijk|"
             + "mischien=misschien|misschein=misschien|misshien=misschien|mishien=misschien|opzich=op zich|"
             + "nogsteeds=nog steeds|zometeen=zo meteen|inprincipe=in principe|allebij=allebei|"

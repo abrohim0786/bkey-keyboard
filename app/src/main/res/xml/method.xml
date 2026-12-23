@@ -1,5 +1,133 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One subtype per keyboard language; the keyboard turns on the ones enabled in bkey, so the
+     phone's keyboard list shows them under bkey. -->
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
     android:settingsActivity="com.bbgboard.keyboard.MainActivity"
     android:supportsInlineSuggestions="true"
-    android:supportsSwitchingToNextInputMethod="true" />
+    android:supportsSwitchingToNextInputMethod="true">
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="ar"
+        android:languageTag="ar"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="en_US"
+        android:languageTag="en-US"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="es"
+        android:languageTag="es"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="hi"
+        android:languageTag="hi"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="fr"
+        android:languageTag="fr"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="ur"
+        android:languageTag="ur"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="in"
+        android:languageTag="id"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="bn"
+        android:languageTag="bn"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="pt_PT"
+        android:languageTag="pt-PT"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="pt_BR"
+        android:languageTag="pt-BR"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="ru"
+        android:languageTag="ru"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="de"
+        android:languageTag="de"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="fa"
+        android:languageTag="fa"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="tr"
+        android:languageTag="tr"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="fil"
+        android:languageTag="fil"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="it"
+        android:languageTag="it"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="ms"
+        android:languageTag="ms"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="pl"
+        android:languageTag="pl"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="nl"
+        android:languageTag="nl"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="uk"
+        android:languageTag="uk"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="ro"
+        android:languageTag="ro"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="cs"
+        android:languageTag="cs"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="ca"
+        android:languageTag="ca"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="sv"
+        android:languageTag="sv"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="el"
+        android:languageTag="el"
+        android:imeSubtypeMode="keyboard" />
+</input-method>

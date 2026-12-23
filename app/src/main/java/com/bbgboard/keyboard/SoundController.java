@@ -4,7 +4,6 @@ import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.SoundPool;
-import android.os.SystemClock;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.ByteBuffer;
@@ -12,14 +11,18 @@ import java.nio.ByteOrder;
 
 public class SoundController {
 
-    private static final int SAMPLE_RATE = 44100;
+    /**
+     * The sounds are made at the phone's own output rate, so Android plays them on its fast,
+     * low-latency path without resampling (Android's audio latency guidance). 44100 until known.
+     */
+    private static volatile int SAMPLE_RATE = 44100;
     private final Context context;
     private final KeyboardPreferences prefs;
     private final AudioManager audioManager;
     private SoundPool soundPool;
 
-    private final int[] tapSoundIds = new int[15];
-    private final int[] swipeSoundIds = new int[15];
+    private final int[] tapSoundIds = new int[17];
+    private final int[] swipeSoundIds = new int[17];
     private int backspaceSoundId = 0;
     private int typewriterDingSoundId = 0;
     private final java.util.Random pitchRng = new java.util.Random();
@@ -28,7 +31,24 @@ public class SoundController {
         this.context = context.getApplicationContext();
         this.prefs = prefs;
         this.audioManager = (AudioManager) this.context.getSystemService(Context.AUDIO_SERVICE);
+        SAMPLE_RATE = outputSampleRate(audioManager);
         ensureLoaded();
+    }
+
+    /** The phone's native output sample rate, or 44100 when it does not say. */
+    private static int outputSampleRate(AudioManager am) {
+        try {
+            String r = am == null ? null : am.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE);
+            int rate = r == null ? 0 : Integer.parseInt(r.trim());
+            if (rate >= 8000 && rate <= 192000) return rate;
+        } catch (Exception ignored) {
+        }
+        return 44100;
+    }
+
+    /** Settings previews: load the sounds even while they are off or on the system tone, so a tapped tone plays. */
+    public synchronized void loadForPreview() {
+        if (soundPool == null) initSoundPool();
     }
 
     public synchronized void ensureLoaded() {
@@ -76,7 +96,11 @@ public class SoundController {
 
     private void loadOrBuildSounds() {
         try {
-            File cacheDir = new File(context.getCacheDir(), "bb_sounds_v11");
+            // A recorded clicky switch press (CC0, see THIRD_PARTY_NOTICES.md), shipped as is.
+            tapSoundIds[KeyboardPreferences.SOUND_PROFILE_CLICKY] = soundPool.load(context, R.raw.tap_clicky, 1);
+            // A deeper clicky press with its key-up (CC0, see THIRD_PARTY_NOTICES.md), shipped as is.
+            tapSoundIds[KeyboardPreferences.SOUND_PROFILE_CLICKY_DEEP] = soundPool.load(context, R.raw.tap_clicky_deep, 1);
+            File cacheDir = new File(context.getCacheDir(), "bb_sounds_v15_" + SAMPLE_RATE);
             if (!cacheDir.exists()) {
                 cacheDir.mkdirs();
             }
@@ -199,10 +223,13 @@ public class SoundController {
     }
 
     private int finishSound(File dir, String name, double[] buf, double peak) {
+        return finishSound(dir, name, buf, peak, Math.min(buf.length / 8, ms(3)));
+    }
+
+    private int finishSound(File dir, String name, double[] buf, double peak, int fade) {
         try {
             double max = 1e-9;
             for (double v : buf) max = Math.max(max, Math.abs(v));
-            int fade = Math.min(buf.length / 8, (SAMPLE_RATE * 3) / 1000);
             short[] pcm = new short[buf.length];
             for (int i = 0; i < buf.length; i++) {
                 double v = buf[i] / max * peak;
@@ -217,62 +244,65 @@ public class SoundController {
 
     private static int ms(int millis) { return (SAMPLE_RATE * millis) / 1000; }
 
+    // Letter taps end in a 5 ms fade so fast typing stays crisp without a cut-off click.
+    private static final int TAP_FADE_MS = 5;
+
     private int buildBlackBerryClassicTapWav(File dir, String name) {
-        double[] b = new double[ms(38)];
+        double[] b = new double[ms(15)];
         addNoiseBurst(b, 0, 3200.0, 1.6, 2.2, 0.9, 11);
-        addResonance(b, 0, 1250.0, 900.0, 5.0, 0.55, 0.15);
-        addResonance(b, ms(1), 240.0, 180.0, 13.0, 0.85, 0.5);
-        return finishSound(dir, name, b, 0.80);
+        addResonance(b, 0, 1250.0, 900.0, 2.5, 0.55, 0.15);
+        addResonance(b, ms(1), 240.0, 180.0, 4.0, 0.85, 0.5);
+        return finishSound(dir, name, b, 0.80, ms(TAP_FADE_MS));
     }
 
     private int buildBlackBerryOriginalTapWav(File dir, String name) {
-        double[] b = new double[ms(26)];
-        addResonance(b, 0, 115.0, 95.0, 6.5, 1.0, 0.3);
-        addResonance(b, 0, 205.0, 170.0, 4.5, 0.75, 0.3);
-        addResonance(b, ms(5), 170.0, 130.0, 5.0, 0.45, 0.3);
+        double[] b = new double[ms(9)];
+        addResonance(b, 0, 115.0, 95.0, 3.5, 1.0, 0.3);
+        addResonance(b, 0, 205.0, 170.0, 2.5, 0.75, 0.3);
+        addResonance(b, ms(3), 170.0, 130.0, 2.8, 0.45, 0.3);
         addNoiseBurst(b, 0, 520.0, 1.1, 2.2, 0.32, 101);
         addNoiseBurst(b, 0, 1500.0, 1.2, 1.2, 0.10, 103);
-        return finishSound(dir, name, b, 0.78);
+        return finishSound(dir, name, b, 0.78, ms(TAP_FADE_MS));
     }
 
     private int buildBlackBerryQ10DeepWav(File dir, String name) {
-        double[] b = new double[ms(52)];
-        addNoiseBurst(b, 0, 700.0, 1.2, 4.0, 0.45, 23);
-        addResonance(b, 0, 165.0, 120.0, 22.0, 1.0, 0.8);
-        addResonance(b, 0, 330.0, 240.0, 12.0, 0.35, 0.8);
-        return finishSound(dir, name, b, 0.85);
+        double[] b = new double[ms(15)];
+        addNoiseBurst(b, 0, 700.0, 1.2, 2.5, 0.45, 23);
+        addResonance(b, 0, 165.0, 120.0, 4.5, 1.0, 0.8);
+        addResonance(b, 0, 330.0, 240.0, 3.0, 0.35, 0.8);
+        return finishSound(dir, name, b, 0.85, ms(TAP_FADE_MS));
     }
 
     private int buildGboardRisingPopWav(File dir, String name) {
-        double[] b = new double[ms(46)];
-        addResonance(b, 0, 1150.0, 480.0, 11.0, 1.0, 0.35);
-        addResonance(b, 0, 2300.0, 960.0, 5.0, 0.18, 0.3);
+        double[] b = new double[ms(15)];
+        addResonance(b, 0, 1150.0, 480.0, 4.0, 1.0, 0.35);
+        addResonance(b, 0, 2300.0, 960.0, 2.5, 0.18, 0.3);
         addNoiseBurst(b, 0, 1800.0, 1.0, 1.5, 0.12, 31);
-        return finishSound(dir, name, b, 0.72);
+        return finishSound(dir, name, b, 0.72, ms(TAP_FADE_MS));
     }
 
     private int buildMechanicalDoubleClickWav(File dir, String name) {
-        double[] b = new double[ms(55)];
+        double[] b = new double[ms(15)];
         addNoiseBurst(b, 0, 4200.0, 2.2, 1.6, 0.9, 41);
-        addResonance(b, 0, 2600.0, 2200.0, 3.0, 0.35, 0.1);
-        int s2 = ms(9);
-        addNoiseBurst(b, s2, 1700.0, 1.4, 3.0, 0.95, 42);
-        addResonance(b, s2, 420.0, 300.0, 14.0, 0.9, 0.4);
-        return finishSound(dir, name, b, 0.85);
+        addResonance(b, 0, 2600.0, 2200.0, 2.0, 0.35, 0.1);
+        int s2 = ms(5);
+        addNoiseBurst(b, s2, 1700.0, 1.4, 1.8, 0.95, 42);
+        addResonance(b, s2, 420.0, 300.0, 3.0, 0.9, 0.4);
+        return finishSound(dir, name, b, 0.85, ms(TAP_FADE_MS));
     }
 
     private int buildIosCrispTickWav(File dir, String name) {
-        double[] b = new double[ms(22)];
+        double[] b = new double[ms(12)];
         addResonance(b, 0, 2800.0, 2300.0, 2.6, 1.0, 0.08);
         addResonance(b, 0, 4300.0, 3600.0, 1.6, 0.4, 0.08);
         addNoiseBurst(b, 0, 5200.0, 1.5, 1.0, 0.25, 51);
-        return finishSound(dir, name, b, 0.70);
+        return finishSound(dir, name, b, 0.70, ms(TAP_FADE_MS));
     }
 
     private int buildSoftBackspaceWav(File dir, String name) {
-        double[] b = new double[ms(40)];
-        addNoiseBurst(b, 0, 900.0, 1.2, 3.0, 0.4, 61);
-        addResonance(b, 0, 205.0, 135.0, 14.0, 1.0, 0.6);
+        double[] b = new double[ms(20)];
+        addNoiseBurst(b, 0, 900.0, 1.2, 2.0, 0.4, 61);
+        addResonance(b, 0, 205.0, 135.0, 6.0, 1.0, 0.6);
         return finishSound(dir, name, b, 0.70);
     }
 
@@ -415,24 +445,24 @@ public class SoundController {
     }
 
     private int buildTypewriterTapWav(File dir, String name) {
-        double[] b = new double[ms(60)];
-        addNoiseBurst(b, 0, 2600.0, 1.0, 3.0, 0.9, 101);
-        addResonance(b, 0, 1750.0, 1500.0, 9.0, 0.8, 0.1);
-        addResonance(b, 0, 3400.0, 3000.0, 6.0, 0.35, 0.1);
-        addResonance(b, ms(2), 150.0, 110.0, 16.0, 0.9, 0.4);
-        return finishSound(dir, name, b, 0.82);
+        double[] b = new double[ms(15)];
+        addNoiseBurst(b, 0, 2600.0, 1.0, 2.0, 0.9, 101);
+        addResonance(b, 0, 1750.0, 1500.0, 3.0, 0.8, 0.1);
+        addResonance(b, 0, 3400.0, 3000.0, 2.0, 0.35, 0.1);
+        addResonance(b, ms(2), 150.0, 110.0, 4.0, 0.9, 0.4);
+        return finishSound(dir, name, b, 0.82, ms(TAP_FADE_MS));
     }
 
     private int buildWoodenTapWav(File dir, String name) {
-        double[] b = new double[ms(50)];
-        addNoiseBurst(b, 0, 1300.0, 1.4, 2.5, 0.4, 111);
-        addResonance(b, 0, 540.0, 420.0, 14.0, 1.0, 0.3);
-        addResonance(b, 0, 1130.0, 900.0, 8.0, 0.30, 0.3);
-        return finishSound(dir, name, b, 0.80);
+        double[] b = new double[ms(15)];
+        addNoiseBurst(b, 0, 1300.0, 1.4, 1.8, 0.4, 111);
+        addResonance(b, 0, 540.0, 420.0, 4.0, 1.0, 0.3);
+        addResonance(b, 0, 1130.0, 900.0, 2.5, 0.30, 0.3);
+        return finishSound(dir, name, b, 0.80, ms(TAP_FADE_MS));
     }
 
     private int buildWaterDropTapWav(File dir, String name) {
-        int n = ms(70);
+        int n = ms(15);
         double[] b = new double[n];
         double ph = 0.0;
         for (int i = 0; i < n; i++) {
@@ -442,15 +472,15 @@ public class SoundController {
             double env = Math.min(1.0, i / 30.0) * Math.exp(-p * 7.0);
             b[i] = Math.sin(ph) * env;
         }
-        return finishSound(dir, name, b, 0.72);
+        return finishSound(dir, name, b, 0.72, ms(TAP_FADE_MS));
     }
 
     private int buildSoftGlassTapWav(File dir, String name) {
-        double[] b = new double[ms(70)];
-        addResonance(b, 0, 1760.0, 1760.0, 20.0, 1.0, 0.8);
-        addResonance(b, 0, 2637.0, 2637.0, 12.0, 0.45, 0.8);
-        addResonance(b, 0, 3520.0, 3520.0, 6.0, 0.15, 0.8);
-        return finishSound(dir, name, b, 0.62);
+        double[] b = new double[ms(15)];
+        addResonance(b, 0, 1760.0, 1760.0, 4.0, 1.0, 0.8);
+        addResonance(b, 0, 2637.0, 2637.0, 2.5, 0.45, 0.8);
+        addResonance(b, 0, 3520.0, 3520.0, 1.5, 0.15, 0.8);
+        return finishSound(dir, name, b, 0.62, ms(TAP_FADE_MS));
     }
 
     private int buildSwipeGlassPingWav(File dir, String name) {
@@ -551,18 +581,15 @@ public class SoundController {
 
     public void playKeyClick() {
         if (!prefs.isSoundEnabled()) return;
-        long now = SystemClock.uptimeMillis();
-        long gap = now - lastKeyClickUptime;
-        if (gap < KEY_CLICK_MIN_GAP_MS) return;
-        lastKeyClickUptime = now;
         float vol = prefs.getSoundVolume() / 100f;
-        if (gap < KEY_CLICK_OVERLAP_MS) vol *= KEY_CLICK_OVERLAP_GAIN;
         if (vol <= 0.01f) return;
 
         int profile = prefs.getSoundProfile();
         if (profile == KeyboardPreferences.SOUND_PROFILE_SYSTEM) {
             if (audioManager != null) {
-                audioManager.playSoundEffect(AudioManager.FX_KEY_CLICK, vol * 0.70f);
+                // Like LatinIME: Android's keyboard key sound, at the slider's volume once set
+                // (-1: Android's own key-click volume until then).
+                audioManager.playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD, prefs.hasCustomSoundVolume() ? vol : -1f);
             }
             return;
         }
@@ -595,28 +622,19 @@ public class SoundController {
 
     /** Backspace press: same overlap rule as a normal key, so a delete plus another key at once is not louder. */
     public void playBackspaceClick() {
-        if (!prefs.isSoundEnabled()) return;
-        long now = SystemClock.uptimeMillis();
-        long gap = now - lastKeyClickUptime;
-        if (gap < KEY_CLICK_MIN_GAP_MS) return;
-        lastKeyClickUptime = now;
-        playBackspaceClick(0.95f, gap < KEY_CLICK_OVERLAP_MS ? KEY_CLICK_OVERLAP_GAIN : 1f);
+        playBackspaceClick(0.95f);
     }
 
     /** rate: playback pitch/speed (0.95 normal); held-delete repeat raises it as it speeds up. */
     public void playBackspaceClick(float rate) {
-        playBackspaceClick(rate, 1f);
-    }
-
-    private void playBackspaceClick(float rate, float gain) {
         if (!prefs.isSoundEnabled()) return;
-        float vol = (prefs.getSoundVolume() / 100f) * 0.45f * gain;
+        float vol = (prefs.getSoundVolume() / 100f) * 0.45f;
         if (vol <= 0.01f) return;
 
         int profile = prefs.getSoundProfile();
         if (profile == KeyboardPreferences.SOUND_PROFILE_SYSTEM) {
             if (audioManager != null) {
-                audioManager.playSoundEffect(AudioManager.FX_KEY_CLICK, vol * 0.50f);
+                audioManager.playSoundEffect(AudioManager.FX_KEYPRESS_DELETE, prefs.hasCustomSoundVolume() ? prefs.getSoundVolume() / 100f : -1f);
             }
             return;
         }
@@ -726,6 +744,10 @@ public class SoundController {
                 return "لمسة صامتة ناعمة (Silent Tactile)";
             case KeyboardPreferences.SOUND_PROFILE_TYPEWRITER:
                 return "آلة كاتبة مع جرس (Mechanical Typewriter)";
+            case KeyboardPreferences.SOUND_PROFILE_CLICKY:
+                return "ميكانيكي كليكي (Clicky Switch)";
+            case KeyboardPreferences.SOUND_PROFILE_CLICKY_DEEP:
+                return "كليكي عميق (Deep Clicky)";
             case KeyboardPreferences.SOUND_PROFILE_SYSTEM:
                 return "صوت نظام أندرويد (System Default)";
             default:

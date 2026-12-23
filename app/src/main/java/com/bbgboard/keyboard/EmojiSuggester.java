@@ -37,6 +37,14 @@ final class EmojiSuggester {
     private static final Map<String, String> RO_MAP = new HashMap<>();
     // Czech, used only on the Czech keyboard.
     private static final Map<String, String> CS_MAP = new HashMap<>();
+    // Catalan, used only on the Catalan keyboard (some look like Spanish words with another meaning: "vi", "pa").
+    private static final Map<String, String> CA_MAP = new HashMap<>();
+    // Swedish, used only on the Swedish keyboard (some look like words of other languages: "bil", "kram").
+    private static final Map<String, String> SV_MAP = new HashMap<>();
+    // Swahili, used only while it is active.
+    private static final Map<String, String> SW_MAP = new HashMap<>();
+    // Greek, used only on the Greek keyboard.
+    private static final Map<String, String> EL_MAP = new HashMap<>();
     // Portuguese (Portugal and Brazil), used only while one of them is active.
     private static final Map<String, String> PT_MAP = new HashMap<>();
     // English (India): Hinglish, Benglish, and Pan-India Roman everyday emoji triggers.
@@ -403,6 +411,42 @@ final class EmojiSuggester {
         );
     }
 
+    static {
+        addAllTo(CA_MAP,
+            "amor|❤️ estimo|❤️ cor|❤️ enyoro|🥺 abraçada|🤗 abraçades|🤗 petó|😘 petons|😘 feliç|😊 content|😊 contenta|😊 alegria|😊 somriure|😊 haha|😂 trist|😢 trista|😢 plorar|😭 ploro|😭 enfadat|😠 enfadada|😠 cansat|😴 cansada|😴 dormir|😴 malalt|🤒 malalta|🤒 genial|🤩 perfecte|👌 bé|👍 ",
+            "gràcies|🙏 mercès|🙏 perdó|🙏 hola|👋 adéu|👋 felicitats|🎉 enhorabona|🎉 bon dia|☀️ bona nit|🌙 aniversari|🎂 pastís|🎂 regal|🎁 festa|🎉 amic|🤝 amiga|🤝 amics|🤝 família|👨‍👩‍👧 mare|👩 pare|👨 nen|👶 nena|👶 casament|💒 ",
+            "menjar|🍽️ gana|🍽️ esmorzar|🍳 dinar|🍽️ sopar|🍽️ cafè|☕ aigua|💧 pa|🍞 llet|🥛 pizza|🍕 gelat|🍦 xocolata|🍫 poma|🍎 plàtan|🍌 cervesa|🍺 vi|🍷 paella|🥘 ",
+            "casa|🏠 escola|🏫 feina|💼 hospital|🏥 metge|👨‍⚕️ diners|💰 cotxe|🚗 tren|🚆 avió|✈️ mar|🌊 platja|🏖️ muntanya|⛰️ sol|☀️ pluja|🌧️ neu|❄️ calor|🥵 fred|🥶 estrella|⭐ flors|💐 foc|🔥 gos|🐶 gat|🐱 música|🎵 cançó|🎶 pel·lícula|🎬 llibre|📚 foto|📸 futbol|⚽ victòria|🏆 nadal|🎄 "
+        );
+    }
+
+    static {
+        addAllTo(SV_MAP,
+            "kärlek|❤️ älskar|❤️ hjärta|❤️ saknar|🥺 kram|🤗 kramar|🤗 puss|😘 pussar|😘 glad|😊 lycklig|😊 glädje|😊 leende|😊 haha|😂 ledsen|😢 gråta|😭 gråter|😭 arg|😠 trött|😴 sova|😴 sjuk|🤒 grym|🤩 perfekt|👌 bra|👍 ",
+            "tack|🙏 förlåt|🙏 hej|👋 hejdå|👋 grattis|🎉 godmorgon|☀️ godnatt|🌙 födelsedag|🎂 tårta|🎂 present|🎁 fest|🎉 vän|🤝 vänner|🤝 kompis|🤝 familj|👨‍👩‍👧 mamma|👩 pappa|👨 bebis|👶 bröllop|💒 ",
+            "mat|🍽️ hungrig|🍽️ frukost|🍳 lunch|🍽️ middag|🍽️ kaffe|☕ fika|☕ vatten|💧 bröd|🍞 mjölk|🥛 pizza|🍕 glass|🍦 choklad|🍫 äpple|🍎 banan|🍌 öl|🍺 vin|🍷 kanelbulle|🥐 ",
+            "hem|🏠 skola|🏫 jobb|💼 sjukhus|🏥 läkare|👨‍⚕️ pengar|💰 bil|🚗 tåg|🚆 flyg|✈️ hav|🌊 strand|🏖️ berg|⛰️ sol|☀️ regn|🌧️ snö|❄️ varmt|🥵 kallt|🥶 stjärna|⭐ blommor|💐 eld|🔥 hund|🐶 katt|🐱 musik|🎵 låt|🎶 film|🎬 bok|📚 foto|📸 fotboll|⚽ vinst|🏆 jul|🎄 midsommar|🌸 "
+        );
+    }
+
+    static {
+        addAllTo(SW_MAP,
+            "upendo|❤️ nakupenda|❤️ ninakupenda|❤️ mpenzi|❤️ moyo|❤️ busu|😘 furaha|😊 tabasamu|😊 kicheko|😂 haha|😂 huzuni|😢 kulia|😭 hasira|😠 uchovu|😴 usingizi|😴 mgonjwa|🤒 safi|👌 vizuri|👍 nzuri|👍 ",
+            "asante|🙏 ahsante|🙏 samahani|🙏 hujambo|👋 habari|👋 kwaheri|👋 hongera|🎉 sherehe|🎉 zawadi|🎁 keki|🎂 rafiki|🤝 marafiki|🤝 familia|👨‍👩‍👧 mama|👩 baba|👨 mtoto|👶 harusi|💒 ",
+            "chakula|🍽️ njaa|🍽️ kifungua|🍳 chai|☕ kahawa|☕ maji|💧 mkate|🍞 maziwa|🥛 wali|🍚 ugali|🍽️ nyama|🍖 samaki|🐟 ndizi|🍌 embe|🥭 nanasi|🍍 chungwa|🍊 ",
+            "nyumbani|🏠 shule|🏫 kazi|💼 hospitali|🏥 daktari|👨‍⚕️ pesa|💰 fedha|💰 gari|🚗 basi|🚌 treni|🚆 ndege|✈️ bahari|🌊 ufukwe|🏖️ mlima|⛰️ jua|☀️ mvua|🌧️ joto|🥵 baridi|🥶 nyota|⭐ maua|💐 moto|🔥 mbwa|🐶 paka|🐱 simba|🦁 tembo|🐘 twiga|🦒 muziki|🎵 wimbo|🎶 filamu|🎬 kitabu|📚 picha|📸 mpira|⚽ ushindi|🏆 krismasi|🎄 safari|🧳 "
+        );
+    }
+
+    static {
+        addAllTo(EL_MAP,
+            "αγάπη|❤️ αγαπώ|❤️ καρδιά|❤️ μου λείπεις|🥺 φιλιά|😘 φιλάκια|😘 φιλί|😘 χαρά|😊 χαρούμενος|😊 χαρούμενη|😊 χαμόγελο|😊 χαχα|😂 αστείο|😂 λύπη|😢 κλαίω|😭 θυμός|😠 κουρασμένος|😴 κουρασμένη|😴 ύπνος|😴 άρρωστος|🤒 τέλεια|👌 ωραία|👍 εντάξει|👌 τέλειο|🤩 ",
+            "ευχαριστώ|🙏 παρακαλώ|🙏 συγγνώμη|🙏 γεια|👋 καλημέρα|☀️ καληνύχτα|🌙 συγχαρητήρια|🎉 γιορτή|🎉 γενέθλια|🎂 τούρτα|🎂 δώρο|🎁 φίλος|🤝 φίλη|🤝 φίλοι|🤝 οικογένεια|👨‍👩‍👧 μαμά|👩 μπαμπάς|👨 μωρό|👶 γάμος|💒 ",
+            "φαγητό|🍽️ πεινάω|🍽️ πρωινό|🍳 καφές|☕ τσάι|🍵 νερό|💧 ψωμί|🍞 γάλα|🥛 πίτσα|🍕 σουβλάκι|🥙 ψάρι|🐟 κρέας|🥩 κοτόπουλο|🍗 παγωτό|🍦 σοκολάτα|🍫 μήλο|🍎 μπύρα|🍺 κρασί|🍷 ",
+            "σπίτι|🏠 σχολείο|🏫 δουλειά|💼 νοσοκομείο|🏥 γιατρός|👨‍⚕️ λεφτά|💰 αυτοκίνητο|🚗 λεωφορείο|🚌 αεροπλάνο|✈️ θάλασσα|🌊 παραλία|🏖️ ήλιος|☀️ βροχή|🌧️ χιόνι|❄️ ζέστη|🥵 κρύο|🥶 αστέρι|⭐ λουλούδια|💐 φωτιά|🔥 σκύλος|🐶 γάτα|🐱 μουσική|🎵 τραγούδι|🎶 ταινία|🎬 βιβλίο|📚 ποδόσφαιρο|⚽ νίκη|🏆 χριστούγεννα|🎄 ελλάδα|🇬🇷 "
+        );
+    }
+
     private static void addAllTo(Map<String, String> target, String... chunks) {
         java.util.regex.Pattern p = java.util.regex.Pattern.compile("([^|]+?)\\|(\\S+)(?:\\s+|$)");
         for (String chunk : chunks) {
@@ -460,6 +504,22 @@ final class EmojiSuggester {
         if (KeyboardPreferences.LANG_CS.equals(langCode)) {
             // Czech words only: some look like words of other languages ("pes", "auto").
             return CS_MAP.get(k);
+        }
+        if (KeyboardPreferences.LANG_CA.equals(langCode)) {
+            // Catalan words only: some look like Spanish words with another meaning ("vi", "pa").
+            return CA_MAP.get(k);
+        }
+        if (KeyboardPreferences.LANG_SV.equals(langCode)) {
+            // Swedish words only: some look like words of other languages ("bil", "kram").
+            return SV_MAP.get(k);
+        }
+        if (KeyboardPreferences.LANG_SW.equals(langCode)) {
+            // Swahili words only: some look like English words with another meaning ("mama", "pole").
+            return SW_MAP.get(k);
+        }
+        if (KeyboardPreferences.LANG_EL.equals(langCode)) {
+            // Greek words only.
+            return EL_MAP.get(k);
         }
         if (KeyboardPreferences.LANG_UK.equals(langCode)) {
             // Ukrainian words only, never the Russian list.
@@ -536,6 +596,15 @@ final class EmojiSuggester {
             else if (c == 'ź' || c == 'ż') c = 'z';
             else if (c == 'œ') c = 'o';
             else if (c == 'ё') c = 'е';
+            // Greek: the tonos and dialytika, and a final ς (no other language's words use them).
+            else if (c == 'ά') c = 'α';
+            else if (c == 'έ') c = 'ε';
+            else if (c == 'ή') c = 'η';
+            else if (c == 'ί' || c == 'ϊ' || c == 'ΐ') c = 'ι';
+            else if (c == 'ό') c = 'ο';
+            else if (c == 'ύ' || c == 'ϋ' || c == 'ΰ') c = 'υ';
+            else if (c == 'ώ') c = 'ω';
+            else if (c == 'ς') c = 'σ';
             else if (c == '’') c = '\'';
             else if (c == 0x093C || c == 0x200C || c == 0x200D) continue;
             else if (c == 0x0901) c = (char) 0x0902;

@@ -2,30 +2,41 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/banner-light.png?v=2">
-    <img src="docs/images/banner.png?v=2" alt="bkey — un teclado Android al estilo BlackBerry: desliza hacia arriba para aceptar una sugerencia y hacia los lados para borrar" width="100%">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/banner-light.png?v=11">
+    <img src="docs/images/banner.png?v=11" alt="bkey — un teclado Android de estilo clásico: desliza hacia arriba para aceptar una sugerencia y hacia los lados para borrar" width="100%">
   </picture>
 </p>
 
 # <img src="docs/icons/keyboard.svg" width="36" height="36" align="absmiddle" alt=""> bkey
 
-**Un teclado Android basado en los gestos de BlackBerry Keyboard - Classic: desliza hacia arriba para elegir una sugerencia y hacia los lados para borrar (la dirección es configurable).**
+**Un teclado Android basado en los gestos del teclado clásico: desliza hacia arriba para elegir una sugerencia y hacia los lados para borrar (la dirección es configurable).**
 
 ![Build](https://github.com/snooptiger9/bkey-keyboard/actions/workflows/build.yml/badge.svg)
 ![Release](https://img.shields.io/github/v/release/snooptiger9/bkey-keyboard)
 ![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsnooptiger9%2Fbkey-keyboard%2Fmain%2Fstats%2Fdownloads-badge.json)
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-A4C639?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/Languages-English%20%2B22-blueviolet)
+![Languages](https://img.shields.io/badge/Languages-English%20%2B26-blueviolet)
 ![License](https://img.shields.io/github/license/snooptiger9/bkey-keyboard?color=yellow)
 ![Last Commit](https://img.shields.io/github/last-commit/snooptiger9/bkey-keyboard?color=0891B2)
-[![APKPure](https://img.shields.io/badge/APKPure-v327.0-orange)](https://apkpure.com/p/com.snooptiger9.bkey)
+[![Google Play](https://img.shields.io/badge/Google%20Play-v343.0-01875F?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.snooptiger9.bkey)
+[![APKPure](https://img.shields.io/badge/APKPure-v342.0-orange)](https://apkpure.com/p/com.snooptiger9.bkey)
 [![IzzyOnDroid](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapt.izzysoft.de%2Ffdroid%2Fapi%2Fv1%2Fshield%2Fcom.snooptiger9.bkey&query=%24.message&prefix=v&label=IzzyOnDroid&color=64748B)](https://apt.izzysoft.de/packages/com.snooptiger9.bkey)
 [![Sponsor](https://img.shields.io/badge/Sponsor-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/snooptiger)
 
+<p align="center"><b>bkey</b> (recomendado)<br><sub>La misma app en Google Play, IzzyOnDroid y GitHub</sub></p>
+
 <p align="center">
-<a href="#es-download"><img src="docs/images/badges/dl_bkey_es.png" alt="Descargar bkey (APK)" width="300"></a>
+<a href="https://play.google.com/store/apps/details?id=com.snooptiger9.bkey"><img src="docs/images/badges/google_play_badge.png" alt="Consigue bkey en Google Play" height="56"></a>
 &nbsp;
-<a href="#es-download"><img src="docs/images/badges/dl_plus_es.png" alt="Descargar bkey Plus (APK)" width="300"></a>
+<a href="https://apt.izzysoft.de/packages/com.snooptiger9.bkey"><img src="docs/images/badges/izzyondroid_badge.png" alt="Consigue bkey en IzzyOnDroid" height="56"></a>
+<br>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v343.apk"><img src="docs/images/badges/gh_bkey_es.png" alt="Descargar bkey (APK)" height="56"></a>
+</p>
+
+<p align="center"><b>bkey Plus</b><br><sub>Añade búsqueda de GIF, pegado de stickers, sugerencias de códigos de verificación y actualizaciones desde la app. Solo en GitHub</sub></p>
+
+<p align="center">
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v343.apk"><img src="docs/images/badges/gh_plus_es.png" alt="Descargar bkey Plus (APK)" height="56"></a>
 </p>
 
 Si te resulta útil, una <img src="docs/icons/star.svg" width="22" height="22" align="absmiddle" alt=""> estrella significaría mucho.
@@ -34,15 +45,15 @@ Si te resulta útil, una <img src="docs/icons/star.svg" width="22" height="22" a
 ---
 
 
-<img src="docs/icons/link.svg" width="22" height="22" align="absmiddle" alt=""> **Enlaces rápidos:** [Funciones](#es-features) · [Privacidad y seguridad](#es-privacy) · [Descarga](#es-download) · [Compílalo tú mismo](BUILDING.md) · [Preguntas frecuentes](#es-faq) · [Comunidad y errores](#es-community) · [Hoja de ruta](#es-roadmap) · [Apoyo](#es-support) · [Marca e identidad](#es-trademark)
+<img src="docs/icons/link.svg" width="22" height="22" align="absmiddle" alt=""> **Enlaces rápidos:** [Funciones](#es-features) · [Privacidad y seguridad](#es-privacy) · [Descarga](#es-download) · [Compílalo tú mismo](BUILDING.md) · [Preguntas frecuentes](#es-faq) · [Comunidad y errores](#es-community) · [Apoyo](#es-support) · [Marca e identidad](#es-trademark)
 
 ### Descripción <img src="docs/icons/sparkles.svg" width="24" height="24" align="absmiddle" alt="">
 
-**bkey** es un teclado Android (IME) basado en los gestos de deslizamiento de la app **BlackBerry
-Keyboard - Classic**, con más personalización y funciones extra: desliza hacia arriba sobre cualquier
+**bkey** es un teclado Android (IME) basado en los gestos de deslizamiento del
+**teclado clásico**, con más personalización y funciones extra: desliza hacia arriba sobre cualquier
 sugerencia para aceptarla al instante, y desliza hacia los lados sobre la fila de letras (dirección
 configurable) para borrar rápido en lugar de pulsar la tecla de retroceso una y otra vez. Es
-totalmente compatible con 23 idiomas: árabe, inglés, inglés (India), español, hindi, francés, urdu, indonesio, bengalí, portugués (Portugal y Brasil), ruso, alemán, persa, turco, filipino, italiano, malayo, polaco, neerlandés, ucraniano, rumano y checo, con una experiencia cuidada para cada idioma.
+totalmente compatible con árabe, inglés, inglés (India), español, hindi, francés, urdu, indonesio, bengalí, portugués (Portugal y Brasil), ruso, alemán, persa, turco, filipino, italiano, malayo, polaco, neerlandés, ucraniano, rumano, checo, catalán, sueco, suajili y griego, con una experiencia cuidada para cada idioma.
 <br>
 
 <a id="es-features"></a>
@@ -52,20 +63,20 @@ totalmente compatible con 23 idiomas: árabe, inglés, inglés (India), español
 <img src="docs/icons/gesture.svg" width="22" height="22" align="absmiddle" alt=""> **Gestos**
 - Desliza hacia arriba sobre cualquier sugerencia: la aceptas al instante.
 
-  <img src="docs/gifs/swipe_up_suggestion.gif?v=3" alt="Desliza hacia arriba para aceptar una sugerencia" width="320">
+  <img src="docs/gifs/swipe_up_suggestion.gif?v=4" alt="Desliza hacia arriba para aceptar una sugerencia" width="320">
 - **Palabras sobre las letras** (opcional): una palabra prevista aparece sobre su siguiente letra; desliza hacia arriba desde esa letra para escribirla.
 
-  <img src="docs/gifs/words_above_letters.gif?v=3" alt="Palabras sobre las letras" width="320">
+  <img src="docs/gifs/words_above_letters.gif?v=4" alt="Palabras sobre las letras" width="320">
 - Desliza hacia los lados sobre las teclas: borra la última palabra completa de una vez (la dirección se elige en los ajustes).
 
-  <img src="docs/gifs/swipe_delete_word.gif?v=3" alt="Desliza hacia los lados para borrar la última palabra" width="320">
+  <img src="docs/gifs/swipe_delete_word.gif?v=4" alt="Desliza hacia los lados para borrar la última palabra" width="320">
 - Desliza en la dirección exactamente opuesta: selecciona todo el texto escrito de una vez.
 
-  <img src="docs/gifs/swipe_select_all.gif?v=3" alt="Desliza en la dirección opuesta para seleccionar todo" width="320">
+  <img src="docs/gifs/swipe_select_all.gif?v=4" alt="Desliza en la dirección opuesta para seleccionar todo" width="320">
 - Desliza hacia abajo sobre las teclas: copiar/pegar o el diseño de símbolos (lo eliges en Ajustes → Gestos de deslizamiento).
 - Mantén pulsada la barra espaciadora y arrastra: mueve el cursor carácter a carácter.
 
-  <img src="docs/gifs/cursor_move.gif?v=3" alt="Mantén pulsada y arrastra la barra espaciadora para mover el cursor" width="320">
+  <img src="docs/gifs/cursor_move.gif?v=4" alt="Mantén pulsada y arrastra la barra espaciadora para mover el cursor" width="320">
 - Desliza la barra espaciadora a izquierda/derecha: cambia entre tus idiomas activados (árabe/inglés/español/hindi/francés/urdu/indonesio/bengalí/portugués/ruso/alemán/persa/turco/filipino/italiano/malayo/polaco/neerlandés) sin un botón de idioma aparte.
 - El francés usa la distribución AZERTY por defecto; QWERTY se elige en Ajustes → Idiomas.
 - El neerlandés usa QWERTY por defecto (AZERTY si el teléfono está en neerlandés de Bélgica); la otra distribución se elige en Ajustes → Idiomas.
@@ -81,7 +92,7 @@ totalmente compatible con 23 idiomas: árabe, inglés, inglés (India), español
 - **Aprendizaje:** guarda hasta 10.000 palabras aprendidas, con una página de estadísticas (solo recuentos), una pantalla para buscar y eliminar palabras aprendidas, y copia de seguridad/restauración en un archivo JSON.
 - **Sugerencias automáticas de emojis** según el contexto de la palabra o la frase que escribes.
 
-  <img src="docs/gifs/emoji_suggest.gif?v=3" alt="Sugerencia automática de emojis" width="320">
+  <img src="docs/gifs/emoji_suggest.gif?v=4" alt="Sugerencia automática de emojis" width="320">
 - Atajos de texto: escribe un atajo (p. ej. "omw") y se expande a la frase completa al pulsar espacio.
 - Doble toque en espacio para punto + espacio, y mayúscula automática al inicio de frase (inglés/español/francés/portugués/ruso/alemán).
 - Sugerencias automáticas de códigos de verificación (OTP) desde las notificaciones de WhatsApp y de la app de mensajes — todo se procesa en el dispositivo. *(solo bkey Plus)*
@@ -93,7 +104,7 @@ totalmente compatible con 23 idiomas: árabe, inglés, inglés (India), español
 - Guarda automáticamente la última captura de pantalla (una sola miniatura que reemplaza a la anterior). *(solo bkey Plus)*
 - El último texto copiado aparece en la ranura central de sugerencias para volver a pegarlo rápido.
 
-  <img src="docs/gifs/copied_text.gif?v=3" alt="Pega el último texto copiado desde la barra de sugerencias" width="320">
+  <img src="docs/gifs/copied_text.gif?v=4" alt="Pega el último texto copiado desde la barra de sugerencias" width="320">
 - Los teléfonos y correos copiados muestran un botón de un toque para llamar / redactar un correo (nunca llama ni envía por ti).
 
 <br>
@@ -158,35 +169,35 @@ totalmente compatible con 23 idiomas: árabe, inglés, inglés (India), español
 
 ### Descarga <img src="docs/icons/download.svg" width="24" height="24" align="absmiddle" alt="">
 
-> **Solo fuentes oficiales:** bkey se publica únicamente en los Releases de este repositorio, IzzyOnDroid y APKPure. Las copias de cualquier otro sitio, incluidas las versiones modificadas de forks, no son oficiales y pueden no ser seguras.
+> **Solo fuentes oficiales:** bkey se publica únicamente en los Releases de este repositorio, Google Play, IzzyOnDroid y APKPure. Las copias de cualquier otro sitio, incluidas las versiones modificadas de forks, no son oficiales y pueden no ser seguras.
 
 Dos versiones: elige la que mejor te venga:
 
-| | <img src="docs/icons/dot-green.svg" width="18" height="18" align="absmiddle" alt=""> bkey (recomendada) | <img src="docs/icons/dot-blue.svg" width="18" height="18" align="absmiddle" alt=""> bkey Plus |
+| | <img src="docs/icons/dot-green.svg" width="16" height="16" align="absmiddle" alt=""> bkey<br><sub>(recomendada)</sub> | <img src="docs/icons/dot-blue.svg" width="16" height="16" align="absmiddle" alt=""> bkey Plus |
 |---|:---:|:---:|
-| Se instala sin advertencia de Play Protect | <img src="docs/icons/check.svg" width="18" height="18" align="absmiddle" alt=""> | <img src="docs/icons/alert.svg" width="22" height="22" align="absmiddle" alt=""> [ver Privacidad y seguridad](#es-privacy) |
-| Búsqueda de GIF y pegado de imágenes/stickers | — | <img src="docs/icons/check.svg" width="18" height="18" align="absmiddle" alt=""> |
-| Buscador de actualizaciones integrado | — | <img src="docs/icons/check.svg" width="18" height="18" align="absmiddle" alt=""> |
-| Sugerencias de códigos de verificación (OTP) | — | <img src="docs/icons/check.svg" width="18" height="18" align="absmiddle" alt=""> (opcional, desactivado por defecto) |
-| Captura de pantalla al portapapeles | — | <img src="docs/icons/check.svg" width="18" height="18" align="absmiddle" alt=""> |
-| Sugerencia del texto copiado | <img src="docs/icons/check.svg" width="18" height="18" align="absmiddle" alt=""> | <img src="docs/icons/check.svg" width="18" height="18" align="absmiddle" alt=""> |
+| <sub>Se instala sin advertencia de Play Protect</sub> | <img src="docs/icons/check.svg" width="16" height="16" align="absmiddle" alt=""> | <img src="docs/icons/alert.svg" width="18" height="18" align="absmiddle" alt=""><br><sub>[ver Privacidad y seguridad](#es-privacy)</sub> |
+| <sub>Búsqueda de GIF y pegado de imágenes/stickers</sub> | — | <img src="docs/icons/check.svg" width="16" height="16" align="absmiddle" alt=""> |
+| <sub>Buscador de actualizaciones integrado</sub> | — | <img src="docs/icons/check.svg" width="16" height="16" align="absmiddle" alt=""> |
+| <sub>Sugerencias de códigos de verificación (OTP)</sub> | — | <img src="docs/icons/check.svg" width="16" height="16" align="absmiddle" alt=""><br><sub>(opcional, desactivado por defecto)</sub> |
+| <sub>Captura de pantalla al portapapeles</sub> | — | <img src="docs/icons/check.svg" width="16" height="16" align="absmiddle" alt=""> |
+| <sub>Sugerencia del texto copiado</sub> | <img src="docs/icons/check.svg" width="16" height="16" align="absmiddle" alt=""> | <img src="docs/icons/check.svg" width="16" height="16" align="absmiddle" alt=""> |
 
 #### <img src="docs/icons/dot-green.svg" width="18" height="18" align="absmiddle" alt=""> bkey (recomendada)
 
 <p>
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v336.apk"><img src="docs/images/badges/dl_bkey_es.png" alt="Descargar bkey (APK)" width="300"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v343.apk"><img src="docs/images/badges/dl_bkey_es.png" alt="Descargar bkey (APK)" width="300"></a>
+&nbsp;
+<a href="https://play.google.com/store/apps/details?id=com.snooptiger9.bkey"><img src="docs/images/badges/gp_bkey.png" alt="Consigue bkey en Google Play" width="300"></a>
 &nbsp;
 <a href="https://apkpure.com/p/com.snooptiger9.bkey"><img src="docs/images/badges/ap_bkey_es.png" alt="Consigue bkey en APKPure" width="300"></a>
 &nbsp;
 <a href="https://apt.izzysoft.de/packages/com.snooptiger9.bkey"><img src="docs/images/badges/iz_bkey_es.png" alt="Consigue bkey en IzzyOnDroid" width="300"></a>
-&nbsp;
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.snooptiger9.bkey%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fsnooptiger9%2Fbkey-keyboard%22%2C%22author%22%3A%22snooptiger9%22%2C%22name%22%3A%22bkey%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ebkey-v%5B0-9%5D%2B%5C%5C%5C%5C.apk%24%5C%22%7D%22%7D"><img src="docs/images/badges/ob_bkey_es.png" alt="Añadir bkey a Obtainium" width="300"></a>
 </p>
 
 #### <img src="docs/icons/dot-blue.svg" width="18" height="18" align="absmiddle" alt=""> bkey Plus
 
 <p>
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v336.apk"><img src="docs/images/badges/dl_plus_es.png" alt="Descargar bkey Plus (APK)" width="300"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v343.apk"><img src="docs/images/badges/dl_plus_es.png" alt="Descargar bkey Plus (APK)" width="300"></a>
 &nbsp;
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.snooptiger9.bkey%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fsnooptiger9%2Fbkey-keyboard%22%2C%22author%22%3A%22snooptiger9%22%2C%22name%22%3A%22bkey%20Plus%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ebkey-plus-v%5B0-9%5D%2B%5C%5C%5C%5C.apk%24%5C%22%7D%22%7D"><img src="docs/images/badges/ob_plus_es.png" alt="Añadir bkey Plus a Obtainium" width="300"></a>
 </p>
@@ -245,18 +256,6 @@ No: es ligero y funciona por completo en el dispositivo, sin procesamiento en la
 ### Comunidad y errores <img src="docs/icons/users.svg" width="24" height="24" align="absmiddle" alt="">
 
 Ajustes → **Acerca de y copia de seguridad** → **Error log** → **"Email developer"** envía los detalles del fallo directamente a **lvl60me@gmail.com**: la misma dirección sirve para sugerencias o comentarios, y es la única forma de contactar con el desarrollador.
-
-<br>
-
-<a id="es-roadmap"></a>
-
-### Hoja de ruta <img src="docs/icons/map.svg" width="24" height="24" align="absmiddle" alt="">
-
-<a href="ROADMAP.md"><img src="docs/images/roadmap-card.svg" alt="Hoja de ruta" width="520"></a>
-
-Lo próximo en bkey: **de 8 a 10 idiomas más**, **sugerencias sobre las teclas** y **escribir en varios idiomas a la vez**.
-
-[**Ver la hoja de ruta completa (en inglés)**](ROADMAP.md)
 
 <br>
 

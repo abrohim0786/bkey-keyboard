@@ -1,0 +1,165 @@
+package com.bbgboard.keyboard;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Certain Swedish misspellings: an everyday word (from the 3,000 most used) typed without its
+ * å, ä, ö or é (varfor -> varför, nagot -> något, ocksa -> också). Every pair was checked: the form
+ * without marks is rejected by the Swedish Hunspell dictionary (also with a capital), is not a word
+ * in any of the keyboard's dictionaries nor common in another language, and the Swedish list holds
+ * no other word with the same letters. Forms that are real words of their own (har / här,
+ * for / för, sa / så) are never changed.
+ */
+final class SwedishTypos {
+    private SwedishTypos() {}
+
+    private static final Map<String, String> MAP = new HashMap<>();
+    static {
+        String[] p = {
+            "varfor", "varför", "nagot", "något", "ocksa", "också", "nagon", "någon",
+            "sjalv", "själv", "forstar", "förstår", "alskar", "älskar", "beratta", "berätta",
+            "hjalpa", "hjälpa", "snalla", "snälla", "ursakta", "ursäkta", "forsoker", "försöker",
+            "langre", "längre", "javla", "jävla", "valdigt", "väldigt", "kvall", "kväll",
+            "traffa", "träffa", "sakert", "säkert", "darfor", "därför", "lamna", "lämna",
+            "borjar", "börjar", "harifran", "härifrån", "manniskor", "människor",
+            "varlden", "världen", "forsokte", "försökte", "dodade", "dödade", "hamta", "hämta",
+            "alskling", "älskling", "oppna", "öppna", "ifran", "ifrån", "garna", "gärna",
+            "borjade", "började", "ihag", "ihåg", "dorren", "dörren", "hjalper", "hjälper",
+            "berattade", "berättade", "foljer", "följer", "folja", "följa", "forsoka", "försöka",
+            "sjalvklart", "självklart", "ivag", "iväg", "ikvall", "ikväll", "forsok", "försök",
+            "manader", "månader", "lamnade", "lämnade", "dodar", "dödar", "foraldrar", "föräldrar",
+            "alltsa", "alltså", "anvanda", "använda", "ursakt", "ursäkt", "onskar", "önskar",
+            "igar", "igår", "karlek", "kärlek", "behovde", "behövde", "lamnar", "lämnar",
+            "tyvarr", "tyvärr", "snall", "snäll", "alskade", "älskade", "folj", "följ",
+            "forklara", "förklara", "nansin", "nånsin", "sjalva", "själva", "berattar", "berättar",
+            "mojligt", "möjligt", "valkommen", "välkommen", "varsagod", "varsågod",
+            "anvander", "använder", "traffas", "träffas", "traffade", "träffade",
+            "tillrackligt", "tillräckligt", "nagonsin", "någonsin", "hamtar", "hämtar",
+            "fragar", "frågar", "daligt", "dåligt", "fragade", "frågade", "lagger", "lägger",
+            "behova", "behöva", "nagonting", "någonting", "ogonblick", "ögonblick",
+            "tjanst", "tjänst", "borjan", "början", "dalig", "dålig", "handerna", "händerna",
+            "overallt", "överallt", "fortsatter", "fortsätter", "kvallen", "kvällen",
+            "slass", "slåss", "sarskilt", "särskilt", "lakare", "läkare", "ogonen", "ögonen",
+            "storsta", "största", "nanting", "nånting", "glomde", "glömde", "manniska", "människa",
+            "korde", "körde", "atminstone", "åtminstone", "fangelse", "fängelse",
+            "forlorade", "förlorade", "raddade", "räddade", "varld", "värld",
+            "berattat", "berättat", "antligen", "äntligen", "nanstans", "nånstans",
+            "forlora", "förlora", "alska", "älska", "traffat", "träffat", "klader", "kläder",
+            "istallet", "istället", "fragan", "frågan", "salja", "sälja", "sattet", "sättet",
+            "forutom", "förutom", "josses", "jösses", "mordare", "mördare",
+            "fortjanar", "förtjänar", "vanster", "vänster", "plotsligt", "plötsligt",
+            "jattebra", "jättebra", "forsvann", "försvann", "forsokt", "försökt", "larde", "lärde",
+            "affarer", "affärer", "hjalpte", "hjälpte", "skont", "skönt", "omojligt", "omöjligt",
+            "traffar", "träffar", "varldens", "världens", "latsas", "låtsas", "kanslor", "känslor",
+            "forlorat", "förlorat", "hjartat", "hjärtat", "glomt", "glömt", "flickvan", "flickvän",
+            "anvande", "använde", "ljog", "ljög", "tillhor", "tillhör", "skamt", "skämt",
+            "javlar", "jävlar", "sakerhet", "säkerhet", "darifran", "därifrån",
+            "forlorar", "förlorar", "ungefar", "ungefär", "adjo", "adjö", "borjat", "börjat",
+            "vantade", "väntade", "froken", "fröken", "saljer", "säljer", "pojkvan", "pojkvän",
+            "daliga", "dåliga", "narheten", "närheten", "narmare", "närmare",
+            "nagonstans", "någonstans", "vantat", "väntat", "valkomna", "välkomna",
+            "forsiktigt", "försiktigt", "utmarkt", "utmärkt", "lamnat", "lämnat",
+            "bestammer", "bestämmer", "sallskap", "sällskap", "glommer", "glömmer",
+            "framat", "framåt", "tillstand", "tillstånd", "foljde", "följde", "oppnar", "öppnar",
+            "insag", "insåg", "rakna", "räkna", "behalla", "behålla", "mordaren", "mördaren",
+            "kraver", "kräver", "valjer", "väljer", "tjana", "tjäna", "trakigt", "tråkigt",
+            "formodligen", "förmodligen", "hogre", "högre", "overraskning", "överraskning",
+            "forstor", "förstör", "upprord", "upprörd", "forstas", "förstås",
+            "overleva", "överleva", "javeln", "jäveln", "skamtar", "skämtar", "halften", "hälften",
+            "poang", "poäng", "hjarna", "hjärna", "nojd", "nöjd", "kandes", "kändes",
+            "tjanar", "tjänar", "spannande", "spännande", "traffades", "träffades",
+            "foddes", "föddes", "anvand", "använd", "ihjal", "ihjäl", "vagrar", "vägrar",
+            "arligt", "ärligt", "fangelset", "fängelset", "mordade", "mördade",
+            "oversattning", "översättning", "javligt", "jävligt", "forklarar", "förklarar",
+            "snallt", "snällt", "manniskorna", "människorna", "fonstret", "fönstret",
+            "harligt", "härligt", "kansla", "känsla", "farval", "farväl", "lattare", "lättare",
+            "haftigt", "häftigt", "gransen", "gränsen", "larare", "lärare", "stjala", "stjäla",
+            "forandras", "förändras", "drommar", "drömmar", "sjalvmord", "självmord",
+            "atervanda", "återvända", "bestamt", "bestämt", "forhallande", "förhållande",
+            "sadant", "sådant", "vaggen", "väggen", "brollop", "bröllop", "forsvinna", "försvinna",
+            "fardig", "färdig", "angaende", "angående", "forstorde", "förstörde", "vaxte", "växte",
+            "forflutna", "förflutna", "umgas", "umgås", "bocker", "böcker", "lojtnant", "löjtnant",
+            "bjod", "bjöd", "hjarnan", "hjärnan", "erkanna", "erkänna", "karriar", "karriär",
+            "vaskan", "väskan", "uppmarksamhet", "uppmärksamhet", "forandrats", "förändrats",
+            "aktenskap", "äktenskap", "brattom", "bråttom", "sotnos", "sötnos",
+            "affaren", "affären", "sadana", "sådana", "hogsta", "högsta", "slappte", "släppte",
+            "narmar", "närmar", "foreslar", "föreslår", "bestamma", "bestämma",
+            "misstankt", "misstänkt", "tillfalle", "tillfälle", "namnde", "nämnde",
+            "jaklar", "jäklar", "fodelsedag", "födelsedag", "paminner", "påminner",
+            "atervander", "återvänder", "morkret", "mörkret", "skramde", "skrämde",
+            "tillgang", "tillgång", "raknar", "räknar", "radsla", "rädsla", "noje", "nöje",
+            "morkt", "mörkt", "markligt", "märkligt", "mojlighet", "möjlighet", "oppet", "öppet",
+            "tvatta", "tvätta", "lojligt", "löjligt", "dolja", "dölja", "stallde", "ställde",
+            "forvanad", "förvånad", "dodad", "dödad", "forestalla", "föreställa",
+            "avsloja", "avslöja", "sokte", "sökte", "mordad", "mördad", "karleken", "kärleken",
+            "hamnd", "hämnd", "forlata", "förlåta", "brollopet", "bröllopet",
+            "kallaren", "källaren", "andrar", "ändrar", "mastare", "mästare",
+            "forvantar", "förväntar", "poangen", "poängen", "nodvandigt", "nödvändigt",
+            "raddar", "räddar", "manaden", "månaden", "forstort", "förstört", "fodd", "född",
+            "forbannade", "förbannade", "klanning", "klänning", "kladerna", "kläderna",
+            "oppnade", "öppnade", "forvirrad", "förvirrad", "langsamt", "långsamt",
+            "skramma", "skrämma", "rorde", "rörde", "asikt", "åsikt", "lognare", "lögnare",
+            "upptackte", "upptäckte", "bestamde", "bestämde", "besoka", "besöka",
+            "uppfor", "uppför", "behall", "behåll", "natet", "nätet", "lakaren", "läkaren",
+            "fjarde", "fjärde", "varifran", "varifrån", "aratal", "åratal", "djavulen", "djävulen",
+            "fruktansvart", "fruktansvärt", "svard", "svärd", "forbannad", "förbannad",
+            "traffats", "träffats", "dodades", "dödades", "manniskan", "människan",
+            "hjalpt", "hjälpt", "gomde", "gömde", "ogat", "ögat", "javlas", "jävlas",
+            "ackligt", "äckligt", "undersoka", "undersöka", "fonster", "fönster",
+            "anvant", "använt", "mjolk", "mjölk", "stangt", "stängt", "manskliga", "mänskliga",
+            "gladje", "glädje", "darute", "därute", "smartan", "smärtan", "raknas", "räknas",
+            "alltfor", "alltför", "vaningen", "våningen", "fragat", "frågat", "losning", "lösning",
+            "logner", "lögner", "hamnas", "hämnas", "talamod", "tålamod", "stjarna", "stjärna",
+            "mardrom", "mardröm", "erbjod", "erbjöd", "narmaste", "närmaste", "dromde", "drömde",
+            "erkanner", "erkänner", "goras", "göras", "onska", "önska", "angrar", "ångrar",
+            "mansklig", "mänsklig", "vannen", "vännen", "bloder", "blöder", "upptackt", "upptäckt",
+            "forfattare", "författare", "skrammande", "skrämmande", "horru", "hörru",
+            "lofte", "löfte", "vagrade", "vägrade", "drommer", "drömmer",
+            "forsvunnen", "försvunnen", "hamtade", "hämtade", "fullstandigt", "fullständigt",
+            "overtyga", "övertyga", "latit", "låtit", "fardigt", "färdigt",
+            "ordforande", "ordförande", "fotterna", "fötterna", "formaga", "förmåga",
+            "andrat", "ändrat", "skonhet", "skönhet", "doljer", "döljer", "kanslan", "känslan",
+            "oknen", "öknen", "samre", "sämre", "forhor", "förhör", "alskat", "älskat",
+            "onskan", "önskan", "avgora", "avgöra", "hangde", "hängde", "vanskap", "vänskap",
+            "misstankta", "misstänkta", "forsvunnit", "försvunnit", "savida", "såvida",
+            "fardiga", "färdiga", "paverkar", "påverkar", "utfora", "utföra", "gevar", "gevär",
+            "behovt", "behövt", "misstankte", "misstänkte", "rattigheter", "rättigheter",
+            "bekrafta", "bekräfta", "mordades", "mördades", "gront", "grönt",
+            "innehaller", "innehåller", "hoghet", "höghet", "stallt", "ställt",
+            "tvartom", "tvärtom", "fortjanade", "förtjänade", "hitat", "hitåt", "foljt", "följt",
+            "foralskad", "förälskad", "klanningen", "klänningen", "fangade", "fångade",
+            "tanderna", "tänderna", "vadret", "vädret", "forsiktiga", "försiktiga",
+            "forbereda", "förbereda", "hjalpen", "hjälpen", "sarad", "sårad",
+            "behaller", "behåller", "forradare", "förrädare", "rattegang", "rättegång",
+            "haxa", "häxa", "kommendor", "kommendör", "paminna", "påminna", "ovanfor", "ovanför",
+            "hardare", "hårdare", "laskigt", "läskigt", "samhallet", "samhället",
+            "narvaro", "närvaro", "aventyr", "äventyr", "hursa", "hurså",
+            "berattelse", "berättelse", "anstallda", "anställda", "strommen", "strömmen",
+            "borgmastaren", "borgmästaren", "mojliga", "möjliga", "slangde", "slängde",
+            "vardelos", "värdelös", "fortroende", "förtroende", "aklagaren", "åklagaren",
+            "klattra", "klättra", "borgmastare", "borgmästare", "tjanare", "tjänare",
+            "anvands", "används", "foraldrarna", "föräldrarna", "ursaktar", "ursäktar",
+            "forstarkning", "förstärkning", "forhindra", "förhindra", "framling", "främling",
+            "stangde", "stängde", "hemifran", "hemifrån", "raddat", "räddat", "ledtrad", "ledtråd",
+            "mojligheter", "möjligheter", "langtar", "längtar", "hogra", "högra", "sodra", "södra",
+            "okar", "ökar", "dorrarna", "dörrarna", "misstanker", "misstänker", "inlast", "inlåst",
+            "skamta", "skämta", "kampade", "kämpade", "foremal", "föremål", "slosa", "slösa",
+            "ogonblicket", "ögonblicket", "frammande", "främmande", "harlig", "härlig",
+            "avslojar", "avslöjar", "gomt", "gömt", "kanslig", "känslig",
+            "manskligheten", "mänskligheten", "alskare", "älskare", "varst", "värst",
+            "hjartan", "hjärtan", "agaren", "ägaren", "forhoppningsvis", "förhoppningsvis",
+            "sasong", "säsong", "forandrar", "förändrar", "tradgarden", "trädgården"
+        };
+        for (int i = 0; i + 1 < p.length; i += 2) MAP.put(p[i], p[i + 1]);
+    }
+
+    /** The standard spelling for a certain misspelling, or null. */
+    static String get(String word) {
+        return MAP.get(word);
+    }
+
+    static Map<String, String> all() {
+        return MAP;
+    }
+}

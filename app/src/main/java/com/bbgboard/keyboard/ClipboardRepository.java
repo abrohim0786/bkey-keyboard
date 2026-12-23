@@ -138,6 +138,24 @@ public class ClipboardRepository {
         }
     }
 
+    /** Pins (or unpins) every clip whose text is in the set, in one save. */
+    public synchronized void setPinned(java.util.Collection<String> texts, boolean pinned) {
+        load();
+        for (ClipEntry item : items) {
+            if (texts.contains(item.text)) item.pinned = pinned;
+        }
+        save();
+    }
+
+    /** Removes every clip whose text is in the set, in one save. */
+    public synchronized void removeClips(java.util.Collection<String> texts) {
+        load();
+        for (int i = items.size() - 1; i >= 0; i--) {
+            if (texts.contains(items.get(i).text)) items.remove(i);
+        }
+        save();
+    }
+
     public synchronized void removeClip(String text) {
         load();
         for (int i = items.size() - 1; i >= 0; i--) {

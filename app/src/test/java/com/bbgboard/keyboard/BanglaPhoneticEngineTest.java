@@ -48,6 +48,8 @@ public class BanglaPhoneticEngineTest {
         check("ত", "t");
         check("ষ", "Sh");
         check("শ", "S");
+        check("রওনা", "roOna");
+        check("রুনা", "roona");
     }
 
     @Test

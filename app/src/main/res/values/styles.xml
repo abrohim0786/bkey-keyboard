@@ -3,11 +3,21 @@
     <!-- ثيم خاص بنافذة الكيبورد فقط (غامق)، حتى لا يظهر الخلفية البيضاء الافتراضية للثيم العام
          خلف زوايا الشاشة المدورة أو أي جزء غير مرسوم يدوياً من نافذة لوحة المفاتيح. -->
     <style name="ImeWindowTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:colorBackground">@android:color/black</item>
         <item name="android:navigationBarColor">@android:color/black</item>
         <item name="android:statusBarColor">@android:color/black</item>
         <item name="android:windowIsTranslucent">false</item>
         <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <!-- Only bkey's own click sound plays: Android's touch sound is off for every view. -->
+    <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:soundEffectsEnabled">false</item>
+    </style>
+
+    <!-- The keyboard's own theme (what Android gives a keyboard), with Android's touch sound off. -->
+    <style name="ImeTheme" parent="@android:style/Theme.DeviceDefault.InputMethod">
+        <item name="android:soundEffectsEnabled">false</item>
     </style>
 </resources>

@@ -4,6 +4,6 @@
     <string name="ime_name">bkey</string>
     <string name="subtype_ar">العربية (bkey)</string>
     <string name="subtype_en">English (US)</string>
-    <!-- Shown as the language name of each spell checker language. -->
+    <!-- Shown as the language name of each keyboard and spell checker language. -->
     <string name="spell_subtype" translatable="false">%s</string>
 </resources>

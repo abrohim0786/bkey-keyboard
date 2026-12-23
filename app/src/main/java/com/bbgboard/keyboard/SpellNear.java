@@ -35,6 +35,84 @@ final class SpellNear {
         return best;
     }
 
+    private static final String[] QWERTY = {"qwertyuiop", "asdfghjklñ", "zxcvbnm"};
+    // Letters often swapped by sound rather than by a slip of the finger.
+    private static final String[] SOUND_ALIKE = {"sc", "sz", "cz", "bv", "iy", "jg", "ck", "kq"};
+
+    /**
+     * As {@link #nearWord}, weighing where the letters sit on a QWERTY keyboard, as LatinIME
+     * does: a letter changed for one on a key far away (not next to it, and not a letter that
+     * sounds the same) counts as ten times less common, so "wondow" finds "window".
+     */
+    static String nearWordOnKeys(String typedLower, Map<String, Integer> rank, String alphabet) {
+        if (typedLower == null || typedLower.length() < 3 || rank == null || rank.isEmpty()) return null;
+        String best = null;
+        long bestScore = Long.MAX_VALUE;
+        for (String c : edits(typedLower, alphabet)) {
+            if (c.equals(typedLower)) continue;
+            Integer r = rank.get(c);
+            if (r == null) continue;
+            long score = (long) (r + 1) * (farChange(typedLower, c) ? 10 : 1);
+            if (score < bestScore || (score == bestScore && c.compareTo(best) < 0)) {
+                bestScore = score;
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    /** One letter changed for a letter on a key that is not next to it (and doesn't sound the same). */
+    static boolean farChange(String a, String b) {
+        if (a.length() != b.length()) return false;
+        int at = -1;
+        for (int i = 0; i < a.length(); i++) {
+            if (a.charAt(i) != b.charAt(i)) {
+                if (at >= 0) return false;
+                at = i;
+            }
+        }
+        if (at < 0) return false;
+        char x = a.charAt(at), y = b.charAt(at);
+        for (String p : SOUND_ALIKE) {
+            if ((p.charAt(0) == x && p.charAt(1) == y) || (p.charAt(0) == y && p.charAt(1) == x)) return false;
+        }
+        int rx = -1, cx = -1, ry = -1, cy = -1;
+        for (int r = 0; r < QWERTY.length; r++) {
+            int i = QWERTY[r].indexOf(x), j = QWERTY[r].indexOf(y);
+            if (i >= 0) { rx = r; cx = i; }
+            if (j >= 0) { ry = r; cy = j; }
+        }
+        if (rx < 0 || ry < 0) return false;   // not on the key rows: not judged
+        return Math.abs(rx - ry) > 1 || Math.abs(cx - cy) > 1;
+    }
+
+    /**
+     * Two common words typed without the space between them ("thisis" -> {"this", "is"}): the
+     * split whose two words are the most common, both ranked under maxRank. Each part has two
+     * letters at least, except English "a" and "i". Null when there is none.
+     */
+    static String[] missingSpace(String typedLower, Map<String, Integer> rank, int maxRank, boolean english) {
+        if (typedLower == null || typedLower.length() < 3 || typedLower.length() > 24 || rank == null) return null;
+        String[] best = null;
+        long bestScore = Long.MAX_VALUE;
+        for (int i = 1; i < typedLower.length(); i++) {
+            String a = typedLower.substring(0, i), b = typedLower.substring(i);
+            if (!partOk(a, english) || !partOk(b, english)) continue;
+            Integer ra = rank.get(a), rb = rank.get(b);
+            if (ra == null || rb == null || ra >= maxRank || rb >= maxRank) continue;
+            long score = (long) (ra + 1) * (rb + 1);
+            if (score < bestScore) {
+                bestScore = score;
+                best = new String[]{a, b};
+            }
+        }
+        return best;
+    }
+
+    private static boolean partOk(String p, boolean english) {
+        return p.length() >= 2 || (english && (p.equals("a") || p.equals("i")));
+    }
+
     private static Set<String> edits(String w, String alphabet) {
         Set<String> out = new HashSet<>();
         int n = w.length();

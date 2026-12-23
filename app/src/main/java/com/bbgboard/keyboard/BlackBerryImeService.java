@@ -63,6 +63,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private HindiComposer hindiComposer;
     // True while the settings training field has focus: nothing may be pasted into it.
     private boolean noPasteField = false;
+    // Android's keyboard picker is set to bkey's language once per start; later switches update it.
+    private boolean subtypeSelected = false;
 
     /** API 30+ code kept in its own class so older phones never load it. */
     @TargetApi(Build.VERSION_CODES.R)
@@ -70,8 +72,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         static void reserve(View root) {
             root.setOnApplyWindowInsetsListener((v, insets) -> {
                 android.graphics.Insets nav = insets.getInsets(android.view.WindowInsets.Type.navigationBars());
-                // 75% of the bar's height under the keyboard matches where it sits on Android 14.
-                int bottom = Math.round(nav.bottom * 0.75f);
+                // The IME's own bar (back / hide-keyboard buttons) is reported as a caption bar:
+                // the keyboard clears it fully while those buttons show, and drops when they don't.
+                int caption = insets.getInsets(android.view.WindowInsets.Type.captionBar()).bottom;
+                // Otherwise 75% of the bar's height, which matches where it sits on Android 14.
+                int bottom = Math.max(Math.round(nav.bottom * 0.75f), caption);
                 if (v.getPaddingLeft() != nav.left || v.getPaddingRight() != nav.right || v.getPaddingBottom() != bottom) {
                     v.setPadding(nav.left, v.getPaddingTop(), nav.right, bottom);
                 }
@@ -118,12 +123,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private void finishRomanComposing() {
         composer().finish();
         if (hindiComposer != null) hindiComposer.finish();
-    }
-
-    /** Forgets any word being typed in English letters without touching the text on screen. */
-    private void resetRomanComposing() {
-        composer().reset();
-        if (hindiComposer != null) hindiComposer.reset();
     }
 
     /** True when typed letters are Hindi written with English letters (the default Hindi layout). */
@@ -177,6 +176,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private ClipboardManager clipboardManager;
 
     private FrameLayout rootContainer;
+    /**
+     * The keyboard window's view: the keyboard plus a see-through space above it where picked
+     * words fly, as on the BlackBerry keyboard and LatinIME. Only the keyboard takes touches
+     * (onComputeInsets), so taps above it reach the app.
+     */
+    private FrameLayout imeFrame;
+    private static final int FLY_SPACE_DP = 110;
     private BlackBerryKeyboardView keyboardView;
 
     private static final java.util.Set<String> APPEARANCE_PREF_KEYS = new java.util.HashSet<>(java.util.Arrays.asList(
@@ -203,11 +209,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             });
             return;
         }
-        if ("enabled_languages".equals(key) || "hide_emoji_key".equals(key) || "emoji_key_line_icon".equals(key) || "space_swipe_lang_enabled".equals(key)
+        if ("enabled_languages".equals(key) || "hide_emoji_key".equals(key) || "space_swipe_lang_enabled".equals(key)
                 || "split_keyboard_mode".equals(key) || "french_layout".equals(key) || "dutch_layout".equals(key)
                 || "bangla_layout".equals(key) || "urdu_layout".equals(key) || "hindi_layout".equals(key) || "turkish_layout".equals(key)
                 || "czech_layout".equals(key)) {
             // Languages turned on/off or reordered in Settings apply to the open keyboard at once.
+            if ("enabled_languages".equals(key)) ImeSubtypes.sync(this, keyboardPrefs.getEnabledLanguages());
             if (keyboardView == null) return;
             keyboardView.post(() -> {
                 if (keyboardView == null) return;
@@ -286,8 +293,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private FrameLayout oneHandedSwitchBtn;
     private ModernIconView oneHandedSwitchIcon;
     private FrameLayout oneHandedRestoreBtn;
-    private LinearLayout privacyPill;
-    private View oneHandHeaderBtn;
     // Mic in the clipboard header: shown only when the suggestion-bar mic is turned off.
     private View clipMicHeaderBtn;
     private View clipSettingsHeaderBtn;
@@ -350,6 +355,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private float floatingDragStartRawY = 0f;
     private int floatingStartOffsetX = 0;
     private int floatingStartOffsetY = 0;
+    private LinearLayout toolsPanelView;
+    private boolean toolsEditMode = false;
     private LinearLayout clipsListContainer;
     private TextView clipCountTv;
     private LinearLayout clipHeaderRow;
@@ -397,7 +404,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private int activeEmojiCategory = 0;
 
     private boolean suppressEmojiTabScrollSync = true;
-    private TextView clipAbcBackLabel;
     private TextView emojiAbcBackLabel;
     private TextView kaomojiAbcBackLabel;
 
@@ -428,12 +434,43 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private LinearLayout gifAttributionBar;
     private TextView gifQueryDisplay;
     private LinearLayout gifBarRowView;
+    private ModernIconView searchFieldIcon;
+    private static final int SEARCH_ROW_DP = 48;
     private TextView gifCancelBtnView;
     // Emoji search reuses the GIF search bar above the keyboard: the typed words sit at the
     // start of the bar and the matching emoji scroll beside them, so the emoji grid loses no space.
     private boolean emojiSearchMode = false;
+    /** The search bar is being used to write a new sticker (its words go in the same field). */
+    private boolean stickerMakeMode = false;
+    private LinearLayout stickerMakeRow;
+    private android.widget.ImageView stickerMakePreview;
+    private TextView stickerMakeHint;
+    private ModernIconView stickerSaveBtn;
+    private int stickerMakeColor;
+    private int stickerMakeGen;
+    private static final int STICKER_MAKE_ROW_DP = 92;
     private HorizontalScrollView emojiSearchResultsScroll;
     private LinearLayout emojiSearchResultsRow;
+    // Translation (bkey Plus), as on Gboard: the search bar's field takes the words, its first row
+    // holds the two languages, and the translation goes straight into the app's field. Only the
+    // field's text is sent, to MyMemory, and only while the bar is open.
+    private boolean translateMode = false;
+    private LinearLayout translateLangRow;
+    private TextView translateFromChip;
+    private TextView translateToChip;
+    private ModernIconView translateSwapBtn;
+    private ModernIconView translateFieldIcon;
+    /** The text the bar last put in the app's field this time (a leading space included), so the
+     *  next translation replaces it; null when none. */
+    private String translateShown;
+    /** The words translateShown was translated from. */
+    private String translateShownFor;
+    private int translateGen;
+    private boolean translateSendWhenReady;
+    private long translateErrorToastAt;
+    private final Runnable translateRunnable = this::runTranslation;
+    /** The consent card and the language list, in the place of the keys. */
+    private LinearLayout translateSheet;
     private final java.util.Map<String, EmojiSearch.Index> emojiSearchIndexes = new java.util.HashMap<>();
     private long lastSpaceTapTime = 0L;
     private boolean numericFieldActive = false;
@@ -500,19 +537,23 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
      * blocked} for a code (3), screenshot (2) or copied text (4), or null.
      */
     private Object[] waitingChip(InputConnection ic, String prefix) {
-        if (prefix == null || !prefix.isEmpty()) return null;
-        if (otpChipWins(ic) && fieldIsEmpty(ic)) return new Object[]{currentOtpCode(), 3, false};
-        if (!numericFieldActive && hasValidShotChip() && chipFieldOk(ic)) {
-            return new Object[]{uiText("لقطة شاشة", "Screenshot", "Captura"), 2, !editorAcceptsScreenshot()};
+        if (prefix == null) return null;
+        // While the keyboard's own field is open, only copied text can go there: a code or a
+        // screenshot is for the app's field, so it waits until that field is back.
+        if (!gifSearchFocused && prefix.isEmpty() && otpChipWins(ic) && fieldIsEmpty(ic)) return new Object[]{currentOtpCode(), 3, false};
+        if (!chipPrefixOk(prefix)) return null;
+        if (!gifSearchFocused && !numericFieldActive && hasValidShotChip() && chipFieldOk(ic)) {
+            return new Object[]{uiText("لصق", "Paste", "Pegar"), 2, !editorAcceptsScreenshot()};
         }
-        if (!noPasteField && !numericFieldActive && hasValidClipChip() && chipFieldOk(ic)) {
+        if (!noPasteField && !numericFieldActive && hasValidClipChip() && chipFieldOk(ic)
+                && !(gifSearchFocused && clipChipSensitive)) {
             return new Object[]{clipChipDisplay(clipChipText), 4, false};
         }
         return null;
     }
 
     private boolean undoAllowed() {
-        return keyboardPrefs != null && !passwordFieldActive;
+        return keyboardPrefs != null && keyboardPrefs.isUndoAfterDeleteEnabled() && !passwordFieldActive;
     }
 
     private int cursorNow(InputConnection ic) {
@@ -612,6 +653,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         boolean beforeOk = b == null || b.length() == 0 || b.charAt(0) == '\n';
         boolean afterOk = a == null || a.length() == 0 || a.charAt(0) == '\n';
         return beforeOk && afterOk;
+    }
+
+    /** No word being typed, or, while the chips are fresh, one just closed by a period. */
+    private boolean chipPrefixOk(String prefix) {
+        return prefix.isEmpty() || (chipsFresh && prefix.endsWith("."));
     }
 
     private boolean chipFieldOk(InputConnection ic) {
@@ -754,24 +800,22 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_RO.equals(code)) return RomanianUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_CS.equals(code)) return CzechUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_EN_IN.equals(code)) return EMOJI_CAT_TITLES_EN;
+        if (KeyboardPreferences.LANG_CA.equals(code)) return CatalanUi.EMOJI_CATEGORIES;
+        if (KeyboardPreferences.LANG_SV.equals(code)) return SwedishUi.EMOJI_CATEGORIES;
+        if (KeyboardPreferences.LANG_SW.equals(code)) return SwahiliUi.EMOJI_CATEGORIES;
+        if (KeyboardPreferences.LANG_EL.equals(code)) return GreekUi.EMOJI_CATEGORIES;
         return EMOJI_CAT_TITLES_EN;
     }
-
-    // Index 0 (Recently used) keeps the drawn clock icon; the rest went back to plain emoji
-    // glyphs (null marks the one index that isn't an emoji tab).
-    private static final String[] EMOJI_CAT_TAB_EMOJI = new String[]{
-        null, "🙂", "🤍", "🌒", "🐶", "🧋", "🏎️", "⚠️"
-    };
 
     private static final int[] EMOJI_CAT_ICON_TYPES = new int[]{
         ModernIconView.ICON_CLOCK_RECENT,
         ModernIconView.ICON_EMOJI_SMILE,
-        ModernIconView.ICON_HEART,
+        ModernIconView.ICON_HEART_OUTLINE,
         ModernIconView.ICON_CRESCENT_MOON,
         ModernIconView.ICON_PAW_PRINT,
         ModernIconView.ICON_CUP_DRINK,
         ModernIconView.ICON_CAR,
-        ModernIconView.ICON_HASH_SYMBOLS
+        ModernIconView.ICON_WARNING_SIGN
     };
 
     private static final String[][] EMOJI_CATEGORIES = new String[][]{
@@ -982,6 +1026,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public void onCreate() {
+        setTheme(R.style.ImeTheme);
         super.onCreate();
         AppLogger.init(this);
         // Glide's default on-disk cache is 250 MB, which GIF previews filled to ~90 MB
@@ -998,6 +1043,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         keyboardPrefs = new KeyboardPreferences(this);
         keyboardPrefs.autoSetupLanguagesOnFirstRun(this);
         keyboardPrefs.registerChangeListener(appearanceChangeListener);
+        ImeSubtypes.sync(this, keyboardPrefs.getEnabledLanguages());
         soundController = new SoundController(this, keyboardPrefs);
 
         predictionEngine = new PredictionEngine(this, keyboardPrefs, true);
@@ -1037,10 +1083,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         Thread t = new Thread(() -> {
             List<String[]> out = new ArrayList<>();
             try (android.database.Cursor c = ctx.getContentResolver().query(android.provider.UserDictionary.Words.CONTENT_URI,
-                    new String[]{android.provider.UserDictionary.Words.WORD, android.provider.UserDictionary.Words.LOCALE},
+                    new String[]{android.provider.UserDictionary.Words.WORD, android.provider.UserDictionary.Words.LOCALE,
+                            android.provider.UserDictionary.Words.SHORTCUT},
                     null, null, null)) {
                 if (c != null) {
-                    while (c.moveToNext() && out.size() < 5000) out.add(new String[]{c.getString(0), c.getString(1)});
+                    while (c.moveToNext() && out.size() < 5000) out.add(new String[]{c.getString(0), c.getString(1), c.getString(2)});
                 }
             } catch (Exception e) {
                 // No access to the phone's dictionary: nothing to add.
@@ -1146,6 +1193,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         voiceToolbarView = buildVoiceToolbar();
         quickEmojiStripView = buildQuickEmojiStrip();
         floatingHandleBar = buildFloatingHandleBar();
+        toolsPanelView = buildToolsPanel();
+        updateStripTools();
 
         rootContainer.addView(keyboardView);
         rootContainer.addView(translateBarView);
@@ -1158,6 +1207,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         rootContainer.addView(emojiDrawerView);
         refreshQuickEmojiStrip();
         updateQuickEmojiStripVisibility();
+        rootContainer.addView(toolsPanelView);
         drawersTheme = keyboardPrefs.getThemeMode();
         drawersPalette = keyboardPrefs.getRgbLedPalette();
         drawersSingleColor = keyboardPrefs.getRgbSingleColor();
@@ -1200,57 +1250,94 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         });
         rootContainer.addView(oneHandedRestoreBtn, new FrameLayout.LayoutParams(dp(40), dp(40)));
 
-        // Tiny shield badge (icon only) in the very top corner, so it never covers suggestions.
-        privacyPill = new LinearLayout(this);
-        privacyPill.setOrientation(LinearLayout.HORIZONTAL);
-        privacyPill.setGravity(Gravity.CENTER);
-        GradientDrawable pillBg = new GradientDrawable();
-        pillBg.setShape(GradientDrawable.OVAL);
-        pillBg.setColor(Color.parseColor("#E60F172A"));
-        pillBg.setStroke(dp(1), Color.parseColor("#9922C55E"));
-        privacyPill.setBackground(pillBg);
-        privacyPill.setElevation(dp(2));
-        privacyDot = privacyPill; // the whole badge breathes softly
-        ModernIconView privacyIcon = new ModernIconView(this, ModernIconView.ICON_SHIELD_CHECK,
-                Color.parseColor("#4ADE80"), Color.TRANSPARENT);
-        privacyIcon.setStyle(0.8f, 1.7f);
-        privacyPill.addView(privacyIcon, new LinearLayout.LayoutParams(dp(9), dp(9)));
-        privacyText = new TextView(this); // kept only for the accessibility label
-        FrameLayout.LayoutParams lpPill = new FrameLayout.LayoutParams(dp(14), dp(14));
-        lpPill.gravity = Gravity.TOP | Gravity.END;
-        lpPill.topMargin = dp(3);
-        lpPill.rightMargin = dp(3);
-        privacyPill.setVisibility(View.GONE);
-        rootContainer.addView(privacyPill, lpPill);
-
+        // Gboard-style search: a solid bar over the keys with an X, then the field with a magnifier.
+        // Emoji search adds a row of matching emoji above the field.
         gifSearchBar = new FrameLayout(this);
-        gifSearchBar.setBackgroundColor(Color.TRANSPARENT); // floating: the app shows around the pill
+        gifSearchBar.setBackgroundColor(sugBarC());
         gifSearchBar.setVisibility(View.GONE);
-        LinearLayout gifBarRow = new LinearLayout(this);
-        gifBarRow.setOrientation(LinearLayout.HORIZONTAL);
-        gifBarRow.setGravity(Gravity.CENTER_VERTICAL);
-        gifBarRow.setBackground(gifFloatingPillBg());
-        gifBarRowView = gifBarRow;
-
-        gifQueryDisplay = new TextView(this);
-        gifQueryDisplay.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-        gifQueryDisplay.setSingleLine(true);
-        gifQueryDisplay.setGravity(Gravity.CENTER_VERTICAL);
-        gifQueryDisplay.setPadding(dp(14), 0, dp(14), 0);
-        gifQueryDisplay.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
-        gifBarRow.addView(gifQueryDisplay);
+        LinearLayout searchCol = new LinearLayout(this);
+        searchCol.setOrientation(LinearLayout.VERTICAL);
+        gifSearchBar.addView(searchCol, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         emojiSearchResultsScroll = new HorizontalScrollView(this);
         emojiSearchResultsScroll.setHorizontalScrollBarEnabled(false);
         emojiSearchResultsScroll.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        emojiSearchResultsScroll.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         emojiSearchResultsRow = new LinearLayout(this);
         emojiSearchResultsRow.setOrientation(LinearLayout.HORIZONTAL);
         emojiSearchResultsRow.setGravity(Gravity.CENTER_VERTICAL);
+        emojiSearchResultsRow.setPadding(dp(6), 0, dp(6), 0);
         emojiSearchResultsScroll.addView(emojiSearchResultsRow, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
         emojiSearchResultsScroll.setVisibility(View.GONE);
-        gifBarRow.addView(emojiSearchResultsScroll);
+        searchCol.addView(emojiSearchResultsScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(SEARCH_ROW_DP)));
+
+        // Translating: the language typed in, a swap, and the language translated into.
+        translateLangRow = new LinearLayout(this);
+        translateLangRow.setOrientation(LinearLayout.HORIZONTAL);
+        translateLangRow.setGravity(Gravity.CENTER_VERTICAL);
+        translateLangRow.setPadding(dp(6), 0, dp(10), 0);
+        translateLangRow.setVisibility(View.GONE);
+        translateFromChip = translateChip();
+        translateFromChip.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            switchTranslateSource();
+        });
+        translateLangRow.addView(translateFromChip, new LinearLayout.LayoutParams(0, dp(36), 1f));
+        translateSwapBtn = new ModernIconView(this, ModernIconView.ICON_SWAP, labelC(), Color.TRANSPARENT);
+        translateSwapBtn.setContentDescription("Swap languages");
+        translateSwapBtn.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            swapTranslateLanguages();
+        });
+        translateLangRow.addView(translateSwapBtn, new LinearLayout.LayoutParams(dp(44), dp(30)));
+        translateToChip = translateChip();
+        translateToChip.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            showTranslateLanguages();
+        });
+        translateLangRow.addView(translateToChip, new LinearLayout.LayoutParams(0, dp(36), 1f));
+        searchCol.addView(translateLangRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(SEARCH_ROW_DP)));
+
+        // Writing a sticker: a live preview above the field; a tap on it changes the color.
+        stickerMakeRow = new LinearLayout(this);
+        stickerMakeRow.setOrientation(LinearLayout.VERTICAL);
+        stickerMakeRow.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        stickerMakeRow.setVisibility(View.GONE);
+        stickerMakePreview = new android.widget.ImageView(this);
+        stickerMakePreview.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        stickerMakePreview.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            stickerMakeColor = (stickerMakeColor + 1) % StickerRenderer.colorCount();
+            refreshStickerMakePreview();
+        });
+        // The preview sits in a field like the one under it (same color and corners), from the
+        // X's left edge to the field's right edge. The sticker is drawn without its clear margin,
+        // so it fills the preview's height.
+        stickerMakeRow.setBackground(gifFloatingPillBg());
+        LinearLayout.LayoutParams lpPreview = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(60));
+        lpPreview.topMargin = dp(5);
+        stickerMakeRow.addView(stickerMakePreview, lpPreview);
+        stickerMakeHint = new TextView(this);
+        stickerMakeHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        stickerMakeHint.setMaxLines(1);
+        stickerMakeHint.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        stickerMakeHint.setIncludeFontPadding(false);
+        // At the field's left, inside it. The full width keeps Arabic text from running past the edge.
+        stickerMakeHint.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        stickerMakeHint.setPadding(dp(10), 0, dp(10), 0);
+        LinearLayout.LayoutParams lpHint = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpHint.topMargin = dp(3);
+        stickerMakeRow.addView(stickerMakeHint, lpHint);
+        LinearLayout.LayoutParams lpMakeRow = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(STICKER_MAKE_ROW_DP - 10));
+        // Its left edge lines up with the X's square under it.
+        lpMakeRow.setMargins(dp(6) + (dp(40) - dp(33)) / 2, dp(8), dp(10), dp(2));
+        searchCol.addView(stickerMakeRow, lpMakeRow);
+
+        LinearLayout searchRow = new LinearLayout(this);
+        searchRow.setOrientation(LinearLayout.HORIZONTAL);
+        searchRow.setGravity(Gravity.CENTER_VERTICAL);
+        searchRow.setPadding(dp(6), 0, dp(10), 0);
+        searchCol.addView(searchRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(SEARCH_ROW_DP)));
 
         TextView gifCancelBtn = new TextView(this);
         gifCancelBtn.setText("✕");
@@ -1258,18 +1345,59 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         gifCancelBtnView = gifCancelBtn;
         gifCancelBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
         gifCancelBtn.setGravity(Gravity.CENTER);
-        gifCancelBtn.setPadding(dp(14), 0, dp(14), 0);
+        gifCancelBtn.setContentDescription("Close");
         gifCancelBtn.setOnClickListener(v -> {
             soundController.playKeyClick();
             gifQueryBuilder.setLength(0);
             closeGifSearchKeyboard(true);
         });
-        gifBarRow.addView(gifCancelBtn);
+        gifCancelBtn.setBackground(cancelBtnBg());
+        searchRow.addView(gifCancelBtn, new LinearLayout.LayoutParams(dp(40), dp(40)));
 
-        FrameLayout.LayoutParams lpBarRow = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        lpBarRow.setMargins(dp(10), dp(6), dp(10), dp(6)); // floating pill, like the settings test field.
-        gifSearchBar.addView(gifBarRow, lpBarRow);
-        FrameLayout.LayoutParams lpGifBar = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
+        LinearLayout gifBarRow = new LinearLayout(this);
+        gifBarRow.setOrientation(LinearLayout.HORIZONTAL);
+        gifBarRow.setGravity(Gravity.CENTER_VERTICAL);
+        gifBarRow.setBackground(gifFloatingPillBg());
+        gifBarRowView = gifBarRow;
+        LinearLayout.LayoutParams lpField = new LinearLayout.LayoutParams(0, dp(36), 1f);
+        lpField.leftMargin = dp(4);
+        searchRow.addView(gifBarRow, lpField);
+
+        gifQueryDisplay = new TextView(this);
+        gifQueryDisplay.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+        gifQueryDisplay.setSingleLine(true);
+        gifQueryDisplay.setGravity(Gravity.CENTER_VERTICAL);
+        gifQueryDisplay.setEllipsize(android.text.TextUtils.TruncateAt.START);
+        gifQueryDisplay.setPadding(dp(14), 0, dp(6), 0);
+        gifBarRow.addView(gifQueryDisplay, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+
+        searchFieldIcon = new ModernIconView(this, ModernIconView.ICON_SEARCH, labelC(), Color.TRANSPARENT);
+        searchFieldIcon.setStyle(0.9f, 1.7f);
+        LinearLayout.LayoutParams lpMag = new LinearLayout.LayoutParams(dp(29), dp(29));
+        lpMag.rightMargin = dp(10);
+        gifBarRow.addView(searchFieldIcon, lpMag);
+
+        translateFieldIcon = new ModernIconView(this, ModernIconView.ICON_TRANSLATE, labelC(), Color.TRANSPARENT);
+        translateFieldIcon.setStyle(0.9f, 1.7f);
+        translateFieldIcon.setVisibility(View.GONE);
+        LinearLayout.LayoutParams lpTr = new LinearLayout.LayoutParams(dp(29), dp(29));
+        lpTr.rightMargin = dp(10);
+        gifBarRow.addView(translateFieldIcon, lpTr);
+
+        // Writing a sticker: a check at the field's end saves it (Enter does too).
+        stickerSaveBtn = new ModernIconView(this, ModernIconView.ICON_CHECK, labelC(), Color.TRANSPARENT);
+        stickerSaveBtn.setStyle(0.9f, 1.7f);
+        stickerSaveBtn.setVisibility(View.GONE);
+        stickerSaveBtn.setContentDescription("Save");
+        stickerSaveBtn.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            closeGifSearchKeyboard(true);
+        });
+        LinearLayout.LayoutParams lpSave = new LinearLayout.LayoutParams(dp(33), dp(33));
+        lpSave.rightMargin = dp(8);
+        gifBarRow.addView(stickerSaveBtn, lpSave);
+
+        FrameLayout.LayoutParams lpGifBar = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(SEARCH_ROW_DP));
         lpGifBar.gravity = Gravity.TOP;
         rootContainer.addView(gifSearchBar, lpGifBar);
 
@@ -1277,7 +1405,16 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         refreshPredictions();
         applyNavigationBarColor();
         applyOneHandedMode();
-        return rootContainer;
+        imeFrame = new FrameLayout(this);
+        imeFrame.setClipChildren(false);
+        imeFrame.setClipToPadding(false);
+        FrameLayout.LayoutParams lpRoot = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+        lpRoot.topMargin = dp(FLY_SPACE_DP);
+        imeFrame.addView(rootContainer, lpRoot);
+        imeFrame.addView(keyboardView.flyingWordLayer(), new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        return imeFrame;
     }
 
     private int drawersTheme = -1;
@@ -1303,6 +1440,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (voiceToolbarView != null) rootContainer.removeView(voiceToolbarView);
         if (quickEmojiStripView != null) rootContainer.removeView(quickEmojiStripView);
         if (floatingHandleBar != null) rootContainer.removeView(floatingHandleBar);
+        rootContainer.removeView(toolsPanelView);
         clipboardDrawerView = buildClipboardAndResizeDrawer();
         quickToolsDrawerView = buildQuickToolsDrawer();
         fontPickerDrawerView = buildFontPickerDrawer();
@@ -1321,6 +1459,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         rootContainer.addView(emojiDrawerView);
         refreshQuickEmojiStrip();
         updateQuickEmojiStripVisibility();
+        toolsPanelView = buildToolsPanel();
+        rootContainer.addView(clipboardDrawerView);
+        rootContainer.addView(emojiDrawerView);
+        rootContainer.addView(toolsPanelView);
         refreshGifSearchBarColors();
     }
 
@@ -1333,9 +1475,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         lastOrientation = newConfig.orientation;
         // Day/night switch of the system: re-resolve the theme when "follow system" is on.
         try {
-            if (keyboardPrefs != null && keyboardPrefs.isThemeAuto() && keyboardView != null) {
+            if (keyboardPrefs != null && keyboardPrefs.themeFollowsSystem() && keyboardView != null) {
                 keyboardView.reloadAppearanceFromPrefs();
                 keyboardView.invalidate();
+                // Dynamic keeps its theme number when the wallpaper colors change: rebuild anyway.
+                if (keyboardView.isDynamicTheme()) drawersTheme = -1;
                 rebuildDrawersIfThemeChanged();
                 applyNavigationBarColor();
             }
@@ -1346,10 +1490,16 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public void onStartInputView(EditorInfo info, boolean restarting) {
+        justLearnedWord = null;
         super.onStartInputView(info, restarting);
+        if (!subtypeSelected && keyboardView != null) {
+            subtypeSelected = true;
+            ImeSubtypes.select(this, keyboardView.getActiveLanguageCode());
+        }
         // A new field: nothing known about its text yet; the cursor is where the app says.
-        closeAutoBatch();
         textCache.newField(info != null ? info.initialSelStart : -1, info != null ? info.initialSelEnd : -1);
+        updateStripTools();
+        shownFor = null;   // the words on show belonged to the last field
         if (inlineHasSuggestions) {
             String pkg = info != null ? info.packageName : null;
             if (inlineOwnerPackage == null || !inlineOwnerPackage.equals(pkg)) {
@@ -1363,7 +1513,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             pendingInlineResponse = null;
             uiHandler.post(() -> onInlineSuggestionsResponse((android.view.inputmethod.InlineSuggestionsResponse) pending));
         }
-        if (keyboardPrefs != null) keyboardPrefs.syncSoundWithSystem();   // sounds load further down
         noPasteField = info != null && "bkey.trainfield".equals(info.privateImeOptions);
         langSwitchWord = null;
         lastLearnedEmail = "";
@@ -1382,9 +1531,16 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             keyboardView.exitSymbolsIfActive();
         }
 
+        hideTranslateSheet();
         if (gifSearchFocused) {
             gifSearchFocused = false;
             emojiSearchMode = false;
+            stickerMakeMode = false;
+            if (translateMode) {
+                // A new field: what was translated stays in the old one.
+                endTranslateSession();
+                gifQueryBuilder.setLength(0);
+            }
             applySearchBarMode();
             if (gifSearchBar != null) gifSearchBar.setVisibility(View.GONE);
             if (keyboardView != null) {
@@ -1585,7 +1741,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public void onVoiceInputRequested() {
-        if (passwordFieldActive) return;
+        // Typing into the keyboard's own search or sticker field: this doesn't reach the app.
+        if (gifSearchFocused) return;
+        if (passwordFieldActive || numericFieldActive) return;
         if (!VoiceInputController.hasPermission(this)) {
 
             Intent i = new Intent(this, MicPermissionActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -1621,7 +1779,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 : KeyboardPreferences.LANG_UK.equals(voiceLang) ? "uk-UA"
                 : KeyboardPreferences.LANG_RO.equals(voiceLang) ? "ro-RO"
                 : KeyboardPreferences.LANG_CS.equals(voiceLang) ? "cs-CZ"
-                : KeyboardPreferences.LANG_EN_IN.equals(voiceLang) ? "en-IN" : "en-US");
+                : KeyboardPreferences.LANG_EN_IN.equals(voiceLang) ? "en-IN"
+                : KeyboardPreferences.LANG_CA.equals(voiceLang) ? "ca-ES"
+                : KeyboardPreferences.LANG_SV.equals(voiceLang) ? "sv-SE"
+                : KeyboardPreferences.LANG_SW.equals(voiceLang) ? "sw-KE"
+                : KeyboardPreferences.LANG_EL.equals(voiceLang) ? "el-GR" : "en-US");
     }
 
     private final ExecutorService predictionExecutor = Executors.newSingleThreadExecutor(r -> {
@@ -1651,6 +1813,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         // The word-training box in settings always saves: the user is adding words on purpose,
         // even with "Save new words automatically" turned off.
         final boolean manual = noPasteField;
+        justLearnedWord = word;
+        justLearnedPrev = prev;
         try {
             predictionExecutor.execute(() -> predictionEngine.learnWordAndTransition(word, prev, prev2, arabic, start, manual));
         } catch (java.util.concurrent.RejectedExecutionException e) {
@@ -1691,6 +1855,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private static final long CURSOR_SESSION_MS = 600L;
     private int curSelStart = -1;
+    private boolean cursorMovedByApp = false;
     private int curSelEnd = -1;
     private long lastCursorStepTime = 0L;
     private boolean cursorRtl = false;
@@ -1701,6 +1866,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     /** A commit at the cursor: the known text before it is kept up to date (see TypingTextCache). */
     private void noteCommit(CharSequence text, int newCursorPosition) {
+        commitCount++;
         boolean composing = (banglaComposer != null && banglaComposer.isComposing())
                 || (hindiComposer != null && hindiComposer.isComposing());
         textCache.onCommit(text, newCursorPosition, composing, SystemClock.uptimeMillis());
@@ -1709,14 +1875,47 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private String textBefore90(InputConnection ic) {
         long now = SystemClock.uptimeMillis();
         String c = textCache.get(now);
-        if (c != null) return c;
+        if (c != null) {
+            scheduleTextCacheCheck();
+            return c;
+        }
+        String s = readTextBefore90(ic);
+        textCache.put(s, now);
+        return s;
+    }
+
+    private static String readTextBefore90(InputConnection ic) {
         CharSequence cs = ic.getTextBeforeCursor(90, 0);
         String s = cs == null ? "" : cs.toString();
         // Apps like Samsung Notes keep a placeholder char (U+FFFC "OBJ") in the text for each
         // inserted image/GIF; treat it as a plain space (same length) so it is never read as a word.
         if (s.indexOf('\uFFFC') >= 0) s = s.replace('\uFFFC', ' ');
-        textCache.put(s, now);
         return s;
+    }
+
+    // Once typing pauses, the kept text is compared with the field's real text: if they differ,
+    // it is dropped (and noted in the error log), so a wrong copy never outlives the pause.
+    private static final long TEXT_CACHE_CHECK_MS = 400L;
+    private final Runnable textCacheCheck = () -> {
+        try {
+            String kept = textCache.get(SystemClock.uptimeMillis());
+            InputConnection ic = getCurrentInputConnection();
+            if (kept == null || ic == null) return;
+            String real = readTextBefore90(ic);
+            if (!real.endsWith(kept) && !kept.endsWith(real)) {
+                AppLogger.log("BlackBerryImeService", "typing cache differed from the field ("
+                        + kept.length() + " vs " + real.length() + " chars)", null);
+                invalidateTextCache();
+                refreshPredictions();
+            }
+        } catch (Exception e) {
+            AppLogger.log("BlackBerryImeService", "textCacheCheck", e);
+        }
+    };
+
+    private void scheduleTextCacheCheck() {
+        uiHandler.removeCallbacks(textCacheCheck);
+        uiHandler.postDelayed(textCacheCheck, TEXT_CACHE_CHECK_MS);
     }
 
     private CharSequence textBefore(InputConnection ic, int n) {
@@ -1725,43 +1924,18 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         return all.length() <= n ? all : all.substring(all.length() - n);
     }
 
-    /** The connection holding an open automatic batch edit, if any (see openAutoBatch). */
-    private CacheInvalidatingConnection autoBatchConn = null;
-
-    private void closeAutoBatch() {
-        CacheInvalidatingConnection c = autoBatchConn;
-        if (c == null) return;
-        autoBatchConn = null;
-        c.endAutoBatch();
-    }
-
     private final class CacheInvalidatingConnection extends InputConnectionWrapper {
         CacheInvalidatingConnection(InputConnection target) { super(target, true); }
         @Override public boolean commitText(CharSequence text, int newCursorPosition) { noteCommit(text, newCursorPosition); return super.commitText(text, newCursorPosition); }
-        @Override public boolean deleteSurroundingText(int before, int after) { invalidateTextCache(); openAutoBatch(); return super.deleteSurroundingText(before, after); }
-        @Override public boolean deleteSurroundingTextInCodePoints(int before, int after) { invalidateTextCache(); openAutoBatch(); return super.deleteSurroundingTextInCodePoints(before, after); }
+        @Override public boolean deleteSurroundingText(int before, int after) { invalidateTextCache(); return super.deleteSurroundingText(before, after); }
+        @Override public boolean deleteSurroundingTextInCodePoints(int before, int after) { invalidateTextCache(); return super.deleteSurroundingTextInCodePoints(before, after); }
         @Override public boolean setComposingText(CharSequence text, int newCursorPosition) { invalidateTextCache(); return super.setComposingText(text, newCursorPosition); }
         @Override public boolean setComposingRegion(int start, int end) { invalidateTextCache(); return super.setComposingRegion(start, end); }
         @Override public boolean finishComposingText() { invalidateTextCache(); return super.finishComposingText(); }
         @Override public boolean setSelection(int start, int end) { invalidateTextCache(); return super.setSelection(start, end); }
-        @Override public boolean sendKeyEvent(KeyEvent event) { invalidateTextCache(); closeAutoBatch(); return super.sendKeyEvent(event); }
-        @Override public boolean performEditorAction(int editorAction) { invalidateTextCache(); closeAutoBatch(); return super.performEditorAction(editorAction); }
+        @Override public boolean sendKeyEvent(KeyEvent event) { invalidateTextCache(); return super.sendKeyEvent(event); }
+        @Override public boolean performEditorAction(int editorAction) { invalidateTextCache(); return super.performEditorAction(editorAction); }
 
-        /**
-         * A word is replaced by deleting it and then typing the new one. Both go to the app as one
-         * change (a batch edit, closed once this keystroke's work is done), so the app never sees
-         * the field empty in between: some apps reset an empty field and the new word was lost.
-         */
-        private void openAutoBatch() {
-            if (autoBatchConn != null) return;
-            if (!super.beginBatchEdit()) return;
-            autoBatchConn = this;
-            uiHandler.post(BlackBerryImeService.this::closeAutoBatch);
-        }
-
-        void endAutoBatch() {
-            super.endBatchEdit();
-        }
         @Override public boolean commitCompletion(android.view.inputmethod.CompletionInfo text) { invalidateTextCache(); return super.commitCompletion(text); }
         @Override public boolean commitCorrection(android.view.inputmethod.CorrectionInfo correctionInfo) { invalidateTextCache(); return super.commitCorrection(correctionInfo); }
         @Override public boolean commitContent(InputContentInfo inputContentInfo, int flags, Bundle opts) { invalidateTextCache(); return super.commitContent(inputContentInfo, flags, opts); }
@@ -1832,6 +2006,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 int fbBg, fbText;
                 switch (keyboardPrefs.getThemeMode()) {
                     case KeyboardPreferences.THEME_GBOARD_WHITE:
+                    case KeyboardPreferences.THEME_SILVER:
                         fbBg = Color.parseColor("#FFFFFF"); fbText = Color.parseColor("#1E293B"); break;
                     case KeyboardPreferences.THEME_MIDNIGHT_SLATE:
                         fbBg = Color.parseColor("#1E293B"); fbText = Color.parseColor("#F8FAFC"); break;
@@ -1841,6 +2016,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                         fbBg = Color.parseColor("#3B3C7E"); fbText = Color.WHITE; break;
                     case KeyboardPreferences.THEME_NEO_RGB_LED:
                         fbBg = BlackBerryKeyboardView.NEO_RGB_KEY_BG; fbText = Color.WHITE; break;
+                    case KeyboardPreferences.THEME_NEO:
+                        fbBg = BlackBerryKeyboardView.NEO_KEY_BG; fbText = Color.parseColor("#F8FAFC"); break;
+                    case KeyboardPreferences.THEME_DYNAMIC: {
+                        int[] dc = DynamicTheme.colors(this, keyboardPrefs.systemIsNight());
+                        fbBg = dc[DynamicTheme.KEY]; fbText = dc[DynamicTheme.LABEL]; break;
+                    }
                     default:
                         fbBg = Color.parseColor("#303030"); fbText = Color.WHITE;
                 }
@@ -2019,12 +2200,25 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     public void onComputeInsets(InputMethodService.Insets outInsets) {
         super.onComputeInsets(outInsets);
         if (!isInputViewShown()) return;
+        if (imeFrame != null && rootContainer != null && !isFullscreenMode() && rootContainer.isShown()) {
+            // As the BlackBerry keyboard and LatinIME do: the app sees the keyboard's top as the
+            // keyboard's edge, and only the keyboard takes touches, not the space above it.
+            int[] root = new int[2];
+            int[] frame = new int[2];
+            rootContainer.getLocationInWindow(root);
+            imeFrame.getLocationInWindow(frame);
+            int top = root[1];
+            outInsets.contentTopInsets = top;
+            outInsets.visibleTopInsets = top;
+            outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION;
+            outInsets.touchableRegion.set(0, top, frame[0] + imeFrame.getWidth(), frame[1] + imeFrame.getHeight());
+            return;
+        }
         outInsets.contentTopInsets = outInsets.visibleTopInsets;
     }
 
     @Override
     public void onFinishInputView(boolean finishingInput) {
-        closeAutoBatch();
         finishRomanComposing();
         dismissClipMenu();
         clearUndo();
@@ -2066,13 +2260,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             inlineStrip.setVisibility(View.GONE);
         }
         unregisterShotObserver();
-        // The incognito dot pulses forever; stop it while the keyboard is hidden so it doesn't
-        // keep the CPU busy every frame. It starts again with the next field.
-        if (privacyPulse != null) {
-            privacyPulse.cancel();
-            privacyPulse = null;
-            if (privacyDot != null) privacyDot.setAlpha(1f);
-        }
         if (voiceController != null) voiceController.cancel();
         invalidateTextCache();
         if (predictionEngine != null) {
@@ -2093,6 +2280,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     }
 
     private void resetEmojiAndGifToFirstTab() {
+        // Translating ends with the keyboard: its bar and window go, and the keys come back.
+        if (translateMode) closeGifSearchKeyboard(false);
+        hideTranslateSheet();
         activeEmojiCategory = 0;
         gifPanelShown = false;
         kaomojiPanelShown = false;
@@ -2104,6 +2294,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         clipAddBuilder.setLength(0);
         uiHandler.removeCallbacks(translateDebounceRunnable);
         emojiSearchMode = false;
+        stickerMakeMode = false;
         applySearchBarMode();
         applyNavigationBarColor();
         gifQueryBuilder.setLength(0);
@@ -2121,6 +2312,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             gifTabView.setAlpha(0.60f);
             gifTabView.setBackgroundColor(Color.TRANSPARENT);
         }
+        kaomojiShown = false;
+        if (kaomojiPanel != null) kaomojiPanel.setVisibility(View.GONE);
+        stickerShown = false;
+        if (stickerPanel != null) stickerPanel.setVisibility(View.GONE);
+        if (emojiHeaderRow != null) emojiHeaderRow.setVisibility(View.VISIBLE);
+        if (emojiContentFrameView != null) emojiContentFrameView.setVisibility(View.VISIBLE);
+        selectEmojiBarTab(false);
         if (gifSearchBar != null) gifSearchBar.setVisibility(View.GONE);
         syncKeyboardOverlaysAndMargins();
         scrollEmojiToStart();
@@ -2133,7 +2331,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd);
         // Our own commit landing where expected keeps the text we already know; anything
         // else (a tap elsewhere, the app changing the text) drops it.
-        textCache.onSelection(newSelStart, newSelEnd, candidatesStart);
+        boolean ownCommit = textCache.onSelection(newSelStart, newSelEnd, candidatesStart);
         if (textEditShowing) updateTextEditKeysState();
         if (undoPending) {
             boolean collapsed = newSelStart == newSelEnd;
@@ -2187,32 +2385,62 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             curSelStart = newSelStart;
             curSelEnd = newSelEnd;
         }
-        refreshPredictions();
+        // The app confirming our own typing changes nothing: the predictions were already
+        // refreshed when the letter was typed, so they are not worked out (and drawn) twice.
+        // (Only when a refresh was asked for after the last commit: a commit that did not ask
+        // for one still gets it here, as before.)
+        if (!ownCommit || refreshedAtCommit != commitCount) refreshPredictions();
     }
 
     /** Rounded, theme-colored pill with a hairline border: same look as the settings test field. */
+    /** The search bar's X: a key-colored 33dp square with 12dp corners, like the mic's, inside its 40dp touch area. */
+    private android.graphics.drawable.Drawable cancelBtnBg() {
+        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+        d.setColor(keyBgC());
+        d.setCornerRadius(dp(12));
+        int in = (dp(40) - dp(33)) / 2;
+        return new android.graphics.drawable.InsetDrawable(d, in);
+    }
+
     private android.graphics.drawable.Drawable gifFloatingPillBg() {
         android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
-        d.setColor(sugBarC());
-        d.setCornerRadius(dp(18));
-        d.setStroke(Math.max(1, dp(1)), (labelC() & 0x00FFFFFF) | 0x33000000);
+        d.setColor(keyBgC());
+        d.setCornerRadius(dp(12));
         return d;
+    }
+
+    /** Height of the search bar: one row for GIF, two (emoji results above the field) for emoji. */
+    private int searchBarHeightPx() {
+        if (stickerMakeMode) return dp(SEARCH_ROW_DP + STICKER_MAKE_ROW_DP);
+        return dp(emojiSearchMode || translateMode ? SEARCH_ROW_DP * 2 - 4 : SEARCH_ROW_DP);
     }
 
     private void applyNavigationBarColor() {
         if (keyboardView == null) return;
         try {
             int color = keyboardView.getNavBarColor();
-            // While the floating GIF search field is open, nothing is painted around the pill.
-            int bg = gifSearchFocused ? Color.TRANSPARENT : color;
-            if (rootContainer != null) rootContainer.setBackgroundColor(bg);
+            int side = keyboardView.getSideStripColor();
+            // Under the emoji window the navigation area takes the bottom bar's color.
+            if (emojiDrawerView != null && emojiDrawerView.getVisibility() == View.VISIBLE) color = side = sugBarC();
+            // The clipboard and tools panels: their own background (the plain color; over the
+            // gradient theme they show the gradient, whose bottom is the color above already).
+            else if (!keyboardView.isGradientTheme()
+                    && ((clipboardDrawerView != null && clipboardDrawerView.getVisibility() == View.VISIBLE)
+                    || (toolsPanelView != null && toolsPanelView.getVisibility() == View.VISIBLE))) color = side = shellC();
+            // Painted with the search bar open too: the bar is solid now, and in one-handed mode
+            // the strip beside the keys would otherwise show the app behind (white).
+            if (rootContainer != null) rootContainer.setBackgroundColor(side);
             android.view.Window w = getWindow() != null ? getWindow().getWindow() : null;
             if (w == null) return;
             w.setNavigationBarColor(color);
-            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(bg));
+            // The keyboard paints its own colour; the window itself stays see-through, so the
+            // space above the keyboard where picked words fly shows the app.
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
             View decor = w.getDecorView();
             int flags = decor.getSystemUiVisibility();
-            if (keyboardView.isLightTheme()) {
+            // Silver is light at the top and slate at the bottom: the bar's own color decides.
+            boolean lightBar = keyboardView.isSilverTheme() ? KeyStylePreviewView.isLightColor(color) : keyboardView.isLightTheme();
+            if (lightBar) {
                 flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
             } else {
                 flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
@@ -2302,7 +2530,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private boolean drawerOrGifShowing() {
         return (clipboardDrawerView != null && clipboardDrawerView.getVisibility() == View.VISIBLE)
-                || (emojiDrawerView != null && emojiDrawerView.getVisibility() == View.VISIBLE);
+                || (emojiDrawerView != null && emojiDrawerView.getVisibility() == View.VISIBLE)
+                || (toolsPanelView != null && toolsPanelView.getVisibility() == View.VISIBLE);
     }
 
     private void updateLearningPolicy(EditorInfo info) {
@@ -2370,17 +2599,18 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         autoSpaceBlockedField = !allowed || emailField || numericOnly;
         // A name typed into an email field before the @ must never be changed into another word.
         if (emailField) autoCorrectBlocked = true;
-        if (keyboardPrefs.isIncognitoMode()) allowed = false;
-        predictionEngine.setLearningAllowed(allowed);
+        fieldAllowsLearning = allowed;
         updatePrivacyIndicator();
         numericFieldActive = numericOnly;
         passwordFieldActive = passwordField;
         activeEditorContext = detectEditorContext(info, emailField, passwordField, numericOnly);
         if (keyboardView != null) {
             keyboardView.setPasswordFieldMode(passwordField);
+            // No voice or emoji in a password or a number pad: they stay on the toolbar, greyed out.
+            keyboardView.setVoiceAndEmojiDisabled(passwordField || numericOnly);
+            keyboardView.setStripToolDimmed(StripTools.EMOJI, passwordField || numericOnly);
             keyboardView.setNumericFieldMode(numericOnly);
         }
-        updateClipMicVisibility();
     }
 
     private void applyOneHandedMode() {
@@ -2408,7 +2638,15 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             keyboardView.setTranslationX(0f);
             keyboardView.setElevation(0f);
         }
+        keyboardView.setOneHandedLayout(mode != 0);
+        if (gifSearchFocused) lp.topMargin = searchBarHeightPx();
         keyboardView.setLayoutParams(lp);
+        matchSearchBarToKeyboard();
+        // The emoji and clipboard panels follow the keyboard sideways.
+        matchDrawerHeightToKeyboard(clipboardDrawerView);
+        matchEmojiDrawerHeight();
+        matchDrawerHeightToKeyboard(toolsPanelView);
+        updateOneHandedSwitchButton();
         syncKeyboardOverlaysAndMargins();
         // Panels follow the keyboard sideways.
         matchDrawerHeightToKeyboard(clipboardDrawerView);
@@ -2505,36 +2743,31 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
     }
 
+
+    /** Whether the current field itself lets the keyboard learn (not a password or no-learning field). */
+    private boolean fieldAllowsLearning = true;
+
+    /**
+     * Applies incognito mode to the open field: no learning while it's on, and the field's own
+     * rule again once it's off. The tools button shows a shield and the incognito tool looks
+     * switched on, like Gboard's incognito icon.
+     */
     private void updatePrivacyIndicator() {
-        if (privacyPill == null) return;
         boolean incognito = keyboardPrefs.isIncognitoMode();
-        boolean show = incognito;
-        if (!show) {
-            if (privacyPulse != null) { privacyPulse.cancel(); privacyPulse = null; }
-            privacyPill.setVisibility(View.GONE);
-            return;
-        }
-        boolean ar = "ar".equals(java.util.Locale.getDefault().getLanguage());
-        privacyPill.setContentDescription(incognito ? (ar ? "وضع الخصوصية" : "Incognito") : (ar ? "حقل محمي" : "Protected field"));
-        if (privacyPill.getVisibility() != View.VISIBLE) {
-            privacyPill.setAlpha(0f);
-            privacyPill.setVisibility(View.VISIBLE);
-            privacyPill.animate().alpha(1f).setDuration(220).start();
-        }
-        if (privacyPulse == null) {
-            privacyPulse = android.animation.ObjectAnimator.ofFloat(privacyDot, "alpha", 1f, 0.45f);
-            privacyPulse.setDuration(1100);
-            privacyPulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);
-            privacyPulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);
-            privacyPulse.start();
+        if (predictionEngine != null) predictionEngine.setLearningAllowed(fieldAllowsLearning && !incognito);
+        if (keyboardView != null) {
+            keyboardView.setIncognitoIcon(incognito);
+            keyboardView.setStripToolActive(StripTools.INCOGNITO, incognito);
         }
     }
 
     /** Keeps the two side buttons readable on any theme: dark icon on light shells, white on dark. */
     private void styleOneHandedButtons() {
-        int shell = shellC();
+        // Silver: the strip beside the keys has the navigation bar's color (slate), not the panels' grey.
+        boolean silver = keyboardView != null && keyboardView.isSilverTheme();
+        int shell = silver ? keyboardView.getSideStripColor() : shellC();
         double lum = (0.299 * Color.red(shell) + 0.587 * Color.green(shell) + 0.114 * Color.blue(shell)) / 255.0;
-        int ink = lum > 0.55 ? Color.parseColor("#374151") : Color.WHITE;
+        int ink = lum > 0.55 ? Color.parseColor("#374151") : silver ? Color.parseColor("#F1F5F9") : labelC();
         int fill = (ink & 0x00FFFFFF) | 0x26000000;
         int ring = (ink & 0x00FFFFFF) | 0x80000000;
         FrameLayout[] btns = {oneHandedSwitchBtn, oneHandedRestoreBtn};
@@ -2564,8 +2797,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) oneHandedSwitchBtn.getLayoutParams();
         lp.gravity = Gravity.CENTER_VERTICAL | (mode == 1 ? Gravity.RIGHT : Gravity.LEFT);
-        lp.rightMargin = mode == 1 ? dp(10) : 0;
-        lp.leftMargin = mode == 1 ? 0 : dp(10);
+        // Centered in the free strip beside the keyboard, which is narrow on small phones.
+        int side = Math.max(0, (getResources().getDisplayMetrics().widthPixels - keyboardLayoutWidth() - dp(40)) / 2);
+        lp.rightMargin = mode == 1 ? side : 0;
+        lp.leftMargin = mode == 1 ? 0 : side;
         oneHandedSwitchBtn.setLayoutParams(lp);
         oneHandedSwitchIcon.setIconType(mode == 1 ? ModernIconView.ICON_FORWARD_ARROW : ModernIconView.ICON_BACK_ARROW);
         oneHandedSwitchBtn.setVisibility(View.VISIBLE);
@@ -2578,6 +2813,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             oneHandedRestoreBtn.setTranslationY(-dp(48));
             oneHandedRestoreBtn.setVisibility(View.VISIBLE);
         }
+    }
+
+    /** The keyboard's width as set by one-handed mode (the panels follow it), even before layout. */
+    private int keyboardLayoutWidth() {
+        ViewGroup.LayoutParams lp = keyboardView != null ? keyboardView.getLayoutParams() : null;
+        if (lp != null && lp.width > 0) return lp.width;
+        if (rootContainer != null && rootContainer.getWidth() > 0) return rootContainer.getWidth();
+        return getResources().getDisplayMetrics().widthPixels;
     }
 
     private void matchDrawerHeightToKeyboard(View drawer) {
@@ -2621,6 +2864,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         try {
             dismissClipMenu();
             if (gifSearchFocused) closeGifSearchKeyboard(false);
+            hideTranslateSheet();
             if (gifPanelShown) hideGifPanel();
             if (kaomojiPanelShown) hideKaomojiPanel();
             boolean wasDrawer = clipboardDrawerView.getVisibility() == View.VISIBLE
@@ -2634,6 +2878,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             if (fontPickerDrawerView != null) fontPickerDrawerView.setVisibility(View.GONE);
             if (wasDrawer) fadeIn(keyboardView, 0);
             syncKeyboardOverlaysAndMargins();
+            boolean fromEmoji = emojiDrawerView != null && emojiDrawerView.getVisibility() == View.VISIBLE;
+            if (toolsPanelView != null) toolsPanelView.setVisibility(View.GONE);
+            if (clipSelectMode) { clipSelectMode = false; clipSelected.clear(); setClipSelectModeLook(); }
+            if (fromEmoji) hideStickerPanel();
+            if (wasDrawer) applyNavigationBarColor();
             updateInlineStripVisibility();
             updateOneHandedSwitchButton();
             if (wasDrawer) forceWindowRepaintAfterResize();
@@ -2684,6 +2933,277 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             }
         } catch (Exception e) {
             AppLogger.log("BlackBerryImeService", "openGifFromQuickTools()", e);
+        }
+    }
+
+    /** The emoji (and GIF) panel opens 18% taller than the keyboard, as on Gboard. */
+    private void matchEmojiDrawerHeight() {
+        matchDrawerHeightToKeyboard(emojiDrawerView);
+        if (emojiDrawerView == null || keyboardView == null) return;
+        int h = keyboardView.getHeight();
+        if (h <= 0) h = keyboardView.getMeasuredHeight();
+        if (h <= 0) return;
+        ViewGroup.LayoutParams lp = emojiDrawerView.getLayoutParams();
+        int tall = Math.round(h * 1.20f);
+        if (lp != null && lp.height != tall) {
+            lp.height = tall;
+            emojiDrawerView.setLayoutParams(lp);
+        }
+        // The bottom bar sits exactly where the keys' bottom row is: same height, same gap below.
+        if (emojiBarView != null && emojiBarView.getLayoutParams() instanceof FrameLayout.LayoutParams) {
+            FrameLayout.LayoutParams bar = (FrameLayout.LayoutParams) emojiBarView.getLayoutParams();
+            int barH = Math.round(keyboardView.getBottomRowHeightPx());
+            int below = Math.round(keyboardView.getBelowBottomRowPx());
+            // The bar's color fills the gap under it too (and the navigation area below), so the
+            // bottom of the window is one piece, as on Gboard.
+            if (barH > 0 && (bar.height != barH + below || emojiBarView.getPaddingBottom() != below)) {
+                bar.height = barH + below;
+                emojiBarView.setPadding(emojiBarView.getPaddingLeft(), 0, emojiBarView.getPaddingRight(), below);
+                emojiBarView.setLayoutParams(bar);
+                int pad = barH + below + dp(4);
+                if (emojiSectionsHost != null) emojiSectionsHost.setPadding(emojiSectionsHost.getPaddingLeft(),
+                        emojiSectionsHost.getPaddingTop(), emojiSectionsHost.getPaddingRight(), pad);
+                if (gifGrid != null) gifGrid.setPadding(gifGrid.getPaddingLeft(), gifGrid.getPaddingTop(),
+                        gifGrid.getPaddingRight(), pad);
+                if (kaomojiGrid != null) kaomojiGrid.setPadding(kaomojiGrid.getPaddingLeft(),
+                        kaomojiGrid.getPaddingTop(), kaomojiGrid.getPaddingRight(), pad);
+            }
+        }
+    }
+
+    private boolean gifToolAvailable() {
+        return BuildConfig.OTP_FEATURES_ENABLED;
+    }
+
+    private void updateStripTools() {
+        if (keyboardView == null || keyboardPrefs == null) return;
+        keyboardView.setStripTools(keyboardPrefs.getStripTools(gifToolAvailable()));
+        keyboardView.setStripToolDimmed(StripTools.ONE_HAND, !oneHandedAvailable());
+    }
+
+    private String toolLabel(String id) {
+        switch (id) {
+            case StripTools.SETTINGS: return uiText("الإعدادات", "Settings", "Ajustes");
+            case StripTools.EMOJI: return uiText("الإيموجي", "Emoji", "Emoji");
+            case StripTools.CLIPBOARD: return uiText("الحافظة", "Clipboard", "Portapapeles");
+            case StripTools.ONE_HAND: return uiText("يد واحدة", "One-handed", "Una mano");
+            case StripTools.RESIZE: return uiText("تغيير الحجم", "Resize", "Cambiar tamaño");
+            case StripTools.THEMES: return uiText("الثيمات", "Themes", "Temas");
+            case StripTools.LANGUAGES: return uiText("اللغات", "Languages", "Idiomas");
+            case StripTools.PREFERENCES: return uiText("التفضيلات", "Preferences", "Preferencias");
+            case StripTools.SHORTCUTS: return uiText("الاختصارات", "Shortcuts", "Atajos");
+            case StripTools.INCOGNITO: return uiText("وضع الخصوصية", "Incognito mode", "Modo incógnito");
+            case StripTools.SHARE: return uiText("مشاركة", "Share", "Compartir");
+            case StripTools.GIF: return "GIF";
+            case StripTools.STICKERS: return uiText("ملصقات", "Stickers", "Stickers");
+            case StripTools.TRANSLATE: return uiText("ترجمة", "Translate", "Traducir");
+            default: return uiText("تحرير النص", "Text editing", "Edición de texto");
+        }
+    }
+
+    /** A tool that can't do anything in this field is shown grey (GIF where the app takes none,
+     *  emoji in a password or a number pad). */
+    private boolean toolUsable(String id) {
+        if (StripTools.ONE_HAND.equals(id)) return oneHandedAvailable();
+        if (StripTools.EMOJI.equals(id)) return !passwordFieldActive && !numericFieldActive;
+        // Stickers are images: only where the app takes them, like the sticker tab.
+        if (StripTools.STICKERS.equals(id)) return stickerMime() != null;
+        if (StripTools.TRANSLATE.equals(id)) return translateUnavailableReason() == null;
+        return !StripTools.GIF.equals(id) || editorAcceptsGif();
+    }
+
+    /** GIF, stickers and translation stay pressable while grey, to say why they can't be used here. */
+    private static boolean explainsWhenGrey(String id) {
+        return StripTools.GIF.equals(id) || StripTools.STICKERS.equals(id) || StripTools.TRANSLATE.equals(id);
+    }
+
+    private boolean toolSwitchedOn(String id) {
+        return StripTools.INCOGNITO.equals(id) && keyboardPrefs.isIncognitoMode();
+    }
+
+    /** One-handed mode is for phone-sized screens; an unfolded foldable or a tablet keeps the full keyboard. */
+    private boolean oneHandedAvailable() {
+        return getResources().getConfiguration().smallestScreenWidthDp < 600;
+    }
+
+    /** The saved one-handed side, or full width where one-handed mode isn't offered. */
+    private int oneHandedModeNow() {
+        return oneHandedAvailable() ? keyboardPrefs.getOneHandedMode() : 0;
+    }
+
+    @Override
+    public void onMenuButton() {
+        showToolsPanel();
+    }
+
+    @Override
+    public void onStripTool(String tool) {
+        runTool(tool);
+    }
+
+    /** Opens the share sheet with a link to bkey (its Play page in the Play build, GitHub otherwise). */
+    private void shareApp() {
+        String link = "play".equals(BuildConfig.FLAVOR)
+                ? "https://play.google.com/store/apps/details?id=com.snooptiger9.bkey"
+                : "https://github.com/snooptiger9/bkey-keyboard";
+        Intent send = new Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, "bkey keyboard: " + link);
+        Intent chooser = Intent.createChooser(send, toolLabel(StripTools.SHARE));
+        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        requestHideSelf(0);
+        startActivity(chooser);
+    }
+
+    private void runTool(String id) {
+        try {
+            switch (id) {
+                case StripTools.SETTINGS: openAppSettingsActivity(); break;
+                case StripTools.EMOJI: onToggleEmoji(); break;
+                case StripTools.CLIPBOARD: onToggleClipboardMenu(); break;
+                case StripTools.TEXT_EDIT: onToggleClipboardMenu(); showTextEditPanel(true); break;
+                case StripTools.ONE_HAND:
+                    if (!oneHandedAvailable()) break;
+                    showKeyboardMain();
+                    keyboardPrefs.setOneHandedMode(keyboardPrefs.getOneHandedMode() == 0 ? 2 : 0);
+                    applyOneHandedMode();
+                    break;
+                case StripTools.RESIZE:
+                    showKeyboardMain();
+                    keyboardView.setResizeDragMode(!keyboardView.isResizeDragMode());
+                    break;
+                case StripTools.THEMES: openSettingsScreen("themes"); break;
+                case StripTools.LANGUAGES: openSettingsScreen("languages"); break;
+                case StripTools.PREFERENCES: openSettingsScreen("preferences"); break;
+                case StripTools.SHORTCUTS: openSettingsScreen("shortcuts"); break;
+                case StripTools.INCOGNITO:
+                    // Same switch as in settings; the bar's shield and the tool's pressed look show while it's on.
+                    showKeyboardMain();
+                    keyboardPrefs.setIncognitoMode(!keyboardPrefs.isIncognitoMode());
+                    updatePrivacyIndicator();
+                    refreshPredictions();
+                    break;
+                case StripTools.SHARE: shareApp(); break;
+                case StripTools.STICKERS:
+                    if (stickerMime() == null) {
+                        showKbToast(uiText("هذا التطبيق لا يتيح إرسال الملصقات هنا",
+                                "This app doesn't allow sending stickers here",
+                                "Esta aplicación no permite enviar stickers aquí"));
+                        return;
+                    }
+                    onToggleEmoji();
+                    showStickerPanel();
+                    break;
+                case StripTools.GIF:
+                    if (!editorAcceptsGif()) {
+                        showKbToast(uiText("هذا التطبيق لا يتيح إرسال GIF هنا",
+                                "This app doesn't allow sending GIFs here",
+                                "Esta aplicación no permite enviar GIF aquí"));
+                        return;
+                    }
+                    onToggleEmoji();
+                    showGifPanel();
+                    break;
+                case StripTools.TRANSLATE: toggleTranslate(); break;
+                default: break;
+            }
+        } catch (Exception e) {
+            AppLogger.log("BlackBerryImeService", "runTool(" + id + ")", e);
+        }
+    }
+
+    private void openSettingsScreen(String screen) {
+        try {
+            showKeyboardMain();
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            intent.putExtra(MainActivity.EXTRA_OPEN_SCREEN, screen);
+            startActivity(intent);
+        } catch (Exception e) {
+            AppLogger.log("BlackBerryImeService", "openSettingsScreen()", e);
+        }
+    }
+
+    private FrameLayout toolsHeaderTools;
+    private ModernIconView toolsHeaderMic;
+    private LinearLayout toolsGrid;
+
+    /** Gboard-style tools panel: the bar keeps its tools with an X in place of the left button,
+     *  and the keys give way to tiles. The pencil lets the user pick the bar's tools. */
+    private LinearLayout buildToolsPanel() {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        setShellBackground(panel);
+        panel.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(300)));
+        panel.setVisibility(View.GONE);
+        panel.setClickable(true);
+
+        int barH = keyboardView != null ? Math.round(keyboardView.getSuggestionBarHeightPx()) : dp(36);
+        FrameLayout header = new FrameLayout(this);
+        header.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        // No band of its own: like the main toolbar, it sits on the panel's background.
+        panel.addView(header, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barH));
+
+        int edge = keyboardView != null ? Math.round(keyboardView.getBottomRowEdgeInsetPx(getResources().getDisplayMetrics().widthPixels)) : 0;
+        ModernIconView close = new ModernIconView(this, ModernIconView.ICON_CLOSE, labelC(), pressedC());
+        // Same 12dp corners as the emoji and GIF search fields, like the toolbar's mic.
+        close.setBackgroundCornerRadius(dp(12));
+        close.setBold(true);
+        close.setStyle(0.76f, 1.7f);
+        FrameLayout.LayoutParams lpClose = new FrameLayout.LayoutParams(dp(38), Math.min(barH, dp(38)),
+                Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        lpClose.leftMargin = edge + dp(2);
+        header.addView(close, lpClose);
+        close.setContentDescription("Close");
+        close.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            showKeyboardMain();
+        });
+
+        // Placed in refreshToolsPanel, where the toolbar's own tools are.
+        toolsHeaderTools = new FrameLayout(this);
+        header.addView(toolsHeaderTools, new FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // The mic stays where it is on the toolbar, as on Gboard; a tap goes back to the keys and listens.
+        toolsHeaderMic = new ModernIconView(this, ModernIconView.ICON_MIC, labelC(), keyBgC());
+        toolsHeaderMic.setBold(true);
+        toolsHeaderMic.setBackgroundCornerRadius(dp(12));
+        toolsHeaderMic.setContentDescription("Voice typing");
+        toolsHeaderMic.setOnClickListener(v -> {
+            showKeyboardMain();
+            onVoiceInputRequested();
+        });
+        header.addView(toolsHeaderMic, new FrameLayout.LayoutParams(dp(37), dp(37), Gravity.RIGHT | Gravity.CENTER_VERTICAL));
+
+        toolsGrid = new LinearLayout(this);
+        toolsGrid.setOrientation(LinearLayout.VERTICAL);
+        toolsGrid.setPadding(edge + dp(27), dp(16), edge + dp(27), dp(10));
+        panel.addView(toolsGrid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        return panel;
+    }
+
+    private void showToolsPanel() {
+        if (toolsPanelView == null || keyboardView == null) return;
+        try {
+            dismissClipMenu();
+            if (gifSearchFocused) closeGifSearchKeyboard(false);
+            if (gifPanelShown) hideGifPanel();
+            hideKaomojiPanel();
+            toolsEditMode = false;
+            toolsPage = 0;
+            refreshToolsPanel();
+            matchDrawerHeightToKeyboard(toolsPanelView);
+            keyboardView.setVisibility(View.GONE);
+            clipboardDrawerView.setVisibility(View.GONE);
+            emojiDrawerView.setVisibility(View.GONE);
+            toolsPanelView.setVisibility(View.VISIBLE);
+            applyNavigationBarColor();
+            fadeIn(toolsGrid, 8, 200);
+            updateInlineStripVisibility();
+            updateOneHandedSwitchButton();
+            forceWindowRepaintAfterResize();
+        } catch (Exception e) {
+            AppLogger.log("BlackBerryImeService", "showToolsPanel()", e);
             showKeyboardMain();
         }
     }
@@ -2692,6 +3212,475 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (clipMicHeaderBtn == null || keyboardPrefs == null) return;
         boolean chosen = keyboardPrefs.getClipHeaderButtons().contains(KeyboardPreferences.CLIP_BTN_MIC);
         clipMicHeaderBtn.setVisibility(!chosen || keyboardPrefs.isVoiceButtonEnabled() || passwordFieldActive ? View.GONE : View.VISIBLE);
+    }
+
+    /** Lays out the bar's tools and the tiles; in edit mode a tap adds or removes a tool. */
+    private void refreshToolsPanel() {
+        if (toolsHeaderTools == null || toolsGrid == null || keyboardView == null) return;
+        final List<String> bar = keyboardPrefs.getStripTools(gifToolAvailable());
+        toolsHeaderTools.removeAllViews();
+        // Each tool sits exactly where the main toolbar draws it, at the same size and color
+        // (BlackBerryKeyboardView.drawStripTools), so nothing shifts when the panel opens.
+        int kbW = keyboardLayoutWidth();
+        int n = bar.size();
+        float pitch = keyboardView.stripToolPitch(n, kbW);
+        // The area is the toolbar's words' space, also the drop target.
+        int areaLeft = Math.round(keyboardView.stripToolsLeft(kbW));
+        int areaRight = Math.round(keyboardView.stripToolsRight(kbW));
+        FrameLayout.LayoutParams areaLp = (FrameLayout.LayoutParams) toolsHeaderTools.getLayoutParams();
+        areaLp.leftMargin = areaLeft;
+        areaLp.width = Math.max(0, areaRight - areaLeft);
+        toolsHeaderTools.setLayoutParams(areaLp);
+        int iconPx = Math.round(keyboardView.getStripIconSizePx());
+        int slotW = Math.round(pitch);
+        if (toolsHeaderMic != null) {
+            boolean mic = keyboardView.isVoiceButtonShown();
+            toolsHeaderMic.setVisibility(mic ? View.VISIBLE : View.GONE);
+            if (mic) {
+                // Same middle as the toolbar's mic (42dp wide, at the keyboard's edge), same icon size.
+                FrameLayout.LayoutParams mlp = (FrameLayout.LayoutParams) toolsHeaderMic.getLayoutParams();
+                mlp.rightMargin = Math.round(keyboardView.getBottomRowEdgeInsetPx(kbW) + dp(21) - mlp.width / 2f);
+                toolsHeaderMic.setLayoutParams(mlp);
+                // Greyed out and not tappable in a password or a number pad, as on the toolbar.
+                boolean micOff = passwordFieldActive || numericFieldActive;
+                int micC = keyboardView.getToolbarIconColor();
+                toolsHeaderMic.setColors(micOff ? (micC & 0x00FFFFFF) | 0x66000000 : micC, keyBgC());
+                toolsHeaderMic.setEnabled(!micOff);
+                toolsHeaderMic.setStyle(keyboardView.getStripIconSizePx() / (mlp.width * 0.36f * 2.3f), 1.7f);
+            }
+        }
+        for (int i = 0; i < n; i++) {
+            final String id = bar.get(i);
+            FrameLayout slot = new FrameLayout(this);
+            ModernIconView icon = new ModernIconView(this, StripTools.iconType(id), keyboardView.getToolbarIconColor(), Color.TRANSPARENT);
+            icon.setBold(true);
+            icon.setStyle(1f / 0.828f, 1.7f);
+            slot.addView(icon, new FrameLayout.LayoutParams(iconPx, iconPx, Gravity.CENTER));
+            if (toolsEditMode) {
+                View badge = editBadge(false);
+                FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER);
+                badge.setTranslationX(iconPx / 2f + dp(2));
+                badge.setTranslationY(-iconPx / 2f + dp(5));
+                slot.addView(badge, blp);
+            }
+            slot.setAlpha(toolUsable(id) ? 1f : 0.4f);
+            if (!toolsEditMode && !explainsWhenGrey(id) && !toolUsable(id)) slot.setEnabled(false);
+            slot.setContentDescription(toolLabel(id));
+            slot.setOnClickListener(v -> {
+                soundController.playKeyClick();
+                if (toolsEditMode) toggleBarTool(id);
+                else runTool(id);
+            });
+            attachToolDrag(slot, id, true);
+            slot.setTranslationX(keyboardView.stripToolCenterX(i, n, kbW) - areaLeft - slotW / 2f);
+            toolsHeaderTools.addView(slot, new FrameLayout.LayoutParams(slotW, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+
+        // Tiles hold only what isn't already on the bar: six to a page (two columns, three rows),
+        // or eight (four columns, two rows) on a large screen held sideways, as Gboard does there.
+        toolsGrid.removeAllViews();
+        List<String> tiles = keyboardPrefs.getToolsOrder(gifToolAvailable());
+        tiles.removeAll(bar);
+        toolTileIds.clear();
+        toolTileViews.clear();
+        final boolean wide = keyboardView.isLargeScreenLandscape(kbW);
+        final int cols = wide ? 4 : 2, rows = wide ? 2 : 3;
+        final int perPage = cols * rows;
+        final int pages = Math.max(1, (tiles.size() + perPage - 1) / perPage);
+        // The width the panel is about to get, not the one it had last time: one-handed mode
+        // narrows it, and leaving that mode widens it again before it is laid out.
+        int pageW = keyboardLayoutWidth() - toolsGrid.getPaddingLeft() - toolsGrid.getPaddingRight();
+        // Rows are 52dp, or less on a short keyboard so all rows always fit above the edit button.
+        final int colGap = dp(14), rowGap = dp(8), bottomRowH = dp(31);
+        int rowH = dp(52);
+        int kbH = keyboardView != null ? keyboardView.getHeight() : 0;
+        if (kbH > 0) {
+            int barH = Math.round(keyboardView.getSuggestionBarHeightPx());
+            int avail = kbH - barH - toolsGrid.getPaddingTop() - toolsGrid.getPaddingBottom()
+                    - bottomRowH - dp(8) - (rows - 1) * rowGap;
+            rowH = Math.max(dp(40), Math.min(rowH, avail / rows));
+        }
+
+        final ToolsPager pager = new ToolsPager(this);
+        toolsPager = pager;
+        LinearLayout strip = new LinearLayout(this);
+        strip.setOrientation(LinearLayout.HORIZONTAL);
+        pager.addView(strip, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        toolsGrid.addView(pager, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        for (int p = 0; p < pages; p++) {
+            LinearLayout page = new LinearLayout(this);
+            page.setOrientation(LinearLayout.VERTICAL);
+            page.setGravity(Gravity.CENTER);
+            strip.addView(page, new LinearLayout.LayoutParams(pageW, ViewGroup.LayoutParams.MATCH_PARENT));
+            int from = p * perPage, to = Math.min(tiles.size(), from + perPage);
+            for (int i = from; i < to; i += cols) {
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_HORIZONTAL);
+                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, rowH);
+                rlp.topMargin = i == from ? 0 : rowGap;
+                page.addView(row, rlp);
+                int tileW = (pageW - (cols - 1) * colGap) / cols;
+                for (int j = i; j < Math.min(to, i + cols); j++) {
+                    LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(tileW, ViewGroup.LayoutParams.MATCH_PARENT);
+                    if (j > i) tlp.leftMargin = colGap;
+                    View tile = buildToolTile(tiles.get(j), rowH);
+                    toolTileIds.add(tiles.get(j));
+                    toolTileViews.add(tile);
+                    row.addView(tile, tlp);
+                }
+            }
+        }
+
+        FrameLayout bottom = new FrameLayout(this);
+        LinearLayout.LayoutParams bottomLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, bottomRowH);
+        bottomLp.topMargin = dp(8);
+        toolsGrid.addView(bottom, bottomLp);
+
+        final LinearLayout dots = new LinearLayout(this);
+        dots.setGravity(Gravity.CENTER);
+        if (pages > 1) {
+            for (int p = 0; p < pages; p++) {
+                View dot = new View(this);
+                dot.setBackground(roundedBg(labelC(), 4));
+                dot.setAlpha(p == Math.min(toolsPage, pages - 1) ? 0.9f : 0.3f);
+                LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(6), dp(6));
+                dlp.leftMargin = dp(3);
+                dlp.rightMargin = dp(3);
+                dots.addView(dot, dlp);
+            }
+        }
+        bottom.addView(dots, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
+        pager.setPageListener(page -> {
+            toolsPage = page;
+            for (int p = 0; p < dots.getChildCount(); p++) dots.getChildAt(p).setAlpha(p == page ? 0.9f : 0.3f);
+        });
+        // A refresh (a tool moved, edit mode switched) stays on the page the user is on.
+        toolsPage = Math.min(toolsPage, pages - 1);
+        if (toolsPage > 0) {
+            final int keep = toolsPage;
+            pager.post(() -> pager.scrollTo(keep * pager.getWidth(), 0));
+        }
+
+        FrameLayout edit = new FrameLayout(this);
+        GradientDrawable editBg = new GradientDrawable();
+        // Same 12dp corners as the mic and close buttons.
+        editBg.setCornerRadius(dp(12));
+        if (toolsEditMode) editBg.setColor(pressedC());
+        else editBg.setStroke(Math.max(1, dp(1)), (labelC() & 0x00FFFFFF) | (110 << 24));
+        edit.setBackground(editBg);
+        ModernIconView editIcon = new ModernIconView(this,
+                toolsEditMode ? ModernIconView.ICON_CHECK : ModernIconView.ICON_EDIT_PENCIL, labelC(), Color.TRANSPARENT);
+        editIcon.setBold(true);
+        editIcon.setStyle(1f / 0.828f, 1.7f);
+        edit.addView(editIcon, new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
+        edit.setContentDescription(toolsEditMode ? "Done" : "Edit");
+        edit.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            toolsEditMode = !toolsEditMode;
+            refreshToolsPanel();
+        });
+        bottom.addView(edit, new FrameLayout.LayoutParams(dp(71), bottomRowH, Gravity.END | Gravity.CENTER_VERTICAL));
+    }
+
+    private View buildToolTile(final String id, int height) {
+        String text = toolLabel(id);
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.HORIZONTAL);
+        tile.setGravity(Gravity.CENTER_VERTICAL);
+        final boolean rtl = android.text.BidiFormatter.getInstance().isRtl(text);
+        tile.setLayoutDirection(rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        GradientDrawable bg = new GradientDrawable();
+        // A switched-on tool (incognito) keeps the toolbar's "on" fill until it's tapped off.
+        bg.setColor(toolSwitchedOn(id) && keyboardView != null ? keyboardView.getToolActiveColor(keyBgC()) : keyBgC());
+        // Between sharp and round, the same 12dp corners as the emoji and GIF search fields.
+        bg.setCornerRadius(dp(12));
+        tile.setBackground(bg);
+        // Plain left/right paddings: relative ones set before the tile is attached could stay
+        // resolved left-to-right, which pulled Arabic labels up against their icons.
+        int padStart = dp(13), padEnd = toolsEditMode ? dp(8) : dp(12);
+        tile.setPadding(rtl ? padEnd : padStart, 0, rtl ? padStart : padEnd, 0);
+        ModernIconView icon = new ModernIconView(this, StripTools.iconType(id), labelC(), Color.TRANSPARENT);
+        icon.setStyle(1f / 0.828f, 1.7f);
+        tile.addView(icon, new LinearLayout.LayoutParams(dp(28), dp(28)));
+        TextView label = new TextView(this);
+        label.setText(text);
+        label.setTextColor(labelC());
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        label.setSingleLine(true);
+        label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        label.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        label.setPadding(rtl ? dp(2) : dp(13), 0, rtl ? dp(13) : dp(2), 0);
+        label.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        tile.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        final boolean barTool = StripTools.canBeInBar(id);
+        if (toolsEditMode && barTool) {
+            tile.addView(editBadge(true), new LinearLayout.LayoutParams(dp(22), dp(22)));
+        }
+        boolean usable = toolUsable(id);
+        if (!usable && !toolsEditMode) {
+            tile.setAlpha(0.4f);
+            // Greyed out and not pressable (one-handed on a big screen, emoji in a password);
+            // GIF and stickers keep their tap to explain.
+            if (!explainsWhenGrey(id)) tile.setEnabled(false);
+        }
+        tile.setOnClickListener(v -> {
+            if (toolsEditMode && !barTool) return; // not addable to the bar
+            soundController.playKeyClick();
+            if (toolsEditMode) toggleBarTool(id);
+            else runTool(id);
+        });
+        attachToolDrag(tile, id, false);
+        return tile;
+    }
+
+    /** A small round + (add to the bar) or − (take it off the bar). */
+    private View editBadge(boolean add) {
+        TextView b = new TextView(this);
+        b.setText(add ? "+" : "−");
+        b.setGravity(Gravity.CENTER);
+        b.setIncludeFontPadding(false);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setTextColor(shellC());
+        GradientDrawable dot = new GradientDrawable();
+        dot.setShape(GradientDrawable.OVAL);
+        dot.setColor(labelC());
+        b.setBackground(dot);
+        return b;
+    }
+
+    private View toolDragFloat;
+    private String toolDragId;
+    private boolean toolDragFromBar;
+    /** The panel's tiles as laid out, for dropping a dragged tool onto one to take its place. */
+    private final List<String> toolTileIds = new ArrayList<>();
+    private final List<View> toolTileViews = new ArrayList<>();
+    private ToolsPager toolsPager;
+    private int toolsPage;
+    private View toolDropTarget;
+    /** -1 or 1 while a dragged tool is held at the pages' left or right edge, else 0. */
+    private int toolEdgeDir;
+    private final Runnable toolEdgeFlip = new Runnable() {
+        @Override
+        public void run() {
+            if (toolDragFloat == null || toolEdgeDir == 0 || toolsPager == null) return;
+            // As on a launcher's home screen: held at an edge, the pages turn, again and again.
+            toolsPager.turnPage(toolEdgeDir);
+            uiHandler.postDelayed(this, 900);
+        }
+    };
+
+    /** In edit mode a tool can be dragged: from the tiles onto the bar (at the spot it's let go),
+     *  along the bar to reorder it, or off the bar to take it away. A tap still adds or removes. */
+    private void attachToolDrag(final View v, final String id, final boolean fromBar) {
+        final int slop = android.view.ViewConfiguration.get(this).getScaledTouchSlop();
+        final float[] down = new float[2];
+        // A tile on the pages starts its drag on a long press or a mostly vertical move,
+        // so a sideways swipe still turns the page (like a launcher's home screen).
+        final Runnable longPress = () -> {
+            if (toolsEditMode && toolDragFloat == null && v.isPressed()) {
+                v.setPressed(false);
+                v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+                startToolDrag(v, id, fromBar);
+                moveToolDrag(down[0], down[1]);
+            }
+        };
+        v.setOnTouchListener((view, e) -> {
+            if (!toolsEditMode) return false;
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    down[0] = e.getRawX();
+                    down[1] = e.getRawY();
+                    view.setPressed(true);
+                    if (!fromBar) view.postDelayed(longPress, android.view.ViewConfiguration.getLongPressTimeout());
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    if (toolDragFloat == null) {
+                        float dx = e.getRawX() - down[0], dy = e.getRawY() - down[1];
+                        if (Math.hypot(dx, dy) < slop) return true;
+                        if (!fromBar && Math.abs(dx) > Math.abs(dy)) {
+                            // Sideways: leave it to the pages.
+                            view.removeCallbacks(longPress);
+                            view.setPressed(false);
+                            return false;
+                        }
+                        view.removeCallbacks(longPress);
+                        view.setPressed(false);
+                        startToolDrag(view, id, fromBar);
+                    }
+                    moveToolDrag(e.getRawX(), e.getRawY());
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    view.removeCallbacks(longPress);
+                    if (toolDragFloat == null) {
+                        if (view.isPressed()) view.performClick();
+                        view.setPressed(false);
+                    } else endToolDrag(e.getRawX(), e.getRawY(), false);
+                    return true;
+                case MotionEvent.ACTION_CANCEL:
+                    view.removeCallbacks(longPress);
+                    view.setPressed(false);
+                    if (toolDragFloat != null) endToolDrag(e.getRawX(), e.getRawY(), true);
+                    return true;
+                default:
+                    return true;
+            }
+        });
+    }
+
+    private void startToolDrag(View source, String id, boolean fromBar) {
+        if (rootContainer == null) return;
+        source.getParent().requestDisallowInterceptTouchEvent(true);
+        source.setAlpha(0.3f);
+        toolDragId = id;
+        toolDragFromBar = fromBar;
+        ModernIconView f = new ModernIconView(this, StripTools.iconType(id), labelC(), keyBgC());
+        f.setPillBackground(true);
+        f.setBold(true);
+        f.setStyle(0.75f, 1.7f);
+        f.setElevation(dp(6));
+        rootContainer.addView(f, new FrameLayout.LayoutParams(dp(48), dp(48)));
+        toolDragFloat = f;
+    }
+
+    private void moveToolDrag(float rawX, float rawY) {
+        if (toolDragFloat == null) return;
+        int[] o = new int[2];
+        rootContainer.getLocationOnScreen(o);
+        toolDragFloat.setTranslationX(rawX - o[0] - dp(24));
+        toolDragFloat.setTranslationY(rawY - o[1] - dp(24));
+        boolean overBar = overToolsBar(rawY);
+        // Share can't go in the bar, so the bar doesn't light up for it.
+        toolsHeaderTools.setBackground(overBar && StripTools.canBeInBar(toolDragId) ? roundedBg(pressedC(), 12) : null);
+        View under = overBar ? null : toolTileViewAt(rawX, rawY);
+        // Its own tile isn't a place to drop it.
+        if (under != null && toolDragId != null && toolDragId.equals(toolTileIds.get(toolTileViews.indexOf(under)))) under = null;
+        setToolDropTarget(under);
+        int edge = 0;
+        if (!overBar && toolsPager != null) {
+            int[] g = new int[2];
+            toolsPager.getLocationOnScreen(g);
+            if (rawX < g[0] + dp(28)) edge = -1;
+            else if (rawX > g[0] + toolsPager.getWidth() - dp(28)) edge = 1;
+        }
+        if (edge != toolEdgeDir) {
+            toolEdgeDir = edge;
+            uiHandler.removeCallbacks(toolEdgeFlip);
+            if (edge != 0) uiHandler.postDelayed(toolEdgeFlip, 600);
+        }
+    }
+
+    /** The tile under the finger on the page that's showing, or null. */
+    private View toolTileViewAt(float rawX, float rawY) {
+        int[] o = new int[2];
+        for (View t : toolTileViews) {
+            t.getLocationOnScreen(o);
+            if (rawX >= o[0] && rawX < o[0] + t.getWidth() && rawY >= o[1] && rawY < o[1] + t.getHeight()) return t;
+        }
+        return null;
+    }
+
+    /** Outlines the tile a dragged tool would take the place of. */
+    private void setToolDropTarget(View t) {
+        if (t == toolDropTarget) return;
+        if (toolDropTarget != null && toolDropTarget.getBackground() instanceof GradientDrawable) {
+            ((GradientDrawable) toolDropTarget.getBackground()).setStroke(0, Color.TRANSPARENT);
+        }
+        toolDropTarget = t;
+        if (t != null && t.getBackground() instanceof GradientDrawable) {
+            ((GradientDrawable) t.getBackground()).setStroke(dp(2), (labelC() & 0x00FFFFFF) | 0x88000000);
+        }
+    }
+
+    private boolean overToolsBar(float rawY) {
+        int[] h = new int[2];
+        toolsHeaderTools.getLocationOnScreen(h);
+        return rawY < h[1] + toolsHeaderTools.getHeight() + dp(12);
+    }
+
+    private void endToolDrag(float rawX, float rawY, boolean cancelled) {
+        if (toolDragFloat != null) rootContainer.removeView(toolDragFloat);
+        toolDragFloat = null;
+        toolsHeaderTools.setBackground(null);
+        View dropTile = toolDropTarget;
+        setToolDropTarget(null);
+        toolEdgeDir = 0;
+        uiHandler.removeCallbacks(toolEdgeFlip);
+        String id = toolDragId;
+        boolean fromBar = toolDragFromBar;
+        toolDragId = null;
+        if (id == null || cancelled) {
+            refreshToolsPanel();
+            return;
+        }
+        List<String> bar = new ArrayList<>(keyboardPrefs.getStripTools(gifToolAvailable()));
+        boolean overBar = overToolsBar(rawY);
+        if (overBar && !StripTools.canBeInBar(id)) {
+            refreshToolsPanel();
+            return;
+        }
+        if (overBar) {
+            // Insert where the finger is: after every other bar icon whose middle is to its left.
+            List<String> shown = new ArrayList<>(bar);
+            bar.remove(id);
+            int[] h = new int[2];
+            toolsHeaderTools.getLocationOnScreen(h);
+            int at = 0;
+            for (int i = 0; i < shown.size() && i < toolsHeaderTools.getChildCount(); i++) {
+                View c = toolsHeaderTools.getChildAt(i);
+                float mid = h[0] + c.getLeft() + c.getTranslationX() + c.getWidth() / 2f;
+                if (!shown.get(i).equals(id) && mid < rawX) at++;
+            }
+            if (!fromBar && bar.size() >= StripTools.MAX_IN_BAR) {
+                showKbToast(uiText("الشريط ممتلئ، شيل أداة أول",
+                        "The bar is full; remove a tool first",
+                        "La barra está llena; quita una herramienta primero"));
+                refreshToolsPanel();
+                return;
+            }
+            bar.add(Math.min(at, bar.size()), id);
+        } else {
+            // Dropped on a tile: the tool takes that tile's place and the rest move along,
+            // the same order on every screen size.
+            int t = dropTile != null ? toolTileViews.indexOf(dropTile) : -1;
+            String target = t >= 0 ? toolTileIds.get(t) : null;
+            boolean moved = target != null && !target.equals(id);
+            if (moved) {
+                List<String> order = keyboardPrefs.getToolsOrder(gifToolAvailable());
+                int at = order.indexOf(target);
+                order.remove(id);
+                order.add(Math.min(at, order.size()), id);
+                keyboardPrefs.setToolsOrder(order);
+            }
+            if (fromBar) bar.remove(id);
+            else if (!moved) {
+                refreshToolsPanel();
+                return;
+            }
+        }
+        soundController.playKeyClick();
+        keyboardPrefs.setStripTools(bar);
+        updateStripTools();
+        refreshToolsPanel();
+    }
+
+    private void toggleBarTool(String id) {
+        List<String> bar = new ArrayList<>(keyboardPrefs.getStripTools(gifToolAvailable()));
+        if (bar.contains(id)) {
+            bar.remove(id);
+        } else if (bar.size() >= StripTools.MAX_IN_BAR) {
+            showKbToast(uiText("الشريط ممتلئ، شيل أداة أول",
+                    "The bar is full; remove a tool first",
+                    "La barra está llena; quita una herramienta primero"));
+            return;
+        } else {
+            bar.add(id);
+        }
+        keyboardPrefs.setStripTools(bar);
+        updateStripTools();
+        refreshToolsPanel();
     }
 
     @Override
@@ -2740,7 +3729,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             exitClipMultiSelectMode();
             showTextEditPanel(false);
             refreshClipboardDrawerList();
-            applyClipHeaderButtons();
             if (clipScroll != null) clipScroll.scrollTo(0, 0);
             matchDrawerHeightToKeyboard(clipboardDrawerView);
             refreshBottomBarGeometry();
@@ -2748,7 +3736,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             if (quickToolsDrawerView != null) quickToolsDrawerView.setVisibility(View.GONE);
             if (fontPickerDrawerView != null) fontPickerDrawerView.setVisibility(View.GONE);
             emojiDrawerView.setVisibility(View.GONE);
+            if (toolsPanelView != null) toolsPanelView.setVisibility(View.GONE);
             clipboardDrawerView.setVisibility(View.VISIBLE);
+            applyNavigationBarColor();
             fadeIn(clipboardDrawerView, 10, 220);
             syncKeyboardOverlaysAndMargins();
             updateInlineStripVisibility();
@@ -2964,17 +3954,15 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (kbToastView != null) { rootContainer.removeView(kbToastView); kbToastView = null; }
         TextView tv = new TextView(this);
         tv.setText(msg);
-        tv.setTextColor(Color.WHITE);
+        // Light key labels mean a dark theme: dark glass there, white glass on light themes.
+        boolean dark = Color.luminance(labelC()) > 0.5f;
+        tv.setTextColor(GlassToast.textColor(dark));
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         tv.setGravity(Gravity.CENTER);
         tv.setMaxLines(3);
         tv.setPadding(dp(16), dp(10), dp(16), dp(10));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.parseColor("#F2111827"));
-        bg.setCornerRadius(dp(22));
-        bg.setStroke(dp(1), Color.parseColor("#4D60A5FA"));
-        tv.setBackground(bg);
+        tv.setBackground(GlassToast.background(getResources().getDisplayMetrics().density, 22, dark));
         tv.setElevation(dp(10));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -3103,7 +4091,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         rebuildEmojiSections();
         updateAbcBackLabels(keyboardView == null || keyboardView.isArabic());
         scrollEmojiToStart();
-        matchDrawerHeightToKeyboard(emojiDrawerView);
+        matchEmojiDrawerHeight();
+        showEmojiBar();
+        selectEmojiBarTab(kaomojiShown ? BAR_TAB_KAOMOJI : stickerShown ? BAR_TAB_STICKER
+                : gifPanelShown ? BAR_TAB_GIF : BAR_TAB_EMOJI);
         keyboardView.setVisibility(View.GONE);
         clipboardDrawerView.setVisibility(View.GONE);
         if (quickToolsDrawerView != null) quickToolsDrawerView.setVisibility(View.GONE);
@@ -3112,6 +4103,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         emojiDrawerView.setVisibility(View.VISIBLE);
         fadeIn(emojiDrawerView, 10, 260);
         syncKeyboardOverlaysAndMargins();
+
+        if (toolsPanelView != null) toolsPanelView.setVisibility(View.GONE);
         updateInlineStripVisibility();
         updateOneHandedSwitchButton();
         forceWindowRepaintAfterResize();
@@ -4015,7 +5008,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     }
 
     @Override
+    protected void onCurrentInputMethodSubtypeChanged(android.view.inputmethod.InputMethodSubtype newSubtype) {
+        // A language picked in Android's keyboard picker switches bkey to it.
+        if (keyboardView != null && newSubtype != null) keyboardView.switchToLanguage(ImeSubtypes.bkeyCode(newSubtype));
+    }
+
+    @Override
     public void onLanguageChanged(boolean isArabic) {
+        if (keyboardView != null) ImeSubtypes.select(this, keyboardView.getActiveLanguageCode());
         finishRomanComposing();
         // A word half-typed in the old language is not learned or auto-corrected in the new one.
         try {
@@ -4071,6 +5071,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_RO.equals(code)) return RomanianUi.get(en);
         if (KeyboardPreferences.LANG_CS.equals(code)) return CzechUi.get(en);
         if (KeyboardPreferences.LANG_EN_IN.equals(code)) return en;
+        if (KeyboardPreferences.LANG_CA.equals(code)) return CatalanUi.get(en);
+        if (KeyboardPreferences.LANG_SV.equals(code)) return SwedishUi.get(en);
+        if (KeyboardPreferences.LANG_SW.equals(code)) return SwahiliUi.get(en);
+        if (KeyboardPreferences.LANG_EL.equals(code)) return GreekUi.get(en);
         return en;
     }
 
@@ -4097,18 +5101,20 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         // Phonetic Bangla types on Latin keys; BSTI mode returns to Bengali letters.
         if (keyboardView != null && keyboardView.isBangla() && keyboardPrefs.getBanglaLayout() >= 1) return "অআই";
         if (keyboardView != null && keyboardView.isRussian()) return "АБВ";
+        if (keyboardView != null && keyboardView.isGreek()) return "ΑΒΓ";
         return "ABC";
     }
 
     private void updateAbcBackLabels(boolean isArabic) {
         String label = lettersKeyLabel(isArabic);
-        if (clipAbcBackLabel != null) clipAbcBackLabel.setText(label);
         if (emojiAbcBackLabel != null) emojiAbcBackLabel.setText(label);
         if (kaomojiAbcBackLabel != null) kaomojiAbcBackLabel.setText(label);
     }
 
     @Override
     public void onCursorStep(boolean moveRight) {
+        // Typing into the keyboard's own search or sticker field: this doesn't reach the app.
+        if (gifSearchFocused) return;
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
         // Terminals (Termux, SSH apps) don't share their text, so the cursor can't be placed
@@ -4126,7 +5132,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (newSession) {
 
             cursorRtl = isRtlAroundCursor(textBefore(ic, 2), ic.getTextAfterCursor(2, 0));
-            if (curSelStart < 0 || curSelEnd < 0) {
+            if (curSelStart < 0 || curSelEnd < 0 || cursorMovedByApp) {
+                cursorMovedByApp = false;
 
                 android.view.inputmethod.ExtractedTextRequest req = new android.view.inputmethod.ExtractedTextRequest();
                 android.view.inputmethod.ExtractedText et = ic.getExtractedText(req, 0);
@@ -4162,6 +5169,28 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         curSelEnd = target;
     }
 
+    @Override
+    public void onCursorLine(boolean down) {
+        // Typing into the keyboard's own search or sticker field: this doesn't reach the app.
+        if (gifSearchFocused) return;
+        InputConnection ic = getCurrentInputConnection();
+        EditorInfo info = getCurrentInputEditorInfo();
+        // Terminals take up and down as command history, not as a line move.
+        if (ic == null || info == null || info.inputType == android.text.InputType.TYPE_NULL) return;
+        // Arrow keys, as a hardware keyboard sends them: the app's own editor knows its wrapped
+        // lines (many note apps don't mark their field as multi-line). Already at the very start
+        // or end, an editor passes the arrow on and focus leaves the field, so stop there.
+        CharSequence side = down ? ic.getTextAfterCursor(1, 0) : ic.getTextBeforeCursor(1, 0);
+        if (side != null && side.length() == 0) return;
+        finishRomanComposing();
+        sendDownUpKeyEvents(down ? KeyEvent.KEYCODE_DPAD_DOWN : KeyEvent.KEYCODE_DPAD_UP);
+        // The app placed the cursor itself, so the next sideways step asks the app where it is
+        // now; a late selection update from an earlier sideways step must not stand in for it.
+        cursorMovedByApp = true;
+        lastCursorStepTime = 0L;
+        invalidateTextCache();
+    }
+
     private boolean isRtlAroundCursor(CharSequence before, CharSequence after) {
         if (before != null) {
             for (int i = before.length() - 1; i >= 0; i--) {
@@ -4182,6 +5211,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public void onEmojiSuggestionAccepted(String emoji) {
+        // Typing into the keyboard's own search or sticker field: this doesn't reach the app.
+        if (gifSearchFocused) return;
         InputConnection ic = getCurrentInputConnection();
         if (ic == null || emoji == null) return;
         clearUndo();
@@ -4320,12 +5351,23 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     /** The suggestions as they are shown and inserted: same words, first letter cased by SuggestionCase. */
     private List<String> casedSuggestions(List<String> words, String typedPrefix) {
         if (words == null || !latinCaseLanguage()) return words;
+        return applyCase(storedCase(words), typedPrefix);
+    }
+
+    /** Each word as the word lists usually write it ("London", "iPhone"): a word-list lookup. */
+    private List<String> storedCase(List<String> words) {
+        if (words == null || predictionEngine == null) return words;
+        List<String> out = new ArrayList<>(words.size());
+        for (String w : words) out.add(predictionEngine.preferredCase(w));
+        return out;
+    }
+
+    /** The field's and the typed letters' capitals on top (no word-list lookup). */
+    private List<String> applyCase(List<String> words, String typedPrefix) {
+        if (words == null || !latinCaseLanguage()) return words;
         boolean start = (typedPrefix == null || typedPrefix.isEmpty()) && suggestionsStartCapital();
         List<String> out = new ArrayList<>(words.size());
-        for (String w : words) {
-            String cased = predictionEngine != null ? predictionEngine.preferredCase(w) : w;
-            out.add(SuggestionCase.apply(cased, typedPrefix, start, keyboardView.isTurkish()));
-        }
+        for (String w : words) out.add(SuggestionCase.apply(w, typedPrefix, start, keyboardView.isTurkish()));
         return out;
     }
 
@@ -4381,7 +5423,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private final android.os.Handler uiHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private boolean predictionsPending = false;
 
+    // Counts our commits, and which one the last refresh request came after.
+    private int commitCount = 0, refreshedAtCommit = -1;
+
     private void refreshPredictions() {
+        refreshedAtCommit = commitCount;
         if (predictionsPending) return;
         predictionsPending = true;
         uiHandler.post(() -> {
@@ -4440,8 +5486,17 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             uiHandler.removeCallbacks(undoChipReveal);
             uiHandler.postDelayed(undoChipReveal,
                     Math.max(30L, UNDO_CHIP_DELAY_MS - (SystemClock.uptimeMillis() - undoRecordTime) + 20L));
+            // The field was emptied: stay on the plain bar until the Undo card comes in, rather
+            // than starting the toolbar only for the card to replace it a moment later.
+            if (ctx[0].isEmpty() && (ctx[1] == null || ctx[1].isEmpty()) && waitingChip(chipIc, ctx[0]) == null) {
+                keyboardView.setToolbarIdleMode(false);
+                keyboardView.setSuggestions(java.util.Collections.<String>emptyList());
+                keyboardView.setEmojiKeySuggestion(null);
+                keyboardView.clearKeyWords();
+                return;
+            }
         }
-        if (otpChipWins(chipIc) && ctx[0].isEmpty() && fieldIsEmpty(chipIc)) {
+        if (!gifSearchFocused && otpChipWins(chipIc) && ctx[0].isEmpty() && fieldIsEmpty(chipIc)) {
 
             keyboardView.setToolbarIdleMode(false);
             keyboardView.setSuggestions(Arrays.asList("", currentOtpCode(), ""), 3);
@@ -4449,11 +5504,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             keyboardView.clearKeyWords();
             return;
         }
-        if (!numericFieldActive && hasValidShotChip() && ctx[0].isEmpty() && chipFieldOk(chipIc)) {
+        if (!gifSearchFocused && !numericFieldActive && hasValidShotChip() && chipPrefixOk(ctx[0]) && chipFieldOk(chipIc)) {
             ensureShotThumb();
             keyboardView.setToolbarIdleMode(false);
             keyboardView.setMiddleBlocked(!editorAcceptsScreenshot());
-            keyboardView.setSuggestions(Arrays.asList("", uiText("لقطة شاشة", "Screenshot", "Captura"), ""), 2);
+            keyboardView.setSuggestions(Arrays.asList("", uiText("لصق", "Paste", "Pegar"), ""), 2);
             keyboardView.setEmojiKeySuggestion(null);
             keyboardView.clearKeyWords();
             return;
@@ -4481,7 +5536,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             return;
         }
         if (numericFieldActive || noSuggestionsField) {
-            keyboardView.setToolbarIdleMode(false);
+            // Number pads, password and no-suggestion fields keep the toolbar, as they have no words to show.
+            keyboardView.setToolbarIdleMode(true);
             keyboardView.setSuggestions(java.util.Collections.<String>emptyList());
             keyboardView.setEmojiKeySuggestion(null);
             keyboardView.clearKeyWords();
@@ -4495,7 +5551,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             keyboardView.clearKeyWords();
             return;
         }
-        keyboardView.setToolbarIdleMode(false);
+        // Words above the letters: the bar keeps its tools the whole time (no blink per key).
+        // Otherwise the bar keeps what it shows until the words arrive, and shows the tools
+        // when there are none (as Gboard does, e.g. on a number or after a quote).
+        if (keyboardPrefs.isWordsOnKeysEnabled() && !hindiTranslitActive() && !banglaPhoneticActive()) {
+            keyboardView.setToolbarIdleMode(true);
+        }
 
         // After the word is finished, the emoji suggestion lives for one space only: a second
         // space (or anything else) before the next word hides it.
@@ -4520,6 +5581,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         // keys cannot be checked against the words.
         final boolean touchHintOk = !c0.isEmpty() && !hindiTranslitActive() && !banglaPhoneticActive();
         final boolean keyWordsMode = keyboardPrefs.isWordsOnKeysEnabled() && !hindiTranslitActive() && !banglaPhoneticActive();
+        final boolean strongCorrect = keyboardPrefs.isAutoCorrectStrong();
+        final boolean latinCase = latinCaseLanguage();
+        final String shownContext = shownKey(c0, c1);   // taken now, with the language of this request
+        final TapProximity touches = c0.isEmpty() ? null : tapsFor(c0);
         try {
             predictionExecutor.execute(() -> {
                 if (gen != predictionGen) return;
@@ -4534,10 +5599,23 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     extras = java.util.Collections.emptyList();
                 }
                 final java.util.Set<String> nextLetters = touchHintOk ? predictionEngine.possibleNextLetters(c0, arabic) : null;
+                // Everything the main thread needs from the word lists is worked out here, so it
+                // never waits on them (they are busy learning right after a space): each word's
+                // usual capitals, and the correction for the word being typed (as LatinIME does).
+                final List<String> storedCase = latinCase ? storedCase(suggestions) : suggestions;
+                final List<String> storedCaseExtras = latinCase ? storedCase(extras) : extras;
+                final String correction = c0.isEmpty() ? null : predictionEngine.findAutoCorrection(c0, arabic, strongCorrect, touches, c1);
                 uiHandler.post(() -> {
                     if (gen != predictionGen || keyboardView == null) return;
+                    shownFor = shownContext;
+                    shownCorrection = correction;
+                    shownCorrectionStrong = strongCorrect;
                     keyboardView.setTouchHint(nextLetters, l -> predictionEngine.foldLetter(l, arabic));
-                    List<String> cased = casedSuggestions(suggestions, c0);
+                    List<String> cased = applyCase(storedCase, c0);
+                    shownWords = cased;
+                    shownExtras = java.util.Collections.emptyList();
+                    shownRaw = suggestions;
+                    shownRawExtras = extras;
                     if (keyWordsMode) {
                         // Words above the letters: the bar shows its tools, the words sit on the keys.
                         barWordsHidden = true;
@@ -4545,13 +5623,18 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                         keyboardView.setSuggestions(java.util.Collections.<String>emptyList());
                         // The three slots, then the next-best words to fill a key two slots would share.
                         keyWordExtras = extras;
+                        List<String> casedExtras = applyCase(storedCaseExtras, c0);
+                        shownExtras = casedExtras;
                         List<String> onKeys = new ArrayList<>(cased);
-                        onKeys.addAll(casedSuggestions(extras, c0));
+                        onKeys.addAll(casedExtras);
                         keyboardView.setKeyWords(onKeys, cased.size(), c0, l -> predictionEngine.foldLetter(l, arabic));
                     } else {
                         barWordsHidden = false;
                         keyboardView.clearKeyWords();
-                        keyboardView.setSuggestions(cased);
+                        boolean anyWord = false;
+                        for (String w : cased) if (w != null && !w.isEmpty()) { anyWord = true; break; }
+                        keyboardView.setToolbarIdleMode(!anyWord);
+                        keyboardView.setSuggestions(anyWord ? cased : java.util.Collections.<String>emptyList());
                     }
                     if (!arabic) {
                         keyboardView.updateAutoCapitalization(shouldAutoCapitalizeEnglish());
@@ -4561,6 +5644,27 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         } catch (java.util.concurrent.RejectedExecutionException e) {
             AppLogger.log("BlackBerryImeService", "refreshPredictionsNow()", e);
         }
+    }
+
+    // The words on show (bar slots, then the extras on the keys) and the correction for the
+    // word being typed, all worked out in the background for the context in shownFor. A pick or
+    // a space uses them as shown instead of asking the word lists again on the main thread.
+    private String shownFor = null;
+    private List<String> shownWords = java.util.Collections.emptyList();
+    private List<String> shownExtras = java.util.Collections.emptyList();
+    private List<String> shownRaw = java.util.Collections.emptyList();
+    private List<String> shownRawExtras = java.util.Collections.emptyList();
+    private String shownCorrection = null;
+    private boolean shownCorrectionStrong = false;
+
+    // The context the words were worked out for: the typed word, the one before it and the
+    // keyboard language (a switch from English to French must not reuse the English words).
+    private String shownKey(String prefix, String prev) {
+        return prefix + '\u0000' + prev + '\u0000' + keyboardView.getCurrentLangCode();
+    }
+
+    private boolean shownMatches(String prefix, String prev) {
+        return shownFor != null && shownFor.equals(shownKey(prefix, prev));
     }
 
     // Words above the letters: the bar's words are hidden, so a tap or swipe on the bar must not
@@ -4583,6 +5687,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public void onKeyWordFlick(int suggestionIndex) {
+        // Typing into the keyboard's own search or sticker field: this doesn't reach the app.
+        if (gifSearchFocused) return;
         keyWordFlickPick = true;
         try {
             onSwipeUpSuggestion(suggestionIndex);
@@ -4633,11 +5739,52 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     // if the very next key is a period or comma (only when that option is on).
     private String lastSuggestionWord = null;
 
+    /** The letters typed lately and where each was touched, for corrections. */
+    private final TapProximity.Trace tapTrace = new TapProximity.Trace();
+
+    /** The touches of this word when it is what was just typed, with the keys' places; else null. */
+    private TapProximity tapsFor(String word) {
+        return keyboardView == null ? null : tapTrace.snapshot(word, keyboardView.keyGeometry());
+    }
+
+    /** Adds text to the keyboard's own field (search, sticker or translate), within that
+     *  field's limit. False when none of it fits. */
+    private boolean appendToSearchField(String text) {
+        gifQueryBuilder.append(text);
+        if (translateMode && !TranslateClient.fitsOneRequest(gifQueryBuilder.toString())) {
+            // One translation takes a few sentences at most: letters past it aren't taken.
+            gifQueryBuilder.setLength(gifQueryBuilder.length() - text.length());
+            return false;
+        }
+        if (stickerMakeMode) {
+            // A sticker holds a short line: letters past the limit aren't taken.
+            int max = KeyboardPreferences.MY_STICKER_MAX_CHARS;
+            if (gifQueryBuilder.codePointCount(0, gifQueryBuilder.length()) > max) {
+                gifQueryBuilder.setLength(gifQueryBuilder.offsetByCodePoints(0, max));
+            }
+        }
+        return true;
+    }
+
+    /** The copied-text card while the keyboard's own field is open: the text goes into that
+     *  field, as typed, on one line and up to the field's limit. */
+    private void pasteIntoSearchField(String text) {
+        String line = text.replaceAll("\\s+", " ").trim();
+        int before = gifQueryBuilder.length();
+        for (int i = 0; i < line.length(); ) {
+            int end = line.offsetByCodePoints(i, 1);
+            if (!appendToSearchField(line.substring(i, end))) break;
+            i = end;
+        }
+        if (gifQueryBuilder.length() != before) updateGifQueryDisplay();
+    }
+
     @Override
     public void onCharacterTyped(String text) {
+        tapTrace.add(text, keyboardView != null ? keyboardView.tapPoint() : null);
+        justLearnedWord = null;   // typing on: the word learned last was kept
         if (gifSearchFocused) {
-            gifQueryBuilder.append(text);
-            updateGifQueryDisplay();
+            if (appendToSearchField(text)) updateGifQueryDisplay();
             return;
         }
         if (translateBarActive) {
@@ -4714,8 +5861,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         String prevWord2 = ctx[2];
 
         // The "fresh" state of the copied-text / screenshot chips ends on a typed character;
-        // spaces keep it.
-        if (!" ".equals(text)) chipsFresh = false;
+        // a space or a period alone keeps it.
+        if (!" ".equals(text) && !".".equals(text)) chipsFresh = false;
         // Typing only hides the code / screenshot / clipboard chips; they stay valid and show
         // again whenever their normal conditions hold, until their time window ends.
 
@@ -4748,7 +5895,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     && !typedBeforeLanguageSwitch(currentPrefix)
                     && !currentPrefix.equalsIgnoreCase(rejectedAutoCorrectWord)
                     && !keyboardPrefs.isAutoCorrectException(currentPrefix)) {
-                String correction = predictionEngine.findAutoCorrection(currentPrefix, keyboardView.isArabic(), keyboardPrefs.isAutoCorrectStrong());
+                boolean strong = keyboardPrefs.isAutoCorrectStrong();
+                String correction = shownMatches(currentPrefix, prevWord) && shownCorrectionStrong == strong
+                        ? shownCorrection
+                        : predictionEngine.findAutoCorrection(currentPrefix, keyboardView.isArabic(), strong, tapsFor(currentPrefix), prevWord);
                 if (correction != null) {
                     // Keep punctuation typed around the word ("¿qué", "hello,"): the correction
                     // only covers the letters.
@@ -4811,11 +5961,48 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public boolean onBackspaceSingle() {
+        tapTrace.removeLast();
+        unlearnIfDeletingJustLearned();
         return backspaceOnce(false);
+    }
+
+    /** The word learned last, while the user has typed nothing after it but its space. */
+    private String justLearnedWord, justLearnedPrev;
+
+    /**
+     * As LatinIME unlearns a word being deleted: Backspace reaching the end of the word just
+     * learned (only its space or punctuation deleted since) means it was not wanted.
+     */
+    private void unlearnIfDeletingJustLearned() {
+        final String word = justLearnedWord;
+        if (word == null || predictionEngine == null) return;
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) { justLearnedWord = null; return; }
+        CharSequence cs = textBefore(ic, word.length() + 3);
+        String before = cs == null ? "" : cs.toString();
+        if (before.endsWith(word)) {
+            // This Backspace starts deleting the word itself.
+            final String prev = justLearnedPrev;
+            justLearnedWord = null;
+            try {
+                predictionExecutor.execute(() -> predictionEngine.unlearnWord(word, prev));
+            } catch (java.util.concurrent.RejectedExecutionException e) {
+                predictionEngine.unlearnWord(word, prev);
+            }
+            return;
+        }
+        // Only the space or punctuation after it goes: keep watching; anything else ends it.
+        String trimmed = before;
+        while (!trimmed.isEmpty() && !Character.isLetterOrDigit(trimmed.charAt(trimmed.length() - 1))) {
+            trimmed = trimmed.substring(0, trimmed.length() - 1);
+        }
+        if (!trimmed.endsWith(word)) justLearnedWord = null;
     }
 
     @Override
     public boolean onBackspaceRepeat() {
+        tapTrace.removeLast();
+        unlearnIfDeletingJustLearned();
         return backspaceOnce(true);
     }
 
@@ -4824,7 +6011,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (gifSearchFocused) {
             int len = gifQueryBuilder.length();
             if (len <= 0) return false;
-            gifQueryBuilder.deleteCharAt(len - 1);
+            // A whole character, so an emoji's two halves go together.
+            gifQueryBuilder.setLength(gifQueryBuilder.offsetByCodePoints(len, -1));
             updateGifQueryDisplay();
             return true;
         }
@@ -4901,18 +6089,16 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 sendDownUpKeyEvents(android.view.KeyEvent.KEYCODE_DEL);
                 deleted = false;
             } else {
-                // In Bangla mode delete a whole Bengali visual cluster, so a conjunct is never
-                // shattered into a base letter plus a dangling hasanta. Non-Bengali characters
-                // (emoji, flags, etc.) keep grapheme deletion.
+                // Bengali text goes one character at a time, the last typed first (a vowel sign
+                // before its letter), as LatinIME and Gboard delete it. Emoji, flags and other
+                // characters built from several code points keep going as one.
                 CharSequence prev = textBefore(ic, 2);
                 boolean bengaliBefore = prev != null && prev.length() > 0;
                 if (bengaliBefore) {
                     int cp = Character.codePointBefore(prev, prev.length());
                     bengaliBefore = cp >= 0x0980 && cp <= 0x09FF;
                 }
-                int len = (keyboardView != null && keyboardView.isBangla() && bengaliBefore)
-                        ? Math.max(1, BanglaClusterBackspace.deleteLength(textBefore(ic, 32)))
-                        : lastGraphemeLength(ic);
+                int len = keyboardView != null && keyboardView.isBangla() && bengaliBefore ? 1 : lastGraphemeLength(ic);
                 if (held && undoAllowed()) {
                     CharSequence gone = textBefore(ic, len);
                     int c = undoPending ? undoCursor : cursorNow(ic);
@@ -4934,8 +6120,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         String expected = lastAutoCorrectResult + " ";
         CharSequence before = textBefore(ic, expected.length());
         if (before == null || !expected.equals(before.toString())) return false;
-        ic.deleteSurroundingText(expected.length(), 0);
-        ic.commitText(lastAutoCorrectOriginal, 1);
+        replaceAroundCursor(ic, expected.length(), 0, lastAutoCorrectOriginal);
         rejectedAutoCorrectWord = lastAutoCorrectOriginal;
         // Remember it for good (not just until the next correction), unless nothing is being saved.
         // It only becomes permanent after the 2nd reversal of the same word.
@@ -4988,9 +6173,23 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public boolean onSwipeLeftDeleteWord() {
+        if (gifSearchFocused) {
+            // In the keyboard's own field: the last word goes, as in the app's field.
+            String q = gifQueryBuilder.toString();
+            int end = q.length();
+            while (end > 0 && Character.isWhitespace(q.charAt(end - 1))) end--;
+            int start = end;
+            while (start > 0 && !Character.isWhitespace(q.charAt(start - 1))) start--;
+            if (start == q.length()) return false;
+            gifQueryBuilder.setLength(start);
+            updateGifQueryDisplay();
+            return true;
+        }
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return false;
-        resetRomanComposing();
+        // The word being composed (Bangla, Hindi) is ended in the field first, so the delete
+        // below and the next letter never act on a composing region the keyboard forgot.
+        finishRomanComposing();
 
         android.view.inputmethod.ExtractedTextRequest selReq = new android.view.inputmethod.ExtractedTextRequest();
         android.view.inputmethod.ExtractedText selEt = ic.getExtractedText(selReq, 0);
@@ -5047,8 +6246,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public boolean onSwipeSelectAll() {
+        // Typing into the keyboard's own search or sticker field: this doesn't reach the app.
+        if (gifSearchFocused) return false;
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return false;
+        // As with the swipe delete: the word being composed is ended before selecting.
+        finishRomanComposing();
         if (keyboardPrefs != null && keyboardPrefs.getSwipeSelectMode() == 1) {
             try {
                 return selectCurrentParagraph(ic);
@@ -5121,6 +6324,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public boolean onSwipeDownCopyPaste() {
+        // Typing into the keyboard's own search or sticker field: this doesn't reach the app.
+        if (gifSearchFocused) return false;
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return false;
         long now = android.os.SystemClock.uptimeMillis();
@@ -5184,6 +6389,18 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public void onSwipeUpSuggestion(int zoneIndex) {
+        // Typing into the keyboard's own search or sticker field: this doesn't reach the app,
+        // but the copied-text card pastes into that field.
+        if (gifSearchFocused) {
+            InputConnection fic = getCurrentInputConnection();
+            Object[] chip = fic != null ? waitingChip(fic, getTypingContext()[0]) : null;
+            if (zoneIndex == 1 && chip != null && (Integer) chip[1] == 4) {
+                pasteIntoSearchField(clipChipText);
+                clearClipChip();
+                refreshPredictions();
+            }
+            return;
+        }
         composer().finish();
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
@@ -5317,24 +6534,30 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (currentPrefix.isEmpty() && (lastCompletedWord == null || lastCompletedWord.isEmpty())) return;
 
         if (barWordsHidden && !keyWordFlickPick) return;
-        List<String> suggestions = predictionEngine.getThreeSuggestions(currentPrefix, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
-        if (suggestions.isEmpty()) return;
-        String chosen = (zoneIndex >= 0 && zoneIndex < suggestions.size()) ? suggestions.get(zoneIndex) : suggestions.get(0);
+        // The word picked is the one on show (worked out in the background for this very
+        // context); only if the screen is behind the text are the word lists asked again.
+        // Each list in two forms: as stored (learnt as is) and as shown (inserted as is).
+        boolean fromShown = shownMatches(currentPrefix, lastCompletedWord);
+        List<String> raw = fromShown ? shownRaw
+                : predictionEngine.getThreeSuggestions(currentPrefix, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
+        if (raw == null || raw.isEmpty()) return;
+        List<String> shown = fromShown ? shownWords : casedSuggestions(raw, currentPrefix);
+        int pick = (zoneIndex >= 0 && zoneIndex < raw.size()) ? zoneIndex : 0;
+        String chosenRaw = raw.get(pick);
+        String chosen = shown != null && pick < shown.size() ? shown.get(pick) : chosenRaw;
         // A next-best word flicked from its key (it fills a key two of the three slots shared).
-        if (keyWordFlickPick && zoneIndex >= suggestions.size()) {
-            int e = zoneIndex - suggestions.size();
-            List<String> ex = keyWordExtras;
-            if (e < 0 || e >= ex.size()) return;
-            chosen = ex.get(e);
+        if (keyWordFlickPick && zoneIndex >= raw.size()) {
+            int e = zoneIndex - raw.size();
+            List<String> exRaw = fromShown ? shownRawExtras : keyWordExtras;
+            if (e < 0 || exRaw == null || e >= exRaw.size()) return;
+            List<String> exShown = fromShown ? shownExtras : casedSuggestions(exRaw, currentPrefix);
+            chosenRaw = exRaw.get(e);
+            chosen = exShown != null && e < exShown.size() ? exShown.get(e) : chosenRaw;
         }
 
         if (chosen == null || chosen.isEmpty()) return;
-        // Learn the word as stored; insert it with the same first-letter case the bar showed.
-        final String learnAs = chosen;
-        {
-            List<String> one = casedSuggestions(java.util.Collections.singletonList(chosen), currentPrefix);
-            if (one != null && !one.isEmpty() && one.get(0) != null) chosen = one.get(0);
-        }
+        // Learn the word as stored; insert it with the same case the bar showed.
+        final String learnAs = chosenRaw;
         boolean learnableChoice = learnAs.indexOf(' ') < 0 && containsLetter(learnAs)
                 && !learnAs.equals(keyboardPrefs.findShortcutExpansion(currentPrefix));
 
@@ -5396,8 +6619,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         } catch (RuntimeException ignored) {
             // fall through to the plain way
         }
-        ic.deleteSurroundingText(before, after);
-        ic.commitText(text, 1);
+        // The app takes no mark: delete and type as one batch edit, closed right away.
+        boolean batch = ic.beginBatchEdit();
+        try {
+            ic.deleteSurroundingText(before, after);
+            ic.commitText(text, 1);
+        } finally {
+            if (batch) ic.endBatchEdit();
+        }
     }
 
     /** How many letters of the current word continue after the cursor ("hel|lo" gives 2). */
@@ -5408,7 +6637,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         while (n < a.length()) {
             char c = a.charAt(n);
             int t = Character.getType(c);
-            if (Character.isLetterOrDigit(c) || c == '\'' || c == '\u2019'
+            // ' and ’ join French and Catalan words, · the Catalan l·l (col·legi).
+            if (Character.isLetterOrDigit(c) || c == '\'' || c == '\u2019' || c == '\u00B7'
                     || t == Character.NON_SPACING_MARK || t == Character.COMBINING_SPACING_MARK) n++;
             else break;
         }
@@ -5793,6 +7023,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (voiceController != null && voiceController.isListening()) voiceController.cancel();
         finishRomanComposing();
         if (gifSearchFocused) {
+            if (translateMode) {
+                translateEnter();
+                return;
+            }
             closeGifSearchKeyboard(true);
             return;
         }
@@ -5811,12 +7045,18 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (!ctx[0].isEmpty() && !typedBeforeLanguageSwitch(ctx[0])) {
             // The last word gets the same auto-correction as with space, so a typo isn't sent
             // or saved as a learned word.
-            String corrected = autoCorrectBeforeEnter(ic, ctx[0]);
+            String corrected = autoCorrectBeforeEnter(ic, ctx[0], ctx[1]);
             learnInBackground(corrected != null ? corrected : ctx[0], ctx[1], ctx[2], keyboardView.isArabic());
             if (ctx[0].indexOf('@') > 0) lastLearnedEmail = ctx[0];
         }
         langSwitchWord = null;
+        performEnterAction(ic);
+        refreshPredictions();
+    }
 
+    /** What Enter does in the app's field: the app's own action (send, search...), a new line in
+     *  a multi-line field, or the Enter key itself. */
+    private void performEnterAction(InputConnection ic) {
         EditorInfo info = getCurrentInputEditorInfo();
         int actionId = info != null ? (info.imeOptions & EditorInfo.IME_MASK_ACTION) : EditorInfo.IME_ACTION_NONE;
         boolean noEnterAction = info != null && (info.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
@@ -5834,7 +7074,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER));
             ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER));
         }
-        refreshPredictions();
     }
 
     /** A text field that takes several lines (chats, notes, mail bodies). Terminals (no input
@@ -5849,17 +7088,16 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     /** Auto-corrects the word before the cursor as space would, without adding a space.
      *  Returns the correction, or null when the word stays as typed. */
-    private String autoCorrectBeforeEnter(InputConnection ic, String word) {
+    private String autoCorrectBeforeEnter(InputConnection ic, String word, String prevWord) {
         try {
             if (keyboardView == null || !keyboardPrefs.isAutoCorrectEnabled() || noSuggestionsField || autoCorrectBlocked || numericFieldActive
                     || word.indexOf('@') >= 0
                     || word.equalsIgnoreCase(rejectedAutoCorrectWord)
                     || keyboardPrefs.isAutoCorrectException(word)) return null;
-            String correction = predictionEngine.findAutoCorrection(word, keyboardView.isArabic(), keyboardPrefs.isAutoCorrectStrong());
+            String correction = predictionEngine.findAutoCorrection(word, keyboardView.isArabic(), keyboardPrefs.isAutoCorrectStrong(), tapsFor(word), prevWord);
             if (correction == null) return null;
             correction = keepEdgePunctuation(word, correction);
-            ic.deleteSurroundingText(word.length(), 0);
-            ic.commitText(correction, 1);
+            replaceAroundCursor(ic, word.length(), 0, correction);
             invalidateTextCache();
             keyboardPrefs.addStat("stat_autocorrects", 1);
             if (!keyboardPrefs.isIncognitoMode() && !passwordFieldActive) keyboardPrefs.addTypo(word, 1);
@@ -5955,108 +7193,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         return gd;
     }
 
-    private static class BottomBarRefs {
-        LinearLayout bar;
-        FrameLayout abcWrap;
-        TextView abcLabel;
-        FrameLayout delWrap;
-        FrameLayout searchWrap;
-        KeyShapeBackgroundView abcBg;
-        KeyShapeBackgroundView delBg;
-    }
-
-    private BottomBarRefs clipBottomBarRefs;
-    private BottomBarRefs emojiBottomBarRefs;
-
-    private void refreshFloatingCapsuleColors(BottomBarRefs refs) {
-        if (refs == null) return;
-        if (refs.abcWrap != null) {
-            refs.abcWrap.setBackground(buildFloatingCapsuleDrawable());
-        }
-        if (refs.delWrap != null) {
-            refs.delWrap.setBackground(buildFloatingCapsuleDrawable());
-        }
-        if (refs.searchWrap != null) {
-            refs.searchWrap.setBackground(buildFloatingCapsuleDrawable());
-        }
-    }
-
-    private BottomBarRefs buildBottomLettersBar(final boolean withBackspace) {
-        BottomBarRefs refs = new BottomBarRefs();
-
-        LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-
-        bar.setBackgroundColor(Color.TRANSPARENT);
-        bar.setPadding(dp(10), 0, dp(10), 0);
-        bar.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(54)));
-        refs.bar = bar;
-
-        int style = (keyboardView != null) ? keyboardView.getActiveKeyboardStyle() : KeyboardPreferences.STYLE_BLACKBERRY_FRETS;
-        int fillColor = (keyboardView != null) ? keyboardView.getKeySpecialBgColor() : Color.parseColor("#262B35");
-        int shadowColor = (keyboardView != null) ? keyboardView.getKeyShadowColor() : Color.parseColor("#0F1115");
-        int outlineColor = (keyboardView != null) ? keyboardView.getKeyOutlineColor() : Color.parseColor("#475569");
-        int dividerColor = (keyboardView != null) ? keyboardView.getKeyDividerColor() : Color.parseColor("#262B35");
-        int labelColor = (keyboardView != null) ? keyboardView.getKeyLabelColor() : Color.WHITE;
-
-        FrameLayout abcWrap = new FrameLayout(this);
-        abcWrap.setLayoutParams(new LinearLayout.LayoutParams(dp(64), dp(40)));
-
-        KeyShapeBackgroundView abcBg = new KeyShapeBackgroundView(this, style, fillColor, shadowColor, outlineColor, dividerColor);
-        abcBg.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        abcWrap.setBackground(buildFloatingCapsuleDrawable());
-        refs.abcBg = abcBg;
-
-        TextView abcLabel = new TextView(this);
-        abcLabel.setText(keyboardView == null ? "أبجد" : lettersKeyLabel(keyboardView.isArabic()));
-        abcLabel.setTextColor(labelC());
-        abcLabel.setTypeface(Typeface.DEFAULT_BOLD);
-        abcLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-        abcLabel.setGravity(Gravity.CENTER);
-        abcLabel.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        abcWrap.addView(abcLabel);
-        abcWrap.setOnClickListener(v -> {
-            soundController.playKeyClick();
-            showKeyboardMain();
-        });
-
-        refs.abcWrap = abcWrap;
-        refs.abcLabel = abcLabel;
-        bar.addView(abcWrap);
-
-        android.widget.Space spacer = new android.widget.Space(this);
-        spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 0, 1f));
-        bar.addView(spacer);
-
-        if (withBackspace) {
-            FrameLayout delWrap = new FrameLayout(this);
-            delWrap.setLayoutParams(new LinearLayout.LayoutParams(dp(56), dp(40)));
-            refs.delBg = null;
-
-            delWrap.setBackground(buildFloatingCapsuleDrawable());
-
-            TextView delIcon = new TextView(this);
-            delIcon.setText("⌫");
-            delIcon.setTextColor(labelColor);
-            delIcon.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f);
-            delIcon.setGravity(Gravity.CENTER);
-            delIcon.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            delWrap.addView(delIcon);
-            delWrap.setOnClickListener(v -> {
-                soundController.playKeyClick();
-                onBackspaceSingle();
-            });
-
-            refs.delWrap = delWrap;
-            bar.addView(delWrap);
-        }
-
-        return refs;
-    }
-
     private void refreshBottomBarGeometry() {
         if (keyboardView == null) return;
         int width = keyboardView.getWidth();
@@ -6065,13 +7201,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
         int edgeGap = Math.round(keyboardView.getBottomRowEdgeInsetPx(width));
         int symW = Math.round(keyboardView.getSymbolsKeyWidthPx(width));
-        int rowH = Math.round(keyboardView.getBottomRowHeightPx());
         float gapX = keyboardView.getTabletKeyGapXPx(width);
-        float gapY = keyboardView.getTabletKeyGapYPx(width);
         boolean tablet = gapX > 0f;
 
-        applyBottomBarGeometry(clipBottomBarRefs, edgeGap, symW, rowH, gapX, gapY);
-        applyBottomBarGeometry(emojiBottomBarRefs, edgeGap, symW, rowH, gapX, gapY);
 
         int contentSidePad = dp(4) + edgeGap;
         if (clipsListContainer != null) {
@@ -6082,12 +7214,16 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             emojiSectionsHost.setPadding(contentSidePad, emojiSectionsHost.getPaddingTop(),
                     contentSidePad, emojiSectionsHost.getPaddingBottom());
         }
+        if (gifGrid != null) {
+            gifGrid.setPadding(contentSidePad, gifGrid.getPaddingTop(),
+                    contentSidePad, gifGrid.getPaddingBottom());
+        }
 
         if (emojiHeaderRow != null) {
             emojiHeaderRow.setPadding(tablet ? edgeGap : dp(8), dp(5), tablet ? edgeGap : dp(8), dp(5));
         }
         if (clipHeaderRow != null) {
-            clipHeaderRow.setPadding(tablet ? edgeGap + dp(6) : dp(14), dp(6),
+            clipHeaderRow.setPadding(tablet ? edgeGap : dp(8), dp(6),
                     tablet ? edgeGap + dp(6) : dp(12), dp(6));
         }
 
@@ -6108,48 +7244,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         emojiGridCellW = Math.max(dp(30), availW / cols);
     }
 
-    private void applyBottomBarGeometry(BottomBarRefs refs, int edgeGap, int symW, int rowH, float gapX, float gapY) {
-        if (refs == null || refs.bar == null) return;
-        refreshFloatingCapsuleColors(refs);
-        if (refs.abcBg != null) refs.abcBg.setExtraInset(gapX, gapY);
-        if (refs.delBg != null) refs.delBg.setExtraInset(gapX, gapY);
-
-        int leftPad = edgeGap;
-        int rightPad = (refs.delWrap != null) ? Math.max(edgeGap, dp(8)) : edgeGap;
-        refs.bar.setPadding(leftPad, 0, rightPad, 0);
-        ViewGroup.LayoutParams barLp = refs.bar.getLayoutParams();
-        if (barLp != null) {
-            barLp.height = rowH;
-            refs.bar.setLayoutParams(barLp);
-        }
-        if (refs.abcWrap != null) {
-            ViewGroup.LayoutParams lp = refs.abcWrap.getLayoutParams();
-            if (lp != null) {
-                lp.width = symW;
-                lp.height = rowH;
-                refs.abcWrap.setLayoutParams(lp);
-            }
-        }
-        if (refs.delWrap != null) {
-            ViewGroup.LayoutParams lp = refs.delWrap.getLayoutParams();
-            if (lp != null) {
-                lp.width = symW;
-                lp.height = rowH;
-                refs.delWrap.setLayoutParams(lp);
-            }
-        }
-        if (refs.searchWrap != null) {
-            ViewGroup.LayoutParams lp = refs.searchWrap.getLayoutParams();
-            if (lp != null) {
-                lp.width = symW;
-                lp.height = rowH;
-                refs.searchWrap.setLayoutParams(lp);
-            }
-        }
-    }
-
     private LinearLayout buildClipboardAndResizeDrawer() {
         LinearLayout container = new LinearLayout(this);
+        // Its buttons work by touch only: an arrow key the app passes back must not move focus
+        // here and paint the focus highlight on a button.
+        container.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         container.setOrientation(LinearLayout.VERTICAL);
         setShellBackground(container);
         container.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(304)));
@@ -6382,13 +7481,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         scroll.addView(clipsListContainer);
         clipContentFrame.addView(scroll);
 
-        clipBottomBarRefs = buildBottomLettersBar(false);
-        FrameLayout.LayoutParams clipBarLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        clipBarLp.gravity = Gravity.BOTTOM;
-        clipBottomBarRefs.bar.setLayoutParams(clipBarLp);
-        clipContentFrame.addView(clipBottomBarRefs.bar);
-        clipAbcBackLabel = clipBottomBarRefs.abcLabel;
 
         // Bottom 4-second Undo snackbar inside clipboard drawer
         LinearLayout undoBar = new LinearLayout(this);
@@ -6444,7 +7536,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         textEditPanel.setVisibility(View.GONE);
         container.addView(textEditPanel);
         textEditShowing = false;
-        applyClipHeaderButtons();
 
         return container;
     }
@@ -6615,7 +7706,91 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     }
 
     /** Swaps the clipboard list for the text-editing pad (or back). */
+    private String clipboardTitle() {
+        return uiText("الحافظة", "Clipboard", "Portapapeles");
+    }
+
+    private boolean clipSelectMode = false;
+    private final java.util.LinkedHashSet<String> clipSelected = new java.util.LinkedHashSet<>();
+    private ModernIconView clipSelectBtn;
+    private ModernIconView clipSelectPinBtn;
+    private ModernIconView clipSelectDeleteBtn;
+
+    private ModernIconView clipHeaderBtn(int icon, int color, Runnable action) {
+        ModernIconView b = new ModernIconView(this, icon, color, pillCLight());
+        b.setStyle(0.72f, 1.7f);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(38), dp(38));
+        lp.leftMargin = (int) (5.5f * getResources().getDisplayMetrics().density);
+        lp.rightMargin = lp.leftMargin;
+        b.setLayoutParams(lp);
+        b.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            action.run();
+        });
+        return b;
+    }
+
+    /** The pencil: tap cards to pick them, then pin or delete them together. */
+    private void setClipSelectMode(boolean on) {
+        clipSelectMode = on;
+        clipSelected.clear();
+        if (on && textEditShowing) showTextEditPanel(false);
+        if (on) {
+            if (clipSelectBtn != null) {
+                clipSelectBtn.setIconType(ModernIconView.ICON_CHECK);
+                clipSelectBtn.setColors(labelC(), pillCLight());
+            }
+            updateClipSelectActions();
+        } else {
+            setClipSelectModeLook();
+        }
+        refreshClipboardDrawerList();
+    }
+
+    /** Puts the header back to normal without rebuilding the list (the drawer is closing). */
+    private void setClipSelectModeLook() {
+        if (clipSelectBtn != null) {
+            clipSelectBtn.setIconType(ModernIconView.ICON_EDIT_PENCIL);
+            clipSelectBtn.setColors((labelC() & 0x00FFFFFF) | 0x80000000, pillCLight());
+        }
+        updateClipSelectActions();
+    }
+
+    private void updateClipSelectActions() {
+        boolean any = clipSelectMode && !clipSelected.isEmpty();
+        if (clipSelectPinBtn != null) {
+            clipSelectPinBtn.setVisibility(clipSelectMode ? View.VISIBLE : View.GONE);
+            clipSelectPinBtn.setAlpha(any ? 1f : 0.35f);
+            clipSelectPinBtn.setEnabled(any);
+        }
+        if (clipSelectDeleteBtn != null) {
+            clipSelectDeleteBtn.setVisibility(clipSelectMode ? View.VISIBLE : View.GONE);
+            clipSelectDeleteBtn.setAlpha(any ? 1f : 0.35f);
+            clipSelectDeleteBtn.setEnabled(any);
+        }
+    }
+
+    /** Pins the picked clips, or unpins them when every one is already pinned. */
+    private void pinSelectedClips() {
+        if (clipSelected.isEmpty()) return;
+        boolean allPinned = true;
+        for (ClipboardRepository.ClipEntry c : clipboardRepo.getClips()) {
+            if (clipSelected.contains(c.text) && !c.pinned) { allPinned = false; break; }
+        }
+        clipboardRepo.setPinned(new ArrayList<>(clipSelected), !allPinned);
+        setClipSelectMode(false);
+    }
+
+    private void deleteSelectedClips() {
+        if (clipSelected.isEmpty()) return;
+        clipboardRepo.removeClips(new ArrayList<>(clipSelected));
+        setClipSelectMode(false);
+    }
+
+    private ModernIconView clipTitleIconView;
+
     private void showTextEditPanel(boolean show) {
+        if (show && clipSelectMode) setClipSelectMode(false);
         textEditShowing = show;
         textEditSelecting = false;
         if (show) exitClipMultiSelectMode();
@@ -6623,6 +7798,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         applyClipHeaderButtons();
         if (clipListFrame != null) clipListFrame.setVisibility(show ? View.GONE : View.VISIBLE);
         if (textEditPanel != null) textEditPanel.setVisibility(show ? View.VISIBLE : View.GONE);
+        // As on Gboard: the text editing panel has its own title and keeps none of the clipboard's
+        // buttons (the pencil selects clips; the pin and delete buttons already hide with it).
+        if (clipTitleIconView != null) {
+            clipTitleIconView.setIconType(show ? ModernIconView.ICON_TEXT_CURSOR : ModernIconView.ICON_CLIPBOARD_PAD);
+        }
+        if (clipSelectBtn != null) clipSelectBtn.setVisibility(show ? View.GONE : View.VISIBLE);
         if (show) {
             for (Object[] l : textEditLabels) {
                 ((TextView) l[0]).setText(uiText((String) l[1], (String) l[2], (String) l[3]));
@@ -6693,6 +7874,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private void sendEditKey(int keyCode) {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
+        // As for the space-bar line moves: at the very start or end an editor passes the arrow
+        // on and focus leaves the field, so up and down stop there.
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+            boolean down = keyCode == KeyEvent.KEYCODE_DPAD_DOWN;
+            CharSequence side = down ? ic.getTextAfterCursor(1, 0) : ic.getTextBeforeCursor(1, 0);
+            if (side != null && side.length() == 0) return;
+        }
         finishRomanComposing();
         long t = SystemClock.uptimeMillis();
         int meta = textEditSelecting ? (KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON) : 0;
@@ -6905,6 +8093,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
 
         if (keyboardPrefs.isIncognitoMode()) {
+            if (clipCountTv != null && !textEditShowing) clipCountTv.setText(clipboardTitle());
             LinearLayout incog = new LinearLayout(this);
             incog.setOrientation(LinearLayout.VERTICAL);
             incog.setGravity(Gravity.CENTER);
@@ -6962,6 +8151,17 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         boolean hasShotThumb = keyboardPrefs.isScreenshotClipEnabled() && ScreenshotClip.exists(this);
 
         List<ClipboardRepository.ClipEntry> clips = clipboardRepo.getClips();
+        if (clipCountTv != null && !textEditShowing) {
+            clipCountTv.setText(clipSelectMode ? uiText("اختر", "Select", "Seleccionar") : clipboardTitle());
+        }
+        // Nothing to pick: leave select mode here instead of calling setClipSelectMode(false),
+        // which would rebuild this list from inside itself and add the empty state twice.
+        if (clips.isEmpty() && clipSelectMode) {
+            clipSelectMode = false;
+            clipSelected.clear();
+            setClipSelectModeLook();
+            if (clipCountTv != null && !textEditShowing) clipCountTv.setText(clipboardTitle());
+        }
         if (clips.isEmpty() && !hasShotThumb) {
             LinearLayout empty = new LinearLayout(this);
             empty.setOrientation(LinearLayout.VERTICAL);
@@ -7224,6 +8424,16 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         return row;
     }
 
+    /** The call or mail button on a clipboard card: the keyboard's own icon on the card's pill. */
+    private View clipActionIcon(int icon) {
+        ModernIconView b = new ModernIconView(this, icon, labelC(), Color.TRANSPARENT);
+        b.setStyle(CLIP_ACTION_ICON_SCALE, 1.7f);
+        b.setBackground(roundedBg(pressedC(), 12));
+        return b;
+    }
+
+    private static final float CLIP_ACTION_ICON_SCALE = 0.74f;
+
     /** Returns the address if the whole text is a single plain email address, else null. */
     static String emailOrNull(String text) {
         if (text == null) return null;
@@ -7388,6 +8598,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     }
 
     private LinearLayout buildCategorizedEmojiDrawer() {
+        panelBackBtns.clear();   // the emoji and GIF pages are built again here
         LinearLayout container = new LinearLayout(this);
         container.setOrientation(LinearLayout.VERTICAL);
         setShellBackground(container);
@@ -7400,6 +8611,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         header.setBackgroundColor(sugBarC());
         header.setPadding(dp(8), dp(5), dp(8), dp(5));
         emojiHeaderRow = header;
+        // Back to the keys, in the top-left corner as on the kaomoji page.
+        LinearLayout.LayoutParams lpEmojiBack = new LinearLayout.LayoutParams(dp(34), dp(34));
+        lpEmojiBack.rightMargin = dp(6);
+        header.addView(panelBackButton(), lpEmojiBack);
 
         LinearLayout tabsRow = new LinearLayout(this);
         tabsRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -7409,8 +8624,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         // Search first in the tab row, as on Gboard (no longer a floating key over the grid).
         // It opens the normal keyboard with the emoji search bar above it.
         ModernIconView searchTab = new ModernIconView(this, ModernIconView.ICON_SEARCH, labelC(), Color.TRANSPARENT);
-        searchTab.setStyle(0.86f, 2.0f);
-        LinearLayout.LayoutParams lpSearchTab = new LinearLayout.LayoutParams(0, dp(38), 1f);
+        searchTab.setStyle(0.74f, 1.7f);
+        LinearLayout.LayoutParams lpSearchTab = new LinearLayout.LayoutParams(0, dp(34), 1f);
         lpSearchTab.leftMargin = dp(2);
         lpSearchTab.rightMargin = dp(2);
         searchTab.setLayoutParams(lpSearchTab);
@@ -7424,22 +8639,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         emojiTabViews.clear();
         for (int i = 0; i < EMOJI_CAT_ICON_TYPES.length; i++) {
             final int catIdx = i;
-            View tab;
-            String emoji = EMOJI_CAT_TAB_EMOJI[i];
-            if (emoji != null) {
-                TextView emojiTab = new TextView(this);
-                emojiTab.setText(emoji);
-                emojiTab.setGravity(Gravity.CENTER);
-                emojiTab.setIncludeFontPadding(false);
-                emojiTab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
-                emojiTab.setPadding(dp(2), dp(5), dp(2), dp(5));
-                tab = emojiTab;
-            } else {
-                ModernIconView iconTab = new ModernIconView(this, EMOJI_CAT_ICON_TYPES[i], labelC(), Color.TRANSPARENT);
-                iconTab.setStyle(0.86f, 2.0f);
-                tab = iconTab;
-            }
-            LinearLayout.LayoutParams lpTab = new LinearLayout.LayoutParams(0, dp(38), 1f);
+            ModernIconView tab = new ModernIconView(this, EMOJI_CAT_ICON_TYPES[i], labelC(), Color.TRANSPARENT);
+            tab.setStyle(0.74f, 1.7f);
+            LinearLayout.LayoutParams lpTab = new LinearLayout.LayoutParams(0, dp(34), 1f);
             lpTab.leftMargin = dp(2);
             lpTab.rightMargin = dp(2);
             tab.setLayoutParams(lpTab);
@@ -7523,7 +8725,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         });
 
         header.addView(tabsRow);
-        header.addView(backIconBtn);
         container.addView(header);
         if (keyboardView != null && keyboardView.isNeoRgbLedTheme()) {
             View rgbBar = new View(this);
@@ -7537,16 +8738,24 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         emojiContentFrame.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         emojiContentFrameView = emojiContentFrame;
 
-        emojiScroll = new ScrollView(this);
+        // The first touch of a swipe usually lands on an emoji, which takes it, so the scroll
+        // view's own touch listener would miss it; dispatchTouchEvent sees every touch.
+        emojiScroll = new ScrollView(this) {
+            @Override
+            public boolean dispatchTouchEvent(MotionEvent ev) {
+                if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                    suppressEmojiTabScrollSync = false;
+                    emojiBarFollowsScroll = true;
+                }
+                return super.dispatchTouchEvent(ev);
+            }
+        };
         emojiScroll.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         emojiScroll.setVerticalScrollBarEnabled(false);
-        emojiScroll.setOnScrollChangeListener((v, sx, sy, ox, oy) -> updateActiveEmojiTabFromScroll(sy));
-
-        emojiScroll.setOnTouchListener((v, event) -> {
-            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                suppressEmojiTabScrollSync = false;
-            }
-            return false;
+        emojiScroll.setOnScrollChangeListener((v, sx, sy, ox, oy) -> {
+            updateActiveEmojiTabFromScroll(sy);
+            // A jump to a category (tab tap) is not the user scrolling, so the bar stays put.
+            if (emojiBarFollowsScroll) slideEmojiBar(v, sy - oy);
         });
 
         emojiSectionsHost = new LinearLayout(this);
@@ -7555,20 +8764,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         emojiScroll.addView(emojiSectionsHost);
         emojiContentFrame.addView(emojiScroll);
 
-        emojiBottomBarRefs = buildBottomLettersBar(true);
-        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        barLp.gravity = Gravity.BOTTOM;
-        emojiBottomBarRefs.bar.setLayoutParams(barLp);
-        emojiContentFrame.addView(emojiBottomBarRefs.bar);
-        emojiAbcBackLabel = emojiBottomBarRefs.abcLabel;
-
-
-        container.addView(emojiContentFrame);
+        emojiContentFrame.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        FrameLayout emojiBody = new FrameLayout(this);
+        emojiBody.addView(emojiContentFrame);
+        container.addView(emojiBody, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         boolean gifArabic = keyboardView == null || keyboardView.isArabic();
         gifPanel = new FrameLayout(this);
-        gifPanel.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        gifPanel.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         gifPanel.setVisibility(View.GONE);
 
         LinearLayout gifCol = new LinearLayout(this);
@@ -7579,13 +8782,18 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         gifSearchRowView = gifSearchRow;
         gifSearchRow.setOrientation(LinearLayout.HORIZONTAL);
         gifSearchRow.setGravity(Gravity.CENTER_VERTICAL);
-        gifSearchRow.setBackground(roundedBg(gifSearchFieldC(), 16));
-        // Small oval magnifier button floating in the top-right corner of the GIF grid, so GIFs
-        // scroll under it. Tapping it opens the real search field above the keyboard.
-        FrameLayout.LayoutParams lpSearchRow = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(32), Gravity.TOP | Gravity.RIGHT);
-        lpSearchRow.setMargins(dp(8), dp(6), dp(8), dp(6));
-        gifSearchRow.setLayoutParams(lpSearchRow);
-        gifSearchRow.setMinimumWidth(dp(52));
+        gifSearchRow.setBackground(roundedBg(keyBgC(), 12));
+        // The GIF tab's own top bar, as tall as the emoji tab row: the search button fixed on the
+        // left, the KLIPY credit alone on the right. Tapping search opens the field above the keys.
+        LinearLayout gifTopBar = new LinearLayout(this);
+        gifTopBarView = gifTopBar;
+        gifTopBar.setOrientation(LinearLayout.HORIZONTAL);
+        gifTopBar.setGravity(Gravity.CENTER_VERTICAL);
+        gifTopBar.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        gifTopBar.setBackgroundColor(sugBarC());
+        gifTopBar.setPadding(dp(8), dp(5), dp(12), dp(5));
+        gifSearchRow.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
+        gifSearchRow.setMinimumWidth(dp(56));
         gifSearchRow.setGravity(Gravity.CENTER);
 
         // Kept only as the holder of the current query text (not shown).
@@ -7593,7 +8801,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
         gifSearchIconView = new ModernIconView(this, ModernIconView.ICON_SEARCH, labelC(), Color.TRANSPARENT);
         gifSearchIconView.setStyle(0.9f, 2.1f);
-        LinearLayout.LayoutParams lpIc = new LinearLayout.LayoutParams(dp(22), dp(22));
+        LinearLayout.LayoutParams lpIc = new LinearLayout.LayoutParams(dp(28), dp(28));
         lpIc.setMargins(dp(14), 0, dp(14), 0);
         gifSearchIconView.setLayoutParams(lpIc);
         gifKlipyPillLabel = new TextView(this);
@@ -7602,13 +8810,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         gifKlipyPillLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
         gifKlipyPillLabel.setSingleLine(true);
         LinearLayout.LayoutParams lpKl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpKl.setMargins(dp(12), 0, 0, 0);
         gifKlipyPillLabel.setLayoutParams(lpKl);
-        gifSearchRow.addView(gifKlipyPillLabel);
         gifSearchRow.addView(gifSearchIconView);
         gifSearchRow.setOnClickListener(v -> {
             soundController.playKeyClick();
             emojiSearchMode = false;
+            stickerMakeMode = false;
             applySearchBarMode();
             openGifSearchKeyboard();
         });
@@ -7627,13 +8834,19 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             loadGifResults(true, "");
         });
         gifSearchRow.addView(gifSearchClearBtn);
-
+        LinearLayout.LayoutParams lpGifBack = new LinearLayout.LayoutParams(dp(34), dp(34));
+        lpGifBack.rightMargin = dp(6);
+        gifTopBar.addView(panelBackButton(), lpGifBack);
+        gifTopBar.addView(gifSearchRow);
+        gifTopBar.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+        gifTopBar.addView(gifKlipyPillLabel);
+        gifCol.addView(gifTopBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44)));
 
         gifStatusText = new TextView(this);
         gifStatusText.setGravity(Gravity.CENTER);
         gifStatusText.setTextColor(subC());
         gifStatusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        gifStatusText.setPadding(dp(16), dp(24 + 44), dp(16), dp(16));
+        gifStatusText.setPadding(dp(16), dp(24), dp(16), dp(16));
         gifStatusText.setVisibility(View.GONE);
         gifCol.addView(gifStatusText);
 
@@ -7642,15 +8855,21 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         gifScroll.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         gifGrid = new LinearLayout(this);
         gifGrid.setOrientation(LinearLayout.VERTICAL);
-        gifGrid.setPadding(dp(4), dp(44), dp(4), dp(6));
+        gifGrid.setPadding(dp(2), dp(4), dp(2), dp(56));
         gifScroll.addView(gifGrid);
         gifCol.addView(gifScroll);
 
         gifPanel.addView(gifCol);
-        gifPanel.addView(gifSearchRow);
-        // The KLIPY credit now lives inside the floating search pill (no bar over the GIFs).
+        // The KLIPY credit sits on the right of the GIF tab's top bar.
         buildGifAttributionBar();
-        container.addView(gifPanel);
+        emojiBody.addView(gifPanel);
+        emojiBody.addView(buildKaomojiPanel());
+        emojiBody.addView(buildStickerPanel());
+        emojiBarView = buildEmojiBottomBar();
+        emojiBody.addView(emojiBarView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                Math.round(43.5f * getResources().getDisplayMetrics().density), Gravity.BOTTOM));
+        gifScroll.setOnScrollChangeListener((v, sx, sy, ox, oy) -> slideEmojiBar(v, sy - oy));
+        selectEmojiBarTab(false);
 
         BottomBarRefs kaomojiBarRefs = buildBottomLettersBar(true);
         kaomojiAbcBackLabel = kaomojiBarRefs.abcLabel;
@@ -7754,6 +8973,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     /** Opens at the top; with nothing recent it starts at Smileys, the empty section sits just above. */
     private void scrollEmojiToStart() {
         if (emojiScroll == null) return;
+        // Opening the page isn't the user scrolling: the bar stays in view until they scroll.
+        emojiBarFollowsScroll = false;
         emojiScroll.scrollTo(0, 0);
         if (!keyboardPrefs.getDisplayRecentEmojis().isEmpty() || emojiSectionHeaders.size() < 2) return;
         final View faces = emojiSectionHeaders.get(1);
@@ -7765,11 +8986,34 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 int y = faces.getTop();
                 if (y > 0 && emojiScroll.getScrollY() != y) {
                     emojiScroll.scrollTo(0, y);
+                    emojiScroll.fling(0);
                     return false;
                 }
                 return true;
             }
         });
+    }
+
+    private android.animation.ValueAnimator smileyRoll;
+
+    /** The smiley in the bottom bar rolls into place like a ball when the emoji window opens. */
+    private void rollSmileyTab() {
+        if (!(emojiBarEmojiTab instanceof ModernIconView)) return;
+        final ModernIconView smile = (ModernIconView) emojiBarEmojiTab;
+        final float distance = dp(48);
+        final float dir = smile.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? 1f : -1f;
+        // Turns as far as a ball of the icon's size would roll over that distance.
+        final float turn = (float) (distance / (2 * Math.PI * dp(10)) * 360.0);
+        if (smileyRoll != null) smileyRoll.cancel();
+        smileyRoll = android.animation.ValueAnimator.ofFloat(1f, 0f);
+        smileyRoll.setDuration(520);
+        smileyRoll.setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f));
+        smileyRoll.addUpdateListener(a -> {
+            float left = (Float) a.getAnimatedValue();
+            smile.setIconRoll(dir * distance * left, dir * turn * left);
+        });
+        smile.setIconRoll(dir * distance, dir * turn);
+        smileyRoll.start();
     }
 
     private int firstEmojiTab() {
@@ -7925,6 +9169,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (kaomojiPanelShown) hideKaomojiPanel();
         if (emojiScroll == null || index < 0 || index >= emojiSectionHeaders.size()) return;
         updateEmojiTabHighlight(index);
+        emojiBarFollowsScroll = false;
+        showEmojiBar();
         emojiScroll.smoothScrollTo(0, emojiSectionHeaders.get(index).getTop());
     }
 
@@ -7972,11 +9218,204 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (gifKlipyPillLabel != null) gifKlipyPillLabel.setText(gifProviderLabel());
     }
 
+    private View emojiBarView;
+    private View emojiBarEmojiTab;
+    private int emojiBarScrollAcc = 0;
+
+    /** Gboard-style bar under the emoji and GIF pages: letters, the emoji and GIF tabs, delete. */
+    private LinearLayout buildEmojiBottomBar() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setBackgroundColor(sugBarC());
+        bar.setClickable(true);
+        int edge = keyboardView != null ? Math.round(keyboardView.getBottomRowEdgeInsetPx(getResources().getDisplayMetrics().widthPixels)) : 0;
+        bar.setPadding(edge + dp(6), 0, edge + dp(6), 0);
+
+        TextView abc = new TextView(this);
+        abc.setText(keyboardView == null ? "أبجد" : lettersKeyLabel(keyboardView.isArabic()));
+        abc.setTextColor(labelC());
+        abc.setTypeface(Typeface.DEFAULT_BOLD);
+        abc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17.5f);
+        abc.setGravity(Gravity.CENTER);
+        abc.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            showKeyboardMain();
+        });
+        emojiAbcBackLabel = abc;
+        bar.addView(abc, new LinearLayout.LayoutParams(dp(60), dp(40)));
+
+        LinearLayout tabs = new LinearLayout(this);
+        tabs.setOrientation(LinearLayout.HORIZONTAL);
+        tabs.setGravity(Gravity.CENTER);
+        tabs.setClipChildren(false);   // the smiley rolls in from beside its tab
+        bar.addView(tabs, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+
+        ModernIconView emojiTab = new ModernIconView(this, ModernIconView.ICON_EMOJI_SMILE, labelC(), Color.TRANSPARENT);
+        emojiTab.setStyle(0.95f, 1.7f);
+        emojiTab.setContentDescription("Emoji");
+        emojiTab.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            hideGifPanel();
+            hideKaomojiPanel();
+            hideStickerPanel();
+        });
+        emojiBarEmojiTab = emojiTab;
+        LinearLayout.LayoutParams lpTab = new LinearLayout.LayoutParams(dp(64), dp(34));
+        lpTab.leftMargin = dp(4);
+        lpTab.rightMargin = dp(4);
+        tabs.addView(emojiTab, lpTab);
+
+        // GIF needs the internet, which only bkey Plus has, so the tab exists only there.
+        if (BuildConfig.OTP_FEATURES_ENABLED) {
+            TextView gifTab = new TextView(this);
+            gifTab.setText("GIF");
+            gifTab.setGravity(Gravity.CENTER);
+            gifTab.setIncludeFontPadding(false);
+            gifTab.setTextColor(labelC());
+            gifTab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+            gifTab.setTypeface(Typeface.DEFAULT_BOLD);
+            gifTabView = gifTab;
+            gifTab.setOnClickListener(v -> {
+                soundController.playKeyClick();
+                if (!editorAcceptsGif()) {
+                    showKbToast(uiText("هذا التطبيق لا يتيح إرسال GIF هنا",
+                            "This app doesn't allow sending GIFs here",
+                            "Esta aplicación no permite enviar GIF aquí"));
+                    return;
+                }
+                showGifPanel();
+            });
+            LinearLayout.LayoutParams lpGif = new LinearLayout.LayoutParams(dp(64), dp(34));
+            lpGif.leftMargin = dp(4);
+            lpGif.rightMargin = dp(4);
+            tabs.addView(gifTab, lpGif);
+            if (!keyboardPrefs.isGifTabEnabled()) gifTab.setVisibility(View.GONE);
+        }
+
+        // Word stickers are drawn on the phone, so every build has this tab.
+        ModernIconView stickerTab = new ModernIconView(this, ModernIconView.ICON_STICKER, labelC(), Color.TRANSPARENT);
+        // The sticker symbol fills less of its square than the smiley, so it's drawn a bit
+        // larger to look the same size as the emoji tab.
+        stickerTab.setStyle(1.05f, 1.7f);
+        stickerTab.setContentDescription("Stickers");
+        stickerTabView = stickerTab;
+        stickerTab.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            // Grey where the app takes no images, and it says so instead of opening, as GIF does.
+            if (stickerMime() == null) {
+                showKbToast(uiText("هذا التطبيق لا يتيح إرسال الملصقات هنا",
+                        "This app doesn't allow sending stickers here",
+                        "Esta aplicación no permite enviar stickers aquí"));
+                return;
+            }
+            showStickerPanel();
+        });
+        LinearLayout.LayoutParams lpSticker = new LinearLayout.LayoutParams(dp(64), dp(34));
+        lpSticker.leftMargin = dp(4);
+        lpSticker.rightMargin = dp(4);
+        tabs.addView(stickerTab, lpSticker);
+
+        // Text faces work offline, so every build has this tab.
+        TextView kaoTab = new TextView(this);
+        kaoTab.setText(":-)");
+        kaoTab.setGravity(Gravity.CENTER);
+        kaoTab.setIncludeFontPadding(false);
+        kaoTab.setTextColor(labelC());
+        kaoTab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f);
+        kaoTab.setTypeface(Typeface.DEFAULT_BOLD);
+        kaoTab.setContentDescription("Kaomoji");
+        kaomojiTabView = kaoTab;
+        kaoTab.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            showKaomojiPanel();
+        });
+        LinearLayout.LayoutParams lpKao = new LinearLayout.LayoutParams(dp(64), dp(34));
+        lpKao.leftMargin = dp(4);
+        lpKao.rightMargin = dp(4);
+        tabs.addView(kaoTab, lpKao);
+
+        ModernIconView del = new ModernIconView(this, ModernIconView.ICON_BACKSPACE, labelC(), Color.TRANSPARENT);
+        del.setStyle(1.02f, 1.7f);
+        del.setContentDescription("Delete");
+        del.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            onBackspaceSingle();
+        });
+        bar.addView(del, new LinearLayout.LayoutParams(dp(60), dp(40)));
+        return bar;
+    }
+
+    private static final int BAR_TAB_EMOJI = 0, BAR_TAB_GIF = 1, BAR_TAB_KAOMOJI = 2, BAR_TAB_STICKER = 3;
+
+    private void selectEmojiBarTab(boolean gif) {
+        selectEmojiBarTab(gif ? BAR_TAB_GIF : BAR_TAB_EMOJI);
+    }
+
+    /** Marks the emoji, GIF or :-) tab; GIF stays grey where the app takes no GIFs. */
+    private void selectEmojiBarTab(int which) {
+        if (emojiBarEmojiTab != null) {
+            emojiBarEmojiTab.setBackground(which == BAR_TAB_EMOJI ? roundedBg(pressedC(), 12) : null);
+            emojiBarEmojiTab.setAlpha(which == BAR_TAB_EMOJI ? 1f : 0.7f);
+        }
+        if (gifTabView != null) {
+            gifTabView.setBackground(which == BAR_TAB_GIF ? roundedBg(pressedC(), 12) : null);
+            gifTabView.setAlpha(which == BAR_TAB_GIF ? 1f : (editorAcceptsGif() ? 0.7f : 0.3f));
+        }
+        if (kaomojiTabView != null) {
+            kaomojiTabView.setBackground(which == BAR_TAB_KAOMOJI ? roundedBg(pressedC(), 12) : null);
+            kaomojiTabView.setAlpha(which == BAR_TAB_KAOMOJI ? 1f : 0.7f);
+        }
+        if (stickerTabView != null) {
+            stickerTabView.setBackground(which == BAR_TAB_STICKER ? roundedBg(pressedC(), 12) : null);
+            stickerTabView.setAlpha(which == BAR_TAB_STICKER ? 1f : (stickerMime() != null ? 0.7f : 0.3f));
+        }
+    }
+
+    private boolean emojiBarHidden = false;
+    /** Only the user's own scrolling moves the bar, not a jump to a category. */
+    private boolean emojiBarFollowsScroll = false;
+
+    /** The bottom bar slides away while the page scrolls down and comes back on the way up; it
+     *  always comes back at the top or the end of the page, so it can never stay out of reach.
+     *  Only a change of direction starts an animation, so a fling can't leave it half way. */
+    private void slideEmojiBar(View scroller, int dy) {
+        if (emojiBarView == null || dy == 0) return;
+        if (!scroller.canScrollVertically(-1) || !scroller.canScrollVertically(1)) {
+            setEmojiBarHidden(false);
+            return;
+        }
+        emojiBarScrollAcc = (emojiBarScrollAcc > 0) == (dy > 0) ? emojiBarScrollAcc + dy : dy;
+        if (Math.abs(emojiBarScrollAcc) < dp(16)) return;
+        setEmojiBarHidden(emojiBarScrollAcc > 0);
+    }
+
+    private void setEmojiBarHidden(boolean hide) {
+        if (hide == emojiBarHidden) return;
+        emojiBarHidden = hide;
+        emojiBarView.animate().cancel();
+        emojiBarView.animate().translationY(hide ? emojiBarView.getHeight() : 0f).setDuration(180)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+    }
+
+    private void showEmojiBar() {
+        if (emojiBarView == null) return;
+        emojiBarView.animate().cancel();
+        emojiBarView.setTranslationY(0f);
+        emojiBarHidden = false;
+        emojiBarScrollAcc = 0;
+    }
+
     private void showGifPanel() {
         if (gifPanel == null) return;
         if (kaomojiPanelShown) hideKaomojiPanel();
+        hideStickerPanel();
         gifPanelShown = true;
+        showEmojiBar();
         if (emojiContentFrameView != null) emojiContentFrameView.setVisibility(View.GONE);
+        // As on Gboard and the :-) tab: the GIF tab has its own search, so the emoji tab row goes.
+        if (emojiHeaderRow != null) emojiHeaderRow.setVisibility(View.GONE);
         gifPanel.setVisibility(View.VISIBLE);
 
         if (gifTabView != null) {
@@ -7991,6 +9430,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             t.setAlpha(0.60f);
             t.setBackgroundColor(Color.TRANSPARENT);
         }
+        selectEmojiBarTab(true);
         String activeLangCode = keyboardView != null ? keyboardView.getActiveLanguageCode() : KeyboardPreferences.LANG_EN;
         if (gifLastQuery == null) {
             gifLastQuery = "";
@@ -8005,6 +9445,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (gifSearchFocused) closeGifSearchKeyboard(false);
         if (!gifPanelShown) return;
         gifPanelShown = false;
+        showEmojiBar();
         if (gifPanel != null) gifPanel.setVisibility(View.GONE);
         if (emojiContentFrameView != null && !kaomojiPanelShown) emojiContentFrameView.setVisibility(View.VISIBLE);
         if (gifTabView != null) {
@@ -8013,35 +9454,509 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
     }
 
+    // ---- :-) tab: text faces by category, like the emoji page but with words for tabs. ----
+    private boolean kaomojiShown = false;
+    private LinearLayout kaomojiPanel;
+    private LinearLayout kaomojiHeader;
+    private ModernIconView kaomojiBackBtn;
+    private ModernIconView kaomojiRecentTab;
+    private final List<TextView> kaomojiCatTabs = new ArrayList<>();
+    private HorizontalScrollView kaomojiCatScroll;
+    private ScrollView kaomojiScroll;
+    private GridLayout kaomojiGrid;
+    /** -1 is the recent tab, otherwise an index into Kaomoji.CATEGORIES. */
+    private int kaomojiCategory = -1;
+
+    /** The emoji and GIF pages' back-to-keys buttons, coloured with the theme when the window opens. */
+    private final List<ModernIconView> panelBackBtns = new ArrayList<>();
+
+    /** A back-to-keys button like the kaomoji page's, for the top-left corner of a page. */
+    private ModernIconView panelBackButton() {
+        ModernIconView b = new ModernIconView(this, ModernIconView.ICON_BACK_ARROW, labelC(), Color.TRANSPARENT);
+        b.setStyle(0.95f, 1.9f);
+        b.setContentDescription("Back");
+        b.setBackground(roundedBg(keyBgC(), 12));
+        b.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            showKeyboardMain();
+        });
+        panelBackBtns.add(b);
+        return b;
+    }
+
+    private View buildKaomojiPanel() {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        panel.setVisibility(View.GONE);
+        kaomojiPanel = panel;
+
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(dp(8), dp(5), dp(8), dp(5));
+        kaomojiHeader = header;
+
+        kaomojiBackBtn = new ModernIconView(this, ModernIconView.ICON_BACK_ARROW, labelC(), Color.TRANSPARENT);
+        kaomojiBackBtn.setStyle(0.95f, 1.9f);
+        kaomojiBackBtn.setContentDescription("Back");
+        kaomojiBackBtn.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            showKeyboardMain();
+        });
+        LinearLayout.LayoutParams lpBack = new LinearLayout.LayoutParams(dp(34), dp(34));
+        lpBack.rightMargin = dp(6);
+        header.addView(kaomojiBackBtn, lpBack);
+
+        kaomojiRecentTab = new ModernIconView(this, ModernIconView.ICON_CLOCK_RECENT, labelC(), Color.TRANSPARENT);
+        kaomojiRecentTab.setStyle(0.66f, 1.7f);
+        kaomojiRecentTab.setContentDescription("Recent");
+        kaomojiRecentTab.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            showKaomojiCategory(-1);
+        });
+        header.addView(kaomojiRecentTab, new LinearLayout.LayoutParams(dp(40), dp(34)));
+
+        kaomojiCatScroll = new HorizontalScrollView(this);
+        kaomojiCatScroll.setHorizontalScrollBarEnabled(false);
+        kaomojiCatScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        LinearLayout cats = new LinearLayout(this);
+        cats.setOrientation(LinearLayout.HORIZONTAL);
+        cats.setGravity(Gravity.CENTER_VERTICAL);
+        kaomojiCatTabs.clear();
+        for (int i = 0; i < Kaomoji.CATEGORIES.length; i++) {
+            final int idx = i;
+            TextView t = new TextView(this);
+            t.setGravity(Gravity.CENTER);
+            t.setMaxLines(1);
+            t.setIncludeFontPadding(false);
+            t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+            t.setPadding(dp(12), 0, dp(12), 0);
+            t.setOnClickListener(v -> {
+                soundController.playKeyClick();
+                showKaomojiCategory(idx);
+            });
+            kaomojiCatTabs.add(t);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34));
+            lp.leftMargin = dp(1);
+            lp.rightMargin = dp(1);
+            cats.addView(t, lp);
+        }
+        kaomojiCatScroll.addView(cats);
+        header.addView(kaomojiCatScroll, new LinearLayout.LayoutParams(0, dp(34), 1f));
+        panel.addView(header);
+
+        kaomojiScroll = new ScrollView(this);
+        kaomojiScroll.setVerticalScrollBarEnabled(false);
+        kaomojiScroll.setOnScrollChangeListener((v, sx, sy, ox, oy) -> slideEmojiBar(v, sy - oy));
+        kaomojiGrid = new GridLayout(this);
+        kaomojiGrid.setColumnCount(4);
+        kaomojiGrid.setPadding(dp(6), dp(2), dp(6), dp(56));
+        kaomojiScroll.addView(kaomojiGrid);
+        panel.addView(kaomojiScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        return panel;
+    }
+
     private void showKaomojiPanel() {
-        if (kaomojiController == null) return;
+        if (kaomojiPanel == null) return;
         if (gifPanelShown) hideGifPanel();
-        kaomojiPanelShown = true;
+        if (stickerShown) {
+            stickerShown = false;
+            stickerPanel.setVisibility(View.GONE);
+        }
+        kaomojiShown = true;
+        showEmojiBar();
         if (emojiContentFrameView != null) emojiContentFrameView.setVisibility(View.GONE);
-        kaomojiController.refresh(this);
-        kaomojiController.root.setVisibility(View.VISIBLE);
-        if (kaomojiTabView != null) {
-            kaomojiTabView.setAlpha(1.0f);
-            kaomojiTabView.setBackground(activeDrawerTabBg());
+        if (emojiHeaderRow != null) emojiHeaderRow.setVisibility(View.GONE);
+        kaomojiPanel.setVisibility(View.VISIBLE);
+        selectEmojiBarTab(BAR_TAB_KAOMOJI);
+
+        kaomojiHeader.setBackgroundColor(sugBarC());
+        kaomojiBackBtn.setColors(labelC(), Color.TRANSPARENT);
+        kaomojiBackBtn.setBackground(roundedBg(keyBgC(), 12));
+        for (int i = 0; i < kaomojiCatTabs.size(); i++) {
+            String en = Kaomoji.CATEGORIES[i];
+            kaomojiCatTabs.get(i).setText(uiText(kaomojiArabicName(i), en, kaomojiSpanishName(i)));
         }
-        if (gifTabView != null) {
-            gifTabView.setAlpha(0.60f);
-            gifTabView.setBackgroundColor(Color.TRANSPARENT);
-        }
-        for (View t : emojiTabViews) {
-            t.setAlpha(0.60f);
-            t.setBackgroundColor(Color.TRANSPARENT);
-        }
+        boolean hasRecent = !keyboardPrefs.getRecentKaomoji().isEmpty();
+        showKaomojiCategory(hasRecent ? -1 : 0);
     }
 
     private void hideKaomojiPanel() {
-        if (!kaomojiPanelShown) return;
-        kaomojiPanelShown = false;
-        if (kaomojiController != null) kaomojiController.root.setVisibility(View.GONE);
-        if (emojiContentFrameView != null && !gifPanelShown) emojiContentFrameView.setVisibility(View.VISIBLE);
-        if (kaomojiTabView != null) {
-            kaomojiTabView.setAlpha(0.60f);
-            kaomojiTabView.setBackgroundColor(Color.TRANSPARENT);
+        if (!kaomojiShown) return;
+        kaomojiShown = false;
+        showEmojiBar();
+        if (kaomojiPanel != null) kaomojiPanel.setVisibility(View.GONE);
+        if (emojiHeaderRow != null) emojiHeaderRow.setVisibility(View.VISIBLE);
+        if (emojiContentFrameView != null) emojiContentFrameView.setVisibility(View.VISIBLE);
+        selectEmojiBarTab(BAR_TAB_EMOJI);
+    }
+
+    private void showKaomojiCategory(int idx) {
+        kaomojiCategory = idx;
+        kaomojiRecentTab.setColors(labelC(), Color.TRANSPARENT);
+        kaomojiRecentTab.setBackground(idx == -1 ? roundedBg(pressedC(), 12) : null);
+        kaomojiRecentTab.setAlpha(idx == -1 ? 1f : 0.7f);
+        for (int i = 0; i < kaomojiCatTabs.size(); i++) {
+            TextView t = kaomojiCatTabs.get(i);
+            boolean on = i == idx;
+            t.setTextColor(on ? labelC() : subC());
+            t.setBackground(on ? roundedBg(pressedC(), 12) : null);
+        }
+        if (idx >= 0 && idx < kaomojiCatTabs.size()) {
+            final View sel = kaomojiCatTabs.get(idx);
+            kaomojiCatScroll.post(() -> kaomojiCatScroll.smoothScrollTo(
+                    Math.max(0, sel.getLeft() - (kaomojiCatScroll.getWidth() - sel.getWidth()) / 2), 0));
+        }
+
+        List<String> faces = idx < 0 ? keyboardPrefs.getRecentKaomoji() : java.util.Arrays.asList(Kaomoji.FACES[idx]);
+        kaomojiGrid.removeAllViews();
+        int width = emojiDrawerView != null && emojiDrawerView.getWidth() > 0
+                ? emojiDrawerView.getWidth() : getResources().getDisplayMetrics().widthPixels;
+        int cellW = (width - dp(12)) / 4;
+        float maxSp = 15f, minSp = 9f;
+        for (final String face : faces) {
+            TextView tv = new TextView(this);
+            tv.setText(face);
+            tv.setGravity(Gravity.CENTER);
+            tv.setMaxLines(1);
+            tv.setTextColor(labelC());
+            android.graphics.drawable.StateListDrawable press = new android.graphics.drawable.StateListDrawable();
+            press.addState(new int[]{android.R.attr.state_pressed}, roundedBg(pressedC(), 12));
+            tv.setBackground(press);
+            // Long faces shrink to fit their cell instead of being cut off.
+            float sp = maxSp;
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+            float avail = cellW - dp(8);
+            float w = tv.getPaint().measureText(face);
+            if (w > avail) sp = Math.max(minSp, sp * avail / w);
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
+            lp.width = cellW;
+            lp.height = dp(52);
+            tv.setLayoutParams(lp);
+            tv.setOnClickListener(v -> {
+                InputConnection ic = getCurrentInputConnection();
+                if (ic != null) {
+                    finishBanglaComposing();
+                    ic.commitText(face, 1);
+                }
+                soundController.playKeyClick();
+                keyboardPrefs.recordUsedKaomoji(face);
+            });
+            kaomojiGrid.addView(tv);
+        }
+        kaomojiScroll.scrollTo(0, 0);
+        showEmojiBar();
+    }
+
+    private static final String[] KAOMOJI_AR = {
+        "كلاسيكي", "ابتسامة", "حب", "عناق", "قوة", "حيوانات", "حزن", "غضب", "دهشة", "لا أدري"
+    };
+    private static final String[] KAOMOJI_ES = {
+        "Clásicos", "Sonrisas", "Amor", "Abrazos", "Fuerza", "Animales", "Tristes", "Enojo", "Sorpresa", "Ni idea"
+    };
+
+    private String kaomojiArabicName(int i) { return KAOMOJI_AR[i]; }
+    private String kaomojiSpanishName(int i) { return KAOMOJI_ES[i]; }
+
+    // ---- Word stickers (drawn on the phone by StickerRenderer, sent as an image) ----
+    private boolean stickerShown = false;
+    private LinearLayout stickerPanel;
+    private LinearLayout stickerHeader;
+    private ModernIconView stickerBackBtn;
+    private TextView stickerTitle;
+    private ModernIconView stickerTitleIcon;
+    private ScrollView stickerScroll;
+    private GridLayout stickerGrid;
+    private ModernIconView stickerTabView;
+    private final java.util.concurrent.ExecutorService stickerExec =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+    /** Previews drawn for the grid, kept while the language and cell size stay the same. */
+    private final java.util.Map<String, Bitmap> stickerPreviews = new java.util.HashMap<>();
+    private String stickerPreviewKey = "";
+
+    private View buildStickerPanel() {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        panel.setVisibility(View.GONE);
+        stickerPanel = panel;
+
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        // Laid out like the clipboard's: back button, then the icon and title on the left, in every language.
+        header.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        header.setPadding(dp(8), dp(5), dp(8), dp(5));
+        stickerHeader = header;
+        stickerBackBtn = new ModernIconView(this, ModernIconView.ICON_BACK_ARROW, labelC(), Color.TRANSPARENT);
+        stickerBackBtn.setStyle(0.95f, 1.9f);
+        stickerBackBtn.setContentDescription("Back");
+        stickerBackBtn.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            showKeyboardMain();
+        });
+        LinearLayout.LayoutParams lpBack = new LinearLayout.LayoutParams(dp(34), dp(34));
+        lpBack.rightMargin = dp(10);
+        header.addView(stickerBackBtn, lpBack);
+        // The stickers icon before the title, sized and dimmed like the clipboard's.
+        stickerTitleIcon = new ModernIconView(this, ModernIconView.ICON_STICKER,
+                (labelC() & 0x00FFFFFF) | 0xCC000000, Color.TRANSPARENT);
+        stickerTitleIcon.setStyle(1f, 1.6f);
+        LinearLayout.LayoutParams lpStickerIcon = new LinearLayout.LayoutParams(dp(32), dp(32));
+        lpStickerIcon.rightMargin = dp(6);
+        header.addView(stickerTitleIcon, lpStickerIcon);
+        stickerTitle = new TextView(this);
+        stickerTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+        stickerTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        stickerTitle.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        header.addView(stickerTitle, new LinearLayout.LayoutParams(0, dp(34), 1f));
+        panel.addView(header);
+
+        stickerScroll = new ScrollView(this);
+        stickerScroll.setVerticalScrollBarEnabled(false);
+        stickerScroll.setOnScrollChangeListener((v, sx, sy, ox, oy) -> slideEmojiBar(v, sy - oy));
+        stickerGrid = new GridLayout(this);
+        stickerGrid.setColumnCount(3);
+        stickerGrid.setPadding(dp(6), dp(2), dp(6), dp(56));
+        stickerScroll.addView(stickerGrid);
+        panel.addView(stickerScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        return panel;
+    }
+
+    private void showStickerPanel() {
+        if (stickerPanel == null) return;
+        if (gifPanelShown) hideGifPanel();
+        if (kaomojiShown) {
+            kaomojiShown = false;
+            kaomojiPanel.setVisibility(View.GONE);
+        }
+        stickerShown = true;
+        showEmojiBar();
+        if (emojiContentFrameView != null) emojiContentFrameView.setVisibility(View.GONE);
+        if (emojiHeaderRow != null) emojiHeaderRow.setVisibility(View.GONE);
+        stickerPanel.setVisibility(View.VISIBLE);
+        selectEmojiBarTab(BAR_TAB_STICKER);
+        stickerHeader.setBackgroundColor(sugBarC());
+        stickerBackBtn.setColors(labelC(), Color.TRANSPARENT);
+        stickerBackBtn.setBackground(roundedBg(keyBgC(), 12));
+        stickerTitle.setTextColor(labelC());
+        stickerTitleIcon.setColors((labelC() & 0x00FFFFFF) | 0xCC000000, Color.TRANSPARENT);
+        stickerTitle.setText(uiText("ملصقات", "Stickers", "Stickers"));
+        fillStickerGrid();
+    }
+
+    private void hideStickerPanel() {
+        if (!stickerShown) return;
+        stickerShown = false;
+        showEmojiBar();
+        if (stickerPanel != null) stickerPanel.setVisibility(View.GONE);
+        if (emojiHeaderRow != null) emojiHeaderRow.setVisibility(View.VISIBLE);
+        if (emojiContentFrameView != null) emojiContentFrameView.setVisibility(View.VISIBLE);
+        selectEmojiBarTab(BAR_TAB_EMOJI);
+    }
+
+    private void fillStickerGrid() {
+        String lang = keyboardView != null ? keyboardView.getActiveLanguageCode() : KeyboardPreferences.LANG_EN;
+        final String[] phrases = StickerPhrases.forLanguage(lang);
+        int width = emojiDrawerView != null && emojiDrawerView.getWidth() > 0
+                ? emojiDrawerView.getWidth() : getResources().getDisplayMetrics().widthPixels;
+        final int cell = (width - dp(12)) / 3;
+        String key = lang + ":" + cell;
+        if (!key.equals(stickerPreviewKey)) {
+            stickerPreviews.clear();
+            stickerPreviewKey = key;
+        }
+        stickerGrid.removeAllViews();
+        // The user's own stickers first, after the tile that makes a new one.
+        List<String[]> mine = keyboardPrefs.getMyStickers();
+        TextView mineHeader = gifSectionHeader(uiText("ملصقاتي", "My stickers", "Mis stickers"));
+        if (!mine.isEmpty()) {
+            mineHeader.append(uiText("  •  اضغط مطولاً على ملصقك لحذفه",
+                    "  •  Long-press your sticker to delete it",
+                    "  •  Mantén pulsado tu sticker para eliminarlo"));
+        }
+        addStickerHeader(mineHeader, cell);
+        addNewStickerCell(cell);
+        for (String[] m : mine) addStickerCell(m[0], parseIndex(m[1]), cell, STICKER_MINE);
+        // Then the recently sent ones, like the GIF tab; a long press takes one off the list.
+        List<String[]> recents = keyboardPrefs.getRecentStickers();
+        if (!recents.isEmpty()) {
+            TextView recentHeader = gifSectionHeader(uiText("آخر ما استخدمته", "Recently used", "Usados recientemente"));
+            recentHeader.append(uiText("  •  اضغط مطولاً على أي ملصق لحذفه",
+                    "  •  Long-press any sticker to delete it",
+                    "  •  Mantén pulsado un sticker para eliminarlo"));
+            addStickerHeader(recentHeader, cell);
+            for (String[] r : recents) addStickerCell(r[0], parseIndex(r[1]), cell, STICKER_RECENT);
+        }
+        addStickerHeader(gifSectionHeader(uiText("كل الملصقات", "All stickers", "Todos los stickers")), cell);
+        for (int i = 0; i < phrases.length; i++) addStickerCell(phrases[i], i, cell, STICKER_READY);
+        // Back to the top, and stop any fling still running from the last visit, so the panel
+        // never reopens part-way down.
+        stickerScroll.scrollTo(0, 0);
+        stickerScroll.fling(0);
+        showEmojiBar();
+    }
+
+    private void addStickerHeader(TextView header, int cell) {
+        GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED),
+                GridLayout.spec(GridLayout.UNDEFINED, 3));
+        lp.width = cell * 3;
+        header.setLayoutParams(lp);
+        stickerGrid.addView(header);
+    }
+
+    private static final int STICKER_READY = 0, STICKER_RECENT = 1, STICKER_MINE = 2;
+
+    private static int parseIndex(String s) {
+        try { return Integer.parseInt(s); } catch (NumberFormatException e) { return 0; }
+    }
+
+    /** The first tile of "My stickers": a plus that opens the field to write a new one. */
+    private void addNewStickerCell(int cell) {
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.CENTER);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(14));
+        bg.setStroke(Math.max(1, Math.round(1.5f * getResources().getDisplayMetrics().density)), (labelC() & 0x00FFFFFF) | 0x66000000, dp(6), dp(4));
+        android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_pressed}, roundedBg(pressedC(), 14));
+        states.addState(new int[]{}, bg);
+        tile.setBackground(states);
+        ModernIconView plus = new ModernIconView(this, ModernIconView.ICON_ADD, labelC(), Color.TRANSPARENT);
+        plus.setStyle(1f / 0.828f, 1.7f);
+        tile.addView(plus, new LinearLayout.LayoutParams(dp(32), dp(32)));
+        TextView label = new TextView(this);
+        label.setText(uiText("ملصق جديد", "New sticker", "Nuevo sticker"));
+        label.setTextColor(labelC());
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        label.setGravity(Gravity.CENTER);
+        label.setMaxLines(1);
+        label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams lpL = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpL.topMargin = dp(6);
+        tile.addView(label, lpL);
+        tile.setContentDescription(label.getText());
+        tile.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            openStickerMaker();
+        });
+        GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
+        int m = dp(6);
+        lp.width = cell - 2 * m;
+        lp.height = cell - 2 * m;
+        lp.setMargins(m, m, m, m);
+        tile.setLayoutParams(lp);
+        stickerGrid.addView(tile);
+    }
+
+    private void addStickerCell(final String phrase, final int index, final int cell, int kind) {
+        final android.widget.ImageView iv = new android.widget.ImageView(this);
+        iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        iv.setPadding(dp(4), dp(4), dp(4), dp(4));
+        iv.setContentDescription(phrase);
+        android.graphics.drawable.StateListDrawable press = new android.graphics.drawable.StateListDrawable();
+        press.addState(new int[]{android.R.attr.state_pressed}, roundedBg(pressedC(), 14));
+        iv.setBackground(press);
+        GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
+        lp.width = cell;
+        lp.height = cell;
+        iv.setLayoutParams(lp);
+        iv.setOnClickListener(v -> sendSticker(phrase, index));
+        if (kind == STICKER_RECENT) {
+            iv.setOnLongClickListener(v -> {
+                keyboardPrefs.removeRecentSticker(phrase, index);
+                soundController.playKeyClick();
+                fillStickerGrid();
+                return true;
+            });
+        } else if (kind == STICKER_MINE) {
+            // Deleting one of the user's stickers also takes it out of "Recently used".
+            iv.setOnLongClickListener(v -> {
+                keyboardPrefs.removeMySticker(phrase, index);
+                keyboardPrefs.removeRecentSticker(phrase, index);
+                soundController.playKeyClick();
+                fillStickerGrid();
+                return true;
+            });
+        }
+        // The colors come from the index, so the same words can look different per index.
+        final String cacheKey = index + "\u0001" + phrase;
+        Bitmap ready = stickerPreviews.get(cacheKey);
+        if (ready != null) {
+            iv.setImageBitmap(ready);
+        } else {
+            // Drawn off the main thread so the panel opens at once.
+            stickerExec.execute(() -> {
+                Bitmap b = StickerRenderer.render(this, phrase, index, cell);
+                uiHandler.post(() -> {
+                    stickerPreviews.put(cacheKey, b);
+                    iv.setImageBitmap(b);
+                });
+            });
+        }
+        stickerGrid.addView(iv);
+    }
+
+    /** The image type to send a sticker as: WebP, or PNG for apps that only take that; null for none. */
+    private String stickerMime() {
+        EditorInfo info = getCurrentInputEditorInfo();
+        if (info == null || info.contentMimeTypes == null || Build.VERSION.SDK_INT < 25) return null;
+        boolean png = false;
+        for (String mime : info.contentMimeTypes) {
+            if (mime == null) continue;
+            if (mime.equalsIgnoreCase("image/webp") || mime.equalsIgnoreCase("image/*")) return "image/webp";
+            if (mime.equalsIgnoreCase("image/png")) png = true;
+        }
+        return png ? "image/png" : null;
+    }
+
+    private void sendSticker(String phrase, int index) {
+        soundController.playKeyClick();
+        final String mime = stickerMime();
+        if (mime == null) {
+            showKbToast(uiText("هذا التطبيق لا يتيح إرسال الملصقات هنا",
+                    "This app doesn't allow sending stickers here",
+                    "Esta aplicación no permite enviar stickers aquí"));
+            return;
+        }
+        final android.content.Context ctx = this;
+        stickerExec.execute(() -> {
+            try {
+                Bitmap b = StickerRenderer.render(ctx, phrase, index, StickerRenderer.SEND_SIZE);
+                boolean webp = "image/webp".equals(mime);
+                // One file, replaced each time, so the cache never grows.
+                java.io.File f = new java.io.File(StickerProvider.dir(ctx), webp ? "sticker.webp" : "sticker.png");
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(f)) {
+                    @SuppressWarnings("deprecation")
+                    Bitmap.CompressFormat fmt = webp
+                            ? (Build.VERSION.SDK_INT >= 30 ? Bitmap.CompressFormat.WEBP_LOSSY : Bitmap.CompressFormat.WEBP)
+                            : Bitmap.CompressFormat.PNG;
+                    b.compress(fmt, 90, out);
+                }
+                b.recycle();
+                uiHandler.post(() -> commitSticker(StickerProvider.uriFor(f.getName()), mime, phrase, index));
+            } catch (Exception e) {
+                AppLogger.log("BlackBerryImeService", "sendSticker()", e);
+            }
+        });
+    }
+
+    private void commitSticker(Uri uri, String mime, String phrase, int index) {
+        EditorInfo info = getCurrentInputEditorInfo();
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null || info == null) return;
+        try {
+            finishBanglaComposing();
+            grantUriPermission(info.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            InputContentInfo ici = new InputContentInfo(uri, new ClipDescription(phrase, new String[]{mime}), null);
+            if (ic.commitContent(ici, InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null)) {
+                keyboardPrefs.recordUsedSticker(phrase, index);
+            }
+        } catch (Exception e) {
+            AppLogger.log("BlackBerryImeService", "commitSticker()", e);
         }
     }
 
@@ -8050,6 +9965,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     // current theme (dark text on a dark bar with the white theme, a leftover tint after
     // switching back to black). Re-applying them every time the bar opens keeps it in sync.
     private LinearLayout gifSearchRowView;
+    private LinearLayout gifTopBarView;
     private ModernIconView gifSearchIconView;
 
     /** The (non-typing) GIF search field: the suggestion-bar color at 85% opacity. */
@@ -8058,15 +9974,30 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     }
 
     private void refreshGifSearchBarColors() {
-        if (gifSearchRowView != null) gifSearchRowView.setBackground(roundedBg(gifSearchFieldC(), 16));
+        if (gifTopBarView != null) gifTopBarView.setBackgroundColor(sugBarC());
+        if (gifSearchRowView != null) gifSearchRowView.setBackground(roundedBg(keyBgC(), 12));
         if (gifSearchIconView != null) gifSearchIconView.setColors(labelC(), Color.TRANSPARENT);
         if (gifKlipyPillLabel != null) gifKlipyPillLabel.setTextColor((labelC() & 0x00FFFFFF) | 0xE6000000);
         if (gifSearchClearBtn != null) gifSearchClearBtn.setTextColor(labelC());
         // The full-width strip behind the rounded search pill had no background of its own, so it
         // showed the window's old color (black) until the keyboard was closed and reopened.
-        if (gifSearchBar != null) gifSearchBar.setBackgroundColor(Color.TRANSPARENT);
+        if (gifSearchBar != null) gifSearchBar.setBackgroundColor(sugBarC());
         if (gifBarRowView != null) gifBarRowView.setBackground(gifFloatingPillBg());
-        if (gifCancelBtnView != null) gifCancelBtnView.setTextColor(labelC());
+        if (searchFieldIcon != null) searchFieldIcon.setColors(labelC(), Color.TRANSPARENT);
+        if (stickerSaveBtn != null) stickerSaveBtn.setColors(labelC(), Color.TRANSPARENT);
+        if (translateFieldIcon != null) translateFieldIcon.setColors(labelC(), Color.TRANSPARENT);
+        if (translateSwapBtn != null) translateSwapBtn.setColors(labelC(), Color.TRANSPARENT);
+        for (TextView chip : new TextView[]{translateFromChip, translateToChip}) {
+            if (chip == null) continue;
+            chip.setTextColor(labelC());
+            chip.setBackground(gifFloatingPillBg());
+        }
+        if (stickerMakeHint != null) stickerMakeHint.setTextColor(subC());
+        if (stickerMakeRow != null) stickerMakeRow.setBackground(gifFloatingPillBg());
+        if (gifCancelBtnView != null) {
+            gifCancelBtnView.setTextColor(labelC());
+            gifCancelBtnView.setBackground(cancelBtnBg());
+        }
         updateGifQueryDisplay();
     }
 
@@ -8075,34 +10006,72 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         gifSearchFocused = true;
         refreshGifSearchBarColors();
         gifQueryBuilder.setLength(0);
-        if (!emojiSearchMode && gifLastQuery != null) gifQueryBuilder.append(gifLastQuery);
+        if (!emojiSearchMode && !stickerMakeMode && !translateMode && gifLastQuery != null) gifQueryBuilder.append(gifLastQuery);
         updateGifQueryDisplay();
 
         keyboardView.exitSymbolsIfActive();
         if (emojiDrawerView != null) emojiDrawerView.setVisibility(View.GONE);
         keyboardView.setVisibility(View.VISIBLE);
+        ViewGroup.LayoutParams lp = keyboardView.getLayoutParams();
+        if (lp instanceof FrameLayout.LayoutParams) {
+            ((FrameLayout.LayoutParams) lp).topMargin = searchBarHeightPx();
+            keyboardView.setLayoutParams(lp);
+        }
+        matchSearchBarToKeyboard();
         gifSearchBar.setVisibility(View.VISIBLE);
         syncKeyboardOverlaysAndMargins();
         applyNavigationBarColor();
         updateOneHandedSwitchButton();
         forceWindowRepaintAfterResize();
+        // The bar's cards now follow the open field (a code or screenshot waits for the app's).
+        refreshPredictions();
+    }
+
+    /** The search bar sits over the keys at their width and side, one-handed mode included. */
+    private void matchSearchBarToKeyboard() {
+        if (gifSearchBar == null || keyboardView == null) return;
+        if (!(gifSearchBar.getLayoutParams() instanceof FrameLayout.LayoutParams)) return;
+        FrameLayout.LayoutParams bar = (FrameLayout.LayoutParams) gifSearchBar.getLayoutParams();
+        ViewGroup.LayoutParams kb = keyboardView.getLayoutParams();
+        bar.height = searchBarHeightPx();
+        bar.width = kb != null ? kb.width : ViewGroup.LayoutParams.MATCH_PARENT;
+        int side = kb instanceof FrameLayout.LayoutParams
+                ? ((FrameLayout.LayoutParams) kb).gravity & Gravity.HORIZONTAL_GRAVITY_MASK : 0;
+        bar.gravity = Gravity.TOP | side;
+        gifSearchBar.setLayoutParams(bar);
     }
 
     private void closeGifSearchKeyboard(boolean runSearch) {
         if (!gifSearchFocused) return;
         gifSearchFocused = false;
         final boolean wasEmojiSearch = emojiSearchMode;
+        final boolean wasStickerMake = stickerMakeMode;
+        final boolean wasTranslate = translateMode;
         emojiSearchMode = false;
+        stickerMakeMode = false;
+        if (wasTranslate) endTranslateSession();
         applySearchBarMode();
         applyNavigationBarColor();
         String typed = gifQueryBuilder.toString().trim();
         if (gifSearchBar != null) gifSearchBar.setVisibility(View.GONE);
         if (keyboardView != null) {
-            keyboardView.setVisibility(View.GONE);
+            ViewGroup.LayoutParams lp = keyboardView.getLayoutParams();
+            if (lp instanceof FrameLayout.LayoutParams) {
+                ((FrameLayout.LayoutParams) lp).topMargin = 0;
+                keyboardView.setLayoutParams(lp);
+            }
+            if (!wasTranslate) keyboardView.setVisibility(View.GONE);
         }
         syncKeyboardOverlaysAndMargins();
-        if (emojiDrawerView != null) emojiDrawerView.setVisibility(View.VISIBLE);
-        if (wasEmojiSearch) {
+        if (emojiDrawerView != null && !wasTranslate) emojiDrawerView.setVisibility(View.VISIBLE);
+        applyNavigationBarColor();
+        if (wasTranslate) {
+            gifQueryBuilder.setLength(0);
+            refreshPredictions();
+        } else if (wasStickerMake) {
+            if (runSearch && keyboardPrefs.addMySticker(typed, stickerMakeColor)) fillStickerGrid();
+            gifQueryBuilder.setLength(0);
+        } else if (wasEmojiSearch) {
             gifQueryBuilder.setLength(0);
             // Emoji picked from the search show up in "Recently used" / "Frequently used" right away.
             if (emojiRecentGrid != null) {
@@ -8122,7 +10091,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (gifQueryDisplay == null) return;
         String q = gifQueryBuilder.toString();
         if (q.isEmpty()) {
-            gifQueryDisplay.setText(emojiSearchMode
+            gifQueryDisplay.setText(translateMode
+                    ? uiText("اكتب للترجمة...", "Type to translate...", "Escribe para traducir...")
+                    : stickerMakeMode
+                    ? uiText("اكتب كلمات الملصق...", "Type your sticker's words...", "Escribe las palabras del sticker...")
+                    : emojiSearchMode
                     ? uiText("ابحث عن إيموجي...", "Search emoji...", "Buscar emoji...")
                     : gifSearchHintText());
             gifQueryDisplay.setTextColor(subC());
@@ -8131,6 +10104,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             gifQueryDisplay.setTextColor(labelC());
         }
         if (emojiSearchMode) refreshEmojiSearchResults();
+        if (stickerMakeMode) refreshStickerMakePreview();
+        if (translateMode) {
+            refreshTranslateChips();
+            scheduleTranslation();
+        }
     }
 
     private void openEmojiSearchKeyboard() {
@@ -8150,23 +10128,458 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     /** The bar shows the GIF field, or the emoji field with its results beside the typed words. */
     private void applySearchBarMode() {
         if (gifQueryDisplay == null) return;
-        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) gifQueryDisplay.getLayoutParams();
-        if (emojiSearchMode) {
-            lp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
-            lp.weight = 0f;
-            gifQueryDisplay.setMaxWidth(Math.round(getResources().getDisplayMetrics().widthPixels * 0.4f));
-            gifQueryDisplay.setEllipsize(android.text.TextUtils.TruncateAt.START);
-        } else {
-            lp.width = 0;
-            lp.weight = 1f;
-            gifQueryDisplay.setMaxWidth(Integer.MAX_VALUE);
-            gifQueryDisplay.setEllipsize(null);
-        }
-        gifQueryDisplay.setLayoutParams(lp);
         if (emojiSearchResultsScroll != null) {
             emojiSearchResultsScroll.setVisibility(emojiSearchMode ? View.VISIBLE : View.GONE);
         }
         if (!emojiSearchMode && emojiSearchResultsRow != null) emojiSearchResultsRow.removeAllViews();
+        if (stickerMakeRow != null) stickerMakeRow.setVisibility(stickerMakeMode ? View.VISIBLE : View.GONE);
+        if (translateLangRow != null) translateLangRow.setVisibility(translateMode ? View.VISIBLE : View.GONE);
+        if (translateFieldIcon != null) translateFieldIcon.setVisibility(translateMode ? View.VISIBLE : View.GONE);
+        if (searchFieldIcon != null) searchFieldIcon.setVisibility(stickerMakeMode || translateMode ? View.GONE : View.VISIBLE);
+        if (stickerSaveBtn != null) stickerSaveBtn.setVisibility(stickerMakeMode ? View.VISIBLE : View.GONE);
+    }
+
+    // ---- Translation (bkey Plus) ----
+
+    /** Every language the bar translates between: all of the keyboard's languages. */
+    private static final String[] TRANSLATE_LANGS = {
+            KeyboardPreferences.LANG_AR, KeyboardPreferences.LANG_EN, KeyboardPreferences.LANG_ES,
+            KeyboardPreferences.LANG_FR, KeyboardPreferences.LANG_DE, KeyboardPreferences.LANG_IT,
+            KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU,
+            KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FA,
+            KeyboardPreferences.LANG_UR, KeyboardPreferences.LANG_HI, KeyboardPreferences.LANG_BN,
+            KeyboardPreferences.LANG_ID, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_FIL,
+            KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_RO,
+            KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_CA, KeyboardPreferences.LANG_SV,
+            KeyboardPreferences.LANG_SW, KeyboardPreferences.LANG_EL};
+
+    /** Why translation can't be used in this field right now, or null when it can. */
+    private String translateUnavailableReason() {
+        if (passwordFieldActive) {
+            return uiText("الترجمة غير متاحة في حقول كلمات المرور",
+                    "Translation isn't available in password fields",
+                    "La traducción no está disponible en campos de contraseña");
+        }
+        if (numericFieldActive) {
+            return uiText("الترجمة غير متاحة في حقول الأرقام",
+                    "Translation isn't available in number fields",
+                    "La traducción no está disponible en campos numéricos");
+        }
+        if (keyboardPrefs.isIncognitoMode()) {
+            return uiText("الترجمة متوقفة في وضع الخصوصية",
+                    "Translation is off in incognito mode",
+                    "La traducción está desactivada en modo incógnito");
+        }
+        return null;
+    }
+
+    /** The translate tool: opens the bar over the keys (asking once first), or closes it. */
+    private void toggleTranslate() {
+        if (!BuildConfig.OTP_FEATURES_ENABLED || keyboardView == null || gifSearchBar == null) return;
+        if (translateMode) {
+            closeGifSearchKeyboard(false);
+            return;
+        }
+        String reason = translateUnavailableReason();
+        if (reason != null) {
+            showKbToast(reason);
+            return;
+        }
+        if (!keyboardPrefs.isTranslateConsented()) {
+            showTranslateConsent();
+            return;
+        }
+        showKeyboardMain();
+        // Words being put together in the app's field are finished first, so the translation
+        // never lands inside one.
+        finishRomanComposing();
+        finishBanglaComposing();
+        InputConnection ic = getCurrentInputConnection();
+        if (ic != null) ic.finishComposingText();
+        emojiSearchMode = false;
+        stickerMakeMode = false;
+        translateMode = true;
+        translateShown = null;
+        translateShownFor = null;
+        translateSendWhenReady = false;
+        applySearchBarMode();
+        openGifSearchKeyboard();
+    }
+
+    /** Leaves translating: nothing more is sent, and what was translated stays in the app's field. */
+    private void endTranslateSession() {
+        translateMode = false;
+        uiHandler.removeCallbacks(translateRunnable);
+        translateGen++;
+        translateSendWhenReady = false;
+        translateShown = null;
+        translateShownFor = null;
+        hideTranslateSheet();
+    }
+
+    private String translateFrom() {
+        return keyboardView != null ? keyboardView.getActiveLanguageCode() : KeyboardPreferences.LANG_EN;
+    }
+
+    /** The language chosen last; else the keyboard's other language; else English (Arabic from English). */
+    private String translateTo() {
+        String from = translateFrom();
+        String saved = keyboardPrefs.getTranslateTarget();
+        if (!saved.isEmpty() && !saved.equals(from) && Arrays.asList(TRANSLATE_LANGS).contains(saved)) return saved;
+        String partner = keyboardPrefs.multilingualPartner(from);
+        for (String c : keyboardPrefs.getEnabledLanguages()) {
+            if (!c.equals(from) && !c.equals(partner)) return c;
+        }
+        return KeyboardPreferences.LANG_EN.equals(from) ? KeyboardPreferences.LANG_AR : KeyboardPreferences.LANG_EN;
+    }
+
+    /** The words and the two languages a translation is for. */
+    private String translateKey(String words) {
+        return words + '\u0000' + translateFrom() + '|' + translateTo();
+    }
+
+    private TextView translateChip() {
+        TextView t = new TextView(this);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        t.setTextColor(labelC());
+        t.setGravity(Gravity.CENTER);
+        t.setSingleLine(true);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.setIncludeFontPadding(false);
+        t.setPadding(dp(10), 0, dp(10), 0);
+        t.setBackground(gifFloatingPillBg());
+        return t;
+    }
+
+    private void refreshTranslateChips() {
+        if (translateFromChip == null || translateToChip == null) return;
+        translateFromChip.setText(BlackBerryKeyboardView.languageDisplayName(translateFrom()));
+        translateToChip.setText(BlackBerryKeyboardView.languageDisplayName(translateTo()));
+    }
+
+    /** Waits for a short pause in the typing, then translates; an answer to older words is dropped. */
+    private void scheduleTranslation() {
+        uiHandler.removeCallbacks(translateRunnable);
+        String words = gifQueryBuilder.toString().trim();
+        if (words.isEmpty()) {
+            translateGen++;
+            applyTranslation("", null);
+            return;
+        }
+        if (translateKey(words).equals(translateShownFor)) return;
+        translateGen++;
+        uiHandler.postDelayed(translateRunnable, 400);
+    }
+
+    private void runTranslation() {
+        final String words = gifQueryBuilder.toString().trim();
+        if (!translateMode || words.isEmpty()) return;
+        final String key = translateKey(words);
+        final int gen = translateGen;
+        TranslateClient.translate(words, translateFrom(), translateTo(), (out, error) -> {
+            if (gen != translateGen || !translateMode) return;
+            if (error != TranslateClient.OK) {
+                translateSendWhenReady = false;
+                showTranslateError(error);
+                return;
+            }
+            applyTranslation(out, key);
+            if (translateSendWhenReady) {
+                translateSendWhenReady = false;
+                sendTranslation();
+            }
+        });
+    }
+
+    /** Puts the translation in the app's field, in place of the one shown before. If the field
+     *  changed around it since (the user moved or typed there), that one is left as it is and
+     *  the new one starts again after it. */
+    private void applyTranslation(String text, String key) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return;
+        ic.beginBatchEdit();
+        try {
+            if (translateShown != null) {
+                CharSequence before = ic.getTextBeforeCursor(translateShown.length(), 0);
+                if (before != null && before.toString().equals(translateShown)) {
+                    ic.deleteSurroundingText(translateShown.length(), 0);
+                }
+                translateShown = null;
+            }
+            String out = text;
+            if (!out.isEmpty()) {
+                // Separated from the text already there by a space.
+                CharSequence prev = ic.getTextBeforeCursor(1, 0);
+                if (prev != null && prev.length() == 1 && !Character.isWhitespace(prev.charAt(0))) out = " " + out;
+                ic.commitText(out, 1);
+                translateShown = out;
+            }
+            translateShownFor = key;
+        } finally {
+            ic.endBatchEdit();
+        }
+        invalidateTextCache();
+    }
+
+    /** Enter while translating: sends the translation as the app's Enter would, then clears the
+     *  field for the next message. Words not translated yet are translated first. */
+    private void translateEnter() {
+        String words = gifQueryBuilder.toString().trim();
+        if (words.isEmpty()) {
+            InputConnection ic = getCurrentInputConnection();
+            if (ic != null) performEnterAction(ic);
+            return;
+        }
+        if (translateKey(words).equals(translateShownFor)) {
+            sendTranslation();
+            return;
+        }
+        translateSendWhenReady = true;
+        uiHandler.removeCallbacks(translateRunnable);
+        translateGen++;
+        runTranslation();
+    }
+
+    private void sendTranslation() {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return;
+        performEnterAction(ic);
+        startNewTranslation();
+    }
+
+    /** Keeps what was translated in the app's field and empties the bar's field for new words. */
+    private void startNewTranslation() {
+        uiHandler.removeCallbacks(translateRunnable);
+        translateGen++;
+        translateSendWhenReady = false;
+        translateShown = null;
+        translateShownFor = null;
+        gifQueryBuilder.setLength(0);
+        updateGifQueryDisplay();
+    }
+
+    /** The language typed in follows the keyboard: a tap moves to its next language. */
+    private void switchTranslateSource() {
+        String from = translateFrom();
+        String partner = keyboardPrefs.multilingualPartner(from);
+        int others = 0;
+        for (String c : keyboardPrefs.getEnabledLanguages()) if (!c.equals(from) && !c.equals(partner)) others++;
+        if (others == 0) {
+            showKbToast(uiText("أضف لغات أخرى من إعدادات اللغات لتكتب بها",
+                    "Add more languages in the language settings to type in them",
+                    "Añade más idiomas en los ajustes de idioma para escribir en ellos"));
+            return;
+        }
+        startNewTranslation();
+        keyboardView.switchToNextLanguage();
+    }
+
+    /** Swaps the two languages: the keyboard switches to the one translated into. */
+    private void swapTranslateLanguages() {
+        String from = translateFrom();
+        String to = translateTo();
+        if (!keyboardPrefs.getEnabledLanguages().contains(to) || to.equals(keyboardPrefs.multilingualPartner(from))) {
+            String name = BlackBerryKeyboardView.languageDisplayName(to);
+            showKbToast(uiText("أضف " + name + " إلى لغات الكيبورد لتكتب بها",
+                    "Add " + name + " to the keyboard's languages to type in it",
+                    "Añade " + name + " a los idiomas del teclado para escribir en él"));
+            return;
+        }
+        startNewTranslation();
+        keyboardPrefs.setTranslateTarget(from);
+        keyboardView.switchToLanguage(to);
+        refreshTranslateChips();
+    }
+
+    private void showTranslateError(int error) {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - translateErrorToastAt < 3000) return;
+        translateErrorToastAt = now;
+        if (error == TranslateClient.ERROR_NETWORK) {
+            showKbToast(uiText("لا يوجد اتصال بالإنترنت للترجمة",
+                    "No internet connection for translation", "Sin conexión a internet para traducir"));
+        } else if (error == TranslateClient.ERROR_LIMIT) {
+            showKbToast(uiText("انتهى حد الترجمة المجاني لهذا اليوم",
+                    "Today's free translation limit is used up", "Se agotó el límite gratuito de traducción de hoy"));
+        } else {
+            showKbToast(uiText("تعذّرت الترجمة، حاول مرة أخرى",
+                    "Couldn't translate, try again", "No se pudo traducir, inténtalo de nuevo"));
+        }
+    }
+
+    /** Opens the consent card or the language list in the place of the keys, below the bar if it is open. */
+    private LinearLayout openTranslateSheet() {
+        if (rootContainer == null || keyboardView == null) return null;
+        if (translateSheet == null) {
+            translateSheet = new LinearLayout(this);
+            translateSheet.setOrientation(LinearLayout.VERTICAL);
+            translateSheet.setClickable(true);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(260));
+            lp.gravity = Gravity.TOP;
+            rootContainer.addView(translateSheet, lp);
+        }
+        translateSheet.removeAllViews();
+        setShellBackground(translateSheet);
+        matchDrawerHeightToKeyboard(translateSheet);
+        ViewGroup.LayoutParams lp = translateSheet.getLayoutParams();
+        if (lp instanceof FrameLayout.LayoutParams) {
+            ((FrameLayout.LayoutParams) lp).topMargin = translateMode ? searchBarHeightPx() : 0;
+            translateSheet.setLayoutParams(lp);
+        }
+        keyboardView.setVisibility(View.GONE);
+        translateSheet.setVisibility(View.VISIBLE);
+        translateSheet.bringToFront();
+        return translateSheet;
+    }
+
+    private void hideTranslateSheet() {
+        if (translateSheet == null || translateSheet.getVisibility() != View.VISIBLE) return;
+        translateSheet.setVisibility(View.GONE);
+        translateSheet.removeAllViews();
+        if (keyboardView != null) keyboardView.setVisibility(View.VISIBLE);
+    }
+
+    /** Asked once, before anything is sent: what goes where. */
+    private void showTranslateConsent() {
+        showKeyboardMain();
+        LinearLayout sheet = openTranslateSheet();
+        if (sheet == null) return;
+        sheet.setGravity(Gravity.CENTER);
+        sheet.setPadding(dp(24), dp(12), dp(24), dp(12));
+        ModernIconView icon = new ModernIconView(this, ModernIconView.ICON_TRANSLATE, labelC(), Color.TRANSPARENT);
+        sheet.addView(icon, new LinearLayout.LayoutParams(dp(36), dp(36)));
+        TextView title = new TextView(this);
+        title.setText(uiText("الترجمة", "Translate", "Traducir"));
+        title.setTextColor(labelC());
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lpTitle = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpTitle.topMargin = dp(8);
+        sheet.addView(title, lpTitle);
+        TextView body = new TextView(this);
+        body.setText(uiText(
+                "للترجمة، يُرسَل النص الذي تكتبه في خانة الترجمة فقط إلى خدمة MyMemory (mymemory.translated.net). لا يُرسَل أي شيء آخر تكتبه، ولا شيء أبداً والخانة مغلقة.",
+                "To translate, only the text you type in the translate field is sent to MyMemory (mymemory.translated.net). Nothing else you type is sent, and nothing at all while the field is closed.",
+                "Para traducir, solo el texto que escribes en el campo de traducción se envía a MyMemory (mymemory.translated.net). No se envía nada más de lo que escribes, ni nada mientras el campo está cerrado."));
+        body.setTextColor(subC());
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        body.setGravity(Gravity.CENTER);
+        body.setLineSpacing(dp(2), 1f);
+        LinearLayout.LayoutParams lpBody = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpBody.topMargin = dp(8);
+        sheet.addView(body, lpBody);
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams lpButtons = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44));
+        lpButtons.topMargin = dp(18);
+        sheet.addView(buttons, lpButtons);
+        TextView cancel = translateChip();
+        cancel.setText(uiText("إلغاء", "Cancel", "Cancelar"));
+        cancel.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            hideTranslateSheet();
+        });
+        TextView agree = translateChip();
+        agree.setText(uiText("موافق", "Agree", "Aceptar"));
+        agree.setTypeface(Typeface.DEFAULT_BOLD);
+        agree.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            keyboardPrefs.setTranslateConsented(true);
+            hideTranslateSheet();
+            toggleTranslate();
+        });
+        LinearLayout.LayoutParams lpCancel = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        lpCancel.setMarginEnd(dp(6));
+        LinearLayout.LayoutParams lpAgree = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        lpAgree.setMarginStart(dp(6));
+        buttons.addView(cancel, lpCancel);
+        buttons.addView(agree, lpAgree);
+    }
+
+    /** The languages to translate into, in the place of the keys; the keyboard's own come first. */
+    private void showTranslateLanguages() {
+        LinearLayout sheet = openTranslateSheet();
+        if (sheet == null) return;
+        sheet.setGravity(Gravity.TOP);
+        sheet.setPadding(dp(6), dp(6), dp(6), dp(6));
+        final String from = translateFrom();
+        final String current = translateTo();
+        List<String> order = new ArrayList<>();
+        for (String c : keyboardPrefs.getEnabledLanguages()) {
+            if (!c.equals(from) && Arrays.asList(TRANSLATE_LANGS).contains(c) && !order.contains(c)) order.add(c);
+        }
+        for (String c : TRANSLATE_LANGS) if (!c.equals(from) && !order.contains(c)) order.add(c);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        GridLayout grid = new GridLayout(this);
+        grid.setColumnCount(3);
+        for (final String code : order) {
+            TextView chip = translateChip();
+            chip.setText(BlackBerryKeyboardView.languageDisplayName(code));
+            if (code.equals(current)) {
+                chip.setBackground(roundedBg(pressedC(), 12));
+                chip.setTypeface(Typeface.DEFAULT_BOLD);
+            }
+            chip.setOnClickListener(v -> {
+                soundController.playKeyClick();
+                startNewTranslation();
+                keyboardPrefs.setTranslateTarget(code);
+                hideTranslateSheet();
+                refreshTranslateChips();
+            });
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
+            lp.width = 0;
+            lp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+            lp.height = dp(40);
+            lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+            grid.addView(chip, lp);
+        }
+        scroll.addView(grid, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        sheet.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    /** Opens the field for writing a new sticker, over the keys like the emoji search. */
+    private void openStickerMaker() {
+        if (keyboardView == null || gifSearchBar == null) return;
+        if (gifPanelShown) hideGifPanel();
+        emojiSearchMode = false;
+        stickerMakeMode = true;
+        // Each new sticker starts on the next color, so a few in a row don't all look alike.
+        stickerMakeColor = keyboardPrefs.getMyStickers().size() % StickerRenderer.colorCount();
+        if (stickerMakePreview != null) stickerMakePreview.setImageDrawable(null);
+        applySearchBarMode();
+        openGifSearchKeyboard();
+    }
+
+    /** Redraws the preview of the sticker being written, off the main thread; a sample until
+     *  something is typed. Only the newest drawing is shown. */
+    private void refreshStickerMakePreview() {
+        if (stickerMakePreview == null) return;
+        String typed = gifQueryBuilder.toString().trim();
+        final boolean sample = typed.isEmpty();
+        final String text = sample ? uiText("ملصقي", "My sticker", "Mi sticker") : typed;
+        final int color = stickerMakeColor;
+        // Drawn large, then trimmed to the sticker itself.
+        final int size = dp(150);
+        final int gen = ++stickerMakeGen;
+        // In the keyboard's current language, which can change while the field is open.
+        if (stickerMakeHint != null) {
+            stickerMakeHint.setText(uiText("اضغط على الملصق لتغيير لونه",
+                    "Tap the sticker to change its color", "Toca el sticker para cambiar su color"));
+        }
+        stickerMakePreview.setAlpha(sample ? 0.35f : 1f);
+        if (stickerSaveBtn != null) {
+            stickerSaveBtn.setAlpha(sample ? 0.35f : 1f);
+            stickerSaveBtn.setEnabled(!sample);
+        }
+        stickerExec.execute(() -> {
+            if (gen != stickerMakeGen) return;
+            Bitmap b = StickerRenderer.trimmed(StickerRenderer.render(this, text, color, size));
+            uiHandler.post(() -> {
+                if (gen == stickerMakeGen && stickerMakePreview != null) stickerMakePreview.setImageBitmap(b);
+            });
+        });
     }
 
     /** Arabic and English are always searched, plus the language being typed. */
@@ -8193,6 +10606,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
     }
 
+    /** Shown in the emoji search before anything is typed, after the recently used ones. */
+    private static final String[] QUICK_EMOJI = {
+            "😂", "❤️", "🤣", "👍", "😭", "🙏", "😘", "🥰", "😍", "😊", "🎉", "😁",
+            "💕", "🥺", "😅", "🔥", "😢", "🤔", "😆", "🤗", "😉", "👏", "💯", "😎"};
+
     private void refreshEmojiSearchResults() {
         if (emojiSearchResultsRow == null) return;
         emojiSearchResultsRow.removeAllViews();
@@ -8200,8 +10618,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         List<String> recents = keyboardPrefs.getDisplayRecentEmojis();
         List<String> results;
         if (q.isEmpty()) {
-            // Nothing typed yet: show nothing, only the placeholder.
-            results = java.util.Collections.emptyList();
+            // Nothing typed yet: the most used emoji for a quick pick (recent ones first, then
+            // the everyday favourites); typing replaces them with the matches.
+            java.util.LinkedHashSet<String> quick = new java.util.LinkedHashSet<>(recents);
+            quick.addAll(Arrays.asList(QUICK_EMOJI));
+            results = new ArrayList<>(quick);
+            if (results.size() > QUICK_EMOJI.length) results = results.subList(0, QUICK_EMOJI.length);
         } else {
             List<EmojiSearch.Index> indexes = new ArrayList<>();
             for (String c : emojiSearchLangCodes()) indexes.add(emojiSearchIndex(c));
@@ -8312,7 +10734,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
     }
 
-    private static final int GIF_GRID_COLUMNS = 4;
+    private static final int GIF_GRID_COLUMNS = 3;
+    private static final int GIF_GAP_DP = 3;
 
     private void fillGifSections(List<KlipyClient.GifResult> recents, List<KlipyClient.GifResult> main, boolean isSearch) {
         gifGrid.removeAllViews();
@@ -8349,20 +10772,25 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         grid.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         int panelW = (gifPanel != null && gifPanel.getWidth() > 0) ? gifPanel.getWidth()
                 : (rootContainer != null && rootContainer.getWidth() > 0 ? rootContainer.getWidth() : getResources().getDisplayMetrics().widthPixels);
-        // grid padding is dp(4) on each side, so subtract exactly that: equal gutters left and right
-        int cellW = Math.max(dp(64), (panelW - dp(8)) / GIF_GRID_COLUMNS);
+        // Square tiles, three across, inside the same side margins as the emoji grid.
+        int gap = dp(GIF_GAP_DP);
+        int availW = panelW - gifGrid.getPaddingLeft() - gifGrid.getPaddingRight();
+        int cellW = Math.max(dp(64), (availW - gap * (GIF_GRID_COLUMNS - 1)) / GIF_GRID_COLUMNS);
+        int rest = availW - cellW * GIF_GRID_COLUMNS - gap * (GIF_GRID_COLUMNS - 1);
+        if (rest > 0) grid.setPadding(rest / 2, 0, rest - rest / 2, 0); // equal edges after rounding
+        int i = 0;
         for (final KlipyClient.GifResult gif : results) {
             ImageView iv = new ImageView(this);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
-            // Equal-weight columns that fill the row exactly, so left and right gutters match
-            // regardless of rounding or the window width.
-            lp.width = 0;
-            lp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
-            lp.height = dp(70);
-            lp.setMargins(dp(3), dp(3), dp(3), dp(3));
+            lp.width = cellW;
+            lp.height = cellW;
+            // The same gap across and down, only between tiles.
+            lp.setMargins(i % GIF_GRID_COLUMNS == 0 ? 0 : gap, i < GIF_GRID_COLUMNS ? 0 : gap, 0, 0);
+            i++;
             iv.setLayoutParams(lp);
-            iv.setBackgroundColor(sugBarC());
+            iv.setBackground(roundedBg(sugBarC(), 4));
+            iv.setClipToOutline(true);
             try {
                 Glide.with(this).load(gif.previewUrl)
                         .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(160))
@@ -8383,21 +10811,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 });
             }
             grid.addView(iv);
-        }
-        // Invisible fillers so a short last row keeps the same four equal-width columns.
-        int rem = results.size() % GIF_GRID_COLUMNS;
-        if (rem != 0 && results.size() > 0) {
-            for (int i = rem; i < GIF_GRID_COLUMNS; i++) {
-                View filler = new View(this);
-                GridLayout.LayoutParams flp = new GridLayout.LayoutParams();
-                flp.width = 0;
-                flp.height = dp(70);
-                flp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
-                flp.setMargins(dp(3), dp(3), dp(3), dp(3));
-                filler.setLayoutParams(flp);
-                filler.setVisibility(View.INVISIBLE);
-                grid.addView(filler);
-            }
         }
         return grid;
     }
@@ -8454,6 +10867,19 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (active != activeEmojiCategory) updateEmojiTabHighlight(active);
     }
 
+    /** The selection sits snugly around the category icon, not across the whole tab cell. */
+    private android.graphics.drawable.Drawable fittedTabBg() {
+        GradientDrawable pill = new GradientDrawable();
+        pill.setColor(pressedC());
+        pill.setCornerRadius(dp(12));
+        pill.setSize(dp(36), dp(30));
+        android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(
+                new android.graphics.drawable.Drawable[]{pill});
+        ld.setLayerGravity(0, Gravity.CENTER);
+        ld.setLayerSize(0, dp(36), dp(30));
+        return ld;
+    }
+
     private void updateEmojiTabHighlight(int index) {
         activeEmojiCategory = index;
         for (int i = 0; i < emojiTabViews.size(); i++) {
@@ -8474,6 +10900,74 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (gifTabView != null) {
             gifTabView.setBackgroundColor(Color.TRANSPARENT);
             gifTabView.setAlpha(0.60f);
+        }
+        selectEmojiBarTab(false);
+    }
+
+    /** The tool tiles' pages: a swipe or a flick in either direction moves one whole page,
+     *  the way a ViewPager snaps, and the dots follow. */
+    private static final class ToolsPager extends HorizontalScrollView {
+        interface PageListener { void onPage(int page); }
+        private PageListener listener;
+        private boolean flung;
+        private int startPage;
+
+        ToolsPager(android.content.Context context) {
+            super(context);
+            setHorizontalScrollBarEnabled(false);
+            setOverScrollMode(View.OVER_SCROLL_NEVER);
+            setFillViewport(true);
+        }
+
+        void setPageListener(PageListener l) {
+            listener = l;
+        }
+
+        private int pageCount() {
+            View child = getChildAt(0);
+            return child == null || getWidth() == 0 ? 1 : Math.max(1, Math.round(child.getWidth() / (float) getWidth()));
+        }
+
+        @Override
+        public boolean onInterceptTouchEvent(MotionEvent e) {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN && getWidth() > 0) {
+                startPage = Math.round(getScrollX() / (float) getWidth());
+            }
+            return super.onInterceptTouchEvent(e);
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            int act = e.getActionMasked();
+            if (act == MotionEvent.ACTION_DOWN && getWidth() > 0) startPage = Math.round(getScrollX() / (float) getWidth());
+            if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) flung = false;
+            boolean handled = super.onTouchEvent(e);
+            if ((act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) && !flung && getWidth() > 0) {
+                // A slow swipe past a fifth of the page still turns it.
+                float moved = getScrollX() - startPage * getWidth();
+                int dir = Math.abs(moved) > getWidth() / 5f ? (moved > 0 ? 1 : -1) : 0;
+                goTo(startPage + dir);
+            }
+            return handled;
+        }
+
+        @Override
+        public void fling(int velocityX) {
+            if (getWidth() == 0) return;
+            flung = true;
+            goTo(startPage + (velocityX > 0 ? 1 : -1));
+        }
+
+        /** One page left (-1) or right (1) from the page showing. */
+        void turnPage(int dir) {
+            if (getWidth() == 0) return;
+            goTo(Math.round(getScrollX() / (float) getWidth()) + dir);
+        }
+
+        private void goTo(int page) {
+            int dest = Math.max(0, Math.min(pageCount() - 1, page));
+            smoothScrollTo(dest * getWidth(), 0);
+            if (listener != null) listener.onPage(dest);
         }
     }
 }

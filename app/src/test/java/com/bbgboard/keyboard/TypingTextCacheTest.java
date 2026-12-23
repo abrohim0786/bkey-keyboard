@@ -2,6 +2,8 @@ package com.bbgboard.keyboard;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertFalse;
 
 import org.junit.Test;
 
@@ -35,6 +37,17 @@ public class TypingTextCacheTest {
         assertEquals("hi ab", c.get(12));
         c.onSelection(4, 4, -1);          // late report of the first letter: not where expected
         assertNull(c.get(14));            // dropped and read again: never wrong
+    }
+
+    @Test
+    public void aStrayReportDuringFastTypingDropsTheText() {
+        TypingTextCache c = ready();
+        c.onCommit("a", 1, false, 10);
+        c.onCommit("b", 1, false, 12);
+        assertFalse(c.onSelection(2, 2, -1));  // not one of ours
+        assertNull(c.get(14));
+        c.put("hi", 15);                       // read again
+        assertFalse(c.onSelection(5, 5, -1));  // the old expectations are gone too
     }
 
     @Test

@@ -1,0 +1,57 @@
+name: Play fix (Google Play only)
+
+# Run by hand only (Actions > Play fix > Run workflow). Builds the Google Play bundle with the
+# versionCode N+fix, named "N.fix", for a fix that only Play needs. No GitHub release, no commit.
+on:
+  workflow_dispatch:
+    inputs:
+      fix:
+        description: "Fix number (1 = N.1, 2 = N.2, ...)"
+        required: true
+        default: "1"
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Point Gradle at the runner's preinstalled Android SDK
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+      - name: Write signing files from secrets
+        env:
+          BKEY_KEYSTORE_PASSWORD: ${{ secrets.BKEY_KEYSTORE_PASSWORD }}
+          BKEY_KEYSTORE_B64: ${{ secrets.BKEY_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$BKEY_KEYSTORE_PASSWORD" ] || [ -z "$BKEY_KEYSTORE_B64" ]; then
+            echo "::error::Signing secrets are missing"
+            exit 1
+          fi
+          cat > app/keystore.properties <<EOF
+          storePassword=$BKEY_KEYSTORE_PASSWORD
+          keyAlias=bkeyalias
+          keyPassword=$BKEY_KEYSTORE_PASSWORD
+          EOF
+          echo "$BKEY_KEYSTORE_B64" | base64 -d > app/bkey_release.keystore
+
+      - name: Build Google Play app bundle
+        run: |
+          chmod +x gradlew
+          ./gradlew bundlePlayRelease assemblePlayRelease --no-daemon -PplayFix=${{ inputs.fix }}
+
+      - name: Upload Google Play app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: bkey-play-fix-aab
+          path: |
+            app/build/outputs/bundle/playRelease/*.aab
+            app/build/outputs/apk/play/release/*.apk
+            app/build/outputs/mapping/playRelease/mapping.txt

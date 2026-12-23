@@ -248,12 +248,13 @@ public class MainActivity extends Activity {
     /** API 30+ code kept in its own class so older phones never load it. */
     @android.annotation.TargetApi(30)
     private static final class SystemBars {
-        static void padForSystemBars(View root) {
+        static void padForSystemBars(View root, java.util.function.Consumer<Boolean> onKeyboardShown) {
             root.setOnApplyWindowInsetsListener((v, insets) -> {
                 android.graphics.Insets bars = insets.getInsets(
                         android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
                 android.graphics.Insets ime = insets.getInsets(android.view.WindowInsets.Type.ime());
                 v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+                onKeyboardShown.accept(insets.isVisible(android.view.WindowInsets.Type.ime()));
                 return insets;
             });
         }
@@ -294,13 +295,13 @@ public class MainActivity extends Activity {
 
     static final String EXTRA_OPEN_ADVANCED_SETTINGS = "open_advanced_settings";
     static final String EXTRA_OPEN_THEME_SETTINGS = "open_theme_settings";
+    static final String EXTRA_OPEN_SCREEN = "open_screen";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         AppLogger.init(this);
         prefs = new KeyboardPreferences(this);
-        prefs.syncSoundWithSystem();
         prefs.autoSetupLanguagesOnFirstRun(this);
         soundController = new SoundController(this, prefs);
         predictionEngine = new PredictionEngine(this, prefs);
@@ -315,6 +316,12 @@ public class MainActivity extends Activity {
         ));
 
         showHomeGboardSettingsMenu();
+        // The keyboard's tools panel can open a page straight away (Themes, Languages, Preferences).
+        String openScreen = getIntent() != null ? getIntent().getStringExtra(EXTRA_OPEN_SCREEN) : null;
+        if ("themes".equals(openScreen)) openThemeAndStyleScreen();
+        else if ("languages".equals(openScreen)) openLanguagesScreen();
+        else if ("preferences".equals(openScreen)) openPreferencesScreen();
+        else if ("shortcuts".equals(openScreen)) openShortcutsScreen();
 
         FrameLayout rootContainer = new FrameLayout(this);
         rootContainer.setLayoutParams(new ViewGroup.LayoutParams(
@@ -325,7 +332,11 @@ public class MainActivity extends Activity {
         // Android 15+ draws apps that target it under the status and navigation bars: keep the
         // pages (and the typing area above the keyboard) clear of them. Older builds and older
         // phones are not edge-to-edge, so nothing changes there.
-        if (isEdgeToEdge()) SystemBars.padForSystemBars(rootContainer);
+        if (isEdgeToEdge()) SystemBars.padForSystemBars(rootContainer, shown -> {
+            if (shown == keyboardShown) return;
+            keyboardShown = shown;
+            updateBackCallback();
+        });
         // Android 16 no longer calls onBackPressed() for apps that target it: back from a
         // sub-page is handled by a back callback, registered only while a sub-page is shown.
         mainFrame.setOnHierarchyChangeListener(new ViewGroup.OnHierarchyChangeListener() {
@@ -356,14 +367,12 @@ public class MainActivity extends Activity {
     /** bkey and Plus share one applicationId, so sideloading one over the other replaces the
      *  same installed app rather than adding a second one -- settings/learned words/clipboard
      *  are kept across that replace, but a user doing it might not realize that happened on
-     *  purpose. If the build just changed since last launch, say so once. */
+     *  purpose. Moving to Plus says so once; moving to bkey shows nothing. */
     private void checkFlavorSwitch() {
         String currentFlavor = BuildConfig.OTP_FEATURES_ENABLED ? "full" : "lite";
         String lastFlavor = prefs.getLastKnownFlavor();
-        if (lastFlavor != null && !lastFlavor.equals(currentFlavor)) {
-            String switchedToName = BuildConfig.OTP_FEATURES_ENABLED
-                    ? "bkey Plus"
-                    : "bkey";
+        if (lastFlavor != null && !lastFlavor.equals(currentFlavor) && BuildConfig.OTP_FEATURES_ENABLED) {
+            String switchedToName = "bkey Plus";
             // Kept short on purpose so it fits on one line on the toast instead of
             // wrapping to two.
             showCoolToast(trf("تحوّلت إلى %s — إعداداتك وكلماتك محفوظة",
@@ -400,10 +409,10 @@ public class MainActivity extends Activity {
         fab.setAlpha(0.74f);
         ModernIconView fabIcon = new ModernIconView(this, ModernIconView.ICON_BACK_KEYBOARD, Color.WHITE, Color.parseColor(dm("#33FFFFFF")));
         fabIcon.setStyle(0.9f, 1.7f);
-        FrameLayout.LayoutParams lpFabIcon = new FrameLayout.LayoutParams(dp(26), dp(26));
+        FrameLayout.LayoutParams lpFabIcon = new FrameLayout.LayoutParams(Math.round(dp(26) * 0.98f), Math.round(dp(26) * 0.98f));
         lpFabIcon.gravity = Gravity.CENTER;
         fab.addView(fabIcon, lpFabIcon);
-        FrameLayout.LayoutParams lpFab = new FrameLayout.LayoutParams((int) (dp(56) * 0.95f), (int) (dp(56) * 0.95f));
+        FrameLayout.LayoutParams lpFab = new FrameLayout.LayoutParams((int) (dp(56) * 0.93f), (int) (dp(56) * 0.93f));
         lpFab.gravity = Gravity.BOTTOM | (isRtlUi() ? Gravity.START : Gravity.END);
         lpFab.setMargins(dp(16), 0, dp(16), dp(10));
         fab.setLayoutParams(lpFab);
@@ -483,18 +492,22 @@ public class MainActivity extends Activity {
 
     private Object backCallback;
     private boolean backCallbackOn = false;
+    private boolean keyboardShown = false;
 
     /** Registers the back callback while a sub-page is shown and removes it on the home page, so
      *  back on the home page still leaves the app normally. Only where onBackPressed() is no
-     *  longer called (Android 16+ with a build that targets it); everywhere else nothing changes. */
+     *  longer called (Android 16+ with a build that targets it); everywhere else nothing changes.
+     *  It is also off while the keyboard is up: a callback registered after the keyboard's own
+     *  would get back first and change the page instead of closing the keyboard. */
     private void updateBackCallback() {
         if (android.os.Build.VERSION.SDK_INT < 36 || getApplicationInfo().targetSdkVersion < 36 || mainFrame == null) return;
         boolean onSubPage = mainFrame.getChildCount() > 0 && mainFrame.getChildAt(0) != homeMenuView;
-        if (onSubPage == backCallbackOn) return;
+        boolean want = onSubPage && !keyboardShown;
+        if (want == backCallbackOn) return;
         if (backCallback == null) backCallback = BackCallbacks.create(this::backFromSubPage);
-        if (onSubPage) BackCallbacks.register(this, backCallback);
+        if (want) BackCallbacks.register(this, backCallback);
         else BackCallbacks.unregister(this, backCallback);
-        backCallbackOn = onSubPage;
+        backCallbackOn = want;
     }
 
     private void backFromSubPage() {
@@ -530,10 +543,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        prefs.syncSoundWithSystem();
 
         if (prefs.isPendingReturnToOtpScreen()) {
             prefs.setPendingReturnToOtpScreen(false);
+            if (!BuildConfig.OTP_FEATURES_ENABLED) return;
             openOtpSettingsScreen();
             if (isNotificationAccessGranted()) {
                 showCoolToast(tr("تم تفعيل اقتراح رمز التحقق", "Verification code suggestions are on"), false);
@@ -544,7 +557,7 @@ public class MainActivity extends Activity {
         }
 
         String accessOff = prefs.takePendingAccessOffCheck();
-        if ("otp".equals(accessOff)) {
+        if ("otp".equals(accessOff) && BuildConfig.OTP_FEATURES_ENABLED) {
             openOtpSettingsScreen();
             showCoolToast(isNotificationAccessGranted()
                     ? tr("الوصول للإشعارات ما زال مفعّلاً، لكن الميزة مطفأة ولا تُقرأ أي إشعارات", "Notification access is still on, but the feature is off and no notifications are read")
@@ -589,39 +602,6 @@ public class MainActivity extends Activity {
                 && mainFrame.getChildAt(0) == homeMenuView && currentImeState() != homeImeState) {
             reopenKeepingScroll(this::showHomeGboardSettingsMenu);
         }
-    }
-
-    // Setup step 1: once bkey is switched on in the system's keyboard list, come straight back
-    // to step 2 (as Gboard does) instead of making the user press back out of the settings.
-    private android.database.ContentObserver imeEnabledObserver;
-
-    private void watchForImeEnabled() {
-        stopWatchingImeEnabled();
-        imeEnabledObserver = new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
-            @Override
-            public void onChange(boolean selfChange) {
-                if (!isOwnImeEnabled()) return;
-                stopWatchingImeEnabled();
-                try {
-                    startActivity(new Intent(MainActivity.this, MainActivity.class)
-                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
-                } catch (Exception ignored) {
-                    // If Android doesn't allow it, the user just presses back as before.
-                }
-            }
-        };
-        try {
-            getContentResolver().registerContentObserver(
-                    Settings.Secure.getUriFor(Settings.Secure.ENABLED_INPUT_METHODS), false, imeEnabledObserver);
-        } catch (Exception e) {
-            imeEnabledObserver = null;
-        }
-    }
-
-    private void stopWatchingImeEnabled() {
-        if (imeEnabledObserver == null) return;
-        try { getContentResolver().unregisterContentObserver(imeEnabledObserver); } catch (Exception ignored) { }
-        imeEnabledObserver = null;
     }
 
     // What the home page showed: bit 1 = bkey enabled, bit 2 = bkey is the current keyboard.
@@ -723,7 +703,28 @@ public class MainActivity extends Activity {
             mainFrame.setBackgroundColor(Color.parseColor(dm("#F2F4F8")));
             reopenKeepingScroll(this::showHomeGboardSettingsMenu);
         });
-        titleRowTop.addView(themeToggleBtn);
+
+        // Settings search: the same chip as the dark mode button, just to its left.
+        ModernIconView searchBtn = new ModernIconView(this,
+                ModernIconView.ICON_SEARCH,
+                Color.parseColor(dm("#2563EB")), Color.parseColor(dm("#DBEAFE")));
+        searchBtn.setStyle(0.78f, 2.0f);
+        LinearLayout.LayoutParams lpSearch = new LinearLayout.LayoutParams(dp(42), dp(42));
+        lpSearch.leftMargin = dp(6);
+        searchBtn.setLayoutParams(lpSearch);
+        searchBtn.setTranslationY(-dp(4));
+        searchBtn.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            settingsSearchQuery = "";
+            openSettingsSearchScreen();
+        });
+        if (isRtlUi()) {
+            titleRowTop.addView(themeToggleBtn);
+            titleRowTop.addView(searchBtn);
+        } else {
+            titleRowTop.addView(searchBtn);
+            titleRowTop.addView(themeToggleBtn);
+        }
 
         pageContainer.addView(titleRowTop);
 
@@ -885,6 +886,208 @@ public class MainActivity extends Activity {
         restoreScroll(scroll);
     }
 
+    // ---- Settings search: option titles only (see SettingsSearch), like Android's own Settings.
+
+    // The words in the search field, kept so back from an opened option returns to the results.
+    private String settingsSearchQuery = "";
+
+    private void openSettingsSearchScreen() {
+        final LinearLayout root = createSubScreenTemplate(tr("البحث في الإعدادات", "Search settings"));
+
+        EditText[] out = new EditText[1];
+        LinearLayout field = createFieldPill(ModernIconView.ICON_SEARCH, tr("اسم الإعداد", "Setting name"),
+                Color.parseColor(dm("#6B7280")), out);
+        field.setBackground(roundedCard(dm("#FFFFFF"), 26));
+        LinearLayout.LayoutParams lpF = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpF.bottomMargin = dp(10);
+        field.setLayoutParams(lpF);
+        root.addView(field);
+        final EditText et = out[0];
+        et.setSingleLine(true);
+        et.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+
+        final LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        root.addView(list);
+
+        final Runnable fill = () -> {
+            list.removeAllViews();
+            String q = et.getText().toString();
+            if (q.trim().isEmpty()) return;
+            List<SettingsSearch.Entry> found = SettingsSearch.search(q, this::tr,
+                    BuildConfig.OTP_FEATURES_ENABLED, SupportBilling.isAvailable());
+            if (found.isEmpty()) {
+                TextView none = languageSectionLabel(tr("لا توجد إعدادات بهذا الاسم", "No settings found"));
+                none.setGravity(Gravity.CENTER);
+                none.setPadding(dp(4), dp(24), dp(4), dp(24));
+                list.addView(none);
+                return;
+            }
+            for (SettingsSearch.Entry e : found) list.addView(createSettingsSearchRow(e, et));
+        };
+        et.setText(settingsSearchQuery);
+        et.setSelection(et.length());
+        fill.run();
+        et.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void afterTextChanged(android.text.Editable s) {
+                settingsSearchQuery = s.toString();
+                fill.run();
+            }
+        });
+        if (settingsSearchQuery.isEmpty()) {
+            et.requestFocus();
+            et.post(() -> {
+                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (imm != null) imm.showSoftInput(et, InputMethodManager.SHOW_IMPLICIT);
+            });
+        }
+    }
+
+    /** One result: the option's title, and under it the page it is on. */
+    private View createSettingsSearchRow(final SettingsSearch.Entry e, final EditText field) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setBackground(roundedCard(dm("#FFFFFF"), 16));
+        row.setPadding(dp(18), dp(14), dp(18), dp(14));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(6);
+        row.setLayoutParams(lp);
+        TextView title = new TextView(this);
+        title.setText(SettingsSearch.shownTitle(tr(e.ar, e.en)));
+        styleOptionTitle(title);
+        row.addView(title);
+        if (!e.page) {
+            TextView where = new TextView(this);
+            where.setText(SettingsSearch.screenTitle(e.screen, this::tr));
+            styleOptionSummary(where);
+            row.addView(where);
+        }
+        TypedValue ripple = new TypedValue();
+        getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
+        row.setForeground(getDrawable(ripple.resourceId));
+        row.setClipToOutline(true);
+        row.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) imm.hideSoftInputFromWindow(field.getWindowToken(), 0);
+            openSettingsSearchResult(e);
+        });
+        return row;
+    }
+
+    private void openSettingsSearchResult(SettingsSearch.Entry e) {
+        switch (e.screen) {
+            case SettingsSearch.LANGUAGE: openLanguagesScreen(); break;
+            case SettingsSearch.THEME: openThemeAndStyleScreen(); break;
+            case SettingsSearch.PREFERENCES: openPreferencesScreen(); break;
+            case SettingsSearch.CORRECTIONS: openCorrectionsAndMemoryScreen(); break;
+            case SettingsSearch.OTP: openOtpSettingsScreen(); break;
+            case SettingsSearch.GESTURES: openGesturesScreen(); break;
+            case SettingsSearch.SOUND: openSoundAndVibrationScreen(); break;
+            case SettingsSearch.EMOJI: openEmojiScreen(); break;
+            case SettingsSearch.CLIPBOARD: openClipboardScreen(); break;
+            case SettingsSearch.SHORTCUTS: openShortcutsScreen(); break;
+            case SettingsSearch.STATS: openStatsScreen(); break;
+            case SettingsSearch.ABOUT: openAboutScreen(); break;
+            case SettingsSearch.BACKUP: openBackupScreen(); break;
+            case SettingsSearch.SUPPORT: openSupportScreen(); break;
+            default: return;
+        }
+        // Back from the opened page returns to the search results, as in Android's Settings.
+        currentBack = this::openSettingsSearchScreen;
+        if (!e.page) {
+            highlightSettingOption(tr(e.ar, e.en), e.foldEn == null ? null : tr(e.foldAr, e.foldEn));
+        }
+    }
+
+    /** Scrolls the page just opened to the searched option and makes it glow for a moment. An
+     *  option inside a folded section opens the fold first. */
+    private void highlightSettingOption(final String title, final String foldTitle) {
+        if (mainFrame.getChildCount() == 0) return;
+        final ScrollView scroll = findScrollViewIn(mainFrame.getChildAt(0));
+        if (scroll == null) return;
+        scroll.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                scroll.getViewTreeObserver().removeOnPreDrawListener(this);
+                View header = foldTitle == null ? null : findOptionTitle(scroll, foldTitle, null);
+                while (header != null && !header.hasOnClickListeners()) {
+                    header = header.getParent() instanceof View && header.getParent() != scroll
+                            ? (View) header.getParent() : null;
+                }
+                if (header != null && header.getParent() instanceof ViewGroup) {
+                    ViewGroup parent = (ViewGroup) header.getParent();
+                    int i = parent.indexOfChild(header);
+                    View box = i + 1 < parent.getChildCount() ? parent.getChildAt(i + 1) : null;
+                    if (box != null && box.getVisibility() != View.VISIBLE) {
+                        header.performClick();
+                        final View h = header;
+                        scroll.postDelayed(() -> glowSettingOption(scroll, title, h), 300);
+                        return true;
+                    }
+                }
+                glowSettingOption(scroll, title, header);
+                return true;
+            }
+        });
+    }
+
+    private void glowSettingOption(final ScrollView scroll, String title, View foldHeader) {
+        View tv = findOptionTitle(scroll, title, foldHeader);
+        if (tv == null) tv = foldHeader;
+        if (tv == null) return;
+        // The option's own card or row: the nearest view around the title that draws a background.
+        final View content = scroll.getChildAt(0);
+        View row = tv;
+        while (row.getBackground() == null && row.getParent() instanceof View && row.getParent() != content) {
+            row = (View) row.getParent();
+        }
+        Rect r = new Rect(0, 0, row.getWidth(), row.getHeight());
+        scroll.offsetDescendantRectToMyCoords(row, r);
+        scroll.smoothScrollTo(0, Math.max(0, r.top - scroll.getHeight() / 4));
+
+        final View target = row;
+        final GradientDrawable glow = new GradientDrawable();
+        glow.setColor(Color.parseColor(dm("#2563EB")));
+        glow.setCornerRadius(dp(16));
+        glow.setBounds(0, 0, target.getWidth(), target.getHeight());
+        glow.setAlpha(0);
+        target.getOverlay().add(glow);
+        android.animation.ValueAnimator pulse = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        pulse.setStartDelay(250);
+        pulse.setDuration(1600);
+        // Two soft pulses, then gone.
+        pulse.addUpdateListener(a -> glow.setAlpha((int) (60 * Math.abs(Math.sin(a.getAnimatedFraction() * Math.PI * 2)))));
+        pulse.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator a) { target.getOverlay().remove(glow); }
+        });
+        pulse.start();
+    }
+
+    /** The first shown text on the page that is the given title (or starts with it, for a slider
+     *  label with its value or a title with a tag after it), skipping one part of the page. */
+    private View findOptionTitle(View page, String title, View skip) {
+        View exact = findOptionTitle(page, title, skip, true);
+        return exact != null ? exact : findOptionTitle(page, title, skip, false);
+    }
+
+    private View findOptionTitle(View v, String title, View skip, boolean exact) {
+        if (v == skip || v.getVisibility() != View.VISIBLE) return null;
+        if (v instanceof TextView && !(v instanceof EditText)) {
+            String s = ((TextView) v).getText().toString();
+            if (exact ? s.equals(title) : s.startsWith(title)) return v;
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View found = findOptionTitle(g.getChildAt(i), title, skip, exact);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
     // The setup step shown last (0 = settings), so the page only plays its entrance once per step.
     private int lastSetupStep = 0;
 
@@ -983,7 +1186,6 @@ public class MainActivity extends Activity {
         cta.setOnClickListener(v -> {
             soundController.playKeyClick();
             if (step == 1) {
-                watchForImeEnabled();
                 startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS));
             } else {
                 InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
@@ -1105,6 +1307,9 @@ public class MainActivity extends Activity {
                 : prefs.getThemeMode() == KeyboardPreferences.THEME_FOREST_GREEN ? tr("السمة الخضراء", "Forest theme")
                 : prefs.getThemeMode() == KeyboardPreferences.THEME_GRADIENT ? tr("السمة المتدرجة", "Gradient theme")
                 : prefs.getThemeMode() == KeyboardPreferences.THEME_NEO_RGB_LED ? tr("سمة Neo RGB LED", "Neo RGB LED theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_NEO ? tr("سمة النيون", "Neon theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_DYNAMIC ? tr("السمة الديناميكية", "Dynamic theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_SILVER ? tr("السمة الفضية", "Silver theme")
                 : tr("سمة bkey السوداء", "bkey black theme");
         String[] styleSummariesAr = {"شكل bkey الكلاسيكي", "شكل bkey الحديث", "شكل كبسولات عصرية",
                 "الشكل الافتراضي", "شكل bkey بدون إطار", "شكل كبسولات عصرية", "شكل بإطار خفيف", "شكل أزرار ثلاثية الأبعاد",
@@ -1280,6 +1485,8 @@ public class MainActivity extends Activity {
             case ModernIconView.ICON_SHARE: return Color.parseColor("#0EA5E9");
             case ModernIconView.ICON_INFO: return Color.parseColor("#64748B");
             case ModernIconView.ICON_HEART: return Color.parseColor("#EF4444");
+            case ModernIconView.ICON_SHIELD_CHECK: return Color.parseColor("#10B981");
+            case ModernIconView.ICON_STAR: return Color.parseColor("#F59E0B");
             case ModernIconView.ICON_SPARKLE: return Color.parseColor("#8B5CF6");
             case ModernIconView.ICON_SETTINGS_GEAR: return Color.parseColor("#EF4444");
             default: return Color.parseColor(dm("#5F6368"));
@@ -1369,64 +1576,6 @@ public class MainActivity extends Activity {
     }
 
     /** A group tile that opens another screen: title, optional grey line, and a chevron. */
-    /** A small "BETA" tag right after the option's title (its first line of text). */
-    private View markBeta(View tile) {
-        TextView title = firstTextView(tile);
-        if (title == null) return tile;
-        final int fg = Color.parseColor(dm("#2563EB"));
-        final int bg = (fg & 0x00FFFFFF) | 0x24000000;
-        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder(title.getText());
-        sb.append("  ");
-        int start = sb.length();
-        sb.append("BETA");
-        sb.setSpan(new android.text.style.ReplacementSpan() {
-            private final float d = getResources().getDisplayMetrics().density;
-            private final float textSize = 9.5f * getResources().getDisplayMetrics().scaledDensity;
-            private final float padX = 5f * d, padY = 2.5f * d, radius = 4f * d;
-            @Override public int getSize(android.graphics.Paint paint, CharSequence text, int s0, int e0,
-                                         android.graphics.Paint.FontMetricsInt fm) {
-                float prev = paint.getTextSize();
-                paint.setTextSize(textSize);
-                float w = paint.measureText(text, s0, e0);
-                paint.setTextSize(prev);
-                return Math.round(w + 2 * padX);
-            }
-            @Override public void draw(android.graphics.Canvas c, CharSequence text, int s0, int e0, float x,
-                                       int top, int y, int bottom, android.graphics.Paint paint) {
-                float prevSize = paint.getTextSize();
-                int prevColor = paint.getColor();
-                boolean prevBold = paint.isFakeBoldText();
-                float mid = (top + bottom) / 2f;
-                paint.setTextSize(textSize);
-                float w = paint.measureText(text, s0, e0);
-                android.graphics.Paint.FontMetrics m = paint.getFontMetrics();
-                float h = (m.descent - m.ascent) + 2 * padY;
-                paint.setColor(bg);
-                c.drawRoundRect(new android.graphics.RectF(x, mid - h / 2f, x + w + 2 * padX, mid + h / 2f), radius, radius, paint);
-                paint.setColor(fg);
-                paint.setFakeBoldText(true);
-                c.drawText(text, s0, e0, x + padX, mid - (m.ascent + m.descent) / 2f, paint);
-                paint.setTextSize(prevSize);
-                paint.setColor(prevColor);
-                paint.setFakeBoldText(prevBold);
-            }
-        }, start, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        title.setText(sb);
-        return tile;
-    }
-
-    private static TextView firstTextView(View v) {
-        if (v instanceof TextView) return (TextView) v;
-        if (v instanceof ViewGroup) {
-            ViewGroup g = (ViewGroup) v;
-            for (int i = 0; i < g.getChildCount(); i++) {
-                TextView t = firstTextView(g.getChildAt(i));
-                if (t != null) return t;
-            }
-        }
-        return null;
-    }
-
     private View createNavTile(String title, String subtitle, final Runnable onClick) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
@@ -1448,23 +1597,7 @@ public class MainActivity extends Activity {
         }
         card.addView(textCol);
 
-        View chevron = new View(this) {
-            private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-            private final android.graphics.Path path = new android.graphics.Path();
-            @Override protected void onDraw(android.graphics.Canvas canvas) {
-                paint.setStyle(android.graphics.Paint.Style.STROKE);
-                paint.setStrokeWidth(dp(2));
-                paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
-                paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
-                paint.setColor(Color.parseColor(dm("#6B7280")));
-                float w = getWidth(), h = getHeight();
-                path.reset();
-                path.moveTo(w * 0.25f, h * 0.38f);
-                path.lineTo(w * 0.5f, h * 0.62f);
-                path.lineTo(w * 0.75f, h * 0.38f);
-                canvas.drawPath(path, paint);
-            }
-        };
+        View chevron = greyIcon(R.drawable.ms_expand_more);
         boolean rtl = getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         chevron.setRotation(rtl ? 90f : -90f);
         LinearLayout.LayoutParams lpChevron = new LinearLayout.LayoutParams(dp(24), dp(24));
@@ -1942,6 +2075,10 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_UK.equals(code)) return tr("الأوكرانية", "Ukrainian");
         if (KeyboardPreferences.LANG_RO.equals(code)) return tr("الرومانية", "Romanian");
         if (KeyboardPreferences.LANG_CS.equals(code)) return tr("التشيكية", "Czech");
+        if (KeyboardPreferences.LANG_CA.equals(code)) return tr("الكتالونية", "Catalan");
+        if (KeyboardPreferences.LANG_SV.equals(code)) return tr("السويدية", "Swedish");
+        if (KeyboardPreferences.LANG_SW.equals(code)) return tr("السواحيلية", "Swahili");
+        if (KeyboardPreferences.LANG_EL.equals(code)) return tr("اليونانية", "Greek");
         return tr("الإنجليزية", "English");
     }
 
@@ -2036,6 +2173,10 @@ public class MainActivity extends Activity {
         if ("UA".equals(c)) return KeyboardPreferences.LANG_UK;
         if ("RO".equals(c) || "MD".equals(c)) return KeyboardPreferences.LANG_RO;
         if ("CZ".equals(c)) return KeyboardPreferences.LANG_CS;
+        if ("AD".equals(c)) return KeyboardPreferences.LANG_CA;
+        if ("SE".equals(c)) return KeyboardPreferences.LANG_SV;
+        if ("TZ".equals(c)) return KeyboardPreferences.LANG_SW;
+        if ("GR".equals(c) || "CY".equals(c)) return KeyboardPreferences.LANG_EL;
         if (java.util.Arrays.asList("PT", "AO", "MZ", "CV", "GW", "ST", "TL").contains(c)) return KeyboardPreferences.LANG_PT;
         if (java.util.Arrays.asList("US", "GB", "CA", "AU", "NZ", "IE").contains(c)) return KeyboardPreferences.LANG_EN;
         return null;
@@ -2122,12 +2263,15 @@ public class MainActivity extends Activity {
         }
         if (KeyboardPreferences.LANG_RU.equals(code)) return new String[]{"ЙЦУКЕН"};
         if (KeyboardPreferences.LANG_UK.equals(code)) return new String[]{"ЙЦУКЕН"};
+        if (KeyboardPreferences.LANG_EL.equals(code)) return new String[]{"Ελληνικά"};
         if (KeyboardPreferences.LANG_DE.equals(code)) return new String[]{"QWERTZ"};
         if (KeyboardPreferences.LANG_FA.equals(code)) return new String[]{"فارسی"};
         if (KeyboardPreferences.LANG_TR.equals(code)) return new String[]{"QWERTY", "Türkçe-Q"};
         if (KeyboardPreferences.LANG_FIL.equals(code) || KeyboardPreferences.LANG_ES.equals(code)) return new String[]{"QWERTY (Ñ)"};
         if (KeyboardPreferences.LANG_NL.equals(code)) return new String[]{"QWERTY", "AZERTY"};
         if (KeyboardPreferences.LANG_CS.equals(code)) return new String[]{"QWERTZ", "QWERTY"};
+        if (KeyboardPreferences.LANG_CA.equals(code)) return new String[]{"QWERTY (Ç)"};
+        if (KeyboardPreferences.LANG_SV.equals(code)) return new String[]{"QWERTY (Å Ä Ö)"};
         return new String[]{"QWERTY"};
     }
 
@@ -2200,6 +2344,12 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_DE.equals(code)) {
             return new String[][]{"qwertzuiopü".split(""), "asdfghjklöä".split(""), "yxcvbnm".split("")};
         }
+        if (KeyboardPreferences.LANG_SV.equals(code)) {
+            return new String[][]{"qwertyuiopå".split(""), "asdfghjklöä".split(""), "zxcvbnm".split("")};
+        }
+        if (KeyboardPreferences.LANG_EL.equals(code)) {
+            return new String[][]{";ςερτυθιοπ".split(""), "ασδφγηξκλ".split(""), "ζχψωβνμ".split("")};
+        }
         if (KeyboardPreferences.LANG_TR.equals(code) && idx == 1) {
             return new String[][]{"qwertyuıopğü".split(""), "asdfghjklşi".split(""), "zxcvbnmöç".split("")};
         }
@@ -2211,6 +2361,10 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_ES.equals(code) || KeyboardPreferences.LANG_FIL.equals(code)) {
             // Spanish and Filipino give ñ its own key at the end of the middle row, as the keyboard does.
             return new String[][]{"qwertyuiop".split(""), "asdfghjklñ".split(""), "zxcvbnm".split("")};
+        }
+        if (KeyboardPreferences.LANG_CA.equals(code)) {
+            // Catalan gives ç its own key at the end of the middle row, as the keyboard does.
+            return new String[][]{"qwertyuiop".split(""), "asdfghjklç".split(""), "zxcvbnm".split("")};
         }
         return new String[][]{"qwertyuiop".split(""), "asdfghjkl".split(""), "zxcvbnm".split("")};
     }
@@ -2286,8 +2440,8 @@ public class MainActivity extends Activity {
         root.addView(createSwitchTile(
                 tr("التبديل بسحب زر المسافة", "Switch by swiping the space bar"),
                 multiLangOn
-                        ? tr("عند التشغيل: اسحب زر المسافة يميناً أو يساراً للتبديل بين اللغات.\nعند الإيقاف: يظهر زر 🌐 بدلاً من ذلك",
-                                "When on, swipe the space bar left or right to switch languages.\nWhen off, a 🌐 button is shown instead")
+                        ? tr("اسحب المسافة لتبديل اللغة، وعند الإيقاف يظهر زر 🌐",
+                                "Swipe space to switch languages; off shows a 🌐 key")
                         : tr("يحتاج تفعيل لغتين أو أكثر حتى يشتغل", "Needs two or more languages enabled to work"),
                 prefs.isSpaceSwipeLangEnabled(),
                 multiLangOn,
@@ -2330,11 +2484,7 @@ public class MainActivity extends Activity {
         final boolean manyLayouts = layoutNames(code).length > 1;
         final boolean canRemove = prefs.getEnabledLanguages().size() > 1;
         if (manyLayouts || canRemove) {
-            TextView more = new TextView(this);
-            more.setText("⋮");
-            more.setTextColor(Color.parseColor(dm("#6B7280")));
-            more.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f);
-            more.setGravity(Gravity.CENTER);
+            View more = greyIcon(R.drawable.ms_more_vert);
             more.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
             more.setBackground(roundedCard(dm("#FFFFFF"), 22));
             more.setClickable(true);
@@ -2406,8 +2556,8 @@ public class MainActivity extends Activity {
                 canTurnOn
                         ? tr("يعرض اقتراحات الكلمات تلقائياً وأنت تكتب باللغة:",
                                 "Automatically display word suggestions while you type with:")
-                        : tr("فعّل لغة ثانية بالحروف اللاتينية أولاً (مثل English أو Español)",
-                                "Turn on a second language written in Latin letters first (like English or Español)"),
+                        : tr("فعّل أولاً لغة ثانية بالحروف اللاتينية",
+                                "First turn on a second Latin-letter language"),
                 on,
                 canTurnOn,
                 checked -> {
@@ -2448,6 +2598,15 @@ public class MainActivity extends Activity {
      * The choice mark: a filled blue circle with the same drawn tick as the layout pills (two
      * round-capped strokes), or the same empty grey ring as an unchosen layout pill.
      */
+    /** A Material Symbols icon in the grey used for row chevrons and menus. */
+    private View greyIcon(int resId) {
+        android.widget.ImageView v = new android.widget.ImageView(this);
+        v.setImageResource(resId);
+        v.setImageTintList(android.content.res.ColorStateList.valueOf(Color.parseColor(dm("#6B7280"))));
+        v.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
+        return v;
+    }
+
     private View createChoiceCircle(final boolean selected) {
         final float d = getResources().getDisplayMetrics().density;
         final int blue = Color.parseColor(dm("#2563EB"));
@@ -3044,6 +3203,34 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** "Comma key": a comma key in place of the emoji key; emoji then opens on a long-press. */
+    private View createCommaIconTile() {
+        boolean swipeLangOn = prefs.isSpaceSwipeLangEnabled();
+        View tile = createSwitchTile(
+                tr("مفتاح الفاصلة", "Comma key"),
+                tr("يحل مكان الإيموجي، والإيموجي بالضغط المطوّل",
+                        "Replaces the emoji key; long-press for emoji")
+                        + (swipeLangOn ? "" : "\n" + tr("رمادي: مفتاح اللغة مكان الإيموجي",
+                                "Grey: the language key replaces emoji")),
+                // With the swipe switch off the emoji key is already hidden (the language key hosts
+                // emoji), so show it as on, greyed, and let a tap explain why it doesn't change.
+                swipeLangOn ? prefs.isHideEmojiKey() : true,
+                swipeLangOn,
+                checked -> prefs.setHideEmojiKey(checked)
+        );
+        if (!swipeLangOn) {
+            tile.setBackground(roundedCard(dm("#E5E7EB"), 16));
+            tile.setAlpha(0.8f);
+            View swView = ((ViewGroup) tile).getChildAt(1);
+            if (swView instanceof ModernToggleSwitch) {
+                ((ModernToggleSwitch) swView).setColors(
+                        Color.parseColor(dm("#C4C8CF")), Color.parseColor(dm("#D1D5DB")),
+                        Color.parseColor(dm("#9CA3AF")), Color.parseColor(dm("#9CA3AF")));
+            }
+        }
+        return tile;
+    }
+
     private void openPreferencesScreen() {
         LinearLayout root = createSubScreenTemplate(tr("التفضيلات", "Preferences"));
         final List<View> prefTiles = new ArrayList<>();
@@ -3051,21 +3238,21 @@ public class MainActivity extends Activity {
         prefTiles.add(createSwitchTile(
                 tr("أحرف كبيرة تلقائياً بداية كل جملة", "Auto-capitalize sentences"),
                 tr("يكبّر أول حرف في كل جملة",
-                        "Capitalizes the first letter of each sentence"),
+                        "Capitalizes each new sentence"),
                 prefs.isAutoCapitalizeSentences(),
                 checked -> prefs.setAutoCapitalizeSentences(checked)
         ));
 
         prefTiles.add(createSwitchTile(
-                tr("عرض الحروف الإنجليزية كابيتال دائماً", "Always show uppercase English keycaps"),
-                tr("يعرض حروف الكيبورد الإنجليزي (Q W E R T Y) كابيتال عريضة وواضحة", "Shows the English keys (Q W E R T Y) in bold capitals"),
+                tr("حروف إنجليزية كابيتال", "Uppercase English keys"),
+                tr("يعرض حروف QWERTY كابيتال", "Shows QWERTY keys in capitals"),
                 prefs.isAlwaysShowUppercaseKeycapsEn(),
                 checked -> prefs.setAlwaysShowUppercaseKeycapsEn(checked)
         ));
 
         prefTiles.add(createSwitchTile(
-                tr("نقطة ومسافة تلقائياً عند ضغط المسافة مرتين", "Double-tap space for period"),
-                tr("ضغطتان سريعتان على المسافة تضع نقطة وتتبعها بمسافة", "Two quick taps on space insert a period followed by a space"),
+                tr("نقطة بضغط المسافة مرتين", "Double-tap space for period"),
+                tr("ضغطتان على المسافة تكتب «. »", "Inserts \". \" on double-tap"),
                 prefs.isDoubleSpacePeriod(),
                 checked -> prefs.setDoubleSpacePeriod(checked)
         ));
@@ -3079,60 +3266,76 @@ public class MainActivity extends Activity {
 
         prefTiles.add(createSwitchTile(
                 tr("مسافة تلقائية بعد ؟ و !", "Auto-space after ? and !"),
-                tr("يضيف مسافة عند كتابة حرف أو رقم مباشرة بعد ؟ أو !",
-                        "Adds a space when you type a letter or number right after ? or !"),
+                tr("يضيف مسافة بعد ؟ أو !",
+                        "Adds a space after ? or !"),
                 prefs.isAutoSpaceAfterPunctuation(),
                 checked -> prefs.setAutoSpaceAfterPunctuation(checked)
         ));
 
         prefTiles.add(createSwitchTile(
-                tr("حذف المسافة قبل النقطة والفاصلة", "Remove the space before . and ,"),
-                tr("بعد اختيار اقتراح، تلتصق النقطة والفاصلة بالكلمة",
-                        "After a suggestion, . and , stick to the word"),
+                tr("حذف المسافة قبل . ، ؟", "Auto-remove space before . , ?"),
+                tr("تلتصق علامات الترقيم بالكلمة",
+                        "Snaps punctuation to the word"),
                 prefs.isRemoveSpaceBeforePunct(),
                 checked -> prefs.setRemoveSpaceBeforePunct(checked)
         ));
 
         prefTiles.add(createSwitchTile(
+                tr("زر التراجع بعد المسح", "Undo after deleting"),
+                tr("يرجّع النص المحذوف", "Brings back deleted text"),
+                prefs.isUndoAfterDeleteEnabled(),
+                checked -> prefs.setUndoAfterDeleteEnabled(checked)
+        ));
+
+        prefTiles.add(createSwitchTile(
                 tr("صف الأرقام أعلى الحروف", "Number row"),
-                tr("يضيف صفاً دائماً من الأرقام 1-0 أعلى الكيبورد", "Adds a permanent 1-0 row above the keyboard"),
+                tr("صف 1-0 دائم فوق الحروف", "Adds a 1-0 row above the letters"),
                 prefs.isNumberRowEnabled(),
                 checked -> prefs.setNumberRowEnabled(checked)
         ));
 
         prefTiles.add(createSwitchTile(
                 tr("صف الأرقام لكلمات المرور", "Number row for passwords"),
-                tr("يظهر صف الأرقام دائماً عند إدخال كلمة مرور، حتى لو كان صف الأرقام العام معطلاً", "Always shows the number row in password fields, even if it's off elsewhere"),
+                tr("يظهر صف الأرقام في حقول كلمات المرور", "Shows the number row in password fields"),
                 prefs.isNumberRowForPasswords(),
                 checked -> prefs.setNumberRowForPasswords(checked)
         ));
 
         prefTiles.add(createSwitchTile(
-                tr("أرقام عربية هندية (١٢٣) في صف الأرقام", "Arabic-Indic digits (١٢٣)"),
-                tr("يكتب ١٢٣ بدل 123 عند استخدام الكيبورد العربي (يعمل مع صف الأرقام)", "Types ١٢٣ instead of 123 on the Arabic keyboard (works with the number row)"),
+                tr("أرقام عربية هندية (١٢٣)", "Arabic-Indic digits (١٢٣)"),
+                tr("يكتب ١٢٣ بدل 123 في العربي", "Types ١٢٣ instead of 123 in Arabic"),
                 prefs.isArabicIndicDigits(),
                 checked -> prefs.setArabicIndicDigits(checked)
         ));
 
+        prefTiles.add(createSwitchTile(
+                tr("تلميحات الرموز", "Symbol hints"),
+                tr("يظهر رمز الضغط المطوّل صغيراً على أزرار صفحة الرموز",
+                        "Shows each symbol key's long-press symbol in its corner"),
+                prefs.isSymbolHintsEnabled(),
+                checked -> prefs.setSymbolHintsEnabled(checked)
+        ));
+
         // 0 auto-capitalize, 1 uppercase keycaps, 2 double-space period, 3 apostrophe switch,
-        // 4 space after ? !, 5 no space before . , 6 number row, 7 number row for passwords,
-        // 8 Arabic-Indic digits.
+        // 4 space after ? !, 5 no space before . , ?, 6 undo after deleting, 7 number row,
+        // 8 number row for passwords, 9 Arabic-Indic digits, 10 symbol hints.
         addGroup(root, tr("الكتابة", "Typing"),
-                prefTiles.get(0), prefTiles.get(2), prefTiles.get(4), prefTiles.get(5), prefTiles.get(3));
+                prefTiles.get(0), prefTiles.get(2), prefTiles.get(4), prefTiles.get(5), prefTiles.get(6), prefTiles.get(3));
         addGroup(root, tr("الأزرار والأرقام", "Keys & numbers"),
-                prefTiles.get(1), prefTiles.get(6), prefTiles.get(7), prefTiles.get(8));
+                prefTiles.get(1), createCommaIconTile(), prefTiles.get(7), prefTiles.get(8), prefTiles.get(9),
+                prefTiles.get(10));
 
         addFoldSection(root, tr("وضع التخفي", "Incognito mode"),
                 createSwitchTile(
                         tr("وضع التخفي", "Incognito mode"),
-                        tr("لا يتعلم كلمات جديدة ولا يحفظ شيئاً في الحافظة",
-                        "Learns no new words and saves nothing to the clipboard"),
+                        tr("بدون تعلّم وبدون حفظ في الحافظة",
+                        "No learning, no clipboard history"),
                         prefs.isIncognitoMode(),
                         checked -> prefs.setIncognitoMode(checked)),
                 createSwitchTile(
-                        tr("إخفاء كلماتي المتعلَّمة أثناء التخفي", "Hide my learned words while incognito"),
-                        tr("الاقتراحات تأتي من القاموس الأساسي فقط",
-                        "Suggestions come only from the base dictionary"),
+                        tr("إخفاء كلماتي المتعلَّمة في التخفي", "Hide learned words in incognito"),
+                        tr("اقتراحات من القاموس الأساسي فقط",
+                        "Base dictionary suggestions only"),
                         prefs.isHideLearnedInIncognito(),
                         checked -> prefs.setHideLearnedInIncognito(checked)));
 
@@ -3148,8 +3351,8 @@ public class MainActivity extends Activity {
         LinearLayout splitCard = createGroupedWhiteCard();
         splitCard.setPadding(dp(16), dp(16), dp(16), dp(16));
         splitCard.addView(createExclusiveRadioList(
-                tr(new String[]{"تلقائي حسب الشاشة", "مفعّل دائماً", "معطّل دائماً (قطعة واحدة)"},
-                        new String[]{"Automatic (wide screens)", "Always on", "Always off (single piece)"}),
+                tr(new String[]{"تلقائي حسب الشاشة", "مفعّل دائماً", "معطّل دائماً"},
+                        new String[]{"Automatic (wide screens)", "Always on", "Always off"}),
                 prefs.getSplitKeyboardMode(),
                 idx -> prefs.setSplitKeyboardMode(idx)));
         addFoldSection(root, tr("تقسيم الكيبورد على الشاشات الكبيرة", "Split keyboard on large screens"), splitCard);
@@ -3219,23 +3422,7 @@ public class MainActivity extends Activity {
             card.addView(texts);
         }
 
-        final View chevron = new View(this) {
-            private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-            private final android.graphics.Path path = new android.graphics.Path();
-            @Override protected void onDraw(android.graphics.Canvas canvas) {
-                paint.setStyle(android.graphics.Paint.Style.STROKE);
-                paint.setStrokeWidth(dp(2));
-                paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
-                paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
-                paint.setColor(Color.parseColor(dm("#6B7280")));
-                float w = getWidth(), h = getHeight();
-                path.reset();
-                path.moveTo(w * 0.25f, h * 0.38f);
-                path.lineTo(w * 0.5f, h * 0.62f);
-                path.lineTo(w * 0.75f, h * 0.38f);
-                canvas.drawPath(path, paint);
-            }
-        };
+        final View chevron = greyIcon(R.drawable.ms_expand_more);
         LinearLayout.LayoutParams lpChevron = new LinearLayout.LayoutParams(dp(24), dp(24));
         lpChevron.setMarginStart(dp(16));
         chevron.setLayoutParams(lpChevron);
@@ -3365,21 +3552,37 @@ public class MainActivity extends Activity {
         themeCard.addView(sectionHeader(tr("لون السمة", "Theme color")));
 
         String[] themeNames = tr(
-                new String[]{"أسود مطفي", "افتراضي", "كحلي داكن", "أخضر غابة", "تلقائي", "متدرج", "Neo RGB LED"},
-                new String[]{"Matte black", "Default", "Midnight slate", "Forest green", "Auto", "Gradient", "Neo RGB LED"});
+                new String[]{"أسود مطفي", "افتراضي", "كحلي داكن", "أخضر غابة", "تلقائي", "متدرج", "Neo RGB LED", "ديناميكي", "فضي", "نيون"},
+                new String[]{"Matte black", "Default", "Midnight slate", "Forest green", "Auto", "Gradient", "Neo RGB LED", "Dynamic", "Silver", "Neon"});
         // Each tile is a tiny keyboard (like Gboard's): the theme's background, its space bar and
         // the chosen Enter color. Colors match the keyboard's own theme colors.
         final int curEnter = prefs.getEnterColor();
         List<View> themeTiles = new ArrayList<>();
         // Auto first (leftmost), then Default (white) before Matte black, then the rest.
-        int[] themeOrder = {KeyboardPreferences.THEME_AUTO, 1, 0, 2, 3, KeyboardPreferences.THEME_GRADIENT, KeyboardPreferences.THEME_NEO_RGB_LED};
+        // Dynamic (wallpaper colors) needs Android 12, so older phones don't list it.
+        int[] themeOrder = DynamicTheme.available()
+                ? new int[]{KeyboardPreferences.THEME_AUTO, KeyboardPreferences.THEME_DYNAMIC, 1,
+                        KeyboardPreferences.THEME_SILVER, 0, 2, 3, KeyboardPreferences.THEME_GRADIENT, KeyboardPreferences.THEME_NEO, KeyboardPreferences.THEME_NEO_RGB_LED}
+                : new int[]{KeyboardPreferences.THEME_AUTO, 1, KeyboardPreferences.THEME_SILVER, 0, 2, 3,
+                        KeyboardPreferences.THEME_GRADIENT, KeyboardPreferences.THEME_NEO, KeyboardPreferences.THEME_NEO_RGB_LED};
         for (int oi = 0; oi < themeOrder.length; oi++) {
             final int i = themeOrder[oi];
             final int idx = i;
             int t = i == KeyboardPreferences.THEME_AUTO ? KeyboardPreferences.THEME_GBOARD_WHITE : i;
             themeTiles.add(createPreviewTile(themeNames[i], t, curEnter != 0 ? curEnter : swatchDefaultEnter(t),
                     prefs.getRawThemeMode() == i,
-                    v -> { prefs.setThemeMode(idx); refreshThemeScreen(root); }, i == KeyboardPreferences.THEME_AUTO, true));
+                    v -> {
+                        prefs.setThemeMode(idx);
+                        // Gradient, Neon and Dynamic come with their own Enter color; the other
+                        // themes use the usual blue unless another color was picked.
+                        if (idx == KeyboardPreferences.THEME_GRADIENT || idx == KeyboardPreferences.THEME_NEO
+                                || idx == KeyboardPreferences.THEME_DYNAMIC) {
+                            prefs.setEnterColor(0);
+                        } else if (prefs.getEnterColor() == 0) {
+                            prefs.setEnterColor(0xFF8AB4F8);
+                        }
+                        refreshThemeScreen(root);
+                    }, i == KeyboardPreferences.THEME_AUTO, true));
         }
         // Three per row, the same size as the key shape tiles.
         addTileGrid(themeCard, themeTiles, 3);
@@ -4766,14 +4969,23 @@ public class MainActivity extends Activity {
     private static final String[] SWATCH_KEY = {"#303030", "#FFFFFF", "#33446E", "#2F5340"};
     private static final String[] SWATCH_SPECIAL = {"#222222", "#DCE2EA", "#28365A", "#23402F"};
 
+    /** The Dynamic theme's colors as the keyboard shows them now (light or dark with the system). */
+    private int[] dynamicSwatch() {
+        return DynamicTheme.colors(this, prefs.systemIsNight());
+    }
+
     private static int swatchTheme(int theme) {
+        // Silver has the white theme's keys.
+        if (theme == KeyboardPreferences.THEME_SILVER) return KeyboardPreferences.THEME_GBOARD_WHITE;
         return theme >= 0 && theme < SWATCH_BG.length ? theme : 0;
     }
 
     /** The default Enter key (the theme's special-key color), nudged a little so it shows in a small tile. */
-    private static int swatchDefaultEnter(int theme) {
+    private int swatchDefaultEnter(int theme) {
         if (theme == KeyboardPreferences.THEME_GRADIENT) return BlackBerryKeyboardView.GRADIENT_ENTER;
         if (theme == KeyboardPreferences.THEME_NEO_RGB_LED) return BlackBerryKeyboardView.NEO_RGB_ENTER;
+        if (theme == KeyboardPreferences.THEME_NEO) return BlackBerryKeyboardView.NEO_COLOR;
+        if (theme == KeyboardPreferences.THEME_DYNAMIC) return dynamicSwatch()[DynamicTheme.ENTER];
         int t = swatchTheme(theme);
         int c = Color.parseColor(SWATCH_SPECIAL[t]);
         int toward = t == KeyboardPreferences.THEME_GBOARD_WHITE ? Color.BLACK : Color.WHITE;
@@ -4805,12 +5017,15 @@ public class MainActivity extends Activity {
         final boolean rgbLed = theme == KeyboardPreferences.THEME_NEO_RGB_LED;
         final int rgbPalette = prefs.getRgbLedPalette();
         final int rgbSingleColor = prefs.getRgbSingleColor();
+        final boolean neo = theme == KeyboardPreferences.THEME_NEO;
+        final boolean silver = theme == KeyboardPreferences.THEME_SILVER;
+        final int[] dyn = theme == KeyboardPreferences.THEME_DYNAMIC ? dynamicSwatch() : null;
 
         // A tiny keyboard: background, a space bar and the Enter key at the bottom.
         // "Auto" is split down the middle: light theme on the left, dark on the right.
         final int t = swatchTheme(theme);
-        final int bgColor = Color.parseColor(SWATCH_BG[t]);
-        final int spaceColor = Color.parseColor(SWATCH_KEY[t]);
+        final int bgColor = dyn != null ? dyn[DynamicTheme.SHELL] : Color.parseColor(SWATCH_BG[t]);
+        final int spaceColor = dyn != null ? dyn[DynamicTheme.SPECIAL] : Color.parseColor(SWATCH_KEY[t]);
         final int strokeColor = Color.parseColor(dm("#E5E7EB"));
         final float sw = dp(1);
         View circle = new View(this) {
@@ -4868,10 +5083,14 @@ public class MainActivity extends Activity {
                                     BlackBerryKeyboardView.GRADIENT_BOTTOM}, null, android.graphics.Shader.TileMode.CLAMP));
                     c.drawRect(0, 0, w, h, p);
                     p.setShader(null);
-                    p.setColor(0x14FFFFFF);
-                    c.drawCircle(w * 0.86f, h * 0.55f, Math.max(w, h) * 0.62f, p);
+                } else if (silver) {
+                    p.setShader(new android.graphics.LinearGradient(0, 0, 0, h,
+                            new int[]{BlackBerryKeyboardView.SILVER_TOP, BlackBerryKeyboardView.SILVER_MID,
+                                    BlackBerryKeyboardView.SILVER_BOTTOM}, null, android.graphics.Shader.TileMode.CLAMP));
+                    c.drawRect(0, 0, w, h, p);
+                    p.setShader(null);
                 } else {
-                    p.setColor(bgColor);
+                    p.setColor(neo ? BlackBerryKeyboardView.NEO_SHELL : bgColor);
                     c.drawRect(0, 0, w, h, p);
                 }
                 c.restore();
@@ -4900,7 +5119,7 @@ public class MainActivity extends Activity {
                     p.setAlpha(255);
                 }
                 // Space bar
-                p.setColor(gradient ? 0x33FFFFFF : (rgbLed ? BlackBerryKeyboardView.NEO_RGB_KEY_BG : spaceColor));
+                p.setColor(gradient ? 0x33FFFFFF : rgbLed ? BlackBerryKeyboardView.NEO_RGB_KEY_BG : neo ? BlackBerryKeyboardView.NEO_KEY_BG : spaceColor);
                 rf.set(dp(10) * k, h - dp(18) * k, dp(40) * k, h - dp(10) * k);
                 c.drawRoundRect(rf, dp(4) * k, dp(4) * k, p);
                 if (rgbLed) {
@@ -4912,6 +5131,15 @@ public class MainActivity extends Activity {
                     p.setStyle(android.graphics.Paint.Style.FILL);
                     p.setShader(null);
                     p.setAlpha(255);
+                } else if (neo) {
+                    // The neon rim, stronger than on the keyboard so it shows in this small tile.
+                    p.setStyle(android.graphics.Paint.Style.STROKE);
+                    p.setStrokeWidth(dp(1) * k);
+                    p.setColor(BlackBerryKeyboardView.NEO_COLOR);
+                    p.setAlpha(170);
+                    c.drawRoundRect(rf, dp(4) * k, dp(4) * k, p);
+                    p.setAlpha(255);
+                    p.setStyle(android.graphics.Paint.Style.FILL);
                 }
                 // Enter key
                 rf.set(w - dp(25) * k, h - dp(19) * k, w - dp(9) * k, h - dp(9) * k);
@@ -5156,31 +5384,31 @@ public class MainActivity extends Activity {
 
         corrTiles.add(createSwitchTile(
                 tr("حفظ الكلمات الجديدة تلقائياً", "Save new words automatically"),
-                tr("يتعلم الكيبورد أي كلمة جديدة تكتبها ويحفظها في ذاكرته", "The keyboard learns any new word you type and remembers it"),
+                tr("يتعلم الكلمات الجديدة ويحفظها", "Learns and remembers your new words"),
                 prefs.isAutoLearnEnabled(),
                 checked -> prefs.setAutoLearnEnabled(checked)
         ));
 
         corrTiles.add(createSwitchTile(
                 tr("توقع الكلمة التالية تلقائياً", "Predict the next word automatically"),
-                tr("يعرض أكثر 3 كلمات متوقعة بناءً على سياق جملتك السابقة", "Shows the top 3 predicted words based on your previous sentence"),
+                tr("يتوقع كلماتك التالية", "Predicts your next words"),
                 prefs.isNextWordPredictionEnabled(),
                 checked -> prefs.setNextWordPredictionEnabled(checked)
         ));
 
-        corrTiles.add(markBeta(createSwitchTile(
+        corrTiles.add(createSwitchTile(
                 tr("الكلمات فوق الحروف", "Words above the letters"),
-                tr("اسحب من الحرف للأعلى لكتابة الكلمة التي فوقه، بدل كلمات الشريط. لا يعمل مع الهندي والبنغالي بالحروف اللاتينية",
-                        "Flick up from a letter to type the word above it, instead of the bar words. Not for Hindi or Bangla in Latin letters"),
+                tr("اسحب من الحرف للأعلى لكتابة كلمته",
+                        "Flick up from a letter to type its word"),
                 prefs.isWordsOnKeysEnabled(),
                 checked -> prefs.setWordsOnKeysEnabled(checked)
-        )));
+        ));
 
         final View[] autoCorrectStrongTile = new View[1];
         corrTiles.add(createSwitchTile(
                 tr("تصحيح تلقائي صامت عند المسافة", "Silent auto-correct on space"),
-                tr("يصحح الكلمة الخاطئة عند المسافة، والمسح يتراجع",
-                        "Fixes a misspelled word on space. Backspace to undo"),
+                tr("يصحح عند المسافة، والمسح يتراجع",
+                        "Fixes typos on space; Backspace undoes"),
                 prefs.isAutoCorrectEnabled(),
                 checked -> {
                     prefs.setAutoCorrectEnabled(checked);
@@ -5191,8 +5419,8 @@ public class MainActivity extends Activity {
         // Sub-option of the silent auto-correct switch above: only usable while it is on.
         View strongTile = createSwitchTile(
                 tr("تصحيح أقوى", "Stronger correction"),
-                tr("يصحح كلمات أكثر حتى لو الخطأ غير واضح",
-                        "Corrects more words, even unclear mistakes"),
+                tr("يصحح أكثر، حتى الأخطاء غير الواضحة",
+                        "Corrects more, even unclear typos"),
                 prefs.isAutoCorrectStrong(),
                 prefs.isAutoCorrectEnabled(),
                 checked -> prefs.setAutoCorrectStrong(checked)
@@ -5215,15 +5443,15 @@ public class MainActivity extends Activity {
             addGroup(root, tr("الاقتراحات", "Suggestions"), corrTiles.get(0), corrTiles.get(1), corrTiles.get(2));
         }
         addGroup(root, tr("التصحيح التلقائي", "Auto-correct"), corrTiles.get(3), corrTiles.get(4));
-        addGroup(root, tr("المدقق الإملائي", "Spell checker"), markBeta(createNavTile(
+        addGroup(root, tr("المدقق الإملائي", "Spell checker"), createNavTile(
                 tr("المدقق الإملائي من bkey", "bkey spell checker"),
-                tr("يضع خطاً أحمر تحت الأخطاء المؤكدة فقط، ولا يلمس أي كلمة صحيحة. اختر bkey كمدقق إملائي في الصفحة اللي تفتح",
-                        "Underlines only certain misspellings in red and never marks a real word. Choose bkey as the spell checker on the page that opens"),
-                this::openSpellCheckerSettings)));
+                tr("خط أحمر تحت الأخطاء المؤكدة فقط",
+                        "Underlines sure misspellings in red"),
+                this::openSpellCheckerSettings));
         addGroup(root, tr("الكتابة بالصوت", "Voice typing"), createSwitchTile(
                 tr("زر الكتابة بالصوت (المايك)", "Voice typing button (mic)"),
-                tr("مايك في شريط الاقتراحات، وإذا أطفأته ينتقل للحافظة",
-                        "Mic on the suggestion row. When off, it moves to the clipboard"),
+                tr("المايك في الشريط، وعند الإيقاف ينتقل للحافظة",
+                        "Mic on the bar; off moves it to the clipboard"),
                 prefs.isVoiceButtonEnabled(),
                 checked -> prefs.setVoiceButtonEnabled(checked)
         ));
@@ -5314,24 +5542,13 @@ public class MainActivity extends Activity {
         LinearLayout pill = new LinearLayout(this);
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setPaddingRelative(dp(14), dp(11), dp(18), dp(11));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.parseColor("#F2111827"));
-        bg.setCornerRadius(dp(24));
-        bg.setStroke(dp(1), Color.parseColor("#4D60A5FA"));
-        pill.setBackground(bg);
+        pill.setPaddingRelative(dp(18), dp(11), dp(18), dp(11));
+        boolean dark = prefs != null && prefs.isAppDarkMode();
+        pill.setBackground(GlassToast.background(getResources().getDisplayMetrics().density, 24, dark));
         pill.setElevation(dp(8));
-        View dot = new View(this);
-        GradientDrawable dg = new GradientDrawable();
-        dg.setShape(GradientDrawable.OVAL);
-        dg.setColor(Color.parseColor("#60A5FA"));
-        dot.setBackground(dg);
-        LinearLayout.LayoutParams lpDot = new LinearLayout.LayoutParams(dp(8), dp(8));
-        lpDot.setMarginEnd(dp(10));
-        pill.addView(dot, lpDot);
         TextView tv = new TextView(this);
         tv.setText(msg);
-        tv.setTextColor(Color.WHITE);
+        tv.setTextColor(GlassToast.textColor(dark));
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         tv.setMaxLines(3);
@@ -5440,12 +5657,14 @@ public class MainActivity extends Activity {
     }
 
     private void openOtpSettingsScreen() {
+        // Verification codes are a bkey Plus feature: the bkey build has no such page.
+        if (!BuildConfig.OTP_FEATURES_ENABLED) return;
         LinearLayout root = createSubScreenTemplate(tr("اقتراح رمز التحقق (OTP)", "Verification code (OTP) suggestions"), this::openCorrectionsAndMemoryScreen);
 
         TextView introTv = new TextView(this);
         introTv.setText(tr(
-                "يفحص الكيبورد رسالة واتساب أو رسالة تطبيق الرسائل الافتراضي الجديدة فقط عند وصولها، ويعرض رمز التحقق في منتصف الاقتراحات لمدة 60 ثانية. كل المعالجة محلية على جهازك فقط ولا تُرسل لأي سيرفر",
-                "The keyboard checks only a newly arrived WhatsApp or default messages-app notification and shows the verification code in the middle suggestion slot for 60 seconds. Everything is processed on your device only — nothing is sent to any server"));
+                "يعرض رموز واتساب والرسائل، على جهازك فقط",
+                "Shows codes from WhatsApp and SMS, on your device only"));
         introTv.setTextColor(Color.parseColor(dm("#4B5563")));
         introTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         LinearLayout.LayoutParams lpIntro = new LinearLayout.LayoutParams(
@@ -5454,107 +5673,35 @@ public class MainActivity extends Activity {
         introTv.setLayoutParams(lpIntro);
         root.addView(introTv);
 
-        if (BuildConfig.OTP_FEATURES_ENABLED) {
-            prefs.setOtpFullBuildEverInstalled(true);
-
-            root.addView(createSwitchTile(
-                    tr("اقتراح رمز التحقق تلقائياً من واتساب والرسائل", "Auto-suggest verification code from WhatsApp & messages"),
-                    tr("يقرأ إشعارات واتساب وتطبيق الرسائل الافتراضي فقط (بدون أي تطبيق آخر) بحثاً عن رمز تحقق، ويعرضه في منتصف الاقتراحات لمدة 60 ثانية. كل المعالجة محلية بالجهاز ولا تُرسل لأي سيرفر. يحتاج صلاحية «الوصول للإشعارات» تفعّلها بنفسك من شاشة أندرويد اللي تفتح", "Reads only WhatsApp and default messages-app notifications (no other app) looking for a verification code, and shows it in the middle suggestion slot for 60 seconds. Fully on-device, nothing sent to any server. Needs \"Notification access\", which you enable yourself on the Android screen that opens"),
-                    prefs.isWhatsAppOtpSuggestEnabled() && isNotificationAccessGranted(),
-                    checked -> {
-                        prefs.setWhatsAppOtpSuggestEnabled(checked);
-                        if (!checked && isNotificationAccessGranted()) {
-                            // An app can't take this access away itself: open Android's screen so
-                            // the user can, and say what happened when they come back.
-                            try {
-                                prefs.setPendingAccessOffCheck("otp");
-                                startActivity(new android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
-                            } catch (Exception e) {
-                                prefs.takePendingAccessOffCheck();
-                                AppLogger.log("MainActivity", "openOtpSettingsScreen() off", e);
-                            }
-                        }
-                        if (checked && !isNotificationAccessGranted()) {
-                            // No message here: the Android screen opens at once and would hide it.
-                            // The result is shown when the user comes back (onResume).
-                            try {
-                                prefs.setPendingReturnToOtpScreen(true);
-                                startActivity(new android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
-                            } catch (Exception e) {
-                                AppLogger.log("MainActivity", "openOtpSettingsScreen()", e);
-                            }
-                        }
-                    }
-            ));
-        } else {
-            boolean reverted = prefs.wasOtpFullBuildEverInstalled();
-
-            LinearLayout warnCard = createGroupedWhiteCard();
-            warnCard.setPadding(dp(16), dp(16), dp(16), dp(16));
-
-            TextView warnTitle = new TextView(this);
-            warnTitle.setText(reverted
-                    ? tr("⚠️ رجعت للنسخة الأساسية بدون هذي الميزة", "⚠️ You're back on the basic build without this feature")
-                    : tr("⚠️ هذي الميزة تحتاج تحديث التطبيق", "⚠️ This feature needs an app update"));
-            warnTitle.setTextColor(Color.parseColor(dm("#B45309")));
-            warnTitle.setTypeface(Typeface.DEFAULT_BOLD);
-            warnTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-            warnCard.addView(warnTitle);
-
-            TextView warnBody = new TextView(this);
-            warnBody.setText(reverted
-                    ? tr(
-                        "كنت مفعّل هذي الميزة من قبل، وانطفت لأنك ثبّتّ تحديثاً من رابط صفحة المشروع على GitHub بدل زر «تحديث التطبيق» في الإعدادات الرئيسية. رابط الصفحة ينزّل النسخة الأساسية بدون OTP، فيستبدل تطبيقك ويسحب الصلاحية.\n\nحدّث التطبيق فقط من زر «تحديث التطبيق» في الإعدادات الرئيسية، فهو يبقي هذي الميزة شغّالة. فعّلها من جديد من هنا:",
-                        "You had this on before. It turned off because you installed an update from the project's GitHub page link instead of the \"Update the app\" button in the main Settings menu. The page link gives the basic build without OTP, which replaces your app and removes the permission.\n\nUpdate the app only with the \"Update the app\" button in the main Settings menu; it keeps this feature on. Turn it back on from here:")
-                    : tr(
-                        "النسخة المثبّتة عندك لا تطلب صلاحية الوصول للإشعارات. هذي الميزة تحتاج تحديثاً يضيفها، وقد يوقف Google Play Protect التحديث برسالة تحذيرية. هذا سلوك قياسي من قوقل لأي تطبيق خارج المتجر يطلب هذي الصلاحية، وليس عيباً ولا فيروساً.\n\nلاستخدام الميزة، عطّل فحص الحماية مؤقتاً بهذي الخطوات ثم حمّل التحديث:",
-                        "Your installed version doesn't request notification access. This feature needs an update that adds it, and Google Play Protect may block that update with a warning screen. This is standard Google behavior for apps outside the Play Store that request this access; it is not a bug or a malware flag.\n\nTo use the feature, turn off Play Protect scanning with these steps, then download the update:"));
-            warnBody.setTextColor(Color.parseColor(dm("#78350F")));
-            warnBody.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-            LinearLayout.LayoutParams lpWarnBody = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lpWarnBody.topMargin = dp(8);
-            warnBody.setLayoutParams(lpWarnBody);
-            warnCard.addView(warnBody);
-
-            TextView steps = new TextView(this);
-            steps.setText(tr(
-                    "1. افتح تطبيق متجر Google Play.\n2. اضغط صورة حسابك بأعلى يمين الشاشة.\n3. اختر Play Protect.\n4. اضغط أيقونة الإعدادات ⚙️ بأعلى يمين الشاشة.\n5. أوقف خيار «Scan apps with Play Protect».\n6. حمّل وثبّت التحديث من الزر تحت.\n7. رجّع تشغيل الخيار بعدها.",
-                    "1. Open the Google Play Store app.\n2. Tap your profile picture, top right.\n3. Tap Play Protect.\n4. Tap the ⚙️ settings icon, top right.\n5. Turn off \"Scan apps with Play Protect\".\n6. Download and install the update from the button below.\n7. Turn the setting back on afterward."));
-            steps.setTextColor(Color.parseColor(dm("#78350F")));
-            steps.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-            LinearLayout.LayoutParams lpSteps = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lpSteps.topMargin = dp(10);
-            steps.setLayoutParams(lpSteps);
-            warnCard.addView(steps);
-
-            root.addView(warnCard);
-
-            Button downloadBtn = new Button(this);
-            downloadBtn.setText(tr("⬇️ تنزيل التحديث (النسخة الكاملة)", "⬇️ Download the update (full build)"));
-            styleModernButton(downloadBtn, dm("#2563EB"));
-            LinearLayout.LayoutParams lpDl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46));
-            lpDl.topMargin = dp(14);
-            downloadBtn.setLayoutParams(lpDl);
-            downloadBtn.setOnClickListener(v -> {
-                startPersistentDownloadToast();
-                AppUpdater.downloadAndInstall(getApplicationContext(), true, success -> {
-                    stopPersistentDownloadToast();
-                    if (!success) {
-                        showCoolToast(tr("تعذّر التنزيل التلقائي، سيفتح الرابط بالمتصفح بدلاً منه",
-                                        "Automatic download failed, opening the link in your browser instead"), true);
+        root.addView(createSwitchTile(
+                tr("اقتراح رمز التحقق", "Verification code suggestions"),
+                tr("رموز واتساب والرسائل، على جهازك. يحتاج «الوصول للإشعارات»", "Codes from WhatsApp and SMS, on-device. Needs \"Notification access\""),
+                prefs.isWhatsAppOtpSuggestEnabled() && isNotificationAccessGranted(),
+                checked -> {
+                    prefs.setWhatsAppOtpSuggestEnabled(checked);
+                    if (!checked && isNotificationAccessGranted()) {
+                        // An app can't take this access away itself: open Android's screen so
+                        // the user can, and say what happened when they come back.
                         try {
-                            startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(
-                                    "https://github.com/snooptiger9/bkey-keyboard/releases/latest")));
+                            prefs.setPendingAccessOffCheck("otp");
+                            startActivity(new android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
                         } catch (Exception e) {
-                            AppLogger.log("MainActivity", "openOtpSettingsScreen() download fallback", e);
+                            prefs.takePendingAccessOffCheck();
+                            AppLogger.log("MainActivity", "openOtpSettingsScreen() off", e);
                         }
                     }
-                });
-            });
-            root.addView(downloadBtn);
-        }
+                    if (checked && !isNotificationAccessGranted()) {
+                        // No message here: the Android screen opens at once and would hide it.
+                        // The result is shown when the user comes back (onResume).
+                        try {
+                            prefs.setPendingReturnToOtpScreen(true);
+                            startActivity(new android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+                        } catch (Exception e) {
+                            AppLogger.log("MainActivity", "openOtpSettingsScreen()", e);
+                        }
+                    }
+                }
+        ));
     }
 
     private void openLearnedWordsScreen() {
@@ -5564,7 +5711,7 @@ public class MainActivity extends Activity {
         try { learned = predictionEngine.getLearnedWordCount(); } catch (Exception ignored) {}
         root.addView(createStatCard(
                 tr("كلمات تعلّمها الكيبورد", "Words learned"),
-                tr("اضغط × بجانب أي كلمة لحذفها من القاموس", "Tap × next to any word to remove it from the dictionary"),
+                tr("اضغط × لحذف الكلمة", "Tap × to remove a word"),
                 learned, Color.parseColor("#0EA5E9"), Color.parseColor("#2563EB"), 0L));
 
         // Moved here from the training card, same look.
@@ -5765,14 +5912,6 @@ public class MainActivity extends Activity {
         sizeLabel.setTypeface(Typeface.DEFAULT_BOLD);
         sizeCard.addView(sizeLabel);
 
-        final TextView sizeNum = new TextView(this);
-        sizeNum.setText(String.valueOf(prefs.getEmojiSizeLevel()));
-        sizeNum.setTextColor(Color.WHITE);
-        sizeNum.setTextSize(TypedValue.COMPLEX_UNIT_SP, 38f);
-        sizeNum.setTypeface(Typeface.create("sans-serif-light", Typeface.BOLD));
-        sizeNum.setIncludeFontPadding(false);
-        sizeNum.setPadding(0, dp(2), 0, dp(6));
-        sizeCard.addView(sizeNum);
 
         final TextView preview = new TextView(this);
         preview.setText("😀 😍 👍 🔥 🌙");
@@ -5783,7 +5922,10 @@ public class MainActivity extends Activity {
         previewBg.setColor(Color.argb(46, 255, 255, 255));
         previewBg.setCornerRadius(dp(16));
         preview.setBackground(previewBg);
-        sizeCard.addView(preview);
+        LinearLayout.LayoutParams lpPreview = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpPreview.topMargin = dp(10);
+        sizeCard.addView(preview, lpPreview);
 
         SeekBar sizeSeek = new SeekBar(this);
         sizeSeek.setMax(9);
@@ -5801,14 +5943,13 @@ public class MainActivity extends Activity {
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 int level = progress + 1;
                 emojiSave.set(level);
-                sizeNum.setText(String.valueOf(level));
                 preview.setTextSize(TypedValue.COMPLEX_UNIT_SP, KeyboardPreferences.emojiSpForLevel(level));
             }
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
             @Override public void onStopTrackingTouch(SeekBar seekBar) { emojiSave.flush(); }
         });
 
-        // A small notch on the slider marks the default size (level 5).
+        // A small notch on the slider marks the default size (level 6).
         final FrameLayout seekHost = new FrameLayout(this);
         seekHost.setClipChildren(false);
         seekHost.setClipToPadding(false);
@@ -5846,42 +5987,11 @@ public class MainActivity extends Activity {
                 });
         clearCard.setPadding(dp(14), dp(10), dp(14), dp(10));
         root.addView(clearCard);
-        boolean swipeLangOn = prefs.isSpaceSwipeLangEnabled();
-        View hideEmojiTile = createSwitchTile(
-                tr("إخفاء مفتاح الإيموجي", "Hide the emoji key"),
-                tr("يصير مكانه مفتاح فاصلة، والضغط المطوّل عليه يفتح الإيموجي",
-                        "A comma key takes its place; long-press it to open emoji")
-                        + (swipeLangOn ? "" : "\n" + tr("إذا كانت البطاقة رمادية فمعناه أن مفتاح اللغة ظاهر بدل الإيموجي",
-                                "If this card is grey, the language key is shown in place of the emoji key")),
-                // With the swipe switch off the emoji key is already hidden (the language key hosts
-                // emoji), so show it as on, greyed, and let a tap explain why it doesn't change.
-                swipeLangOn ? prefs.isHideEmojiKey() : true,
-                swipeLangOn,
-                checked -> prefs.setHideEmojiKey(checked)
-        );
-        if (!swipeLangOn) {
-            hideEmojiTile.setBackground(roundedCard(dm("#E5E7EB"), 16));
-            hideEmojiTile.setAlpha(0.8f);
-            View swView = ((ViewGroup) hideEmojiTile).getChildAt(1);
-            if (swView instanceof ModernToggleSwitch) {
-                ((ModernToggleSwitch) swView).setColors(
-                        Color.parseColor(dm("#C4C8CF")), Color.parseColor(dm("#D1D5DB")),
-                        Color.parseColor(dm("#9CA3AF")), Color.parseColor(dm("#9CA3AF")));
-            }
-        }
-        root.addView(hideEmojiTile);
-        root.addView(createSwitchTile(
-                tr("أيقونة خطية لمفتاح الإيموجي", "Line icon for the emoji key"),
-                tr("وجه مبتسم بخطوط بسيطة بدل الإيموجي الملوّن",
-                        "Shows a simple outlined smiley instead of the colored emoji"),
-                prefs.isEmojiKeyLineIcon(),
-                checked -> prefs.setEmojiKeyLineIcon(checked)
-        ));
         // GIF search only exists in bkey Plus, so its tab switch does too.
         if (BuildConfig.OTP_FEATURES_ENABLED) {
             root.addView(createSwitchTile(
                     tr("إظهار تبويب GIF في نافذة الإيموجي", "Show the GIF tab in the emoji panel"),
-                    tr("أطفئه لإخفاء تبويب GIF من النافذة", "Turn off to hide the GIF tab from the panel"),
+                    tr("يخفي تبويب GIF عند الإيقاف", "Hides the GIF tab when off"),
                     prefs.isGifTabEnabled(),
                     checked -> prefs.setGifTabEnabled(checked)
             ));
@@ -5899,9 +6009,17 @@ public class MainActivity extends Activity {
         LinearLayout root = createSubScreenTemplate(tr("إيماءات السحب والأنميشن", "Swipe gestures & animation"));
         final List<View> gestTiles = new ArrayList<>();
 
+        addGroup(root, tr("شريط الأدوات", "Toolbar"), createSwitchTile(
+                tr("أنميشن أيقونات شريط الأدوات", "Toolbar icons animation"),
+                tr("الأيقونات تدخل زر القائمة مع الاقتراحات وترجع بعدها",
+                        "Icons tuck into the menu button for suggestions, then return"),
+                prefs.isToolbarAnimationEnabled(),
+                checked -> prefs.setToolbarAnimationEnabled(checked)
+        ));
+
         gestTiles.add(createSwitchTile(
                 tr("أنميشن طيران الكلمة", "Flying-word animation"),
-                tr("الكلمة التي تسحبها للأعلى، من الشريط أو فوق الحروف، تطير وتتلاشى", "A word you swipe up, from the bar or above the letters, flies up and fades"),
+                tr("الكلمة المسحوبة للأعلى تطير وتتلاشى", "A swiped-up word flies up and fades"),
                 prefs.isSwipeUpAnimationEnabled(),
                 checked -> prefs.setSwipeUpAnimationEnabled(checked)
         ));
@@ -5916,15 +6034,15 @@ public class MainActivity extends Activity {
 
         gestTiles.add(createSwitchTile(
                 tr("بوب أب معاينة الحرف عند اللمس", "Popup on key press"),
-                tr("يظهر الحرف مكبّراً فوق الزر عند الضغط عليه", "Shows the letter enlarged above the key when you press it"),
+                tr("يظهر الحرف فوق الزر عند الضغط", "Shows the letter above the key on press"),
                 prefs.isKeyPreviewPopupEnabled(),
                 checked -> prefs.setKeyPreviewPopupEnabled(checked)
         ));
 
         gestTiles.add(createSwitchTile(
                 tr("السحب الأفقي لمسح كلمة كاملة", "Horizontal swipe to delete a whole word"),
-                tr("اسحب أفقياً فوق الحروف لحذف آخر كلمة دفعة واحدة",
-                        "Swipe sideways over the keys to delete the last word at once"),
+                tr("اسحب أفقياً لحذف كلمة",
+                        "Swipe sideways to delete a word"),
                 prefs.isSwipeDeleteWordEnabled(),
                 checked -> prefs.setSwipeDeleteWordEnabled(checked)
         ));
@@ -5945,8 +6063,8 @@ public class MainActivity extends Activity {
         final View[] selectTileRef = new View[1];
         View selectTile = createSwitchTile(
                 tr("السحب الأفقي للتحديد", "Horizontal swipe to select"),
-                tr("اسحب عكس اتجاه سحبة المسح لتحديد النص",
-                        "Swipe the opposite way of swipe-to-delete to select text"),
+                tr("اسحب بالاتجاه المعاكس لتحديد النص",
+                        "Swipe the other way to select text"),
                 prefs.isSwipeSelectAllEnabled(),
                 checked -> {
                     prefs.setSwipeSelectAllEnabled(checked);
@@ -5994,8 +6112,8 @@ public class MainActivity extends Activity {
             dirValue.setText(dirNames[idx]);
         }));
         TextView dirNote = new TextView(this);
-        dirNote.setText(tr("سحبة تحديد الكل تاخذ تلقائياً الاتجاه المعاكس لهذا الاختيار",
-                "The select-all swipe automatically takes the opposite direction of this choice"));
+        dirNote.setText(tr("سحبة التحديد تاخذ الاتجاه المعاكس",
+                "Select swipe uses the other direction"));
         dirNote.setTextColor(Color.parseColor(dm("#6B7280")));
         dirNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         dirNote.setPadding(0, dp(8), 0, 0);
@@ -6005,8 +6123,8 @@ public class MainActivity extends Activity {
         addGroup(root, tr("الأنميشن", "Animation"), gestTiles.get(0), gestTiles.get(1), gestTiles.get(2));
         View fastDeleteTile = createSwitchTile(
                 tr("تسريع السحب للمسح", "Faster swipe-delete"),
-                tr("السحب السريع المتكرر يمسح كلمتين ثم ثلاث",
-                        "Quick repeated swipes delete two, then three words"),
+                tr("السحب المتكرر يمسح كلمات أكثر",
+                        "Repeated swipes delete more words"),
                 prefs.isFastSwipeDelete(),
                 checked -> prefs.setFastSwipeDelete(checked));
         addGroup(root, tr("السحب للمسح", "Swipe to delete"), gestTiles.get(3), fastDeleteTile,
@@ -6140,7 +6258,6 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        stopWatchingImeEnabled();
         if (supportBilling != null) {
             supportBilling.destroy();
             supportBilling = null;
@@ -6199,7 +6316,10 @@ public class MainActivity extends Activity {
                 keys.setPrices(prices);
                 boolean any = false;
                 for (String p : prices) if (p != null) any = true;
-                if (!any) status.setText(paymentUnavailableText());
+                // A first failed connection may have shown the "unavailable" text; the billing
+                // client reconnects on its own, so restore the normal text once prices arrive.
+                status.setText(any ? tr("دفعة لمرة واحدة، بدون اشتراك.", "One-time payment, no subscription.")
+                        : paymentUnavailableText());
             }
 
             @Override
@@ -6308,7 +6428,7 @@ public class MainActivity extends Activity {
             // "Include pre-releases" sits with the updater it controls, in the same card.
             View pre = createSwitchTile(
                     tr("تضمين النسخ التجريبية", "Include pre-releases"),
-                    tr("يحدّث إلى النسخ التجريبية قبل نزولها للكل، وقد تحتوي أخطاء", "Updates to test versions before everyone gets them. They may have bugs"),
+                    tr("جرّب النسخ الجديدة قبل الكل، وقد فيها أخطاء", "Try new versions early; may have bugs"),
                     prefs.isIncludePrereleases(),
                     checked -> prefs.setIncludePrereleases(checked)
             );
@@ -6317,22 +6437,36 @@ public class MainActivity extends Activity {
             appCard.addView(pre);
             root.addView(appCard);
         }
-        // Source code: a card of its own.
+        // Source code in every build; then the privacy policy (GitHub and IzzyOnDroid builds; the
+        // Play listing links it already) or rating the app (Play build).
+        final boolean playBuild = "play".equals(BuildConfig.FLAVOR);
         LinearLayout codeCard = createGroupedWhiteCard();
         codeCard.addView(createMenuRow(
                 ModernIconView.ICON_CODE,
                 tr("الكود المصدري", "Source code"),
                 null,
-                false,
-                () -> {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_VIEW,
-                                android.net.Uri.parse("https://github.com/snooptiger9/bkey-keyboard")));
-                    } catch (Exception e) {
-                        AppLogger.log("MainActivity", "openAboutScreen() source code", e);
-                    }
-                }
+                true,
+                () -> openLink("https://github.com/snooptiger9/bkey-keyboard")
         ));
+        if (!playBuild) {
+            codeCard.addView(createMenuRow(
+                    ModernIconView.ICON_SHIELD_CHECK,
+                    tr("سياسة الخصوصية", "Privacy policy"),
+                    null,
+                    false,
+                    () -> openLink("https://github.com/snooptiger9/bkey-keyboard/blob/main/"
+                            + (BuildConfig.OTP_FEATURES_ENABLED ? "PRIVACY-PLUS.md" : "PRIVACY.md"))
+            ));
+        }
+        if (playBuild) {
+            codeCard.addView(createMenuRow(
+                    ModernIconView.ICON_STAR,
+                    tr("قيّم التطبيق", "Rate the app"),
+                    null,
+                    false,
+                    this::openPlayListing
+            ));
+        }
         root.addView(codeCard);
 
         LinearLayout dataCard = createGroupedWhiteCard();
@@ -6351,6 +6485,42 @@ public class MainActivity extends Activity {
                 this::openErrorLogScreen
         ));
         root.addView(dataCard);
+    }
+
+
+    private void confirmResetTypingStats() {
+        int theme = prefs.isAppDarkMode()
+                ? android.R.style.Theme_DeviceDefault_Dialog_Alert
+                : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert;
+        new android.app.AlertDialog.Builder(this, theme)
+                .setTitle(tr("تصفير إحصائيات الكتابة؟", "Reset typing stats?"))
+                .setMessage(tr("ترجع كل الأرقام وقائمة الأخطاء إلى الصفر. الكلمات المتعلّمة تبقى.",
+                        "All counters and the typo list go back to zero. Learned words are kept."))
+                .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                .setPositiveButton(tr("تصفير", "Reset"), (d, w) -> {
+                    prefs.resetTypingStats();
+                    showCoolToast(tr("تم تصفير الإحصائيات", "Typing stats reset"), false);
+                    reopenKeepingScroll(this::openStatsScreen);
+                })
+                .show();
+    }
+
+    private void openLink(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
+        } catch (Exception e) {
+            AppLogger.log("MainActivity", "openLink()", e);
+        }
+    }
+
+    /** The app's Play Store page, in the Play Store app if it's there, else in the browser. */
+    private void openPlayListing() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                    android.net.Uri.parse("market://details?id=com.snooptiger9.bkey")));
+        } catch (android.content.ActivityNotFoundException e) {
+            openLink("https://play.google.com/store/apps/details?id=com.snooptiger9.bkey");
+        }
     }
 
     private void openBackupScreen() {
@@ -6387,7 +6557,7 @@ public class MainActivity extends Activity {
                 }));
         root.addView(createActionCard(ModernIconView.ICON_REFRESH_UPDATE,
                 tr("استعادة من ملف", "Restore from a file"),
-                tr("يدمج الكلمات دون حذف ما عندك الآن", "Merges the words without deleting what you have now"),
+                tr("يدمج بدون حذف كلماتك", "Merges without deleting your words"),
                 Color.parseColor("#10B981"), Color.parseColor("#047857"), 400L, v -> {
                     try {
                         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
@@ -6424,6 +6594,15 @@ public class MainActivity extends Activity {
                 org.json.JSONObject sc = new org.json.JSONObject();
                 for (java.util.Map.Entry<String, String> e : prefs.getShortcuts().entrySet()) sc.put(e.getKey(), e.getValue());
                 out.put("shortcuts", sc);
+                // Stickers the user wrote: just their words and color.
+                org.json.JSONArray mine = new org.json.JSONArray();
+                for (String[] st : prefs.getMyStickers()) {
+                    org.json.JSONObject o = new org.json.JSONObject();
+                    o.put("t", st[0]);
+                    o.put("i", Integer.parseInt(st[1]));
+                    mine.put(o);
+                }
+                out.put("myStickers", mine);
                 try (java.io.OutputStream os = getContentResolver().openOutputStream(uri, "wt")) {
                     if (os == null) throw new java.io.IOException("no stream");
                     os.write(out.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -6462,6 +6641,17 @@ public class MainActivity extends Activity {
                         if (k.isEmpty() || k.length() > 40 || v.isEmpty() || v.length() > 500) continue;
                         prefs.addShortcut(k, v);
                         sc++;
+                    }
+                }
+                org.json.JSONArray mine = in.optJSONArray("myStickers");
+                if (mine != null) {
+                    // Oldest first, so they keep their order at the top of the list.
+                    for (int i = Math.min(mine.length(), 60) - 1; i >= 0; i--) {
+                        org.json.JSONObject o = mine.optJSONObject(i);
+                        if (o == null) continue;
+                        int color = o.optInt("i", 0);
+                        if (color < 0 || color >= StickerRenderer.colorCount()) color = 0;
+                        prefs.addMySticker(o.optString("t", ""), color);
                     }
                 }
                 showCoolToast(trf("تمت الاستعادة: %s كلمة و%s اختصار",
@@ -6816,18 +7006,18 @@ public class MainActivity extends Activity {
                 KeyboardPreferences.LANG_HI, KeyboardPreferences.LANG_FR, KeyboardPreferences.LANG_UR,
                 KeyboardPreferences.LANG_ID, KeyboardPreferences.LANG_BN,
                 KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE,
-                KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS));
+                KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_CA, KeyboardPreferences.LANG_SV, KeyboardPreferences.LANG_SW, KeyboardPreferences.LANG_EL));
         java.util.List<String> nameList = new java.util.ArrayList<>(java.util.Arrays.asList(tr(
                 new String[]{"العربية", "الإنجليزية", "الإنجليزية (الهند)", "الإسبانية", "الهندية", "الفرنسية", "الأردية", "الإندونيسية", "البنغالية",
-                        "البرتغالية (البرتغال)", "البرتغالية (البرازيل)", "الروسية", "الألمانية", "الفارسية", "التركية", "الفلبينية", "الإيطالية", "الماليزية", "البولندية", "الهولندية", "الأوكرانية", "الرومانية", "التشيكية"},
+                        "البرتغالية (البرتغال)", "البرتغالية (البرازيل)", "الروسية", "الألمانية", "الفارسية", "التركية", "الفلبينية", "الإيطالية", "الماليزية", "البولندية", "الهولندية", "الأوكرانية", "الرومانية", "التشيكية", "الكتالونية", "السويدية", "السواحيلية", "اليونانية"},
                 new String[]{"Arabic", "English", "English (India)", "Spanish", "Hindi", "French", "Urdu", "Indonesian", "Bangla",
-                        "Portuguese (Portugal)", "Portuguese (Brazil)", "Russian", "German", "Persian", "Turkish", "Filipino", "Italian", "Malay", "Polish", "Dutch", "Ukrainian", "Romanian", "Czech"})));
+                        "Portuguese (Portugal)", "Portuguese (Brazil)", "Russian", "German", "Persian", "Turkish", "Filipino", "Italian", "Malay", "Polish", "Dutch", "Ukrainian", "Romanian", "Czech", "Catalan", "Swedish", "Swahili", "Greek"})));
         java.util.List<Integer> colorList = new java.util.ArrayList<>(java.util.Arrays.asList(
                 Color.parseColor("#10B981"), Color.parseColor("#3B82F6"), Color.parseColor("#06B6D4"), Color.parseColor("#F59E0B"),
                 Color.parseColor("#EC4899"), Color.parseColor("#8B5CF6"), Color.parseColor("#14B8A6"),
                 Color.parseColor("#EF4444"), Color.parseColor("#F97316"),
                 Color.parseColor("#0EA5E9"), Color.parseColor("#84CC16"), Color.parseColor("#6366F1"), Color.parseColor("#A16207"),
-                Color.parseColor("#BE185D"), Color.parseColor("#DC2626"), Color.parseColor("#0891B2"), Color.parseColor("#16A34A"), Color.parseColor("#CA8A04"), Color.parseColor("#C026D3"), Color.parseColor("#1E40AF"), Color.parseColor("#0284C7"), Color.parseColor("#B45309"), Color.parseColor("#9333EA")));
+                Color.parseColor("#BE185D"), Color.parseColor("#DC2626"), Color.parseColor("#0891B2"), Color.parseColor("#16A34A"), Color.parseColor("#CA8A04"), Color.parseColor("#C026D3"), Color.parseColor("#1E40AF"), Color.parseColor("#0284C7"), Color.parseColor("#B45309"), Color.parseColor("#9333EA"), Color.parseColor("#E11D48"), Color.parseColor("#0F766E"), Color.parseColor("#65A30D"), Color.parseColor("#2563EB")));
         // New languages get a bar only once enabled or used, so the other languages keep their chart.
         if (!prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_BN)
                 && prefs.getStat("stat_lang_" + KeyboardPreferences.LANG_BN) == 0) {
@@ -6837,7 +7027,7 @@ public class MainActivity extends Activity {
                 && prefs.getStat("stat_lang_" + KeyboardPreferences.LANG_ID) == 0) {
             removeChartLanguage(codeList, nameList, colorList, KeyboardPreferences.LANG_ID);
         }
-        for (String pt : new String[]{KeyboardPreferences.LANG_EN_IN, KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE, KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS}) {
+        for (String pt : new String[]{KeyboardPreferences.LANG_EN_IN, KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE, KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_CA, KeyboardPreferences.LANG_SV, KeyboardPreferences.LANG_SW, KeyboardPreferences.LANG_EL}) {
             if (!prefs.getEnabledLanguages().contains(pt) && prefs.getStat("stat_lang_" + pt) == 0) {
                 removeChartLanguage(codeList, nameList, colorList, pt);
             }
@@ -6931,6 +7121,17 @@ public class MainActivity extends Activity {
         layoutScreenOpen = true;
         updateFloatingFab();
 
+        // A trash button across from the title: zeroes the stats after asking.
+        ModernIconView resetBtn = new ModernIconView(this, ModernIconView.ICON_TRASH,
+                Color.parseColor(dm("#DC2626")), Color.parseColor(dm("#FEE2E2")));
+        resetBtn.setStyle(0.78f, 2.0f);
+        resetBtn.setContentDescription(tr("تصفير الإحصائيات", "Reset stats"));
+        resetBtn.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            confirmResetTypingStats();
+        });
+        ((LinearLayout) root.getChildAt(0)).addView(resetBtn, new LinearLayout.LayoutParams(dp(42), dp(42)));
+
         int learned = 0;
         try { learned = predictionEngine.getLearnedWordCount(); } catch (Exception ignored) {}
         int flicks = prefs.getFlickWordCount();
@@ -6939,7 +7140,7 @@ public class MainActivity extends Activity {
 
         root.addView(createStatHeroCard(ModernIconView.ICON_DICTIONARY_BOOK,
                 tr("كلمات تعلّمها الكيبورد", "Words learned"),
-                tr("تتزايد مع كتابتك، وتبقى على جهازك فقط", "Grows as you type, and stays on your device only"),
+                tr("تزيد مع كتابتك، وتبقى على جهازك", "Grows as you type; stays on your device"),
                 learned, 0L));
 
         root.addView(statPairRow(
@@ -6970,7 +7171,7 @@ public class MainActivity extends Activity {
     }
 
     private void openSoundAndVibrationScreen() {
-        prefs.syncSoundWithSystem();
+        soundController.loadForPreview();
         LinearLayout root = createSubScreenTemplate(tr("الصوت والاهتزاز", "Sound & vibration"));
 
         // One switch for both sounds, with their two sliders right under it. The sliders are gray
@@ -7192,7 +7393,7 @@ public class MainActivity extends Activity {
         setVibrationSliderEnabled(vibCard, prefs.isVibrationEnabled());
 
         // Each tone list folds into a card showing the current tone; tap it to choose and preview.
-        final int[] soundOrder = {11, 12, 13, 14, 10, 0, 1, 2, 3, 4, 5};
+        final int[] soundOrder = {11, 12, 13, 14, 15, 16, 10, 0, 1, 2, 3, 4, 5};
         String[] keySoundOptions = new String[soundOrder.length];
         int keySel = 0;
         for (int i = 0; i < soundOrder.length; i++) {
@@ -7310,46 +7511,6 @@ public class MainActivity extends Activity {
 
         root.addView(createClipRetentionTile());
 
-        // Which buttons sit in the clipboard panel's top bar: 1 to 4 of them.
-        final String[] btnIds = KeyboardPreferences.CLIP_BUTTONS_ALL;
-        final String[][] btnText = {
-                {tr("الإعدادات", "Settings"), null},
-                {tr("وضع اليد الواحدة", "One-handed mode"), tr("يظهر فقط إذا كان وضع اليد الواحدة مطفأ", "Shows only while one-handed mode is off")},
-                {tr("ارتفاع الكيبورد", "Keyboard height"), null},
-                {tr("الكتابة بالصوت", "Voice typing"), tr("يظهر فقط إذا كان زر المايك مطفأ في شريط الاقتراحات", "Shows only when the mic is off in the suggestion bar")},
-                {tr("تحرير النص", "Text editing"), tr("أسهم وتحديد ونسخ ولصق لتحريك المؤشر وتحرير النص", "Arrows, select, copy and paste to move the cursor and edit text")},
-        };
-        final List<String> chosen = new ArrayList<>(prefs.getClipHeaderButtons());
-        final View[] btnTiles = new View[btnIds.length];
-        for (int i = 0; i < btnIds.length; i++) {
-            final String id = btnIds[i];
-            final ModernToggleSwitch[] sw = new ModernToggleSwitch[1];
-            btnTiles[i] = createSwitchTile(btnText[i][0], btnText[i][1], chosen.contains(id), checked -> {
-                if (checked) {
-                    if (chosen.size() >= KeyboardPreferences.CLIP_BUTTONS_MAX) {
-                        if (sw[0] != null) sw[0].setChecked(false, true);
-                        showCoolToast(tr("الحد الأقصى 4 أزرار، أطفئ زراً أولاً", "Up to 4 buttons. Turn one off first"), false);
-                        return;
-                    }
-                    if (!chosen.contains(id)) chosen.add(id);
-                } else {
-                    if (chosen.size() <= 1) {
-                        if (sw[0] != null) sw[0].setChecked(true, true);
-                        showCoolToast(tr("لازم يبقى زر واحد على الأقل", "Keep at least one button"), false);
-                        return;
-                    }
-                    chosen.remove(id);
-                }
-                prefs.setClipHeaderButtons(chosen);
-            });
-            if (btnTiles[i] instanceof ViewGroup && ((ViewGroup) btnTiles[i]).getChildCount() > 1
-                    && ((ViewGroup) btnTiles[i]).getChildAt(1) instanceof ModernToggleSwitch) {
-                sw[0] = (ModernToggleSwitch) ((ViewGroup) btnTiles[i]).getChildAt(1);
-            }
-        }
-        // A blue section title like the other screens, with its switches in one card under it.
-        addGroup(root, tr("الأيقونات اللي تظهر أعلى نافذة الحافظة (من 1 إلى 4)",
-                "Icons shown at the top of the clipboard panel (1 to 4)"), btnTiles);
     }
 
     private void openShortcutsScreen() {
@@ -7357,7 +7518,7 @@ public class MainActivity extends Activity {
 
         root.addView(createSwitchTile(
                 tr("توسيع الاختصار تلقائياً فور ضغط المسافة", "Auto-expand shortcut on space"),
-                tr("اكتب الاختصار (مثل: سع) ثم المسافة ليتحول للعبارة الكاملة", "Type a shortcut, then space replaces it with its phrase"),
+                tr("المسافة تحوّل الاختصار لعبارته", "Space expands a shortcut to its phrase"),
                 prefs.isAutoExpandShortcuts(),
                 checked -> prefs.setAutoExpandShortcuts(checked)
         ));
@@ -7413,8 +7574,8 @@ public class MainActivity extends Activity {
             title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
             readyCard.addView(title);
             TextView note = new TextView(this);
-            note.setText(tr("غير مفعّلة حتى تضيفها. ولا واحد منها كلمة حقيقية، فما تتعارض مع الكتابة العادية.",
-                    "Off until you add them. None of them is a real word, so they never get in the way of normal typing."));
+            note.setText(tr("غير مفعّلة حتى تضيفها، وما تعارض الكتابة العادية.",
+                    "Off until added; they never block normal typing."));
             note.setTextColor(Color.parseColor(dm("#6B7280")));
             note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
             note.setPadding(0, dp(4), 0, dp(8));

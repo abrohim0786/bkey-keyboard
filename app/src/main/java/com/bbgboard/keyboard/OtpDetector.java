@@ -49,7 +49,15 @@ final class OtpDetector {
             // Romanian (specific forms, so no other language gains a hint)
             "codul", "cod de", "cod:", "verificare", "parola", "parolă", "unică",
             // Czech (specific forms, so no other language gains a hint)
-            "kód", "ověřovací", "jednorázov"
+            "kód", "ověřovací", "jednorázov",
+            // Catalan (specific forms, so no other language gains a hint; "verificació" is inside the Spanish "verificación")
+            "codi de", "codi:", "teu codi", "vostre codi", "verificació", "contrasenya", "d'un sol ús",
+            // Swedish ("kod", "koden", "engångskod" already match "kod" in the Malay line)
+            "lösenord", "engångs", "verifiering",
+            // Swahili
+            "msimbo", "nambari ya siri", "neno la siri", "uthibitisho", "thibitisha",
+            // Greek (Greek letters, so no other language changes)
+            "κωδικ", "επιβεβαίωσ", "επαλήθευσ", "μιας χρήσης", "συνθηματικ"
     };
 
     private static final String[] NOT_CODE_HINTS = {
@@ -94,7 +102,15 @@ final class OtpDetector {
             // Romanian ("lei" is left out: it is also Italian for "she")
             "sumă", "suma de", "plată", "plata", "cardul", "contul",
             // Czech
-            "částka", "částku", "platba", "platbu", "kartou", "zůstatek", "účet č", "kč"
+            "částka", "částku", "platba", "platbu", "kartou", "zůstatek", "účet č", "kč",
+            // Catalan ("compte", "saldo", "€" are covered above; "import" alone would also match English "important")
+            "targeta", "import de", "pagament", "telèfon", "segons",
+            // Swedish ("konto", "saldo", "telefon", "minuter" are covered above)
+            "kortet", "belopp", "betalning", "sekunder",
+            // Swahili (money messages: "Umepokea Tsh 5,000", "Salio lako ni")
+            "salio lako", "akaunti", "malipo", "umepokea", "umetuma",
+            // Greek
+            "λογαριασμ", "υπόλοιπ", "ποσό", "κάρτα", "πληρωμ", "ευρώ"
     };
 
     private static final Pattern DIGIT_RUN = Pattern.compile("\\d+(?:[ \\-]\\d+)*");

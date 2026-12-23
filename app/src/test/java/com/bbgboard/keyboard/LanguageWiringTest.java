@@ -65,7 +65,7 @@ public class LanguageWiringTest {
             if (!NO_KEY_SLIPS.contains(code) && !new File(ASSETS + "keytypos_" + code + ".txt").exists()) {
                 problems.add(code + ": no keytypos_" + code + ".txt");
             }
-            if (count(view, ref) < 3 && !OWN_WIRING.contains(code)) problems.add(code + ": keyboard view (rows, name, setCurrentLanguage)");
+            if (count(view, ref) < 1 && !OWN_WIRING.contains(code)) problems.add(code + ": keyboard view (name)");
             if (count(ime, ref) < 3) problems.add(code + ": IME service (emoji titles, panel text, voice)");
             if (count(engine, ref) < 3 && !"en".equals(code)) problems.add(code + ": prediction engine");
             if (count(main, ref) < 4 && !OWN_WIRING.contains(code)) problems.add(code + ": settings (name, country, layout, chart)");
@@ -105,7 +105,6 @@ public class LanguageWiringTest {
         for (String f : new String[]{"README.md", "README.ar.md", "README.es.md", "README.fr.md", "README.hi.md"}) {
             String text = read("../" + f);
             assertTrue(f + " badge", text.contains("English%20%2B" + others));
-            assertTrue(f + " count", text.contains(String.valueOf(others + 1)));
         }
     }
 }

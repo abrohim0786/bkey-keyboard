@@ -16,6 +16,8 @@ final class KeyStylePreviewView extends View {
     private final boolean rgbLed;
     private final int rgbPalette;
     private final int rgbSingleColor;
+    private final boolean neo;
+    private final boolean silver;
     private final float d;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
@@ -39,15 +41,31 @@ final class KeyStylePreviewView extends View {
         this.rgbLed = themeMode == KeyboardPreferences.THEME_NEO_RGB_LED;
         this.rgbPalette = rgbPalette;
         this.rgbSingleColor = rgbSingleColor;
+        this.neo = themeMode == KeyboardPreferences.THEME_NEO;
+        this.silver = themeMode == KeyboardPreferences.THEME_SILVER;
+        boolean night = KeyboardPreferences.isNight(c);
         this.enterColor = enterColor == 0 && gradient ? BlackBerryKeyboardView.GRADIENT_ENTER
-                : (enterColor == 0 && rgbLed ? BlackBerryKeyboardView.NEO_RGB_ENTER : enterColor);
+                : enterColor == 0 && rgbLed ? BlackBerryKeyboardView.NEO_RGB_ENTER
+                : enterColor == 0 && themeMode == KeyboardPreferences.THEME_NEO ? BlackBerryKeyboardView.NEO_COLOR
+                : enterColor == 0 && themeMode == KeyboardPreferences.THEME_DYNAMIC
+                        ? DynamicTheme.colors(c, night)[DynamicTheme.ENTER] : enterColor;
         this.d = c.getResources().getDisplayMetrics().density;
-        light = themeMode == KeyboardPreferences.THEME_GBOARD_WHITE;
+        light = themeMode == KeyboardPreferences.THEME_GBOARD_WHITE || silver
+                || (themeMode == KeyboardPreferences.THEME_DYNAMIC && !night);
         if (rgbLed) {
             shell = BlackBerryKeyboardView.NEO_RGB_SHELL;
             keyBg = BlackBerryKeyboardView.NEO_RGB_KEY_BG;
             special = BlackBerryKeyboardView.NEO_RGB_SPECIAL_BG;
             shadow = 0xFF040509; divider = 0xFF20253A; outline = 0xFF2D3652; label = 0xFFF8FAFC;
+        } else if (themeMode == KeyboardPreferences.THEME_DYNAMIC) {
+            int[] dc = DynamicTheme.colors(c, night);
+            shell = dc[DynamicTheme.SHELL]; keyBg = dc[DynamicTheme.KEY]; special = dc[DynamicTheme.SPECIAL];
+            shadow = dc[DynamicTheme.SHADOW]; divider = dc[DynamicTheme.LINE]; outline = dc[DynamicTheme.OUTLINE];
+            label = dc[DynamicTheme.LABEL];
+        } else if (themeMode == KeyboardPreferences.THEME_NEO) {
+            // Dark navy keys with the neon blue rim as their outline.
+            shell = BlackBerryKeyboardView.NEO_SHELL; keyBg = BlackBerryKeyboardView.NEO_KEY_BG; special = col("#0E111D");
+            shadow = col("#040508"); divider = col("#181D2E"); outline = BlackBerryKeyboardView.NEO_COLOR; label = Color.WHITE;
         } else if (gradient) {
             // See-through keys over the navy-to-plum background, a little stronger for this small tile.
             shell = BlackBerryKeyboardView.GRADIENT_MID; keyBg = 0x33FFFFFF; special = 0x1FFFFFFF;
@@ -88,10 +106,11 @@ final class KeyStylePreviewView extends View {
         p.setShader(null);
         p.setAlpha(255);
         p.setColor(shell);
-        if (gradient) {
-            p.setShader(new android.graphics.LinearGradient(0, 0, 0, h,
-                    new int[]{BlackBerryKeyboardView.GRADIENT_TOP, BlackBerryKeyboardView.GRADIENT_MID,
-                            BlackBerryKeyboardView.GRADIENT_BOTTOM}, null, android.graphics.Shader.TileMode.CLAMP));
+        if (gradient || silver) {
+            int[] colors = silver
+                    ? new int[]{BlackBerryKeyboardView.SILVER_TOP, BlackBerryKeyboardView.SILVER_MID, BlackBerryKeyboardView.SILVER_BOTTOM}
+                    : new int[]{BlackBerryKeyboardView.GRADIENT_TOP, BlackBerryKeyboardView.GRADIENT_MID, BlackBerryKeyboardView.GRADIENT_BOTTOM};
+            p.setShader(new android.graphics.LinearGradient(0, 0, 0, h, colors, null, android.graphics.Shader.TileMode.CLAMP));
         }
         canvas.drawRoundRect(0, 0, w, h, 14 * d, 14 * d, p);
         p.setShader(null);
@@ -154,6 +173,8 @@ final class KeyStylePreviewView extends View {
             case KeyboardPreferences.STYLE_OUTLINED: {
                 inset(raw, 3.2f * d * s, 4.2f * d * s); radius = 11f * d * s;
                 if (isSpecial) { p.setColor(fill); c.drawRoundRect(r, radius, radius, p); }
+                // Silver: a see-through white face on the letter keys, as on the keyboard.
+                else if (silver) { p.setColor(fill); p.setAlpha(150); c.drawRoundRect(r, radius, radius, p); p.setAlpha(255); }
                 p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f, 1.3f * d * s)); p.setColor(outline); p.setAlpha(190);
                 c.drawRoundRect(r, radius, radius, p); p.setAlpha(255); break;
             }
@@ -196,6 +217,14 @@ final class KeyStylePreviewView extends View {
                 break;
             }
         }
+        // Neon theme: the blue rim around every key shape, as on the keyboard.
+        if (neo && style != KeyboardPreferences.STYLE_BLACKBERRY_FRETS
+                && !(style == KeyboardPreferences.STYLE_GBOARD_BORDERLESS && !isSpecial)) {
+            float rr = neoRimRadius(isSpecial, s);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f, 1.2f * d * s));
+            p.setColor(BlackBerryKeyboardView.NEO_COLOR); p.setAlpha(170);
+            c.drawRoundRect(r, rr, rr, p); p.setAlpha(255);
+        }
 
         if (rgbLed && rgbShader != null) {
             boolean softBorderless = (style == KeyboardPreferences.STYLE_GBOARD_BORDERLESS && !isSpecial);
@@ -217,7 +246,25 @@ final class KeyStylePreviewView extends View {
         p.setAlpha(255);
     }
 
-    static boolean isLightColor(int c) {
+    /** The corner radius of this style's key in the tile, as cell() draws it. */
+    private float neoRimRadius(boolean isSpecial, float s) {
+        switch (style) {
+            case KeyboardPreferences.STYLE_CIRCLES: return r.height() / 2f;
+            case KeyboardPreferences.STYLE_GBOARD_MATERIAL:
+            case KeyboardPreferences.STYLE_GBOARD_BORDERLESS:
+                if (isSpecial) return r.height() / 2f;
+                return (style == KeyboardPreferences.STYLE_GBOARD_MATERIAL ? 9.5f : 13f) * d * s;
+            case KeyboardPreferences.STYLE_MODERN_PILL: return 14f * d * s;
+            case KeyboardPreferences.STYLE_OUTLINED: return 11f * d * s;
+            case KeyboardPreferences.STYLE_KEYCAP_3D: return 7.5f * d * s;
+            case KeyboardPreferences.STYLE_SOFT_RAISED: return 12f * d * s;
+            case KeyboardPreferences.STYLE_GLASS: return 10f * d * s;
+            case KeyboardPreferences.STYLE_GBOARD_ROUNDED: return 6.5f * d * s;
+            default: return 10f * d * s;
+        }
+    }
+
+        static boolean isLightColor(int c) {
         return (0.299f * Color.red(c) + 0.587f * Color.green(c) + 0.114f * Color.blue(c)) / 255f > 0.62f;
     }
 

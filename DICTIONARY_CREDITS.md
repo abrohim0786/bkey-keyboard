@@ -298,11 +298,102 @@ form is rejected by the Czech Hunspell dictionary, is not a word in any of the k
 dictionaries nor common in another language, and only one word gives it; each pair was checked
 twice. Other words typed without marks are not changed silently and show the form with marks as a
 suggestion. The Czech next-word pairs in PredictionEngine.java are everyday phrases.
+dict_ca.txt (Catalan) comes from the Catalan list of the same FrequencyWords project (CC-BY-SA-4.0). It
+was cleaned with three rules and any word the rules were unsure about was dropped, so the list keeps
+15,000 words:
+1. Form: Catalan letters only (with à è é í ï ò ó ú ü ç and the middle dot of l·l), seen at least 5
+   times. Words with l·l (col·legi, pel·lícula) were taken from the Catalan frequencies of wordfreq.
+2. Validity: accepted by the Catalan Hunspell dictionary of LibreOffice (Softcatalà, GPL/LGPL) and
+   found in the Catalan frequencies of wordfreq; words much more common in Spanish or English were
+   dropped. Words typed without their accents (perque, tambe) are rejected by Hunspell, so they are
+   not in the list.
+3. Safety: vulgar, sexual and offensive words, slurs and personal names were dropped. Names of
+   places and feasts keep their capital (Catalunya, Barcelona, València, Nadal).
+These lists were used only as filters and are not included. CatalanTypos.java fixes 200 common words
+typed without their accents ("perque" -> "perquè", "tambe" -> "també") only when the plain form is
+rejected by the Catalan Hunspell dictionary, is not a word in any of the keyboard's dictionaries nor
+common in another language (Spanish "facil" and Portuguese "aqui" stay as typed), and only one word
+gives it. Words like "mes"/"més" or "que"/"què" are never changed silently and show the other form as
+a suggestion. extra_ca.txt holds common Catalan words that dict_ca.txt lacks, taken from the 25,000
+most common words of the Catalan frequencies of wordfreq (data CC-BY-SA-4.0) and kept only when the
+Catalan Hunspell dictionary accepts them, with the same safety rules; they are only used as known
+words, ranked below every word of the main list. The Catalan next-word pairs in PredictionEngine.java
+are everyday phrases.
+dict_sv.txt (Swedish) comes from the Swedish list of the same FrequencyWords project (CC-BY-SA-4.0). It
+was cleaned with three rules and any word the rules were unsure about was dropped, so the list keeps
+15,000 words:
+1. Form: Swedish letters only (with å ä ö and é), seen at least 5 times, no more than 20 letters.
+2. Validity: accepted by the Swedish Hunspell dictionary of LibreOffice (Göran Andersson, LGPL-3.0,
+   taken from wooorm/dictionaries) and found in the Swedish frequencies of wordfreq; words much more
+   common in English, Norwegian or Danish were dropped, and so were short abbreviations. Words typed
+   without their Å Ä Ö (varfor, nagot) are rejected by Hunspell, so they are not in the list.
+3. Safety: vulgar, sexual and offensive words, slurs and personal names were dropped. Names of
+   places keep their capital (Sverige, Stockholm, Göteborg, Malmö).
+These lists were used only as filters and are not included. SwedishTypos.java fixes 466 common words
+typed without their Å Ä Ö ("varfor" -> "varför", "ocksa" -> "också") only when the plain form is
+rejected by the Swedish Hunspell dictionary, is not a word in any of the keyboard's dictionaries nor
+common in another language, and only one word gives it. Words like "for"/"för" or "har"/"här" are
+never changed silently and show the other form as a suggestion. extra_sv.txt holds common Swedish
+words that dict_sv.txt lacks, taken from the 25,000 most common words of the Swedish frequencies of
+wordfreq (data CC-BY-SA-4.0) and kept only when the Swedish Hunspell dictionary accepts them, with
+the same safety rules; they are only used as known words, ranked below every word of the main list.
+The Swedish next-word pairs in PredictionEngine.java are everyday phrases.
+dict_sw.txt (Swahili) comes from the word list of the Swahili web corpus swa_community_2017 of the
+Leipzig Corpora Collection (https://corpora.uni-leipzig.de, downloads under CC BY 4.0). It was cleaned
+with three rules and any word the rules were unsure about was dropped, so the list keeps about 15,200
+words:
+1. Form: plain Latin letters only (no q or x), 2 to 20 letters, seen at least 5 times, and written in
+   lower case more often than with a capital (names are dropped).
+2. Validity: accepted by the Swahili Hunspell dictionary of LibreOffice (sw_TZ, Jason M Githeko,
+   LGPL-2.1) and also found in the Swahili Wikipedia corpus of the Leipzig Corpora Collection
+   (swa_wikipedia_2021). Words much more common in English were dropped, and so were misspellings of a
+   far more common word (one letter added, dropped or swapped) unless checked by hand to be a real
+   word.
+3. Safety: vulgar, sexual and offensive words and slurs were dropped.
+These lists were used only as filters and are not included. About 30 everyday conversation words that
+news text rarely holds (asante, samahani, hujambo, ninakupenda...) were added by hand.
+SwahiliTypos.java fixes 218 misspellings of everyday words found in the same web corpus ("ambyo" ->
+"ambayo", "srikali" -> "serikali"); each one is rejected by the Swahili Hunspell dictionary, is not a
+word in any of the keyboard's dictionaries nor seen in English, comes from one word only, and was
+checked by hand so that other forms of a verb are never listed. The Swahili next-word pairs in
+PredictionEngine.java are everyday phrases.
+dict_el.txt (Greek) comes from the Greek (el) list of the same FrequencyWords project (CC-BY-SA-4.0),
+in frequency order, and keeps the 15,000 most frequent words that passed three rules; any word the
+rules were unsure about was dropped:
+1. Form: Greek letters only (with the tonos and dialytika), at most 20 letters, seen at least 5 times;
+   ς only at the end of a word and σ never there. Single letters are kept only when they are words
+   (ο, η, ή, ω), and two-letter pieces of elided words (απ, γι, δω...) were dropped.
+2. Validity: accepted by the Greek Hunspell dictionary of LibreOffice (el_GR, MPL 1.1/GPL 2.0/LGPL 2.1).
+   Words it only accepts with a capital are mostly names and were dropped, except checked days, months,
+   holidays, countries, cities and peoples, which keep their capital (Ελλάδα, Αθήνα, Σάββατο).
+3. Safety: vulgar, sexual and offensive words and the words built on them were dropped by hand; words
+   that only contain such a stem by chance were kept (γάμος, μαλακός).
+These lists were used only as filters and are not included. GreekTypos.java adds the tonos to an
+everyday word (from the 3,000 most used) typed without it ("ευχαριστω" -> "ευχαριστώ") only when the
+form without the tonos is rejected by the Greek Hunspell dictionary even with a capital, is not a word
+of the Greek list, and the list holds no other word with the same letters (so "αλλα", which could be
+αλλά or άλλα, is never changed). Other words are not auto-corrected silently and show as suggestions.
+The Greek next-word pairs in PredictionEngine.java are everyday phrases.
 keytypos_xx.txt (German, Portuguese, Brazilian Portuguese, Indonesian, Turkish, Italian, Malay,
-Polish, Dutch, Ukrainian, Romanian, Czech, Filipino, Russian, Persian) are slips onto a neighbouring key in the 100 most common everyday words
+Polish, Dutch, Ukrainian, Romanian, Czech, Catalan, Swedish, Swahili, Greek, Filipino, Russian, Persian) are slips onto a neighbouring key in the 100 most common everyday words
 (5 letters or more) of each language's own list, made from the keyboard's own key positions. A slip
 is kept only when it is not a word in any of the keyboard's dictionaries, is rejected by the
 language's Hunspell dictionary (the Tagalog word list for Filipino, OpenTaal for Dutch; Ukrainian slips are also rejected by the
 Russian one) even with a capital letter, is
-never seen as a word in wordfreq (in the language or in English), is not one letter away from any
+never seen as a word in wordfreq (in the language or in English; for Swahili, in its two Leipzig corpora), is not one letter away from any
 other word of the language, and comes from one word only. The first letter is never changed.
+
+## Extra common words (CC-BY-4.0)
+
+app/src/main/assets/extra_xx.txt (Arabic, English, Spanish, French, German, Italian, Portuguese,
+Russian, Turkish, Indonesian, Polish, Dutch, Czech, Persian and Bangla) hold common words that the main
+lists lack. They are taken from the word lists of the Leipzig Corpora Collection
+(https://wortschatz.uni-leipzig.de/en/download), as published in the aosp-dictionaries repository of
+HeliBoard (https://codeberg.org/Helium314/aosp-dictionaries), source lists under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Only frequent words were kept (the 25,000 most common of
+each list; 12,000 for Indonesian; 60,000 for Arabic), at most 20,000 per language. Words already in the
+main list, words with capitals (names), words of other scripts, English words, known misspellings,
+forms of a main-list word without its accents, and vulgar words (checked against the LDNOOBW lists,
+used only as a filter) were left out. For Arabic, Persian and Bangla a word was kept only when it is
+a word of the main list with a prefix or an ending (و، ال، ـها...). These words are only used as known
+words, ranked below every word of the main list.
