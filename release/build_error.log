@@ -1,115 +1,357 @@
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+
+Welcome to Gradle 8.7!
+
+Here are the highlights of this release:
+ - Compiling and testing with Java 22
+ - Cacheable Groovy script compilation
+ - New methods in lazy collection properties
+
+For more details see https://docs.gradle.org/8.7/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
 > Task :app:preBuild UP-TO-DATE
-> Task :app:preLiteReleaseBuild UP-TO-DATE
-> Task :app:generateLiteReleaseBuildConfig
-> Task :app:javaPreCompileLiteRelease
-> Task :app:generateLiteReleaseResValues
-> Task :app:checkLiteReleaseAarMetadata
-> Task :app:mapLiteReleaseSourceSetPaths
-> Task :app:generateLiteReleaseResources
-> Task :app:packageLiteReleaseResources
-> Task :app:createLiteReleaseCompatibleScreenManifests
-> Task :app:extractDeepLinksLiteRelease
-> Task :app:parseLiteReleaseLocalResources
-> Task :app:mergeLiteReleaseResources
-> Task :app:processLiteReleaseMainManifest
-> Task :app:processLiteReleaseManifest
-> Task :app:extractProguardFiles
-> Task :app:mergeLiteReleaseJniLibFolders
-> Task :app:mergeLiteReleaseNativeLibs NO-SOURCE
-> Task :app:processLiteReleaseManifestForPackage
-> Task :app:stripLiteReleaseDebugSymbols NO-SOURCE
-> Task :app:extractLiteReleaseNativeSymbolTables NO-SOURCE
-> Task :app:mergeLiteReleaseNativeDebugMetadata NO-SOURCE
-> Task :app:mergeLiteReleaseArtProfile SKIPPED
-> Task :app:processLiteReleaseJavaRes NO-SOURCE
-> Task :app:checkLiteReleaseDuplicateClasses
-> Task :app:mergeLiteReleaseShaders
-> Task :app:compileLiteReleaseShaders NO-SOURCE
-> Task :app:generateLiteReleaseAssets UP-TO-DATE
-> Task :app:processLiteReleaseResources
-> Task :app:mergeLiteReleaseAssets
-> Task :app:mergeLiteReleaseJavaResource
+> Task :app:preLiteDebugBuild UP-TO-DATE
+> Task :app:generateLiteDebugBuildConfig
+> Task :app:javaPreCompileLiteDebug
+> Task :app:generateLiteDebugResValues
+> Task :app:checkLiteDebugAarMetadata
+> Task :app:mapLiteDebugSourceSetPaths
+> Task :app:generateLiteDebugResources
+> Task :app:packageLiteDebugResources
+> Task :app:mergeLiteDebugResources
+> Task :app:createLiteDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksLiteDebug
+> Task :app:parseLiteDebugLocalResources
+> Task :app:processLiteDebugMainManifest
+> Task :app:processLiteDebugManifest
+> Task :app:preLiteDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileLiteDebugUnitTest
+> Task :app:mergeLiteDebugShaders
+> Task :app:compileLiteDebugShaders NO-SOURCE
+> Task :app:generateLiteDebugAssets UP-TO-DATE
+> Task :app:mergeLiteDebugAssets
+> Task :app:processLiteDebugJavaRes NO-SOURCE
+> Task :app:processLiteDebugUnitTestJavaRes NO-SOURCE
+> Task :app:processLiteDebugManifestForPackage
+> Task :app:processLiteDebugResources
 
-> Task :app:compileLiteReleaseJavaWithJavac
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
+> Task :app:compileLiteDebugJavaWithJavac
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/PredictionEngine.java:542: error: illegal start of expression
+    private final java.util.Set<String> knownFoldedCa =
+    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1961: error: illegal start of type
+if (isGradientTheme()) return GRADIENT_BOTTOM;
+^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1961: error: invalid method declaration; return type required
+if (isGradientTheme()) return GRADIENT_BOTTOM;
+    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1961: error: ';' expected
+if (isGradientTheme()) return GRADIENT_BOTTOM;
+                     ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1962: error: illegal start of type
+        if (isNeoRgbLedTheme()) return NEO_RGB_SHELL;
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1962: error: invalid method declaration; return type required
+        if (isNeoRgbLedTheme()) return NEO_RGB_SHELL;
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1962: error: ';' expected
+        if (isNeoRgbLedTheme()) return NEO_RGB_SHELL;
+                              ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1963: error: illegal start of type
+        return bgShellPaint.getColor();
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1963: error: <identifier> expected
+        return bgShellPaint.getColor();
+                                    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1966: error: class, interface, enum, or record expected
+    private void maybeEnsureCustomBgBitmap(final int w, final int h) {
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1966: error: class, interface, enum, or record expected
+    private void maybeEnsureCustomBgBitmap(final int w, final int h) {
+                                                 ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1966: error: class, interface, enum, or record expected
+    private void maybeEnsureCustomBgBitmap(final int w, final int h) {
+                                                              ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1968: error: class, interface, enum, or record expected
+        if (cachedPhotoBg != null && !cachedPhotoBg.isRecycled()
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1972: error: class, interface, enum, or record expected
+        }
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1973: error: class, interface, enum, or record expected
+        final long reqVer = customBgVersion;
+              ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1974: error: class, interface, enum, or record expected
+        final int reqDim = customBgDim;
+              ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1975: error: class, interface, enum, or record expected
+        final int reqBlur = customBgBlur;
+              ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1976: error: class, interface, enum, or record expected
+        final String reqKey = reqVer + "_" + w + "x" + h;
+              ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1977: error: class, interface, enum, or record expected
+        if (reqKey.equals(loadingPhotoBgKey)) return;
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1978: error: class, interface, enum, or record expected
+        loadingPhotoBgKey = reqKey;
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1979: error: class, interface, enum, or record expected
+        final Context appCtx = getContext().getApplicationContext();
+              ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1980: error: class, interface, enum, or record expected
+        try {
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1982: error: class, interface, enum, or record expected
+                final android.graphics.Bitmap bmp = BkeyPhotoThemeHelper.loadProcessedBitmap(
+                      ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1984: error: class, interface, enum, or record expected
+                post(() -> {
+                ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1987: error: class, interface, enum, or record expected
+                        return;
+                        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1988: error: class, interface, enum, or record expected
+                    }
+                    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1990: error: class, interface, enum, or record expected
+                    if (!customBgActive || customBgVersion != reqVer || getWidth() != w || getHeight() != h) {
+                    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1992: error: class, interface, enum, or record expected
+                        if (customBgActive && getWidth() > 0 && getHeight() > 0) {
+                        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1994: error: class, interface, enum, or record expected
+                        }
+                        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1996: error: class, interface, enum, or record expected
+                    }
+                    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:1999: error: class, interface, enum, or record expected
+                    }
+                    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2001: error: class, interface, enum, or record expected
+                    cachedPhotoBgVersion = reqVer;
+                    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2002: error: class, interface, enum, or record expected
+                    cachedPhotoW = w;
+                    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2003: error: class, interface, enum, or record expected
+                    cachedPhotoH = h;
+                    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2004: error: class, interface, enum, or record expected
+                    invalidate();
+                    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2005: error: class, interface, enum, or record expected
+                });
+                ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2006: error: class, interface, enum, or record expected
+            });
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2007: error: class, interface, enum, or record expected
+        } catch (Throwable t) {
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2009: error: class, interface, enum, or record expected
+        }
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2013: error: class, interface, enum, or record expected
+    public int getNavBarColor() {
+           ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2015: error: class, interface, enum, or record expected
+        if (isNeoRgbLedTheme()) return NEO_RGB_SHELL;
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2018: error: class, interface, enum, or record expected
+        if (fretsBottomStrip()) return keySpecialBgPaint.getColor();
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2019: error: class, interface, enum, or record expected
+        if (isSilverTheme()) return SILVER_BOTTOM;
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2020: error: class, interface, enum, or record expected
+        return isGradientTheme() ? GRADIENT_BOTTOM : bgShellPaint.getColor();
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2021: error: class, interface, enum, or record expected
+    }
+    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2024: error: class, interface, enum, or record expected
+    public int getSideStripColor() {
+           ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2026: error: class, interface, enum, or record expected
+        return isGradientTheme() ? GRADIENT_BOTTOM : bgShellPaint.getColor();
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2027: error: class, interface, enum, or record expected
+    }
+    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2032: error: class, interface, enum, or record expected
+    }
+    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2034: error: class, interface, enum, or record expected
+    private final Paint fretsStripPaint = new Paint();
+                  ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2037: error: class, interface, enum, or record expected
+    private void drawFretsBottomStrip(Canvas canvas) {
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2039: error: class, interface, enum, or record expected
+        float bottom = 0f;
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2040: error: class, interface, enum, or record expected
+        for (KeyDef k : rows.get(rows.size() - 1)) bottom = Math.max(bottom, k.rect.bottom);
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2041: error: class, interface, enum, or record expected
+        if (bottom <= 0f || bottom >= getHeight()) return;
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2042: error: class, interface, enum, or record expected
+        fretsStripPaint.setColor(keySpecialBgPaint.getColor());
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2043: error: class, interface, enum, or record expected
+        canvas.drawRect(0f, bottom, getWidth(), getHeight(), fretsStripPaint);
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2044: error: class, interface, enum, or record expected
+    }
+    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2050: error: class, interface, enum, or record expected
+            fxParallaxShadowDx = gyroGlassController.getTiltX() * maxShiftPx * 0.35f;
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2051: error: class, interface, enum, or record expected
+            fxParallaxShadowDy = gyroGlassController.getTiltY() * maxShiftPx * 0.35f;
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2052: error: class, interface, enum, or record expected
+        } else {
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2054: error: class, interface, enum, or record expected
+            fxParallaxShadowDy = 0f;
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2055: error: class, interface, enum, or record expected
+        }
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2059: error: class, interface, enum, or record expected
+            int h = getHeight();
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2060: error: class, interface, enum, or record expected
+            maybeEnsureCustomBgBitmap(w, h);
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2061: error: class, interface, enum, or record expected
+            if (cachedPhotoBg != null && !cachedPhotoBg.isRecycled()) {
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2064: error: class, interface, enum, or record expected
+                    float pad = maxShiftPx + 2f * density;
+                    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2065: error: class, interface, enum, or record expected
+                    float sx = -gyroGlassController.getTiltX() * maxShiftPx;
+                    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2066: error: class, interface, enum, or record expected
+                    float sy = -gyroGlassController.getTiltY() * maxShiftPx;
+                    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2067: error: class, interface, enum, or record expected
+                    drawRectA.set(-pad + sx, -pad + sy, w + pad + sx, h + pad + sy);
+                    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2068: error: class, interface, enum, or record expected
+                } else {
+                ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2070: error: class, interface, enum, or record expected
+                }
+                ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2072: error: class, interface, enum, or record expected
+            } else {
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2074: error: class, interface, enum, or record expected
+                int prevC = bgShellPaint.getColor();
+                ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2075: error: class, interface, enum, or record expected
+                bgShellPaint.setColor(Color.rgb(16, 18, 24));
+                ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2076: error: class, interface, enum, or record expected
+                canvas.drawRect(0f, 0f, w, h, bgShellPaint);
+                ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2077: error: class, interface, enum, or record expected
+                bgShellPaint.setColor(prevC);
+                ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2078: error: class, interface, enum, or record expected
+            }
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2081: error: class, interface, enum, or record expected
+                int prevA = rgbAmbientPaint.getAlpha();
+                ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2082: error: class, interface, enum, or record expected
+                rgbAmbientPaint.setAlpha(Math.min(prevA, 22));
+                ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2083: error: class, interface, enum, or record expected
+                canvas.drawRect(0f, getSuggestionBarHeight(), w, h, rgbAmbientPaint);
+                ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2084: error: class, interface, enum, or record expected
+                rgbAmbientPaint.setAlpha(prevA);
+                ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2085: error: class, interface, enum, or record expected
+            }
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2087: error: class, interface, enum, or record expected
+        }
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2090: error: class, interface, enum, or record expected
+            canvas.drawRect(0f, 0f, getWidth(), getHeight(), bgShellPaint);
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2091: error: class, interface, enum, or record expected
+            prepareRgbPaints(now);
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2092: error: class, interface, enum, or record expected
+            canvas.drawRect(0f, getSuggestionBarHeight(), getWidth(), getHeight(), rgbAmbientPaint);
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2093: error: class, interface, enum, or record expected
+            return;
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2094: error: class, interface, enum, or record expected
+        }
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2097: error: class, interface, enum, or record expected
+            canvas.drawRect(0f, 0f, getWidth(), getHeight(), bgShellPaint);
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2098: error: class, interface, enum, or record expected
+            drawFretsBottomStrip(canvas);
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2099: error: class, interface, enum, or record expected
+            return;
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2100: error: class, interface, enum, or record expected
+        }
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2102: error: class, interface, enum, or record expected
+        if (bgShellPaint.getShader() == null || gradientShaderHeight != h) {
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2104: error: class, interface, enum, or record expected
+            int[] colors = isSilverTheme() ? new int[]{SILVER_TOP, SILVER_MID, SILVER_BOTTOM}
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2106: error: class, interface, enum, or record expected
+            bgShellPaint.setShader(new LinearGradient(0f, 0f, 0f, h, colors, null, Shader.TileMode.CLAMP));
+            ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2107: error: class, interface, enum, or record expected
+        }
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2109: error: class, interface, enum, or record expected
+        drawFretsBottomStrip(canvas);
+        ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2110: error: class, interface, enum, or record expected
+    }
+    ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2112: error: class, interface, enum, or record expected
+    public boolean isDynamicTheme() {
+           ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:2114: error: class, interface, enum, or record expected
+    }
+    ^
+100 errors
+only showing the first 100 errors, of 3828 total; use -Xmaxerrs if you would like to see more
 
-> Task :app:generateLiteReleaseLintVitalReportModel
-> Task :app:expandLiteReleaseArtProfileWildcards SKIPPED
-> Task :app:mergeLiteReleaseGeneratedProguardFiles
-> Task :app:compressLiteReleaseAssets
-> Task :app:validateSigningLiteRelease
-> Task :app:writeLiteReleaseAppMetadata
-> Task :app:writeLiteReleaseSigningConfigVersions
-> Task :app:preFullReleaseBuild UP-TO-DATE
-> Task :app:generateFullReleaseBuildConfig
-> Task :app:javaPreCompileFullRelease
-> Task :app:optimizeLiteReleaseResources
-> Task :app:generateFullReleaseResValues
-> Task :app:checkFullReleaseAarMetadata
-> Task :app:mapFullReleaseSourceSetPaths
-> Task :app:generateFullReleaseResources
-> Task :app:packageFullReleaseResources
-> Task :app:parseFullReleaseLocalResources
-> Task :app:createFullReleaseCompatibleScreenManifests
-> Task :app:extractDeepLinksFullRelease
-> Task :app:mergeFullReleaseResources
-> Task :app:processFullReleaseMainManifest
-> Task :app:processFullReleaseManifest
-> Task :app:mergeFullReleaseJniLibFolders
-> Task :app:lintVitalAnalyzeLiteRelease
-> Task :app:processFullReleaseManifestForPackage
-> Task :app:lintVitalReportLiteRelease
-> Task :app:mergeFullReleaseNativeLibs
-> Task :app:lintVitalLiteRelease
-> Task :app:processFullReleaseResources
-> Task :app:checkFullReleaseDuplicateClasses
-
-> Task :app:stripFullReleaseDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libllm_inference_engine_jni.so, libmlkit_google_ocr_pipeline.so, libtranslate_jni.so.
-
-> Task :app:compileFullReleaseJavaWithJavac
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/full/java/com/bbgboard/keyboard/BkeyLocalLlmHelper.java:10: error: cannot access LlmInference
-import com.google.mediapipe.tasks.genai.llminference.LlmInference;
-                                                    ^
-  bad class file: /home/runner/.gradle/caches/transforms-3/c22463766a432fbda83c96bd22409137/transformed/tasks-genai-0.10.22-api.jar(/com/google/mediapipe/tasks/genai/llminference/LlmInference.class)
-    class file has wrong version 65.0, should be 61.0
-    Please remove or make sure it appears in the correct subdirectory of the classpath.
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/full/java/com/bbgboard/keyboard/BkeyLocalLlmHelper.java:81: error: cannot find symbol
-    private static volatile LlmInference cachedInference;
-                            ^
-  symbol:   class LlmInference
-  location: class BkeyLocalLlmHelper
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/full/java/com/bbgboard/keyboard/BkeyLocalLlmHelper.java:403: error: package LlmInference does not exist
-                    LlmInference.LlmInferenceOptions options = LlmInference.LlmInferenceOptions.builder()
-                                ^
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/full/java/com/bbgboard/keyboard/BkeyLocalLlmHelper.java:403: error: package LlmInference does not exist
-                    LlmInference.LlmInferenceOptions options = LlmInference.LlmInferenceOptions.builder()
-                                                                           ^
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/full/java/com/bbgboard/keyboard/BkeyLocalLlmHelper.java:408: error: cannot find symbol
-                    cachedInference = LlmInference.createFromOptions(appCtx, options);
-                                      ^
-  symbol:   variable LlmInference
-  location: class BkeyLocalLlmHelper
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-5 errors
-
-> Task :app:compileFullReleaseJavaWithJavac FAILED
-> Task :app:minifyLiteReleaseWithR8
+> Task :app:compileLiteDebugJavaWithJavac FAILED
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:compileFullReleaseJavaWithJavac'.
+Execution failed for task ':app:compileLiteDebugJavaWithJavac'.
 > Compilation failed; see the compiler error output for details.
 
 * Try:
 > Run with --info option to get more log output.
 > Run with --scan to get full insights.
 
-BUILD FAILED in 1m
-51 actionable tasks: 51 executed
+BUILD FAILED in 39s
+18 actionable tasks: 18 executed
