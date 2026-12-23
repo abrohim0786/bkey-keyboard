@@ -927,6 +927,32 @@ public class BlackBerryKeyboardView extends View {
             tapWaves[i] = new TapWave();
         }
 
+        // Pre-allocate Visual FX Studio paints (zero allocations inside onDraw).
+        fxParticleFillPaint.setStyle(Paint.Style.FILL);
+        fxParticleStrokePaint.setStyle(Paint.Style.STROKE);
+        fxParticleStrokePaint.setStrokeCap(Paint.Cap.ROUND);
+        fxMusicColPaint.setStyle(Paint.Style.FILL);
+        fxMusicBorderPaint.setStyle(Paint.Style.STROKE);
+        fxMusicBorderPaint.setStrokeJoin(Paint.Join.ROUND);
+        fxTurboEdgePaint.setStyle(Paint.Style.STROKE);
+        fxGlassFillPaint.setStyle(Paint.Style.FILL);
+        fxGlassRimPaint.setStyle(Paint.Style.STROKE);
+        fxGlassRimPaint.setStrokeWidth(1.0f * density);
+        fxGlassSheenPaint.setStyle(Paint.Style.FILL);
+        fxGlassSheenShader = new LinearGradient(
+                0f, 0f, 100f, 100f,
+                new int[]{0x55FFFFFF, 0x16FFFFFF, 0x00FFFFFF},
+                new float[]{0f, 0.45f, 1f},
+                Shader.TileMode.CLAMP);
+        fxGlassSheenPaint.setShader(fxGlassSheenShader);
+        gyroGlassController = new BkeyGyroGlassController(context, (tx, ty) -> {
+            if ((fxGyroParallaxEnabled || fxLiquidGlassKeysEnabled)
+                    && imeWindowVisible && isAttachedToWindow()
+                    && !isBatteryPaused(SystemClock.uptimeMillis())) {
+                invalidate();
+            }
+        });
+
         setHapticFeedbackEnabled(true);
         reloadAppearanceFromPrefs();
         rebuildKeys();
@@ -937,6 +963,7 @@ public class BlackBerryKeyboardView extends View {
         super.onAttachedToWindow();
         disableParentClipping();
         updateRgbAnimationState();
+        updateFxLifecycleState();
     }
 
     @Override
@@ -946,6 +973,7 @@ public class BlackBerryKeyboardView extends View {
         // runnable like the backspace-repeat timer could otherwise keep firing after
         // the view is gone.
         stopRgbAnimation();
+        stopAllFx();
         handler.removeCallbacksAndMessages(null);
         dismissFlyingPopup();
         dismissResizePreviewPopup();
@@ -969,8 +997,10 @@ public class BlackBerryKeyboardView extends View {
         super.onWindowVisibilityChanged(visibility);
         if (visibility == VISIBLE) {
             updateRgbAnimationState();
+            updateFxLifecycleState();
         } else {
             stopRgbAnimation();
+            stopAllFx();
         }
     }
 
@@ -979,8 +1009,10 @@ public class BlackBerryKeyboardView extends View {
         super.onVisibilityChanged(changedView, visibility);
         if (visibility == VISIBLE) {
             updateRgbAnimationState();
+            updateFxLifecycleState();
         } else {
             stopRgbAnimation();
+            stopAllFx();
         }
     }
 
@@ -1023,6 +1055,22 @@ public class BlackBerryKeyboardView extends View {
         this.rgbTapWaveEnabled = prefs.isRgbTapWaveEnabled();
         this.rgbSwipeTrailEnabled = prefs.isRgbSwipeTrailEnabled();
         this.rgbAutoBatterySaverEnabled = prefs.isRgbAutoBatterySaverEnabled();
+        this.fxTurboRgbEnabled = prefs.isFxTurboRgbEnabled();
+        this.fxTurboRgbSensitivity = prefs.getFxTurboRgbSensitivity();
+        this.fxGyroParallaxEnabled = prefs.isFxGyroParallaxEnabled();
+        this.fxLiquidGlassKeysEnabled = prefs.isFxLiquidGlassKeysEnabled();
+        this.fxGyroIntensity = prefs.getFxGyroIntensity();
+        this.fxParticleStyle = prefs.getFxParticleStyle();
+        this.fxParticleIntensity = prefs.getFxParticleIntensity();
+        this.fxMusicSyncEnabled = prefs.isFxMusicSyncEnabled();
+        this.fxMusicSyncStyle = prefs.getFxMusicSyncStyle();
+        this.fxMusicSyncSensitivity = prefs.getFxMusicSyncSensitivity();
+        turboRgbEngine.setEnabled(this.fxTurboRgbEnabled);
+        turboRgbEngine.setSensitivity(this.fxTurboRgbSensitivity);
+        musicVisualizerEngine.setSensitivity(this.fxMusicSyncSensitivity);
+        if (this.fxParticleStyle == KeyboardPreferences.FX_PARTICLE_OFF) {
+            particleFxEngine.clear();
+        }
         this.lastBatteryCheckMs = 0L;
         this.keyboardStyle = prefs.getKeyboardStyle();
         this.customBgActive = prefs.isCustomBgEnabled() && BkeyPhotoThemeHelper.hasSavedPhoto(getContext());
@@ -1065,6 +1113,7 @@ public class BlackBerryKeyboardView extends View {
             if (!rgbSwipeTrailEnabled) clearSwipeTrail();
             updateRgbAnimationState();
         }
+        updateFxLifecycleState();
         requestLayout();
         computeKeyBounds(getWidth());
         rebuildKeys();
@@ -1254,6 +1303,39 @@ public class BlackBerryKeyboardView extends View {
         }
     };
 
+    // Visual FX Studio engines and pre-allocated paints/caches (zero per-frame allocations).
+    private final BkeyTurboRgbEngine turboRgbEngine = new BkeyTurboRgbEngine();
+    private BkeyGyroGlassController gyroGlassController;
+    private final BkeyParticleFxEngine particleFxEngine = new BkeyParticleFxEngine();
+    private final BkeyMusicVisualizerEngine musicVisualizerEngine = new BkeyMusicVisualizerEngine();
+
+    private boolean fxTurboRgbEnabled = true;
+    private int fxTurboRgbSensitivity = KeyboardPreferences.TURBO_RGB_BALANCED;
+    private boolean fxGyroParallaxEnabled = false;
+    private boolean fxLiquidGlassKeysEnabled = false;
+    private int fxGyroIntensity = 65;
+    private int fxParticleStyle = KeyboardPreferences.FX_PARTICLE_OFF;
+    private int fxParticleIntensity = 70;
+    private boolean fxMusicSyncEnabled = false;
+    private int fxMusicSyncStyle = KeyboardPreferences.FX_MUSIC_STYLE_SPECTRUM;
+    private int fxMusicSyncSensitivity = 75;
+    private long fxLastParticleTimeMs = 0L;
+    private boolean fxMusicAnimating = false;
+    private float fxParallaxShadowDx = 0f;
+    private float fxParallaxShadowDy = 0f;
+
+    private final Paint fxParticleFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fxParticleStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fxMusicColPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fxMusicBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fxTurboEdgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fxGlassFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fxGlassRimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fxGlassSheenPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Matrix fxSheenMatrix = new android.graphics.Matrix();
+    private LinearGradient fxGlassSheenShader;
+    private final RectF fxScratchRect = new RectF();
+
     private int scaleRgbAlpha(int alpha) {
         return Math.max(0, Math.min(255, Math.round(alpha * (rgbLedBrightness / 100f))));
     }
@@ -1307,17 +1389,181 @@ public class BlackBerryKeyboardView extends View {
         if (this.imeWindowVisible == visible) return;
         this.imeWindowVisible = visible;
         if (visible) {
+            lastBatteryCheckMs = 0L;
             if (isNeoRgbLedTheme()) {
-                lastBatteryCheckMs = 0L;
                 rgbLastAnimTimeMs = SystemClock.uptimeMillis();
                 updateRgbAnimationState();
-                invalidate();
             }
+            updateFxLifecycleState();
+            invalidate();
         } else {
             stopRgbAnimation();
+            stopAllFx();
             clearTapWaves();
             clearSwipeTrail();
         }
+    }
+
+    /** Stops all sensors, audio visualizers, and particle/turbo FX immediately (0% background drain). */
+    public void stopAllFx() {
+        if (gyroGlassController != null) {
+            gyroGlassController.stop();
+        }
+        musicVisualizerEngine.stop();
+        particleFxEngine.clear();
+        turboRgbEngine.reset();
+        fxLastParticleTimeMs = 0L;
+        fxMusicAnimating = false;
+        fxParallaxShadowDx = 0f;
+        fxParallaxShadowDy = 0f;
+    }
+
+    /** Pauses/resumes Audio Visualizer cleanly around Voice Typing so mic capture never conflicts. */
+    public void setVoiceTypingActive(boolean active) {
+        musicVisualizerEngine.setVoiceTypingPaused(active, getContext());
+        if (!active) {
+            updateFxLifecycleState();
+        }
+    }
+
+    public boolean isLiveMusicFftActive() {
+        return musicVisualizerEngine.isLiveFftActive();
+    }
+
+    private void updateFxLifecycleState() {
+        boolean visible = imeWindowVisible
+                && isAttachedToWindow()
+                && getWindowVisibility() == VISIBLE
+                && getVisibility() == VISIBLE;
+        boolean batteryPaused = isBatteryPaused(SystemClock.uptimeMillis());
+
+        if (gyroGlassController != null) {
+            if (visible && (fxGyroParallaxEnabled || fxLiquidGlassKeysEnabled) && !batteryPaused) {
+                gyroGlassController.start();
+            } else {
+                gyroGlassController.stop();
+                fxParallaxShadowDx = 0f;
+                fxParallaxShadowDy = 0f;
+            }
+        }
+
+        if (visible && fxMusicSyncEnabled && !batteryPaused && !voiceListening) {
+            musicVisualizerEngine.setSensitivity(fxMusicSyncSensitivity);
+            musicVisualizerEngine.start(getContext(), true);
+        } else {
+            musicVisualizerEngine.stop();
+            fxMusicAnimating = false;
+        }
+    }
+
+    private void triggerTapFx(KeyDef key) {
+        if (key == null) return;
+        long now = SystemClock.uptimeMillis();
+        if (isBatteryPaused(now)) return;
+        if (fxTurboRgbEnabled) {
+            turboRgbEngine.recordKeyPress(now);
+            postInvalidateOnAnimation();
+        }
+        if (fxParticleStyle != KeyboardPreferences.FX_PARTICLE_OFF && areSystemAnimatorsEnabled()) {
+            int accent = isNeoRgbLedTheme()
+                    ? BkeyTurboRgbEngine.blendWarmColor(
+                            sampleNeoColorAt(key.rect.centerX(), key.rect.centerY()),
+                            turboRgbEngine.getWarmthShift())
+                    : (enterCustom ? enterFillPaint.getColor() : 0xFF00F0FF);
+            particleFxEngine.spawn(
+                    key.rect.centerX(),
+                    key.rect.centerY(),
+                    fxParticleStyle,
+                    fxParticleIntensity,
+                    accent,
+                    density);
+            if (fxLastParticleTimeMs == 0L) fxLastParticleTimeMs = now;
+            postInvalidateOnAnimation();
+        }
+    }
+
+    private int activeFxAccentColor() {
+        int base = isNeoRgbLedTheme()
+                ? primaryNeoAccentColor(rgbLedPalette, rgbSingleColor)
+                : (enterCustom ? enterFillPaint.getColor() : 0xFF00F0FF);
+        return fxTurboRgbEnabled
+                ? BkeyTurboRgbEngine.blendWarmColor(base, turboRgbEngine.getWarmthShift())
+                : base;
+    }
+
+    private void drawMusicSyncOverlay(Canvas canvas, float sugBottom, long now) {
+        if (!fxMusicSyncEnabled || isBatteryPaused(now)) return;
+        boolean active = musicVisualizerEngine.updateFrame(getContext(), now);
+        fxMusicAnimating = active;
+        if (!active) return;
+
+        float w = getWidth();
+        float h = getHeight();
+        if (w <= 0f || h <= sugBottom) return;
+        float kbH = h - sugBottom;
+        int accent = activeFxAccentColor();
+        int style = fxMusicSyncStyle;
+
+        if (style == BkeyMusicVisualizerEngine.STYLE_SPECTRUM_COLUMNS) {
+            float colW = w / BkeyMusicVisualizerEngine.BAND_COUNT;
+            float gap = 3f * density;
+            for (int i = 0; i < BkeyMusicVisualizerEngine.BAND_COUNT; i++) {
+                float mag = musicVisualizerEngine.smoothBands[i];
+                if (mag <= 0.02f) continue;
+                float barH = kbH * (0.12f + 0.72f * mag);
+                float left = i * colW + gap * 0.5f;
+                float right = (i + 1) * colW - gap * 0.5f;
+                float top = h - barH;
+                int col = BkeyTurboRgbEngine.blendWarmColor(accent, i / (float) (BkeyMusicVisualizerEngine.BAND_COUNT - 1));
+                fxMusicColPaint.setColor(col);
+                fxMusicColPaint.setAlpha(scaleRgbAlpha(Math.round(32f + 92f * mag)));
+                fxScratchRect.set(left, top, right, h);
+                canvas.drawRoundRect(fxScratchRect, 5f * density, 5f * density, fxMusicColPaint);
+            }
+        } else if (style == BkeyMusicVisualizerEngine.STYLE_BASS_PULSE_BORDER) {
+            float bass = musicVisualizerEngine.smoothBass;
+            if (bass > 0.02f) {
+                fxMusicBorderPaint.setColor(accent);
+                fxMusicBorderPaint.setStrokeWidth((2.5f + 7f * bass) * density);
+                fxMusicBorderPaint.setAlpha(scaleRgbAlpha(Math.round(45f + 165f * bass)));
+                float inset = 2f * density;
+                fxScratchRect.set(inset, sugBottom + inset, w - inset, h - inset);
+                canvas.drawRoundRect(fxScratchRect, 8f * density, 8f * density, fxMusicBorderPaint);
+            }
+        } else if (style == BkeyMusicVisualizerEngine.STYLE_FULL_KEY_WAVE) {
+            int rowCount = rows.size();
+            for (int r = 0; r < rowCount; r++) {
+                float bandVal = (r == 0)
+                        ? musicVisualizerEngine.smoothTreble
+                        : (r == rowCount - 1 ? musicVisualizerEngine.smoothBass : musicVisualizerEngine.smoothMid);
+                if (bandVal <= 0.03f) continue;
+                float warmth = (r == 0) ? 0.1f : (r == rowCount - 1 ? 0.9f : 0.45f);
+                fxMusicColPaint.setColor(BkeyTurboRgbEngine.blendWarmColor(accent, warmth));
+                fxMusicColPaint.setAlpha(scaleRgbAlpha(Math.round(28f + 78f * bandVal)));
+                List<KeyDef> row = rows.get(r);
+                for (int kIdx = 0; kIdx < row.size(); kIdx++) {
+                    KeyDef k = row.get(kIdx);
+                    float radius = computeRgbKeyShape(k, false, fxScratchRect);
+                    canvas.drawRoundRect(fxScratchRect, radius, radius, fxMusicColPaint);
+                }
+            }
+        }
+        postInvalidateOnAnimation();
+    }
+
+    private void drawTurboNonNeoEdgeGlow(Canvas canvas, float sugBottom) {
+        if (!fxTurboRgbEnabled || isNeoRgbLedTheme()) return;
+        float energy = turboRgbEngine.getEnergy();
+        if (energy <= 0.02f) return;
+        int accent = activeFxAccentColor();
+        float w = getWidth();
+        float h = getHeight();
+        fxTurboEdgePaint.setColor(accent);
+        fxTurboEdgePaint.setStrokeWidth((1.5f + 3.5f * energy) * density);
+        fxTurboEdgePaint.setAlpha(Math.round((isLightTheme() ? 48f : 120f) * energy));
+        float inset = 1.5f * density;
+        fxScratchRect.set(inset, sugBottom + inset, w - inset, h - inset);
+        canvas.drawRoundRect(fxScratchRect, 6f * density, 6f * density, fxTurboEdgePaint);
     }
 
     private boolean areSystemAnimatorsEnabled() {
@@ -1507,7 +1753,8 @@ public class BlackBerryKeyboardView extends View {
         }
 
         boolean animEnabled = areSystemAnimatorsEnabled() && !batteryPaused;
-        float speedFactor = rgbLedSpeed / 100f;
+        float turboEnergy = (fxTurboRgbEnabled && animEnabled) ? turboRgbEngine.step(now) : 0f;
+        float speedFactor = (rgbLedSpeed / 100f) * (fxTurboRgbEnabled && animEnabled ? turboRgbEngine.getSpeedMultiplier() : 1f);
         if (animEnabled && isContinuousRgbMode()) {
             if (rgbLastAnimTimeMs == 0L || now < rgbLastAnimTimeMs) {
                 rgbLastAnimTimeMs = now;
@@ -1521,21 +1768,27 @@ public class BlackBerryKeyboardView extends View {
             rgbLastAnimTimeMs = now;
         }
 
+        int glowBoostAlpha = Math.round(48f * turboEnergy);
+        int strokeBoostAlpha = Math.round(30f * turboEnergy);
+
         if (rgbLedMode == KeyboardPreferences.RGB_MODE_BREATHING && animEnabled) {
             float pulse = 0.5f + 0.5f * (float) Math.sin(rgbBreathPhase * Math.PI * 2.0);
             int breathColor = samplePaletteColor(pal, rgbPhase);
+            if (turboEnergy > 0.15f) {
+                breathColor = BkeyTurboRgbEngine.blendWarmColor(breathColor, turboRgbEngine.getWarmthShift() * 0.65f);
+            }
             rgbStrokePaint.setShader(null);
             rgbStrokePaint.setColor(breathColor);
-            rgbStrokePaint.setAlpha(scaleRgbAlpha(Math.round(155 + 100 * pulse)));
+            rgbStrokePaint.setAlpha(scaleRgbAlpha(Math.min(255, Math.round(155 + 100 * pulse) + strokeBoostAlpha)));
             rgbGlowPaint.setShader(null);
             rgbGlowPaint.setColor(breathColor);
-            rgbGlowPaint.setAlpha(scaleRgbAlpha(Math.round(32 + 40 * pulse)));
+            rgbGlowPaint.setAlpha(scaleRgbAlpha(Math.min(255, Math.round(32 + 40 * pulse) + glowBoostAlpha)));
             rgbStripPaint.setShader(null);
             rgbStripPaint.setColor(breathColor);
-            rgbStripPaint.setAlpha(scaleRgbAlpha(Math.round(175 + 80 * pulse)));
+            rgbStripPaint.setAlpha(scaleRgbAlpha(Math.min(255, Math.round(175 + 80 * pulse) + strokeBoostAlpha)));
             rgbAmbientPaint.setShader(null);
             rgbAmbientPaint.setColor(breathColor);
-            rgbAmbientPaint.setAlpha(scaleRgbAlpha(Math.round(10 + 12 * pulse)));
+            rgbAmbientPaint.setAlpha(scaleRgbAlpha(Math.min(255, Math.round(10 + 12 * pulse + 14 * turboEnergy))));
             rgbTrailGlowPaint.setShader(null);
             rgbTrailGlowPaint.setColor(breathColor);
             rgbTrailCorePaint.setShader(null);
@@ -1544,13 +1797,13 @@ public class BlackBerryKeyboardView extends View {
             rgbMatrix.setTranslate(0f, 0f);
             rgbSpectrumShader.setLocalMatrix(rgbMatrix);
             rgbStrokePaint.setShader(rgbSpectrumShader);
-            rgbStrokePaint.setAlpha(scaleRgbAlpha(88));
+            rgbStrokePaint.setAlpha(scaleRgbAlpha(Math.min(255, 88 + strokeBoostAlpha)));
             rgbGlowPaint.setShader(rgbSpectrumShader);
-            rgbGlowPaint.setAlpha(scaleRgbAlpha(18));
+            rgbGlowPaint.setAlpha(scaleRgbAlpha(Math.min(255, 18 + glowBoostAlpha)));
             rgbStripPaint.setShader(rgbSpectrumShader);
-            rgbStripPaint.setAlpha(scaleRgbAlpha(145));
+            rgbStripPaint.setAlpha(scaleRgbAlpha(Math.min(255, 145 + strokeBoostAlpha)));
             rgbAmbientPaint.setShader(rgbSpectrumShader);
-            rgbAmbientPaint.setAlpha(scaleRgbAlpha(8));
+            rgbAmbientPaint.setAlpha(scaleRgbAlpha(Math.min(255, Math.round(8 + 14 * turboEnergy))));
             rgbTrailGlowPaint.setShader(rgbSpectrumShader);
             rgbTrailCorePaint.setShader(rgbSpectrumShader);
         } else {
@@ -1566,13 +1819,13 @@ public class BlackBerryKeyboardView extends View {
             }
             rgbSpectrumShader.setLocalMatrix(rgbMatrix);
             rgbStrokePaint.setShader(rgbSpectrumShader);
-            rgbStrokePaint.setAlpha(scaleRgbAlpha(225));
+            rgbStrokePaint.setAlpha(scaleRgbAlpha(Math.min(255, 225 + strokeBoostAlpha)));
             rgbGlowPaint.setShader(rgbSpectrumShader);
-            rgbGlowPaint.setAlpha(scaleRgbAlpha(56));
+            rgbGlowPaint.setAlpha(scaleRgbAlpha(Math.min(255, 56 + glowBoostAlpha)));
             rgbStripPaint.setShader(rgbSpectrumShader);
-            rgbStripPaint.setAlpha(scaleRgbAlpha(245));
+            rgbStripPaint.setAlpha(scaleRgbAlpha(Math.min(255, 245 + strokeBoostAlpha)));
             rgbAmbientPaint.setShader(rgbSpectrumShader);
-            rgbAmbientPaint.setAlpha(scaleRgbAlpha(18));
+            rgbAmbientPaint.setAlpha(scaleRgbAlpha(Math.min(255, Math.round(18 + 16 * turboEnergy))));
             rgbTrailGlowPaint.setShader(rgbSpectrumShader);
             rgbTrailCorePaint.setShader(rgbSpectrumShader);
         }
@@ -1653,12 +1906,30 @@ public class BlackBerryKeyboardView extends View {
     }
 
     private void drawShellBackground(Canvas canvas, long now) {
+        // Compute subtle 3D gyroscope parallax offsets (clamped +-4dp..8dp) before drawing shell/keys.
+        if (fxGyroParallaxEnabled && gyroGlassController != null && !isBatteryPaused(now)) {
+            float maxShiftPx = (4f + 4f * (fxGyroIntensity / 100f)) * density;
+            fxParallaxShadowDx = gyroGlassController.getTiltX() * maxShiftPx * 0.35f;
+            fxParallaxShadowDy = gyroGlassController.getTiltY() * maxShiftPx * 0.35f;
+        } else {
+            fxParallaxShadowDx = 0f;
+            fxParallaxShadowDy = 0f;
+        }
+
         if (customBgActive) {
             int w = getWidth();
             int h = getHeight();
             maybeEnsureCustomBgBitmap(w, h);
             if (cachedPhotoBg != null && !cachedPhotoBg.isRecycled()) {
-                drawRectA.set(0f, 0f, w, h);
+                if (fxGyroParallaxEnabled && gyroGlassController != null && !isBatteryPaused(now)) {
+                    float maxShiftPx = (4f + 4f * (fxGyroIntensity / 100f)) * density;
+                    float pad = maxShiftPx + 2f * density;
+                    float sx = -gyroGlassController.getTiltX() * maxShiftPx;
+                    float sy = -gyroGlassController.getTiltY() * maxShiftPx;
+                    drawRectA.set(-pad + sx, -pad + sy, w + pad + sx, h + pad + sy);
+                } else {
+                    drawRectA.set(0f, 0f, w, h);
+                }
                 canvas.drawBitmap(cachedPhotoBg, null, drawRectA, photoBgPaint);
             } else {
                 bgShellPaint.setShader(null);
@@ -3832,7 +4103,13 @@ public class BlackBerryKeyboardView extends View {
             fretLinePaint.setAlpha(fretAlpha);
         }
 
+        if (fxTurboRgbEnabled && !isNeoRgbLedTheme() && !isBatteryPaused(now)) {
+            turboRgbEngine.step(now);
+        }
+
+        drawMusicSyncOverlay(canvas, sugBottom, now);
         drawKeyRows(canvas, now);
+        drawTurboNonNeoEdgeGlow(canvas, sugBottom);
         if (bounceKey != null && now - bounceStartTime < KEY_BOUNCE_MS) {
             postInvalidateOnAnimation();
         } else {
@@ -3864,6 +4141,23 @@ public class BlackBerryKeyboardView extends View {
             drawAccentGlideTrail(canvas, now);
         }
 
+        // Custom Particle Tap FX Studio overlay (sleeps automatically when activeCount == 0).
+        if (particleFxEngine.getActiveCount() > 0) {
+            float dtSec = (fxLastParticleTimeMs == 0L || now < fxLastParticleTimeMs)
+                    ? 0.016f
+                    : (now - fxLastParticleTimeMs) / 1000f;
+            fxLastParticleTimeMs = now;
+            boolean moreParticles = particleFxEngine.step(dtSec, density);
+            particleFxEngine.draw(canvas, fxParticleFillPaint, fxParticleStrokePaint, density);
+            if (moreParticles) {
+                postInvalidateOnAnimation();
+            } else {
+                fxLastParticleTimeMs = 0L;
+            }
+        } else {
+            fxLastParticleTimeMs = 0L;
+        }
+
         if (activePreviewKey != null) {
             drawKeyPreviewBubble(canvas, activePreviewKey);
         }
@@ -3882,6 +4176,10 @@ public class BlackBerryKeyboardView extends View {
         } else if (!isFlyingActive && flyingWordText != null) {
             flyingWordText = null;
             animatingSlotIndex = -1;
+        }
+
+        if (fxTurboRgbEnabled && !isNeoRgbLedTheme() && turboRgbEngine.isActive() && !isBatteryPaused(now)) {
+            postInvalidateOnAnimation();
         }
 
         if (isNeoRgbLedTheme()) {
@@ -3914,7 +4212,8 @@ public class BlackBerryKeyboardView extends View {
         KeyDef pressed = (visualPressedKey != null && !isDragging && keyIsInRows(visualPressedKey)) ? visualPressedKey : null;
         KeyDef bouncing = (bounceKey != null && now - bounceStartTime < KEY_BOUNCE_MS && keyIsInRows(bounceKey)) ? bounceKey : null;
         boolean slide = langSlideOld != null && now - langSlideStart >= 0 && now - langSlideStart < LANG_SLIDE_MS;
-        if (slide || keyLayerFailed || rows.isEmpty() || getWidth() <= 0 || getHeight() <= 0 || !ensureKeyLayer(now)) {
+        boolean liveFxBypass = fxLiquidGlassKeysEnabled || fxGyroParallaxEnabled || fxMusicAnimating;
+        if (slide || liveFxBypass || keyLayerFailed || rows.isEmpty() || getWidth() <= 0 || getHeight() <= 0 || !ensureKeyLayer(now)) {
             drawKeyRowsDirect(canvas, now, false);
             if (isNeoRgbLedTheme()) drawRgbKeyOverlay(canvas, now, pressed, bouncing);
             drawFretLines(canvas);
@@ -4564,6 +4863,8 @@ public class BlackBerryKeyboardView extends View {
         h = mix(h, (long) (emojiKeySuggestion == null ? 0 : emojiKeySuggestion.hashCode()));
         h = mix(h, (long) (prefs.isEmojiKeyLineIcon() ? 1 : 0));
         h = mix(h, (long) (prefs.isAlwaysShowUppercaseKeycapsEn() ? 1 : 0));
+        h = mix(h, (long) (fxLiquidGlassKeysEnabled ? 1 : 0));
+        h = mix(h, (long) (fxGyroParallaxEnabled ? 1 : 0));
         h = mix(h, (long) String.valueOf(currentLangCode).hashCode());
         h = mix(h, (long) getResources().getConfiguration().uiMode);
         // The paints never change identity, so the list is made once (this runs every frame).
@@ -5176,6 +5477,7 @@ public class BlackBerryKeyboardView extends View {
             RectF r = scratchKeyRect;
             float radius = pillKey ? r.height() / 2f : (soft ? 17f : 9.5f) * density;
             canvas.drawRoundRect(r, radius, radius, fillPaint);
+            if (fxLiquidGlassKeysEnabled) drawLiquidGlassOverlay(canvas, key, pressed);
             return;
         }
         if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_BORDERLESS) {
@@ -5184,6 +5486,7 @@ public class BlackBerryKeyboardView extends View {
             float radius = pillKey ? r.height() / 2f : 13f * density;
             if (pressed || isSpecialKey) {
                 canvas.drawRoundRect(r, radius, radius, fillPaint);
+                if (fxLiquidGlassKeysEnabled) drawLiquidGlassOverlay(canvas, key, pressed);
             }
             return;
         }
@@ -5200,6 +5503,7 @@ public class BlackBerryKeyboardView extends View {
             outlinePaint.setColor(popupCardBorderPaint.getColor());
             outlinePaint.setAlpha(150);
             canvas.drawRoundRect(r, radius, radius, outlinePaint);
+            if (fxLiquidGlassKeysEnabled) drawLiquidGlassOverlay(canvas, key, pressed);
             return;
         }
         if (keyboardStyle == KeyboardPreferences.STYLE_KEYCAP_3D) {
@@ -5209,12 +5513,14 @@ public class BlackBerryKeyboardView extends View {
             cap.set(rawRect.left + 2.8f * density + gx, rawRect.top + 3.2f * density + gy,
                     rawRect.right - 2.8f * density - gx, rawRect.bottom - 3.4f * density - edge + 3.4f * density - gy);
             RectF base = drawRectB;
-            base.set(cap.left, cap.top + edge, cap.right, cap.bottom + edge);
+            base.set(cap.left + fxParallaxShadowDx, cap.top + edge + fxParallaxShadowDy,
+                    cap.right + fxParallaxShadowDx, cap.bottom + edge + fxParallaxShadowDy);
             float radius = 7.5f * density;
             canvas.drawRoundRect(base, radius, radius, keyShadowPaint);
             RectF top = drawRectC;
             top.set(cap.left, cap.top + (pressed ? edge : 0f), cap.right, cap.bottom + (pressed ? edge : 0f));
             canvas.drawRoundRect(top, radius, radius, fillPaint);
+            if (fxLiquidGlassKeysEnabled) drawLiquidGlassOverlay(canvas, key, pressed);
             return;
         }
         if (keyboardStyle == KeyboardPreferences.STYLE_SOFT_RAISED) {
@@ -5222,7 +5528,8 @@ public class BlackBerryKeyboardView extends View {
             RectF r = insetRect(rawRect, 2.6f * density + gx, 5.0f * density + gy);
             float radius = 12f * density;
             RectF shadow = drawRectB;
-            shadow.set(r.left, r.top + 1.6f * density, r.right, r.bottom + 1.6f * density);
+            shadow.set(r.left + fxParallaxShadowDx, r.top + 1.6f * density + fxParallaxShadowDy,
+                    r.right + fxParallaxShadowDx, r.bottom + 1.6f * density + fxParallaxShadowDy);
             canvas.drawRoundRect(shadow, radius, radius, keyShadowPaint);
             canvas.drawRoundRect(r, radius, radius, fillPaint);
             stylePaint.setStyle(Paint.Style.STROKE);
@@ -5231,6 +5538,7 @@ public class BlackBerryKeyboardView extends View {
             stylePaint.setColor(Color.WHITE);
             stylePaint.setAlpha(isLightTheme() ? 230 : 45);
             canvas.drawLine(r.left + radius * 0.7f, r.top + 1f * density, r.right - radius * 0.7f, r.top + 1f * density, stylePaint);
+            if (fxLiquidGlassKeysEnabled) drawLiquidGlassOverlay(canvas, key, pressed);
             return;
         }
         if (keyboardStyle == KeyboardPreferences.STYLE_CIRCLES) {
@@ -5244,6 +5552,7 @@ public class BlackBerryKeyboardView extends View {
                 r.set(rawRect.left + 3f * density + gx, rawRect.centerY() - d / 2f, rawRect.right - 3f * density - gx, rawRect.centerY() + d / 2f);
             }
             canvas.drawRoundRect(r, r.height() / 2f, r.height() / 2f, fillPaint);
+            if (fxLiquidGlassKeysEnabled) drawLiquidGlassOverlay(canvas, key, pressed);
             return;
         }
         if (keyboardStyle == KeyboardPreferences.STYLE_GLASS) {
@@ -5264,6 +5573,7 @@ public class BlackBerryKeyboardView extends View {
             stylePaint.setColor(Color.WHITE);
             stylePaint.setAlpha(isLightTheme() ? 230 : 90);
             canvas.drawLine(r.left + radius * 0.8f, r.top + 1.6f * density, r.right - radius * 0.8f, r.top + 1.6f * density, stylePaint);
+            if (fxLiquidGlassKeysEnabled) drawLiquidGlassOverlay(canvas, key, pressed);
             return;
         }
         if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_ROUNDED) {
@@ -5278,10 +5588,10 @@ public class BlackBerryKeyboardView extends View {
             );
             RectF shadowRect = drawRectB;
             shadowRect.set(
-                    cardRect.left,
-                    cardRect.top + 1.5f * density,
-                    cardRect.right,
-                    cardRect.bottom + 1.5f * density
+                    cardRect.left + fxParallaxShadowDx,
+                    cardRect.top + 1.5f * density + fxParallaxShadowDy,
+                    cardRect.right + fxParallaxShadowDx,
+                    cardRect.bottom + 1.5f * density + fxParallaxShadowDy
             );
             float radius = 6.5f * density;
             canvas.drawRoundRect(shadowRect, radius, radius, keyShadowPaint);
@@ -5318,6 +5628,40 @@ public class BlackBerryKeyboardView extends View {
             canvas.drawRect(rawRect, fillPaint);
             canvas.drawLine(rawRect.right, rawRect.top, rawRect.right, rawRect.bottom, keyDividerPaint);
         }
+        if (fxLiquidGlassKeysEnabled) {
+            drawLiquidGlassOverlay(canvas, key, pressed);
+        }
+    }
+
+    /** Zero-allocation Liquid Glass frosted overlay + tilt-reactive specular sheen & 1dp inner rim. */
+    private void drawLiquidGlassOverlay(Canvas canvas, KeyDef key, boolean pressed) {
+        if (fxGlassSheenShader == null) return;
+        float radius = computeRgbKeyShape(key, pressed, fxScratchRect);
+        float w = fxScratchRect.width();
+        float h = fxScratchRect.height();
+        if (w <= 2f || h <= 2f) return;
+
+        float tx = (gyroGlassController != null) ? gyroGlassController.getTiltX() : 0f;
+        float ty = (gyroGlassController != null) ? gyroGlassController.getTiltY() : 0f;
+        float strength = 0.45f + 0.55f * (fxGyroIntensity / 100f);
+
+        // Translucent frosted body glaze keeping high key label contrast on light & dark themes.
+        fxGlassFillPaint.setColor(Color.WHITE);
+        fxGlassFillPaint.setAlpha(pressed ? (isLightTheme() ? 65 : 42) : (isLightTheme() ? 48 : 22));
+        canvas.drawRoundRect(fxScratchRect, radius, radius, fxGlassFillPaint);
+
+        // Tilt-reactive specular sheen gradient via cached shader + Matrix (zero allocations).
+        fxSheenMatrix.setScale(w / 100f, h / 100f);
+        fxSheenMatrix.postRotate((tx * 28f - ty * 14f) * strength, w * 0.5f, h * 0.5f);
+        fxSheenMatrix.postTranslate(fxScratchRect.left + tx * w * 0.14f, fxScratchRect.top + ty * h * 0.10f);
+        fxGlassSheenShader.setLocalMatrix(fxSheenMatrix);
+        fxGlassSheenPaint.setAlpha(Math.round((pressed ? 140f : 195f) * strength));
+        canvas.drawRoundRect(fxScratchRect, radius, radius, fxGlassSheenPaint);
+
+        // Crisp 1dp inner glass rim highlight.
+        fxGlassRimPaint.setColor(isLightTheme() ? Color.parseColor("#CBD5E1") : Color.WHITE);
+        fxGlassRimPaint.setAlpha(isLightTheme() ? 155 : 68);
+        canvas.drawRoundRect(fxScratchRect, radius, radius, fxGlassRimPaint);
     }
 
     private android.graphics.Bitmap shotThumb = null;
@@ -6617,6 +6961,7 @@ public class BlackBerryKeyboardView extends View {
                     }
                     visualPressedKey = touchDownKey;
                     spawnTapWave(touchDownKey);
+                    triggerTapFx(touchDownKey);
                     if (prefs.isKeyBounceAnimationEnabled()) {
                         bounceKey = touchDownKey;
                         bounceStartTime = SystemClock.uptimeMillis();
@@ -6673,6 +7018,7 @@ public class BlackBerryKeyboardView extends View {
                         KeyDef newKey = findKeyAt(nx, ny);
                         if (newKey != null) {
                             spawnTapWave(newKey);
+                            triggerTapFx(newKey);
                             bounceKey = newKey;
                             bounceStartTime = SystemClock.uptimeMillis();
                             vibrateTap(false);
@@ -6718,6 +7064,7 @@ public class BlackBerryKeyboardView extends View {
                     KeyDef secondaryKey = findKeyAt(sx, sy);
                     if (secondaryKey != null) {
                         spawnTapWave(secondaryKey);
+                        triggerTapFx(secondaryKey);
                         bounceKey = secondaryKey;
                         bounceStartTime = SystemClock.uptimeMillis();
                         vibrateTap(false);

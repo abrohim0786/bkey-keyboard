@@ -56,6 +56,8 @@ public class MainActivity extends Activity {
     private boolean floatingTesterKeyboardConfirmedOpen = false;
     private java.lang.ref.WeakReference<LinearLayout> activeThemeRootRef;
 
+    private static final int REQ_MUSIC_SYNC_MIC = 78;
+
     private final java.util.ArrayDeque<Integer> scrollStack = new java.util.ArrayDeque<>();
     private boolean returningBack = false;
     private int pendingScrollY = 0;
@@ -3026,6 +3028,19 @@ public class MainActivity extends Activity {
                 showCoolToast(tr("لم يُمنح إذن الصور، فلا يمكن حفظ لقطات الشاشة", "Photos permission was not granted, so screenshots can't be saved"), true);
                 reopenKeepingScroll(this::openClipboardScreen);
             }
+        } else if (requestCode == REQ_MUSIC_SYNC_MIC) {
+            boolean granted = androidx.core.content.ContextCompat.checkSelfPermission(
+                    this, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            if (granted) {
+                showCoolToast(tr("تم تفعيل طيف الصوت المباشر", "Live FFT Active"), true);
+            } else {
+                showCoolToast(tr("وضع النبض الأساسي (امنح إذن الميكروفون للطيف المباشر)",
+                        "Basic Beat Mode (Grant Mic for Live Spectrum)"), true);
+            }
+            LinearLayout themeRoot = activeThemeRootRef != null ? activeThemeRootRef.get() : null;
+            if (themeRoot != null) {
+                refreshThemeScreen(themeRoot);
+            }
         }
     }
 
@@ -4055,6 +4070,8 @@ public class MainActivity extends Activity {
         }
         root.addView(photoCard);
 
+        addVisualFxStudioCard(root);
+
         LinearLayout styleCard = createGroupedWhiteCard();
         styleCard.setPadding(dp(14), dp(12), dp(14), dp(12));
 
@@ -4117,6 +4134,345 @@ public class MainActivity extends Activity {
                 prefs.getSuggestionTextLevel(), 2, 0, 5,
                 lv -> prefs.setSuggestionTextLevel(lv),
                 lv -> lv == 0 ? tr("بدون تكبير", "No enlargement") : "+" + lv));
+    }
+
+    private LinearLayout fxToggleRow(String title, boolean checked, ModernToggleSwitch.OnToggleListener listener) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(2), dp(8), dp(2), dp(6));
+
+        TextView label = new TextView(this);
+        label.setText(title);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        label.setTypeface(Typeface.DEFAULT_BOLD);
+        label.setTextColor(Color.parseColor(dm("#111827")));
+        label.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        ModernToggleSwitch sw = new ModernToggleSwitch(this);
+        sw.setColors(
+                Color.parseColor(dm("#2563EB")), Color.parseColor(dm("#D1D5DB")),
+                Color.parseColor(dm("#2563EB")), Color.parseColor(dm("#9CA3AF")));
+        sw.setChecked(checked);
+        sw.setOnToggleListener(listener);
+
+        row.addView(label);
+        row.addView(sw);
+        return row;
+    }
+
+    private void addVisualFxStudioCard(final LinearLayout root) {
+        LinearLayout card = createGroupedWhiteCard();
+        card.setPadding(dp(14), dp(12), dp(14), dp(14));
+        card.addView(sectionHeader(tr("استوديو المؤثرات البصرية", "Visual FX Studio")));
+
+        TextView desc = new TextView(this);
+        desc.setText(tr(
+                "مؤثرات 60 إطار سلسة وآمنة للبطارية تتفاعل مع سرعة الكتابة والميل والموسيقى",
+                "Smooth 60 FPS battery-safe visual effects reactive to typing speed, tilt, and music"));
+        styleOptionSummary(desc);
+        desc.setPadding(0, dp(2), 0, dp(8));
+        card.addView(desc);
+
+        // 1) Typing-Speed Reactive Turbo RGB
+        LinearLayout turboBox = new LinearLayout(this);
+        turboBox.setOrientation(LinearLayout.VERTICAL);
+        turboBox.setPadding(dp(10), dp(8), dp(10), dp(10));
+        turboBox.setBackground(roundedCard(dm("#F3F4F6"), 14));
+
+        final LinearLayout turboSensWrap = new LinearLayout(this);
+        turboSensWrap.setOrientation(LinearLayout.HORIZONTAL);
+        turboSensWrap.setPadding(dp(2), dp(2), dp(2), dp(2));
+        turboSensWrap.setBackground(roundedCard(dm("#FFFFFF"), 10));
+
+        turboBox.addView(fxToggleRow(
+                tr("RGB توربو حسب سرعة الكتابة", "Turbo RGB (Typing Speed)"),
+                prefs.isFxTurboRgbEnabled(),
+                enabled -> {
+                    prefs.setFxTurboRgbEnabled(enabled);
+                    setVibrationSliderEnabled(turboSensWrap, enabled);
+                }));
+
+        final int[] turboLevels = {
+                KeyboardPreferences.TURBO_RGB_CHILL,
+                KeyboardPreferences.TURBO_RGB_BALANCED,
+                KeyboardPreferences.TURBO_RGB_OVERDRIVE
+        };
+        String[] turboNames = tr(
+                new String[]{"هادئ", "متوازن", "توربو"},
+                new String[]{"Chill", "Balanced", "Overdrive"});
+        final int curTurbo = prefs.getFxTurboRgbSensitivity();
+        for (int i = 0; i < turboLevels.length; i++) {
+            final int level = turboLevels[i];
+            TextView btn = sizerToggleButton(turboNames[i], curTurbo == level);
+            btn.setMaxLines(1);
+            btn.setOnClickListener(v -> {
+                prefs.setFxTurboRgbSensitivity(level);
+                refreshThemeScreen(root);
+            });
+            turboSensWrap.addView(btn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        turboBox.addView(turboSensWrap);
+        setVibrationSliderEnabled(turboSensWrap, prefs.isFxTurboRgbEnabled());
+        card.addView(turboBox);
+
+        // 2) 3D Gyroscope Parallax + Liquid Glass Keys
+        LinearLayout gyroBox = new LinearLayout(this);
+        gyroBox.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams gyroLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        gyroLp.topMargin = dp(10);
+        gyroBox.setLayoutParams(gyroLp);
+        gyroBox.setPadding(dp(10), dp(8), dp(10), dp(10));
+        gyroBox.setBackground(roundedCard(dm("#F3F4F6"), 14));
+
+        final LinearLayout gyroSliderWrap = sliderBlock();
+        final TextView gyroLbl = new TextView(this);
+        gyroLbl.setText(tr("شدة العمق واللمعان: ", "Depth & sheen intensity: ") + prefs.getFxGyroIntensity() + "%");
+        gyroLbl.setTextColor(Color.parseColor(dm("#111827")));
+        gyroLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        gyroLbl.setTypeface(Typeface.DEFAULT_BOLD);
+        gyroSliderWrap.addView(gyroLbl);
+
+        SeekBar gyroSeek = new SeekBar(this);
+        gyroSeek.setMax(100);
+        gyroSeek.setProgress(prefs.getFxGyroIntensity());
+        gyroSeek.setPadding(dp(12), dp(6), dp(12), dp(2));
+        attachValueBubble(gyroSeek, pr -> pr + "%");
+        final SaveThrottle gyroSave = new SaveThrottle(gyroSeek, prefs::setFxGyroIntensity);
+        gyroSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                gyroLbl.setText(tr("شدة العمق واللمعان: ", "Depth & sheen intensity: ") + progress + "%");
+                if (fromUser) gyroSave.set(progress);
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { gyroSave.flush(); }
+        });
+        gyroSliderWrap.addView(gyroSeek);
+
+        gyroBox.addView(fxToggleRow(
+                tr("تأثير العمق ثلاثي الأبعاد (الجيروسكوب)", "3D Gyroscope Parallax"),
+                prefs.isFxGyroParallaxEnabled(),
+                enabled -> {
+                    prefs.setFxGyroParallaxEnabled(enabled);
+                    setVibrationSliderEnabled(gyroSliderWrap, enabled || prefs.isFxLiquidGlassKeysEnabled());
+                }));
+        gyroBox.addView(fxToggleRow(
+                tr("أزرار زجاج سائل لامعة", "Liquid Glass Keys"),
+                prefs.isFxLiquidGlassKeysEnabled(),
+                enabled -> {
+                    prefs.setFxLiquidGlassKeysEnabled(enabled);
+                    setVibrationSliderEnabled(gyroSliderWrap, enabled || prefs.isFxGyroParallaxEnabled());
+                }));
+        gyroBox.addView(gyroSliderWrap);
+        setVibrationSliderEnabled(gyroSliderWrap, prefs.isFxGyroParallaxEnabled() || prefs.isFxLiquidGlassKeysEnabled());
+        card.addView(gyroBox);
+
+        // 3) Custom Particle Tap FX Studio
+        LinearLayout particleBox = new LinearLayout(this);
+        particleBox.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams partLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        partLp.topMargin = dp(10);
+        particleBox.setLayoutParams(partLp);
+        particleBox.setPadding(dp(10), dp(10), dp(10), dp(10));
+        particleBox.setBackground(roundedCard(dm("#F3F4F6"), 14));
+
+        TextView partTitle = new TextView(this);
+        partTitle.setText(tr("مؤثرات الجسيمات عند اللمس", "Particle Tap FX"));
+        partTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        partTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        partTitle.setTextColor(Color.parseColor(dm("#111827")));
+        partTitle.setPadding(dp(2), 0, dp(2), dp(6));
+        particleBox.addView(partTitle);
+
+        int[] partIds = {
+                KeyboardPreferences.FX_PARTICLE_OFF,
+                KeyboardPreferences.FX_PARTICLE_NEON_SPARKS,
+                KeyboardPreferences.FX_PARTICLE_CYBER_CONFETTI,
+                KeyboardPreferences.FX_PARTICLE_SNOW_GLOW,
+                KeyboardPreferences.FX_PARTICLE_FIRE_EMBERS,
+                KeyboardPreferences.FX_PARTICLE_SAKURA_PETALS,
+                KeyboardPreferences.FX_PARTICLE_LIQUID_RIPPLE
+        };
+        String[] partNames = tr(
+                new String[]{"إيقاف", "شرار نيون", "قصاصات", "ثلج مضيء", "جمر نار", "بتلات ساكورا", "تموج سائل"},
+                new String[]{"Off", "Neon Sparks", "Confetti", "Snow Glow", "Fire Embers", "Sakura", "Liquid Ripple"});
+        final int curPart = prefs.getFxParticleStyle();
+
+        LinearLayout partRow1 = new LinearLayout(this);
+        partRow1.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout partRow2 = new LinearLayout(this);
+        partRow2.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams pr2Lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        pr2Lp.topMargin = dp(4);
+        partRow2.setLayoutParams(pr2Lp);
+
+        for (int i = 0; i < partIds.length; i++) {
+            final int id = partIds[i];
+            TextView btn = sizerToggleButton(partNames[i], curPart == id);
+            btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            btn.setMaxLines(1);
+            btn.setOnClickListener(v -> {
+                prefs.setFxParticleStyle(id);
+                refreshThemeScreen(root);
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i < 4) {
+                if (i < 3) lp.rightMargin = dp(3);
+                partRow1.addView(btn, lp);
+            } else {
+                if (i < 6) lp.rightMargin = dp(3);
+                partRow2.addView(btn, lp);
+            }
+        }
+        particleBox.addView(partRow1);
+        particleBox.addView(partRow2);
+
+        LinearLayout partSliderWrap = sliderBlock();
+        final TextView partLbl = new TextView(this);
+        partLbl.setText(tr("كثافة الجسيمات: ", "Particle intensity: ") + prefs.getFxParticleIntensity() + "%");
+        partLbl.setTextColor(Color.parseColor(dm("#111827")));
+        partLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        partLbl.setTypeface(Typeface.DEFAULT_BOLD);
+        partSliderWrap.addView(partLbl);
+
+        SeekBar partSeek = new SeekBar(this);
+        partSeek.setMax(100);
+        partSeek.setProgress(prefs.getFxParticleIntensity());
+        partSeek.setPadding(dp(12), dp(6), dp(12), dp(2));
+        attachValueBubble(partSeek, pr -> pr + "%");
+        final SaveThrottle partSave = new SaveThrottle(partSeek, prefs::setFxParticleIntensity);
+        partSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                partLbl.setText(tr("كثافة الجسيمات: ", "Particle intensity: ") + progress + "%");
+                if (fromUser) partSave.set(progress);
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { partSave.flush(); }
+        });
+        partSliderWrap.addView(partSeek);
+        particleBox.addView(partSliderWrap);
+        setVibrationSliderEnabled(partSliderWrap, curPart != KeyboardPreferences.FX_PARTICLE_OFF);
+        card.addView(particleBox);
+
+        // 4) Real-Time Music-Sync RGB Visualizer Keys
+        LinearLayout musicBox = new LinearLayout(this);
+        musicBox.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams musLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        musLp.topMargin = dp(10);
+        musicBox.setLayoutParams(musLp);
+        musicBox.setPadding(dp(10), dp(8), dp(10), dp(10));
+        musicBox.setBackground(roundedCard(dm("#F3F4F6"), 14));
+
+        boolean hasMicPerm = androidx.core.content.ContextCompat.checkSelfPermission(
+                this, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+
+        final LinearLayout musicControlsWrap = new LinearLayout(this);
+        musicControlsWrap.setOrientation(LinearLayout.VERTICAL);
+
+        musicBox.addView(fxToggleRow(
+                tr("مزامنة RGB مع الموسيقى", "Music-Sync RGB Visualizer"),
+                prefs.isFxMusicSyncEnabled(),
+                enabled -> {
+                    prefs.setFxMusicSyncEnabled(enabled);
+                    setVibrationSliderEnabled(musicControlsWrap, enabled);
+                    if (enabled) {
+                        boolean micOk = androidx.core.content.ContextCompat.checkSelfPermission(
+                                this, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+                        if (!micOk) {
+                            new android.app.AlertDialog.Builder(this)
+                                    .setTitle(tr("إذن طيف الصوت المباشر", "Live Spectrum Permission"))
+                                    .setMessage(tr(
+                                            "لعرض طيف الترددات الحقيقي مع الموسيقى، يحتاج أندرويد إلى إذن الميكروفون لقراءة طيف الصوت فقط. لا يتم تسجيل أو إرسال أي صوت إطلاقاً.",
+                                            "To drive live audio spectrum bars with your music, Android requires microphone permission solely to read FFT levels. No audio is ever recorded or transmitted."))
+                                    .setPositiveButton(tr("سماح", "Allow"), (d, w) ->
+                                            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQ_MUSIC_SYNC_MIC))
+                                    .setNegativeButton(tr("وضع النبض الأساسي", "Use Basic Beat Mode"), (d, w) ->
+                                            showCoolToast(tr("وضع النبض الأساسي (امنح إذن الميكروفون للطيف المباشر)",
+                                                    "Basic Beat Mode (Grant Mic for Live Spectrum)"), true))
+                                    .show();
+                        }
+                    }
+                    refreshThemeScreen(root);
+                }));
+
+        TextView badge = new TextView(this);
+        badge.setText(hasMicPerm
+                ? tr("طيف الصوت المباشر مفعل", "Live FFT Active")
+                : tr("وضع النبض الأساسي (امنح إذن الميكروفون للطيف المباشر)",
+                        "Basic Beat Mode (Grant Mic for Live Spectrum)"));
+        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        badge.setTypeface(Typeface.DEFAULT_BOLD);
+        badge.setTextColor(Color.parseColor(hasMicPerm ? dm("#047857") : dm("#B45309")));
+        badge.setBackground(roundedCard(dm(hasMicPerm ? "#D1FAE5" : "#FEF3C7"), 8));
+        badge.setPadding(dp(8), dp(5), dp(8), dp(5));
+        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        badgeLp.bottomMargin = dp(8);
+        badge.setLayoutParams(badgeLp);
+        musicBox.addView(badge);
+
+        LinearLayout musicStyleRow = new LinearLayout(this);
+        musicStyleRow.setOrientation(LinearLayout.HORIZONTAL);
+        musicStyleRow.setPadding(dp(2), dp(2), dp(2), dp(2));
+        musicStyleRow.setBackground(roundedCard(dm("#FFFFFF"), 10));
+        int[] musicStyles = {
+                KeyboardPreferences.FX_MUSIC_STYLE_SPECTRUM,
+                KeyboardPreferences.FX_MUSIC_STYLE_BASS_PULSE,
+                KeyboardPreferences.FX_MUSIC_STYLE_FULL_KEY_WAVE
+        };
+        String[] musicNames = tr(
+                new String[]{"أعمدة الطيف", "نبض البيس", "موجة الأزرار"},
+                new String[]{"Spectrum Columns", "Bass Pulse", "Full Key Wave"});
+        final int curMusicStyle = prefs.getFxMusicSyncStyle();
+        for (int i = 0; i < musicStyles.length; i++) {
+            final int ms = musicStyles[i];
+            TextView btn = sizerToggleButton(musicNames[i], curMusicStyle == ms);
+            btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            btn.setMaxLines(1);
+            btn.setOnClickListener(v -> {
+                prefs.setFxMusicSyncStyle(ms);
+                refreshThemeScreen(root);
+            });
+            musicStyleRow.addView(btn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        musicControlsWrap.addView(musicStyleRow);
+
+        LinearLayout musicSliderWrap = sliderBlock();
+        final TextView musLbl = new TextView(this);
+        musLbl.setText(tr("حساسية الصوت: ", "Music sensitivity: ") + prefs.getFxMusicSyncSensitivity() + "%");
+        musLbl.setTextColor(Color.parseColor(dm("#111827")));
+        musLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        musLbl.setTypeface(Typeface.DEFAULT_BOLD);
+        musicSliderWrap.addView(musLbl);
+
+        SeekBar musSeek = new SeekBar(this);
+        musSeek.setMax(100);
+        musSeek.setProgress(prefs.getFxMusicSyncSensitivity());
+        musSeek.setPadding(dp(12), dp(6), dp(12), dp(2));
+        attachValueBubble(musSeek, pr -> pr + "%");
+        final SaveThrottle musSave = new SaveThrottle(musSeek, prefs::setFxMusicSyncSensitivity);
+        musSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                musLbl.setText(tr("حساسية الصوت: ", "Music sensitivity: ") + progress + "%");
+                if (fromUser) musSave.set(progress);
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { musSave.flush(); }
+        });
+        musicSliderWrap.addView(musSeek);
+        musicControlsWrap.addView(musicSliderWrap);
+        musicBox.addView(musicControlsWrap);
+        setVibrationSliderEnabled(musicControlsWrap, prefs.isFxMusicSyncEnabled());
+        card.addView(musicBox);
+
+        root.addView(card);
     }
 
     private interface IntSetter { void set(int value); }

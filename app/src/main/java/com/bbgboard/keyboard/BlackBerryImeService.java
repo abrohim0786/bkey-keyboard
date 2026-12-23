@@ -185,6 +185,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             "custom_bg_enabled", "custom_bg_dim", "custom_bg_blur", "custom_bg_key_alpha", "custom_bg_version",
             "rgb_led_mode", "rgb_led_palette", "rgb_single_color", "rgb_led_speed",
             "rgb_led_brightness", "rgb_tap_wave", "rgb_swipe_trail", "rgb_auto_battery_saver",
+            "fx_turbo_rgb_enabled", "fx_turbo_rgb_sensitivity",
+            "fx_gyro_parallax_enabled", "fx_liquid_glass_keys_enabled", "fx_gyro_intensity",
+            "fx_particle_style", "fx_particle_intensity",
+            "fx_music_sync_enabled", "fx_music_sync_style", "fx_music_sync_sensitivity",
             "theme_follow_system", "keyboard_style", "key_font", "enter_color",
             "key_font_scale", "keyboard_scale", "suggestion_bar_scale", "suggestion_text_level"));
     private final SharedPreferences.OnSharedPreferenceChangeListener appearanceChangeListener = (sp, key) -> {
@@ -257,7 +261,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     || "rgb_single_color".equals(key) || "rgb_led_brightness".equals(key)
                     || "rgb_swipe_trail".equals(key) || "rgb_auto_battery_saver".equals(key)
                     || "custom_bg_dim".equals(key) || "custom_bg_blur".equals(key)
-                    || "custom_bg_key_alpha".equals(key);
+                    || "custom_bg_key_alpha".equals(key)
+                    || "fx_turbo_rgb_enabled".equals(key) || "fx_turbo_rgb_sensitivity".equals(key)
+                    || "fx_gyro_parallax_enabled".equals(key) || "fx_liquid_glass_keys_enabled".equals(key)
+                    || "fx_gyro_intensity".equals(key)
+                    || "fx_particle_style".equals(key) || "fx_particle_intensity".equals(key)
+                    || "fx_music_sync_enabled".equals(key) || "fx_music_sync_style".equals(key)
+                    || "fx_music_sync_sensitivity".equals(key);
             if (!liveRgbTweak) {
                 try {
                     keyboardView.animate().cancel();
@@ -1052,6 +1062,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             try { getContentResolver().unregisterContentObserver(phoneDictObserver); } catch (Exception ignored) { }
             phoneDictObserver = null;
         }
+        if (keyboardView != null) keyboardView.stopAllFx();
         if (voiceController != null) voiceController.destroy();
         translateHelper.close();
         uiHandler.removeCallbacks(clipChipExpiry);
@@ -1518,7 +1529,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     refreshPredictions();
                 }
                 @Override public void onListeningChanged(boolean listening) {
-                    if (keyboardView != null) keyboardView.setVoiceListening(listening);
+                    if (keyboardView != null) {
+                        keyboardView.setVoiceTypingActive(listening);
+                        keyboardView.setVoiceListening(listening);
+                    }
                     voiceToolbarActive = listening;
                     if (!listening) {
                         voiceToolbarMinimized = false;
@@ -1584,6 +1598,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             showKbToast(voiceText("Voice typing isn't available on this device"));
             return;
         }
+        if (keyboardView != null) keyboardView.setVoiceTypingActive(true);
         String voiceLang = keyboardView != null ? keyboardView.getActiveLanguageCode() : KeyboardPreferences.LANG_EN;
         voice().toggle(KeyboardPreferences.LANG_AR.equals(voiceLang) ? "ar-SA"
                 : KeyboardPreferences.LANG_ES.equals(voiceLang) ? "es-ES"
@@ -2037,6 +2052,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             keyboardView.setEmojiKeySuggestion(null);
 
             keyboardView.resetShiftState();
+            keyboardView.stopAllFx();
 
             if (!hasValidShotChip()) keyboardView.setScreenshotThumb(null);
         }

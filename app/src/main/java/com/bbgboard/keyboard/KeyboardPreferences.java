@@ -1960,6 +1960,116 @@ public class KeyboardPreferences {
         }
     }
 
+    // ── Visual FX Studio (Turbo RGB, Gyro Glass, Particles, Music-Sync) ──────
+
+    public static final int TURBO_RGB_CHILL = 1;
+    public static final int TURBO_RGB_BALANCED = 2;
+    public static final int TURBO_RGB_OVERDRIVE = 3;
+
+    public static final int FX_PARTICLE_OFF = 0;
+    public static final int FX_PARTICLE_NEON_SPARKS = 1;
+    public static final int FX_PARTICLE_CYBER_CONFETTI = 2;
+    public static final int FX_PARTICLE_SNOW_GLOW = 3;
+    public static final int FX_PARTICLE_FIRE_EMBERS = 4;
+    public static final int FX_PARTICLE_SAKURA_PETALS = 5;
+    public static final int FX_PARTICLE_LIQUID_RIPPLE = 6;
+
+    public static final int FX_MUSIC_STYLE_SPECTRUM = 0;
+    public static final int FX_MUSIC_STYLE_BASS_PULSE = 1;
+    public static final int FX_MUSIC_STYLE_FULL_KEY_WAVE = 2;
+
+    public boolean isFxTurboRgbEnabled() {
+        return prefs.getBoolean("fx_turbo_rgb_enabled", true);
+    }
+
+    public void setFxTurboRgbEnabled(boolean enabled) {
+        prefs.edit().putBoolean("fx_turbo_rgb_enabled", enabled).apply();
+    }
+
+    /** 1 = Chill, 2 = Balanced (default), 3 = Overdrive. */
+    public int getFxTurboRgbSensitivity() {
+        int v = prefs.getInt("fx_turbo_rgb_sensitivity", TURBO_RGB_BALANCED);
+        return Math.max(TURBO_RGB_CHILL, Math.min(TURBO_RGB_OVERDRIVE, v));
+    }
+
+    public void setFxTurboRgbSensitivity(int level) {
+        int clamped = Math.max(TURBO_RGB_CHILL, Math.min(TURBO_RGB_OVERDRIVE, level));
+        prefs.edit().putInt("fx_turbo_rgb_sensitivity", clamped).apply();
+    }
+
+    public boolean isFxGyroParallaxEnabled() {
+        return prefs.getBoolean("fx_gyro_parallax_enabled", false);
+    }
+
+    public void setFxGyroParallaxEnabled(boolean enabled) {
+        prefs.edit().putBoolean("fx_gyro_parallax_enabled", enabled).apply();
+    }
+
+    public boolean isFxLiquidGlassKeysEnabled() {
+        return prefs.getBoolean("fx_liquid_glass_keys_enabled", false);
+    }
+
+    public void setFxLiquidGlassKeysEnabled(boolean enabled) {
+        prefs.edit().putBoolean("fx_liquid_glass_keys_enabled", enabled).apply();
+    }
+
+    /** 0..100 (default 65). */
+    public int getFxGyroIntensity() {
+        return Math.max(0, Math.min(100, prefs.getInt("fx_gyro_intensity", 65)));
+    }
+
+    public void setFxGyroIntensity(int intensity) {
+        prefs.edit().putInt("fx_gyro_intensity", Math.max(0, Math.min(100, intensity))).apply();
+    }
+
+    /** 0 = Off, 1..6 = Particle FX preset. */
+    public int getFxParticleStyle() {
+        int v = prefs.getInt("fx_particle_style", FX_PARTICLE_OFF);
+        return Math.max(FX_PARTICLE_OFF, Math.min(FX_PARTICLE_LIQUID_RIPPLE, v));
+    }
+
+    public void setFxParticleStyle(int style) {
+        int clamped = Math.max(FX_PARTICLE_OFF, Math.min(FX_PARTICLE_LIQUID_RIPPLE, style));
+        prefs.edit().putInt("fx_particle_style", clamped).apply();
+    }
+
+    /** 0..100 (default 70). */
+    public int getFxParticleIntensity() {
+        return Math.max(0, Math.min(100, prefs.getInt("fx_particle_intensity", 70)));
+    }
+
+    public void setFxParticleIntensity(int intensity) {
+        prefs.edit().putInt("fx_particle_intensity", Math.max(0, Math.min(100, intensity))).apply();
+    }
+
+    public boolean isFxMusicSyncEnabled() {
+        return prefs.getBoolean("fx_music_sync_enabled", false);
+    }
+
+    public void setFxMusicSyncEnabled(boolean enabled) {
+        prefs.edit().putBoolean("fx_music_sync_enabled", enabled).apply();
+    }
+
+    /** 0 = Spectrum Columns, 1 = Bass Pulse Border, 2 = Full Key Wave. */
+    public int getFxMusicSyncStyle() {
+        int v = prefs.getInt("fx_music_sync_style", FX_MUSIC_STYLE_SPECTRUM);
+        return Math.max(FX_MUSIC_STYLE_SPECTRUM, Math.min(FX_MUSIC_STYLE_FULL_KEY_WAVE, v));
+    }
+
+    public void setFxMusicSyncStyle(int style) {
+        int clamped = Math.max(FX_MUSIC_STYLE_SPECTRUM, Math.min(FX_MUSIC_STYLE_FULL_KEY_WAVE, style));
+        prefs.edit().putInt("fx_music_sync_style", clamped).apply();
+    }
+
+    /** 0..100 (default 75). */
+    public int getFxMusicSyncSensitivity() {
+        return Math.max(0, Math.min(100, prefs.getInt("fx_music_sync_sensitivity", 75)));
+    }
+
+    public void setFxMusicSyncSensitivity(int sensitivity) {
+        prefs.edit().putInt("fx_music_sync_sensitivity", Math.max(0, Math.min(100, sensitivity))).apply();
+    }
+
     public void resetAdvancedSettings() {
         SharedPreferences.Editor ed = prefs.edit();
         ed.putBoolean("app_aware_smart_keys_enabled", true);
