@@ -6883,7 +6883,6 @@ public class BlackBerryKeyboardView extends View {
     /** The emoji suggestion, drawn vibrant at full opacity in the key's top-right corner. */
     private void drawCornerEmojiSuggestion(Canvas canvas, RectF rect, String emoji) {
         float size = 9.8f * scaledDensity;
-        float[] pos = emojiCornerCenter(rect, size * 0.5f);
         float prevSize = mainTextPaint.getTextSize();
         Paint.Align prevAlign = mainTextPaint.getTextAlign();
         int prevAlpha = mainTextPaint.getAlpha();

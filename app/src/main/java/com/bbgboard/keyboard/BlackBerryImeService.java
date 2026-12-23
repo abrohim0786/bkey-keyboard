@@ -3210,8 +3210,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private void updateClipMicVisibility() {
         if (clipMicHeaderBtn == null || keyboardPrefs == null) return;
-        boolean chosen = keyboardPrefs.getClipHeaderButtons().contains(KeyboardPreferences.CLIP_BTN_MIC);
-        clipMicHeaderBtn.setVisibility(!chosen || keyboardPrefs.isVoiceButtonEnabled() || passwordFieldActive ? View.GONE : View.VISIBLE);
+        clipMicHeaderBtn.setVisibility(keyboardPrefs.isVoiceButtonEnabled() || passwordFieldActive ? View.GONE : View.VISIBLE);
     }
 
     /** Lays out the bar's tools and the tiles; in edit mode a tap adds or removes a tool. */
@@ -7374,7 +7373,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         clipSettingsHeaderBtn = null;
         clipMicHeaderBtn = null;
         clipResizeHeaderBtn = null;
-        oneHandHeaderBtn = null;
 
         headerHost.addView(normalHeader, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -8871,8 +8869,35 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         gifScroll.setOnScrollChangeListener((v, sx, sy, ox, oy) -> slideEmojiBar(v, sy - oy));
         selectEmojiBarTab(false);
 
-        BottomBarRefs kaomojiBarRefs = buildBottomLettersBar(true);
-        kaomojiAbcBackLabel = kaomojiBarRefs.abcLabel;
+        LinearLayout kaomojiBar = new LinearLayout(this);
+        kaomojiBar.setOrientation(LinearLayout.HORIZONTAL);
+        kaomojiBar.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        kaomojiBar.setGravity(Gravity.CENTER_VERTICAL);
+        kaomojiBar.setBackgroundColor(sugBarC());
+        kaomojiBar.setClickable(true);
+        int kaomojiEdge = keyboardView != null ? Math.round(keyboardView.getBottomRowEdgeInsetPx(getResources().getDisplayMetrics().widthPixels)) : 0;
+        kaomojiBar.setPadding(kaomojiEdge + dp(6), 0, kaomojiEdge + dp(6), 0);
+        TextView kaomojiAbc = new TextView(this);
+        kaomojiAbc.setText(keyboardView == null ? "أبجد" : lettersKeyLabel(keyboardView.isArabic()));
+        kaomojiAbc.setTextColor(labelC());
+        kaomojiAbc.setTypeface(Typeface.DEFAULT_BOLD);
+        kaomojiAbc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17.5f);
+        kaomojiAbc.setGravity(Gravity.CENTER);
+        kaomojiAbc.setOnClickListener(v -> {
+            soundController.playKeyClick();
+            showKeyboardMain();
+        });
+        kaomojiAbcBackLabel = kaomojiAbc;
+        kaomojiBar.addView(kaomojiAbc, new LinearLayout.LayoutParams(dp(60), dp(40)));
+        kaomojiBar.addView(new View(this), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        ModernIconView kaomojiDel = new ModernIconView(this, ModernIconView.ICON_BACKSPACE, labelC(), Color.TRANSPARENT);
+        kaomojiDel.setStyle(1.02f, 1.7f);
+        kaomojiDel.setContentDescription("Delete");
+        kaomojiDel.setOnClickListener(v -> {
+            soundController.playBackspaceClick();
+            onBackspaceSingle();
+        });
+        kaomojiBar.addView(kaomojiDel, new LinearLayout.LayoutParams(dp(60), dp(40)));
         boolean isNeoRtl = keyboardView == null || keyboardView.isRtlScript();
         boolean isNeoRgb = keyboardView != null && keyboardView.isNeoRgbLedTheme();
         int kaomojiAccent = isNeoRgb ? neoDrawerAccentC(0xFF) : Color.parseColor("#2563EB");
@@ -8885,7 +8910,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 kaomojiAccent,
                 isNeoRgb,
                 isNeoRtl,
-                kaomojiBarRefs.bar,
+                kaomojiBar,
                 new BkeyKaomojiPanel.Callback() {
                     @Override public void onItemSelected(String item) {
                         InputConnection ic = getCurrentInputConnection();

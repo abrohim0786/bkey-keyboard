@@ -1,103 +1,115 @@
-
-Welcome to Gradle 8.7!
-
-Here are the highlights of this release:
- - Compiling and testing with Java 22
- - Cacheable Groovy script compilation
- - New methods in lazy collection properties
-
-For more details see https://docs.gradle.org/8.7/release-notes.html
-
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
 > Task :app:preBuild UP-TO-DATE
-> Task :app:preLiteDebugBuild UP-TO-DATE
-> Task :app:generateLiteDebugBuildConfig
-> Task :app:javaPreCompileLiteDebug
-> Task :app:generateLiteDebugResValues
-> Task :app:checkLiteDebugAarMetadata
-> Task :app:mapLiteDebugSourceSetPaths
-> Task :app:generateLiteDebugResources
-> Task :app:packageLiteDebugResources
-> Task :app:mergeLiteDebugResources
-> Task :app:createLiteDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksLiteDebug
-> Task :app:parseLiteDebugLocalResources
-> Task :app:processLiteDebugMainManifest
-> Task :app:processLiteDebugManifest
-> Task :app:preLiteDebugUnitTestBuild UP-TO-DATE
-> Task :app:javaPreCompileLiteDebugUnitTest
-> Task :app:mergeLiteDebugShaders
-> Task :app:compileLiteDebugShaders NO-SOURCE
-> Task :app:generateLiteDebugAssets UP-TO-DATE
-> Task :app:mergeLiteDebugAssets
-> Task :app:processLiteDebugJavaRes NO-SOURCE
-> Task :app:processLiteDebugUnitTestJavaRes NO-SOURCE
-> Task :app:processLiteDebugManifestForPackage
-> Task :app:processLiteDebugResources
+> Task :app:preLiteReleaseBuild UP-TO-DATE
+> Task :app:generateLiteReleaseBuildConfig
+> Task :app:javaPreCompileLiteRelease
+> Task :app:generateLiteReleaseResValues
+> Task :app:checkLiteReleaseAarMetadata
+> Task :app:mapLiteReleaseSourceSetPaths
+> Task :app:generateLiteReleaseResources
+> Task :app:packageLiteReleaseResources
+> Task :app:createLiteReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksLiteRelease
+> Task :app:parseLiteReleaseLocalResources
+> Task :app:mergeLiteReleaseResources
+> Task :app:processLiteReleaseMainManifest
+> Task :app:processLiteReleaseManifest
+> Task :app:extractProguardFiles
+> Task :app:mergeLiteReleaseJniLibFolders
+> Task :app:mergeLiteReleaseNativeLibs NO-SOURCE
+> Task :app:processLiteReleaseManifestForPackage
+> Task :app:stripLiteReleaseDebugSymbols NO-SOURCE
+> Task :app:extractLiteReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeLiteReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:mergeLiteReleaseArtProfile SKIPPED
+> Task :app:processLiteReleaseJavaRes NO-SOURCE
+> Task :app:checkLiteReleaseDuplicateClasses
+> Task :app:mergeLiteReleaseShaders
+> Task :app:compileLiteReleaseShaders NO-SOURCE
+> Task :app:generateLiteReleaseAssets UP-TO-DATE
+> Task :app:processLiteReleaseResources
+> Task :app:mergeLiteReleaseAssets
+> Task :app:mergeLiteReleaseJavaResource
 
-> Task :app:compileLiteDebugJavaWithJavac
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/KeyboardPreferences.java:2154: error: method recordUsedKaomoji(String) is already defined in class KeyboardPreferences
-    public void recordUsedKaomoji(String item) {
-                ^
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/ClipboardRepository.java:169: error: method removeClips(Collection<String>) is already defined in class ClipboardRepository
-    public synchronized List<ClipEntry> removeClips(java.util.Collection<String> texts) {
-                                        ^
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryKeyboardView.java:6896: error: variable pos is already defined in method drawCornerEmojiSuggestion(Canvas,RectF,String)
-        float[] pos = emojiBadgeCenter(rect, half);
-                ^
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/SoundController.java:609: error: cannot find symbol
-            long now = SystemClock.uptimeMillis();
-                       ^
-  symbol:   variable SystemClock
-  location: class SoundController
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryImeService.java:3213: error: cannot find symbol
-        boolean chosen = keyboardPrefs.getClipHeaderButtons().contains(KeyboardPreferences.CLIP_BTN_MIC);
-                                                                                          ^
-  symbol:   variable CLIP_BTN_MIC
-  location: class KeyboardPreferences
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryImeService.java:3213: error: cannot find symbol
-        boolean chosen = keyboardPrefs.getClipHeaderButtons().contains(KeyboardPreferences.CLIP_BTN_MIC);
-                                      ^
-  symbol:   method getClipHeaderButtons()
-  location: variable keyboardPrefs of type KeyboardPreferences
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryImeService.java:7377: error: cannot find symbol
-        oneHandHeaderBtn = null;
-        ^
-  symbol:   variable oneHandHeaderBtn
-  location: class BlackBerryImeService
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryImeService.java:7435: error: incompatible types: void cannot be converted to List<ClipEntry>
-            List<ClipboardRepository.ClipEntry> removed = clipboardRepo.removeClips(clipSelectedTexts);
-                                                                                   ^
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryImeService.java:8373: error: incompatible types: void cannot be converted to List<ClipEntry>
-                        List<ClipboardRepository.ClipEntry> removed = clipboardRepo.removeClips(java.util.Collections.singletonList(clip.text));
-                                                                                               ^
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryImeService.java:8874: error: cannot find symbol
-        BottomBarRefs kaomojiBarRefs = buildBottomLettersBar(true);
-        ^
-  symbol:   class BottomBarRefs
-  location: class BlackBerryImeService
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/main/java/com/bbgboard/keyboard/BlackBerryImeService.java:8874: error: cannot find symbol
-        BottomBarRefs kaomojiBarRefs = buildBottomLettersBar(true);
-                                       ^
-  symbol:   method buildBottomLettersBar(boolean)
-  location: class BlackBerryImeService
+> Task :app:compileLiteReleaseJavaWithJavac
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
-11 errors
 
-> Task :app:compileLiteDebugJavaWithJavac FAILED
+> Task :app:generateLiteReleaseLintVitalReportModel
+> Task :app:expandLiteReleaseArtProfileWildcards SKIPPED
+> Task :app:mergeLiteReleaseGeneratedProguardFiles
+> Task :app:compressLiteReleaseAssets
+> Task :app:validateSigningLiteRelease
+> Task :app:writeLiteReleaseAppMetadata
+> Task :app:writeLiteReleaseSigningConfigVersions
+> Task :app:preFullReleaseBuild UP-TO-DATE
+> Task :app:generateFullReleaseBuildConfig
+> Task :app:javaPreCompileFullRelease
+> Task :app:optimizeLiteReleaseResources
+> Task :app:generateFullReleaseResValues
+> Task :app:checkFullReleaseAarMetadata
+> Task :app:mapFullReleaseSourceSetPaths
+> Task :app:generateFullReleaseResources
+> Task :app:packageFullReleaseResources
+> Task :app:parseFullReleaseLocalResources
+> Task :app:createFullReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksFullRelease
+> Task :app:mergeFullReleaseResources
+> Task :app:processFullReleaseMainManifest
+> Task :app:processFullReleaseManifest
+> Task :app:mergeFullReleaseJniLibFolders
+> Task :app:lintVitalAnalyzeLiteRelease
+> Task :app:processFullReleaseManifestForPackage
+> Task :app:lintVitalReportLiteRelease
+> Task :app:mergeFullReleaseNativeLibs
+> Task :app:lintVitalLiteRelease
+> Task :app:processFullReleaseResources
+> Task :app:checkFullReleaseDuplicateClasses
+
+> Task :app:stripFullReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libllm_inference_engine_jni.so, libmlkit_google_ocr_pipeline.so, libtranslate_jni.so.
+
+> Task :app:compileFullReleaseJavaWithJavac
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/full/java/com/bbgboard/keyboard/BkeyLocalLlmHelper.java:10: error: cannot access LlmInference
+import com.google.mediapipe.tasks.genai.llminference.LlmInference;
+                                                    ^
+  bad class file: /home/runner/.gradle/caches/transforms-3/c22463766a432fbda83c96bd22409137/transformed/tasks-genai-0.10.22-api.jar(/com/google/mediapipe/tasks/genai/llminference/LlmInference.class)
+    class file has wrong version 65.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/full/java/com/bbgboard/keyboard/BkeyLocalLlmHelper.java:81: error: cannot find symbol
+    private static volatile LlmInference cachedInference;
+                            ^
+  symbol:   class LlmInference
+  location: class BkeyLocalLlmHelper
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/full/java/com/bbgboard/keyboard/BkeyLocalLlmHelper.java:403: error: package LlmInference does not exist
+                    LlmInference.LlmInferenceOptions options = LlmInference.LlmInferenceOptions.builder()
+                                ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/full/java/com/bbgboard/keyboard/BkeyLocalLlmHelper.java:403: error: package LlmInference does not exist
+                    LlmInference.LlmInferenceOptions options = LlmInference.LlmInferenceOptions.builder()
+                                                                           ^
+/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/full/java/com/bbgboard/keyboard/BkeyLocalLlmHelper.java:408: error: cannot find symbol
+                    cachedInference = LlmInference.createFromOptions(appCtx, options);
+                                      ^
+  symbol:   variable LlmInference
+  location: class BkeyLocalLlmHelper
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+5 errors
+
+> Task :app:compileFullReleaseJavaWithJavac FAILED
+> Task :app:minifyLiteReleaseWithR8
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:compileLiteDebugJavaWithJavac'.
+Execution failed for task ':app:compileFullReleaseJavaWithJavac'.
 > Compilation failed; see the compiler error output for details.
 
 * Try:
 > Run with --info option to get more log output.
 > Run with --scan to get full insights.
 
-BUILD FAILED in 41s
-18 actionable tasks: 18 executed
+BUILD FAILED in 1m
+51 actionable tasks: 51 executed

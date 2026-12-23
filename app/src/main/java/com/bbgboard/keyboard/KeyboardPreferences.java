@@ -2135,37 +2135,7 @@ public class KeyboardPreferences {
     }
 
     public List<String> getRecentKaomojis() {
-        List<String> list = new ArrayList<>();
-        try {
-            String raw = prefs.getString("recent_kaomojis_v1", null);
-            if (raw != null && !raw.isEmpty()) {
-                JSONArray arr = new JSONArray(raw);
-                for (int i = 0; i < arr.length(); i++) {
-                    String item = arr.optString(i, "");
-                    if (!item.isEmpty()) list.add(item);
-                }
-            }
-        } catch (Exception e) {
-            AppLogger.log("KeyboardPreferences", "getRecentKaomojis()", e);
-        }
-        return list;
-    }
-
-    public void recordUsedKaomoji(String item) {
-        if (item == null || item.isEmpty()) return;
-        List<String> cur = new ArrayList<>(getRecentKaomojis());
-        cur.remove(item);
-        cur.add(0, item);
-        while (cur.size() > 18) {
-            cur.remove(cur.size() - 1);
-        }
-        try {
-            JSONArray arr = new JSONArray();
-            for (String s : cur) arr.put(s);
-            prefs.edit().putString("recent_kaomojis_v1", arr.toString()).apply();
-        } catch (Exception e) {
-            AppLogger.log("KeyboardPreferences", "recordUsedKaomoji()", e);
-        }
+        return getRecentKaomoji();
     }
 
     // ── Visual FX Studio (Turbo RGB, Gyro Glass, Particles, Music-Sync) ──────
