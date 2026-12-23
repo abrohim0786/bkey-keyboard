@@ -538,6 +538,7 @@ public class PredictionEngine {
     // English (India): English + Indian English + Hinglish + Benglish + Pan-India Roman words,
     // kept separate from US English so Indian Roman words never suppress US English typo fixes.
     private final java.util.Set<String> knownFoldedEnIn =
+            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
     // Same for Catalan.
     private final java.util.Set<String> knownFoldedCa =
             java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());

@@ -1957,12 +1957,6 @@ public class BlackBerryKeyboardView extends View {
                 paletteColorsFor(palette, singleColor));
     }
 
-    /** Color for the navigation bar under the keyboard: the bottom of the gradient. */
-if (isGradientTheme()) return GRADIENT_BOTTOM;
-        if (isNeoRgbLedTheme()) return NEO_RGB_SHELL;
-        return bgShellPaint.getColor();
-    }
-
     private void maybeEnsureCustomBgBitmap(final int w, final int h) {
         if (!customBgActive || w <= 0 || h <= 0) return;
         if (cachedPhotoBg != null && !cachedPhotoBg.isRecycled()
@@ -4756,38 +4750,6 @@ if (isGradientTheme()) return GRADIENT_BOTTOM;
             String word = (!toolbarIdleMode && i < suggestions.size()) ? suggestions.get(i) : "";
             Paint paint = sugTextPaint;
             float textY = r.centerY() - (paint.descent() + paint.ascent()) / 2f;
-
-            if (isFlyingActive && i == animatingSlotIndex) {
-                float prog = (float) (now - flyingStartTime) / (float) FLY_OUTSIDE_DURATION_MS;
-                int prevAlpha = paint.getAlpha();
-                paint.setAlpha((int) (Math.min(1f, 0.35f + prog * 2.2f) * 255f));
-                canvas.drawText(ellipsizeWord(word, r.width() - 10f * density, paint), r.centerX(), textY, paint);
-                paint.setAlpha(prevAlpha);
-            } else if (i == undoSideSlot && !word.isEmpty()) {
-                int sideSave = canvas.save();
-                canvas.scale(0.9f, 0.9f, r.centerX(), r.centerY());
-                drawUndoChip(canvas, r, word, paint);
-                canvas.restoreToCount(sideSave);
-            } else if (i == 1 && (middleIconType == 2 && shotThumb != null || middleIconType == 3
-                    || middleIconType == 4) && !word.isEmpty()) {
-                long el = chipAppearStart < 0 ? CHIP_APPEAR_MS : now - chipAppearStart;
-                int chipSave = -1;
-                if (el >= 0 && el < CHIP_APPEAR_MS) {
-                    float t = el / (float) CHIP_APPEAR_MS;
-                    float ease = 1f - (1f - t) * (1f - t) * (1f - t);
-                    float scale = 0.9f + 0.1f * ease;
-                    chipSave = canvas.saveLayerAlpha(r.left, r.top - 10f * density, r.right, r.bottom + 10f * density,
-                            Math.round(255f * Math.min(1f, t * 1.6f)));
-                    canvas.translate(0f, (1f - ease) * 10f * density);
-                    canvas.scale(scale, scale, r.centerX(), r.centerY());
-                    postInvalidateOnAnimation();
-                } else {
-                    chipAppearStart = -1L;
-                }
-
-                String word = (!toolbarIdleMode && i < suggestions.size()) ? suggestions.get(i) : "";
-                Paint paint = sugTextPaint;
-                float textY = r.centerY() - (paint.descent() + paint.ascent()) / 2f;
 
                 if (isFlyingActive && i == animatingSlotIndex) {
                     float prog = (float) (now - flyingStartTime) / (float) FLY_OUTSIDE_DURATION_MS;
