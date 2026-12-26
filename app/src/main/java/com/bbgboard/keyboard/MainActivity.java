@@ -180,7 +180,7 @@ public class MainActivity extends Activity {
     /** Cards, rows and fields on the light settings pages: half a step off pure white. */
     private static final String CARD_WHITE = "#F6F7F9";
     /** The light settings pages' background: one step darker than #F2F4F8, as the keyboard's. */
-    private static final String PAGE_BG = "#EBEDF1";
+    private static final String PAGE_BG = "#EBEDEF";
 
     private String dm(String lightHex) {
         if (prefs == null || !prefs.isAppDarkMode()) return lightHex;
