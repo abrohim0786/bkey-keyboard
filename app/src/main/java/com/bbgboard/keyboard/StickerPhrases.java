@@ -146,6 +146,13 @@ final class StickerPhrases {
                 "Habari za jioni", "Poa!", "Tumekubaliana", "Twende!", "Kumbatio", "Nisubiri", "Heri ya mwaka mpya!",
                 "Ajabu!", "Nimefika", "Usijali",
                 "Habari za mchana", "Siku njema!", "Ndoto njema"});
+        PHRASES.put(KeyboardPreferences.LANG_VI, new String[]{"Cảm ơn!", "OK", "Haha", "Chào buổi sáng", "Chúc ngủ ngon",
+                "Chúc mừng!", "Yêu bạn", "Nhớ bạn", "Xin lỗi", "Wow!", "Xin chào!", "Tạm biệt!", "Đang đến đây",
+                "Chúc mừng sinh nhật!", "Vâng!", "Không đời nào!",
+                "Chào mừng bạn!", "Chúc may mắn!", "Giữ sức khỏe nhé", "Hẹn gặp lại", "Gọi cho mình nhé", "Đang bận", "Làm ơn", "Không sao đâu", "Mau khỏe nhé", "Giỏi lắm!",
+                "Chào buổi tối", "Tuyệt vời!", "Đồng ý", "Đi thôi!", "Ôm một cái", "Đợi mình nhé", "Chúc mừng năm mới!",
+                "Không thể tin được!", "Mình đến rồi", "Không sao",
+                "Chào buổi trưa", "Chúc một ngày tốt lành!", "Mơ đẹp nhé"});
         PHRASES.put(KeyboardPreferences.LANG_EL, new String[]{"Ευχαριστώ!", "ΟΚ", "Χαχαχα", "Καλημέρα", "Καληνύχτα",
                 "Συγχαρητήρια!", "Σ' αγαπώ", "Μου λείπεις", "Συγγνώμη", "Ουάου!", "Γεια!", "Τα λέμε!",
                 "Έρχομαι", "Χρόνια πολλά!", "Ναι!", "Με τίποτα!",

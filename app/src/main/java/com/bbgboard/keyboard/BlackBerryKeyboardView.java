@@ -10,19 +10,16 @@ import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
-import android.widget.PopupWindow;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -154,8 +151,7 @@ public class BlackBerryKeyboardView extends View {
     private boolean isShift = false;
     private boolean isCapsLock = false;
     private boolean isResizeDragMode = false;
-    // Must match the Math.min() clamp on updatedScale in ACTION_MOVE below -- this is the
-    // largest scale the resize-drag bar can ever reach.
+    /** The largest size the resize ever offers. */
     private static final float RESIZE_DRAG_MAX_SCALE = 1.45f;
     private boolean isNumericFieldMode = false;
     private long lastShiftTapTime = 0L;
@@ -207,11 +203,8 @@ public class BlackBerryKeyboardView extends View {
     /** Where picked words fly: a layer of the keyboard window above the keys (see flyingWordLayer()). */
     private TopOverlayCanvasView topOverlayView;
 
-    // The resize-drag preview: a genuinely separate floating popup window, matching
-    // Gboard's own mechanism (see commitResizePreview()/showResizePreviewPopup() below)
-    // rather than an overlay drawn inside this same view's window.
-    private PopupWindow resizePreviewPopup;
-    private ResizePreviewOverlayView resizePreviewView;
+    /** The resize's frame and bar: a layer of the keyboard window, shown while resizing. */
+    private ResizeLayer resizeLayer;
     private String flyingWordText = null;
     private float flyingWordCenterX = 0f;
     private long flyingStartTime = 0L;
@@ -243,8 +236,6 @@ public class BlackBerryKeyboardView extends View {
     private static final float BOTTOM_SAFE_MIN_DP = 5f;
     private static final float BOTTOM_SAFE_MAX_DP = 8f;
     private float bottomSafeDp = BOTTOM_SAFE_FALLBACK_DP;
-    // How far the system gesture zone reaches up into this view (dp); 0 when unknown.
-    private float gestureInsideDp = 0f;
     private boolean longPressFromEmojiHost = false;
     private boolean hasSlidDuringLongPress = false;
     private List<String> longPressOptions = Collections.emptyList();
@@ -274,6 +265,8 @@ public class BlackBerryKeyboardView extends View {
     private final float density;
     private final float scaledDensity;
     private float keyboardScale = 1.0f;
+    /** Which saved size keyboardScale holds (see scaleMode()); null to read it again. */
+    private String keyboardScaleMode = null;
     private float keyFontScale = 1.12f;
     private float suggestionBarScale = 0.85f;
     private float sugTextScale = 1f;
@@ -316,6 +309,8 @@ public class BlackBerryKeyboardView extends View {
     private final Paint popupCardBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private final Paint popupEdgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** The key preview bubble's fill, with its shadow. */
+    private final Paint previewBubblePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint popupHighlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint popupTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final android.graphics.Rect previewTextBounds = new android.graphics.Rect();
@@ -330,6 +325,7 @@ public class BlackBerryKeyboardView extends View {
     private final Paint shiftActiveAccentPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint resizeFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint resizeFrameBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint resizeTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private float startX = 0f;
     private float startY = 0f;
@@ -442,7 +438,11 @@ public class BlackBerryKeyboardView extends View {
                     openLongPressPopupForKey(popupKey);
                     return;
                 }
-                if ((touchDownKey.type == KeyType.CHAR || touchDownKey.type == KeyType.PERIOD || touchDownKey.type == KeyType.LANGUAGE) && !touchDownKey.alts.isEmpty()) {
+                // No emoji in a password or a number pad: the comma (or globe) in the emoji
+                // key's place opens no emoji pop-up there.
+                boolean emojiOff = isEmojiHost(touchDownKey) && voiceEmojiDisabled;
+                if ((touchDownKey.type == KeyType.CHAR || touchDownKey.type == KeyType.PERIOD || touchDownKey.type == KeyType.LANGUAGE)
+                        && !touchDownKey.alts.isEmpty() && !emojiOff) {
                     longPressConsumed = true;
                     activePreviewKey = null;
                     // The key already vibrated when pressed: the long-press pop-up opens without another one.
@@ -576,190 +576,126 @@ public class BlackBerryKeyboardView extends View {
         }
     }
 
-    // The resize-drag preview, matching Gboard's real mechanism: a genuinely separate
-    // floating window (see showResizePreviewPopup()/commitResizePreview() above) that
-    // sits ON TOP of the real keyboard -- which never resizes or redraws for any of
-    // this -- rather than an overlay drawn inside the keyboard's own view/window. Its
-    // background is fully transparent, so the real keyboard underneath shows through
-    // naturally below the dimmed/boundary area this draws, with no painted fill of its
-    // own standing in for it.
-    private class ResizePreviewOverlayView extends View {
-        float previewScale = 1.0f;
-        // The scale the current drag started from -- always previewScale's value at
-        // ACTION_DOWN, never the committed keyboardScale directly.
-        float resizeStartScale = 1.0f;
-        boolean isResizingDrag = false;
-        boolean resizeDoneButtonPressed = false;
-        boolean resizeResetButtonPressed = false;
-        float dragStartY = 0f;
+    /**
+     * Resizing the keyboard: it is framed, with a bar on its top edge. Dragging the bar moves that
+     * edge with the finger and the keyboard changes size under it. The window holds the tallest
+     * size all the while (see resizeRoomAbovePx()), so only the keyboard inside it moves.
+     */
+    private class ResizeLayer extends View {
+        private static final float BAR_DP = 40f;
+        private final RectF bar = new RectF();
+        private final RectF resetBtn = new RectF();
+        private final RectF doneBtn = new RectF();
+        private final android.graphics.Path barShape = new android.graphics.Path();
+        private RectF pressed = null;
+        private boolean dragging = false;
+        private float dragStartY = 0f;
+        private int dragStartHeight = 0;
 
-        // The fixed height this popup was created at (the largest size the preview
-        // could ever reach, reserved once up front -- see showResizePreviewPopup()).
-        // Used instead of getHeight() for every rect/boundary calculation so none of it
-        // depends on this view's own layout pass having already landed.
-        int totalPreviewHeightPx = 0;
-
-        final RectF resizeHandleBarRect = new RectF();
-        final RectF resizeDoneButtonRect = new RectF();
-        final RectF resizeResetButtonRect = new RectF();
-        final RectF resizeDragHandlePillRect = new RectF();
-
-        ResizePreviewOverlayView(Context ctx) {
+        ResizeLayer(Context ctx) {
             super(ctx);
+            setVisibility(GONE);
         }
 
-        // Positions the floating boundary band (the handle bar represented by
-        // resizeHandleBarRect, with Reset/move-handle/Done riding on it) at the height
-        // the keyboard would be at `scale`. Cheap, pure arithmetic off
-        // totalPreviewHeightPx -- safe to call on every single ACTION_MOVE of a drag.
-        void computeOverlayRects(int w, float scale) {
-            float barH = 36f * density;
-            float boundaryTopY = Math.max(0f, totalPreviewHeightPx - contentHeightForScale(scale));
-
-            resizeHandleBarRect.set(0f, boundaryTopY, w, boundaryTopY + barH);
-
-            // Each control gets a full-height 48dp touch target; the visible round button
-            // is drawn centred inside it.
-            float hit = 48f * density;
-            float edge = 4f * density;
-            resizeResetButtonRect.set(edge, boundaryTopY, edge + hit, boundaryTopY + barH);
-            resizeDoneButtonRect.set(w - edge - hit, boundaryTopY, w - edge, boundaryTopY + barH);
-            resizeDragHandlePillRect.set((w - hit) / 2f, boundaryTopY, (w + hit) / 2f, boundaryTopY + barH);
-        }
-
-        // Round button in the toolbar's own style; a pressed button gets a light wash of
-        // the icon colour on top of its fill.
-        private void drawResizeButton(Canvas canvas, RectF r, int fill, boolean pressed, KeyIcon icon, int iconColor) {
-            float rad = 15f * density;
-            resizeFillPaint.setColor(fill);
-            canvas.drawCircle(r.centerX(), r.centerY(), rad, resizeFillPaint);
-            if (pressed) {
-                resizeFillPaint.setColor((iconColor & 0x00FFFFFF) | 0x2E000000);
-                canvas.drawCircle(r.centerX(), r.centerY(), rad, resizeFillPaint);
+        /** The keyboard's top edge in this layer: both sit in the same frame, so walk up to it. */
+        private float keyboardTop() {
+            float y = -getTop();
+            View v = BlackBerryKeyboardView.this;
+            while (v != null && v != getParent()) {
+                y += v.getTop();
+                v = v.getParent() instanceof View ? (View) v.getParent() : null;
             }
-            icon.draw(canvas, r.centerX(), r.centerY(), 19f * density, iconColor, false);
+            return y;
+        }
+
+        private void placeBar() {
+            float top = keyboardTop();
+            float barH = BAR_DP * density;
+            float w = getWidth(), hit = 56f * density;
+            bar.set(0f, top - barH, w, top);
+            resetBtn.set(0f, bar.top, hit, bar.bottom);
+            doneBtn.set(w - hit, bar.top, w, bar.bottom);
         }
 
         @Override
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
-            RectF bar = resizeHandleBarRect;
-            float w = getWidth();
-            float h = totalPreviewHeightPx;
-            int iconColor = toolbarIconColor;
-            int barColor = getSuggestionBarColor();
-
-            // Thin outline of where the keyboard will end up, in the theme's icon colour.
-            resizeFrameBorderPaint.setColor((iconColor & 0x00FFFFFF) | 0x6E000000);
+            placeBar();
+            int accent = RESIZE_COLOR;
+            float bottom = bar.bottom + BlackBerryKeyboardView.this.getHeight();
             float half = resizeFrameBorderPaint.getStrokeWidth() / 2f;
-            canvas.drawLine(half, bar.top, half, h, resizeFrameBorderPaint);
-            canvas.drawLine(w - half, bar.top, w - half, h, resizeFrameBorderPaint);
+            resizeFillPaint.setColor((accent & 0x00FFFFFF) | 0x1F000000);
+            canvas.drawRect(0f, bar.bottom, getWidth(), bottom, resizeFillPaint);
+            resizeFrameBorderPaint.setColor(accent);
+            canvas.drawRect(half, bar.bottom, getWidth() - half, bottom - half, resizeFrameBorderPaint);
 
-            // Solid handle bar in the suggestion-bar colour so nothing shows through it.
-            resizeFillPaint.setColor(barColor);
-            canvas.drawRect(bar, resizeFillPaint);
-            canvas.drawLine(0f, bar.top + half, w, bar.top + half, resizeFrameBorderPaint);
-
-            int keyBg = keyBgPaint.getColor();
-            drawResizeButton(canvas, resizeResetButtonRect, keyBg, resizeResetButtonPressed, msResizeReset, iconColor);
-            drawResizeButton(canvas, resizeDragHandlePillRect, keyBg, isResizingDrag, msResizeGrip, iconColor);
-            drawResizeButton(canvas, resizeDoneButtonRect, iconColor, resizeDoneButtonPressed, msResizeDone, barColor);
+            float r = 14f * density;
+            barShape.rewind();
+            barShape.addRoundRect(bar, new float[]{r, r, r, r, 0f, 0f, 0f, 0f}, android.graphics.Path.Direction.CW);
+            resizeFillPaint.setColor(accent);
+            canvas.drawPath(barShape, resizeFillPaint);
+            if (pressed != null) {
+                resizeFillPaint.setColor(0x33FFFFFF);
+                canvas.drawCircle(pressed.centerX(), pressed.centerY(), 18f * density, resizeFillPaint);
+            }
+            float cy = bar.centerY(), icon = 22f * density;
+            msResizeReset.draw(canvas, resetBtn.centerX(), cy, icon, Color.WHITE, false);
+            msResizeDone.draw(canvas, doneBtn.centerX(), cy, icon, Color.WHITE, false);
+            // The grip and the size it is at now, as settings shows it.
+            String size = Math.round(userScale() / KeyboardPreferences.DEFAULT_KEYBOARD_SCALE * 100f) + "%";
+            resizeTextPaint.setTextSize(15f * scaledDensity);
+            float gap = 4f * density, textW = resizeTextPaint.measureText(size);
+            float x = bar.centerX() - (icon + gap + textW) / 2f;
+            msResizeGrip.draw(canvas, x + icon / 2f, cy, icon, Color.WHITE, false);
+            canvas.drawText(size, x + icon + gap,
+                    cy - (resizeTextPaint.descent() + resizeTextPaint.ascent()) / 2f, resizeTextPaint);
         }
 
         @Override
         public boolean onTouchEvent(MotionEvent event) {
-            float x = event.getX();
-            float y = event.getY();
+            float x = event.getX(), y = event.getY();
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
-                    resizeDoneButtonPressed = false;
-                    resizeResetButtonPressed = false;
-                    isResizingDrag = false;
-                    if (y >= resizeHandleBarRect.top && y <= resizeHandleBarRect.bottom) {
-                        if (resizeDoneButtonRect.contains(x, y)) {
-                            resizeDoneButtonPressed = true;
-                            invalidate();
-                            return true;
-                        }
-                        if (resizeResetButtonRect.contains(x, y)) {
-                            resizeResetButtonPressed = true;
-                            invalidate();
-                            return true;
-                        }
-                        isResizingDrag = true;
-                        dragStartY = y;
-                        resizeStartScale = previewScale;
-                        return true;
-                    }
-                    // A touch anywhere else in the popup (above the boundary, on the
-                    // dimmed area) is still swallowed here so it can never reach the
-                    // real keyboard window underneath -- the whole point of this being
-                    // a separate, touchable popup on top of it.
-                    return true;
-
-                case MotionEvent.ACTION_MOVE:
-                    if (isResizingDrag) {
-                        float dyMove = y - dragStartY;
-                        float deltaScale = -dyMove / (220f * density);
-                        float updatedScale = Math.max(0.70f, Math.min(RESIZE_DRAG_MAX_SCALE, resizeStartScale + deltaScale));
-                        if (Math.abs(updatedScale - previewScale) > 0.004f) {
-                            // Nothing here ever touches the real keyboard's window or
-                            // key bounds -- only this popup's own previewScale and the
-                            // lightweight boundary/controls rects computed from it,
-                            // which is what keeps even a fast drag completely free of
-                            // any flicker. The real resize happens exactly once, only
-                            // when Done is pressed (see commitResizePreview()).
-                            previewScale = updatedScale;
-                            computeOverlayRects(getWidth(), previewScale);
-                            invalidate();
-                        }
-                    }
-                    return true;
-
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL: {
-                    boolean wasDonePressed = resizeDoneButtonPressed;
-                    boolean wasResetPressed = resizeResetButtonPressed;
-                    boolean wasResizing = isResizingDrag;
-                    resizeDoneButtonPressed = false;
-                    resizeResetButtonPressed = false;
-                    isResizingDrag = false;
+                    placeBar();
+                    pressed = resetBtn.contains(x, y) ? resetBtn : doneBtn.contains(x, y) ? doneBtn : null;
+                    // The bar can be grabbed a little above and below it too.
+                    float slop = 10f * density;
+                    dragging = pressed == null && y >= bar.top - slop && y <= bar.bottom + slop;
+                    dragStartY = y;
+                    dragStartHeight = heightForScale(userScale());
                     invalidate();
-
-                    if (event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
-                        return true;
-                    }
-
-                    if (wasDonePressed && resizeDoneButtonRect.contains(x, y)) {
-                        BlackBerryKeyboardView.this.commitResizePreview(previewScale);
-                        return true;
-                    }
-                    if (wasResetPressed && resizeResetButtonRect.contains(x, y)) {
-                        // Resets the live preview back to the default size -- same as
-                        // the reference video's "Reset" pill -- but stays open so the
-                        // new size is only actually applied once Done is pressed, like
-                        // every other change made while this popup is open.
-                        previewScale = KeyboardPreferences.DEFAULT_KEYBOARD_SCALE;
-                        computeOverlayRects(getWidth(), previewScale);
-                        soundController.playKeyClick();
-                        invalidate();
-                        return true;
-                    }
-                    if (wasResizing) {
-                        // Committing is reserved for "Done" alone -- lifting the finger
-                        // (or a tap on the handle itself) just ends this particular drag
-                        // gesture and leaves the preview exactly where it is, so the
-                        // user can keep adjusting before pressing Done.
-                        return true;
-                    }
                     return true;
-                }
-
+                case MotionEvent.ACTION_MOVE:
+                    if (dragging) resizeTo(scaleForHeight(dragStartHeight + Math.round(dragStartY - y)));
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    RectF tapped = pressed != null && pressed.contains(x, y) ? pressed : null;
+                    endTouch();
+                    if (tapped == null) return true;
+                    soundController.playKeyClick();
+                    if (tapped == doneBtn) setResizeDragMode(false);
+                    else resizeTo(KeyboardPreferences.DEFAULT_KEYBOARD_SCALE);
+                    return true;
+                case MotionEvent.ACTION_CANCEL:
+                    endTouch();
+                    return true;
                 default:
                     return true;
             }
         }
+
+        private void endTouch() {
+            boolean moved = dragging;
+            pressed = null;
+            dragging = false;
+            invalidate();
+            // The app below takes the keyboard's new edge now that it has settled.
+            if (moved) BlackBerryKeyboardView.this.requestLayout();
+        }
     }
+
+    /** The resize's selection color, as the Shift accent. */
+    private static final int RESIZE_COLOR = 0xFF2563EB;
 
     private void drawGhostFlyingWord(Canvas canvas, String word, float cx, float startBaselineY, float progress) {
         float p = Math.max(0f, Math.min(1f, progress));
@@ -849,12 +785,13 @@ public class BlackBerryKeyboardView extends View {
         enterArrowPaint.setStrokeCap(Paint.Cap.ROUND);
         enterArrowPaint.setStrokeJoin(Paint.Join.ROUND);
 
-        shiftActiveAccentPaint.setColor(Color.parseColor("#3B82F6"));
         shiftActiveAccentPaint.setStrokeWidth(2.6f * density);
         shiftActiveAccentPaint.setStrokeCap(Paint.Cap.ROUND);
 
         resizeFrameBorderPaint.setStyle(Paint.Style.STROKE);
-        resizeFrameBorderPaint.setStrokeWidth(1.5f * density);
+        resizeFrameBorderPaint.setStrokeWidth(2f * density);
+        resizeTextPaint.setColor(Color.WHITE);
+        resizeTextPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         fretLinePaint.setStrokeWidth(2.4f * density);
         keyDividerPaint.setStrokeWidth(0.8f * density);
 
@@ -932,7 +869,6 @@ public class BlackBerryKeyboardView extends View {
         stopAllFx();
         handler.removeCallbacksAndMessages(null);
         dismissFlyingPopup();
-        dismissResizePreviewPopup();
         if (keyLayer != null) {
             keyLayer.recycle();
             keyLayer = null;
@@ -1008,12 +944,19 @@ public class BlackBerryKeyboardView extends View {
         return topOverlayView;
     }
 
+    /** The layer that frames the keyboard while it is being resized (see ResizeLayer). */
+    public View resizeLayer() {
+        if (resizeLayer == null) resizeLayer = new ResizeLayer(getContext());
+        return resizeLayer;
+    }
+
     private boolean flyingLayerShown() {
         return topOverlayView != null && topOverlayView.isAttachedToWindow();
     }
 
     public void reloadAppearanceFromPrefs() {
-        this.keyboardScale = prefs.getKeyboardScale();
+        this.keyboardScaleMode = null;
+        this.bottomSpaceDp = prefs.getBottomSpaceDp();
         this.keyFontScale = prefs.getKeyFontScale();
         this.suggestionBarScale = prefs.getSuggestionBarScale();
         this.sugTextScale = 1f + 0.08f * prefs.getSuggestionTextLevel();
@@ -1062,6 +1005,7 @@ public class BlackBerryKeyboardView extends View {
             maybeEnsureCustomBgBitmap(getWidth(), getHeight());
         }
         mainTextPaint.setTypeface(loadKeyTypeface(getContext(), prefs.getKeyFont()));
+        modeLabelScales.clear();
         sugTextPaint.setTypeface(mainTextPaint.getTypeface());
         popupTextPaint.setTypeface(popupTypefaceFor(prefs.getKeyFont()));
         applyLanguageMode();
@@ -1811,6 +1755,15 @@ public class BlackBerryKeyboardView extends View {
     private final Paint softShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF softShadowRect = new RectF();
 
+    /** How much darker the bottom of a raised key's face is on the silver theme. */
+    private static final float SILVER_RAISED_SHADE = 0.10f;
+
+    private static int darken(int color, float by) {
+        float k = 1f - by;
+        return Color.argb(Color.alpha(color), Math.round(Color.red(color) * k),
+                Math.round(Color.green(color) * k), Math.round(Color.blue(color) * k));
+    }
+
     public boolean isSilverTheme() {
         return themeMode == KeyboardPreferences.THEME_SILVER;
     }
@@ -1926,11 +1879,11 @@ public class BlackBerryKeyboardView extends View {
             out.set(v[0], v[1], v[2], v[3]);
             return v[4];
         }
-        float[] in = keyVisibleInsetTopRight(key.type);
+        float[] in = keyVisibleInsetTopRight(shapeType(key));
         float bottom = in[1];
         if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL || keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND) {
             boolean soft = keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND;
-            bottom = materialBottomInsetDp(key.type, soft) * density + tabletKeyGapY + (isNumericFieldMode ? -1.9f * density : 0f);
+            bottom = materialBottomInsetDp(shapeType(key), soft) * density + tabletKeyGapY + (isNumericFieldMode ? -1.9f * density : 0f);
         }
         out.set(raw.left + in[0], raw.top + in[1], raw.right - in[0], raw.bottom - bottom);
         boolean roundSpecial = pillKey && (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL
@@ -2113,6 +2066,7 @@ public class BlackBerryKeyboardView extends View {
         final int mode = !isDynamicTheme() ? themeMode
                 : prefs.systemIsNight() ? KeyboardPreferences.THEME_BLACKBERRY_DARK : KeyboardPreferences.THEME_GBOARD_WHITE;
         applyThemeColors(mode);
+        shiftActiveAccentPaint.setColor(TOOL_ACTIVE_ACCENT);
         if (isDynamicTheme()) applyDynamicColors(DynamicTheme.colors(getContext(), prefs.systemIsNight()));
     }
 
@@ -2141,6 +2095,7 @@ public class BlackBerryKeyboardView extends View {
         iconStrokePaint.setColor(c[DynamicTheme.LABEL]);
         toolbarIconColor = c[DynamicTheme.LABEL];
         enterArrowPaint.setColor(c[DynamicTheme.LABEL]);
+        shiftActiveAccentPaint.setColor(c[DynamicTheme.ENTER]);
     }
 
     private void applyThemeColors(int themeMode) {
@@ -2226,7 +2181,8 @@ public class BlackBerryKeyboardView extends View {
             sugBarPaint.setColor(SILVER_TOP);
             sugCenterHighlightPaint.setColor(Color.parseColor("#E8EBEF"));
             sugFlashPaint.setColor(Color.parseColor("#DBEAFE"));
-            keyBgPaint.setColor(Color.parseColor("#FFFFFF"));
+            // Half a step off pure white, as the white theme.
+            keyBgPaint.setColor(Color.parseColor("#FAFBFC"));
             keyShadowPaint.setColor(Color.parseColor("#8E97A4"));
             keySpecialBgPaint.setColor(Color.parseColor("#DCE2EA"));
             keyPressedPaint.setColor(Color.parseColor("#CBD5E1"));
@@ -2247,13 +2203,15 @@ public class BlackBerryKeyboardView extends View {
             toolbarIconColor = iconStrokePaint.getColor();
             enterArrowPaint.setColor(Color.parseColor("#1E293B"));
         } else if (themeMode == KeyboardPreferences.THEME_GBOARD_WHITE) {
-            bgShellPaint.setColor(Color.parseColor("#EAEEF3"));
-            sugBarPaint.setColor(Color.parseColor("#F5F7FA"));
+            // One step darker than #EAEEF3, so the keys stand out.
+            bgShellPaint.setColor(Color.parseColor("#E7EBF0"));
+            sugBarPaint.setColor(bgShellPaint.getColor());
             sugCenterHighlightPaint.setColor(Color.parseColor("#E8EEF5"));
             sugFlashPaint.setColor(Color.parseColor("#DBEAFE"));
-            keyBgPaint.setColor(Color.parseColor("#FFFFFF"));
+            // Half a step off pure white: as clear, a little easier on the eyes.
+            keyBgPaint.setColor(Color.parseColor("#FAFBFC"));
             keyShadowPaint.setColor(Color.parseColor("#C5CDD8"));
-            keySpecialBgPaint.setColor(Color.parseColor("#DCE2EA"));
+            keySpecialBgPaint.setColor(Color.parseColor("#D8DEE7"));
             keyPressedPaint.setColor(Color.parseColor("#CBD5E1"));
             fretLinePaint.setColor(Color.parseColor("#D5DCE6"));
             keyDividerPaint.setColor(Color.parseColor("#DCE2EA"));
@@ -2325,7 +2283,7 @@ public class BlackBerryKeyboardView extends View {
             enterArrowPaint.setColor(mainTextPaint.getColor());
         } else {
             bgShellPaint.setColor(Color.parseColor("#111111"));
-            sugBarPaint.setColor(Color.parseColor("#171717"));
+            sugBarPaint.setColor(bgShellPaint.getColor());
             sugCenterHighlightPaint.setColor(Color.parseColor("#20232A"));
             sugFlashPaint.setColor(Color.parseColor("#2E2E2E"));
             keyBgPaint.setColor(Color.parseColor("#303030"));
@@ -2377,6 +2335,26 @@ public class BlackBerryKeyboardView extends View {
         return 44f * density * suggestionBarScale;
     }
 
+    /** The tallest a key's letter may be, as a share of the key's visible height. */
+    private static final float MAX_LABEL_TO_KEY_HEIGHT = 0.78f;
+
+    private final RectF letterKeyShape = new RectF();
+
+    /** How tall a letter key looks (its drawn shape, not its touch area); unlimited before layout. */
+    private float letterKeyVisibleHeight() {
+        for (List<KeyDef> row : rows) {
+            for (KeyDef k : row) {
+                if (k.type == KeyType.CHAR && k.rect.height() > 0f) {
+                    // The bkey style's keys fill their rows, lines between them.
+                    if (keyboardStyle == KeyboardPreferences.STYLE_BLACKBERRY_FRETS) return k.rect.height();
+                    neoKeyShape(k, letterKeyShape);
+                    return letterKeyShape.height();
+                }
+            }
+        }
+        return Float.MAX_VALUE;
+    }
+
     /** One letter row's height: the rows share the fixed key area (see keyAreaHeightForScale). */
     private float getKeyRowHeight() {
         return keyRowsHeightForScale(fittedScale()) / (letterRowCount() + (numberRowShown ? NUMBER_ROW_HEIGHT : 0f));
@@ -2388,21 +2366,108 @@ public class BlackBerryKeyboardView extends View {
 
     /** The keys never take more than this part of the screen's height (LatinIME and BlackBerry: 46%). */
     private static final float MAX_KEYS_SCREEN_FRACTION = 0.46f;
+    /** On a phone-sized screen held sideways, the whole keyboard (toolbar, keys, the gap under
+     *  them) at most half the screen. */
+    private static final float LANDSCAPE_MAX_SCREEN_FRACTION = 0.5f;
 
     /**
      * The chosen keyboard size, made smaller only when the keys would take more than 46% of the
      * screen's height (landscape, small screens), as LatinIME and the BlackBerry keyboard do.
      */
     private float fittedScale() {
-        float keysAtOne = keyAreaHeightForScale(1f) + bottomRowHeightForScale(1f);
-        float maxKeys = getResources().getDisplayMetrics().heightPixels * MAX_KEYS_SCREEN_FRACTION;
-        float scale = keysAtOne <= 0f || maxKeys <= 0f ? keyboardScale
-                : Math.min(keyboardScale, Math.max(0.5f, maxKeys / keysAtOne));
+        float scale = Math.min(userScale(), largestScaleHere());
+        // A field open over the keys on a short screen lowers it further.
+        if (maxHeightPx > 0) scale = Math.min(scale, scaleForHeight(maxHeightPx));
         if (!oneHandedLayout) return scale;
         // Only the key rows give up the room, so the whole keyboard ends up 5% shorter.
         float keys = keyAreaHeightForScale(scale) + bottomRowHeightForScale(scale);
         float total = contentHeightForScale(scale) + bottomSafeDp * density;
         return keys <= 0f ? scale : scale * (1f - (1f - ONE_HANDED_HEIGHT) * total / keys);
+    }
+
+    /** The scale at which the whole keyboard (toolbar, keys, the gap under them) is this tall. */
+    private float scaleForHeight(int height) {
+        float extra = belowKeysPx();
+        float atZero = contentHeightForScale(0f) + extra;
+        float per = contentHeightForScale(1f) + extra - atZero;
+        return per > 0f ? Math.max(MIN_SCALE, (height - atZero) / per) : Float.MAX_VALUE;
+    }
+
+    /** The saved size for this screen and way of holding it: the phone upright (""), sideways,
+     *  and a large screen each keep their own, so resizing in one leaves the others alone. */
+    private String scaleMode() {
+        android.content.res.Configuration c = getResources().getConfiguration();
+        return (c.smallestScreenWidthDp >= 600 ? "_wide" : "")
+                + (c.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE ? "_land" : "");
+    }
+
+    /** The size picked for this screen, before the screen's own limits. */
+    float userScale() {
+        String mode = scaleMode();
+        if (!mode.equals(keyboardScaleMode)) {
+            keyboardScale = prefs.getKeyboardScale(mode);
+            keyboardScaleMode = mode;
+        }
+        return keyboardScale;
+    }
+
+    /** The smallest size the resize offers here: the upright minimum, or a fifth below the
+     *  largest where that is less, never so small the keys crowd together. */
+    private static final float MIN_RESIZE_SCALE = 0.64f;
+    float smallestResizeScale() {
+        float largest = largestScaleHere();
+        return Math.max(MIN_RESIZE_SCALE, Math.min(0.70f, largest * 0.8f));
+    }
+
+    /** The smallest size the keyboard is ever drawn at. */
+    private static final float MIN_SCALE = 0.5f;
+
+    /** The largest size this screen allows: the keys at most 46% of its height, and on a
+     *  phone-sized screen held sideways the whole keyboard at most half of it, as on Gboard,
+     *  so the app keeps the other half. */
+    float largestScaleHere() {
+        // The keys' height grows in a straight line with the scale (less a fixed gap cut on its side).
+        // Measured without the number row: as on Gboard, it adds its room on top of these limits.
+        float keysAtZero = keyAreaHeightForScale(0f, false) + bottomRowHeightForScale(0f);
+        float perScale = keyAreaHeightForScale(1f, false) + bottomRowHeightForScale(1f) - keysAtZero;
+        float maxKeys = getResources().getDisplayMetrics().heightPixels * MAX_KEYS_SCREEN_FRACTION;
+        float scale = perScale <= 0f || maxKeys <= 0f ? RESIZE_DRAG_MAX_SCALE
+                : Math.max(MIN_SCALE, (maxKeys - keysAtZero) / perScale);
+        if (shortScreenSideways()) {
+            int half = Math.round(getResources().getDisplayMetrics().heightPixels * LANDSCAPE_MAX_SCREEN_FRACTION);
+            float extra = belowKeysPx();
+            float atZero = getSuggestionBarHeight() + barKeyGapPx() + keyAreaHeightForScale(0f, false)
+                    + bottomRowHeightForScale(0f) + extra;
+            float per = keyAreaHeightForScale(1f, false) + bottomRowHeightForScale(1f) + getSuggestionBarHeight()
+                    + barKeyGapPx() + extra - atZero;
+            if (per > 0f) scale = Math.min(scale, Math.max(MIN_SCALE, (half - atZero) / per));
+        }
+        return Math.min(RESIZE_DRAG_MAX_SCALE, scale);
+    }
+
+    /** The keyboard's greatest height while a field (search or sticker) is open above
+     *  it on a screen too short for both; 0 for none. */
+    private int maxHeightPx = 0;
+
+    /** The keyboard's height without that limit. */
+    /** The whole keyboard's height at this scale: the content and the gap under the keys. */
+    private int heightForScale(float scale) {
+        return (int) contentHeightForScale(scale) + belowKeysPx();
+    }
+
+    public int naturalHeightPx() {
+        int saved = maxHeightPx;
+        maxHeightPx = 0;
+        int h = (int) contentHeightForScale(fittedScale()) + belowKeysPx();
+        maxHeightPx = saved;
+        return h;
+    }
+
+    public void setMaxHeightPx(int px) {
+        if (maxHeightPx == px) return;
+        maxHeightPx = px;
+        requestLayout();
+        invalidate();
     }
 
     /** One-handed mode makes the narrower keyboard 5% shorter, so its keys keep their shape. */
@@ -2416,40 +2481,52 @@ public class BlackBerryKeyboardView extends View {
     }
 
     private float keyRowHeightForScale(float scale) {
-        return 52f * density * scale;
+        return 52f * density * scale - landscapeGapCutPx();
     }
 
     private float bottomRowHeightForScale(float scale) {
-        return 50f * density * scale;
+        return 50f * density * scale - landscapeGapCutPx();
+    }
+
+    /** On a phone-sized screen held sideways the gap between key rows shrinks to this (from about
+     *  11dp on the default shape) while the keys keep their height, as LatinIME and Gboard do. */
+    private static final float LANDSCAPE_ROW_GAP_DP = 4f;
+    /** What the round keys' rows give up sideways (their shape has its own spacing). */
+    private static final float CIRCLES_LANDSCAPE_GAP_CUT_DP = 7f;
+
+    private float landscapeGapCutPx() {
+        // The bkey style's keys fill their rows with no gap between them, so it has nothing to cut.
+        if (keyboardStyle == KeyboardPreferences.STYLE_BLACKBERRY_FRETS || !shortScreenSideways()) return 0f;
+        if (keyboardStyle == KeyboardPreferences.STYLE_CIRCLES) return CIRCLES_LANDSCAPE_GAP_CUT_DP * density;
+        // Every shape keeps the same gap, whatever room its keys leave between rows upright.
+        return Math.max(0f, styleRowGapPx() - LANDSCAPE_ROW_GAP_DP * density);
+    }
+
+    /** The gap a letter key's shape leaves between rows upright: the room above it and under it. */
+    private float styleRowGapPx() {
+        if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL || keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND) {
+            boolean soft = keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND;
+            return (materialTopInsetDp(KeyType.CHAR, soft) + materialBottomInsetDp(KeyType.CHAR, soft)) * density;
+        }
+        // The other shapes leave the same room above and under; the inset less the gap already applied.
+        float applied = tabletKeyGapY + (isNumericFieldMode ? -1.9f * density : 0f);
+        return 2f * (keyVisibleInsetTopRight(KeyType.CHAR)[1] - applied);
+    }
+
+    /** A phone-sized screen (a phone, or a foldable's outer screen) held sideways. A large screen
+     *  (a tablet, or a foldable opened) has room to spare on its side and keeps its usual layout. */
+    private boolean shortScreenSideways() {
+        android.content.res.Configuration c = getResources().getConfiguration();
+        return c.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE && c.smallestScreenWidthDp < 600;
     }
 
     private float extraBottomRowGapPx() {
         return 0f;
     }
 
-    // The number row (always-on or for passwords) sits closer to the letters below it: the
-    // room under its keys shrinks from 5.5dp to 3dp on the default shape, and by the same share
-    // (3/5.5) on every other shape. The bkey style has no gap there, so it stays as it is.
-    private float numberRowGapPx() {
-        return numberRowShown ? numberRowGapForStylePx() : 0f;
-    }
-
-    private float numberRowGapForStylePx() {
-        if (keyboardStyle == KeyboardPreferences.STYLE_BLACKBERRY_FRETS) return 0f;
-        float under;
-        if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL || keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND) {
-            under = materialBottomInsetDp(KeyType.CHAR, keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND) * density;
-        } else if (keyboardStyle == KeyboardPreferences.STYLE_CIRCLES) {
-            under = 3f * density;
-        } else {
-            under = keyVisibleInsetTopRight(KeyType.CHAR)[1] - tabletKeyGapY;
-        }
-        return -under * (1f - 3f / 5.5f);
-    }
-
     // A little room between the line under the suggestion bar and the first row of keys.
     private float barKeyGapPx() {
-        return 3.5f * density;
+        return 3.3f * density;
     }
 
     /** The rows of letters (or symbols), without the number row and the bottom row. */
@@ -2457,38 +2534,47 @@ public class BlackBerryKeyboardView extends View {
         return Math.max(3, rows.size() - 1 - (numberRowShown ? 1 : 0));
     }
 
+    /** The number row's keys are a little shorter than the letter rows. */
+    private static final float NUMBER_ROW_HEIGHT = 0.94f;
+    private boolean numberRowShown;
+
+    /** How much taller the keyboard gets with the number row, in letter rows: as on Gboard, a
+     *  little over half a row, the rest of the number row's room coming from slightly shorter rows. */
+    private static final float NUMBER_ROW_GROWTH = 0.6f;
+
+    /** How much of the gap between rows goes with the number row on: the default 11dp becomes
+     *  7dp, the same under every row (the number row's included), so the rows are evenly spaced. */
+    private static final float NUMBER_ROW_GAP_SHRINK = 4f / 11f;
+
     /** The number row keeps its room on every page (the symbols pages included) while it is on:
      *  always, or in a password field when it is only for passwords. */
     private boolean numberRowRoomKept() {
         return isNumberRowActive() && !isNumericFieldMode;
     }
 
-    /** The number row's keys are a little shorter than the letter rows. */
-    private static final float NUMBER_ROW_HEIGHT = 0.94f;
-    private boolean numberRowShown;
-
     /**
      * The room above the bottom row, fixed as on Gboard and LatinIME: the keyboard keeps one height
-     * whatever page it shows, and the rows share it. With the always-on number row it holds
-     * that row (a password field too, when the row is only for passwords), so the symbols pages
-     * (no number row) get taller rows instead of a shorter keyboard.
+     * whatever page it shows, and the rows share it. The always-on number row (or the one for
+     * passwords) adds a little over half a row to it, as on Gboard.
      */
     private float keyAreaHeightForScale(float scale) {
-        boolean kept = numberRowRoomKept();
-        return keyRowHeightForScale(scale) * (letterRowCount() + (kept ? NUMBER_ROW_HEIGHT : 0f))
-                + (kept ? numberRowGapForStylePx() : 0f);
+        return keyAreaHeightForScale(scale, numberRowRoomKept());
+    }
+
+    private float keyAreaHeightForScale(float scale, boolean withNumberRow) {
+        return keyRowHeightForScale(scale) * (letterRowCount() + (withNumberRow ? NUMBER_ROW_GROWTH : 0f));
     }
 
     /** All the rows above the bottom row, the number row's share included (the area less its gap). */
     private float keyRowsHeightForScale(float scale) {
-        return keyAreaHeightForScale(scale) - numberRowGapPx();
+        return keyAreaHeightForScale(scale);
     }
 
     // Total height the real (committed) keyboard content needs at the given scale --
     // same formula onMeasure() uses, just parameterized so the resize-preview overlay
     // can ask "where would the boundary be at scale X" without touching onMeasure.
     private float contentHeightForScale(float scale) {
-        return getSuggestionBarHeight() + barKeyGapPx() + keyRowsHeightForScale(scale) + numberRowGapPx()
+        return getSuggestionBarHeight() + barKeyGapPx() + keyRowsHeightForScale(scale)
                 + bottomRowHeightForScale(scale) + extraBottomRowGapPx();
     }
 
@@ -2626,7 +2712,7 @@ public class BlackBerryKeyboardView extends View {
     }
 
     /** Half the gap between two Material keys. */
-    private static final float MATERIAL_KEY_INSET_X_DP = 2.9f;
+    private static final float MATERIAL_KEY_INSET_X_DP = 2.75f;
     /** Screen edge to the first key's visible edge, the same for every key style. */
     private static final float SCREEN_EDGE_TO_KEY_DP = 4.6f;
     private static final float BKEY_SIDE_MARGIN_DP = 1.7f;
@@ -2647,87 +2733,43 @@ public class BlackBerryKeyboardView extends View {
     public void setResizeDragMode(boolean enabled) {
         if (this.isResizeDragMode == enabled) return;
         this.isResizeDragMode = enabled;
-        // Unlike every earlier version of this feature, turning resize-drag mode on or
-        // off never touches this view's own size or layout any more -- the live preview
-        // lives entirely in a separate floating popup window (see
-        // showResizePreviewPopup()/dismissResizePreviewPopup()), which can sit above the
-        // real keyboard without it (or the real IME window behind it) ever resizing.
-        // The real content stays exactly as it was: still fully visible, still its own
-        // real size -- only now something else floats above it while this is open.
+        if (resizeLayer != null) resizeLayer.setVisibility(enabled ? VISIBLE : GONE);
         if (enabled) {
-            showResizePreviewPopup();
-        } else {
-            dismissResizePreviewPopup();
+            keyboardScale = Math.max(smallestResizeScale(), Math.min(largestScaleHere(), userScale()));
+        } else if (scaleMode().equals(keyboardScaleMode)
+                && Math.abs(prefs.getKeyboardScale(keyboardScaleMode) - keyboardScale) > 0.0005f) {
+            // Saved once, for this screen and way of holding it only.
+            prefs.setKeyboardScale(keyboardScaleMode, keyboardScale);
         }
+        requestLayout();
+        computeKeyBounds(getWidth());
+        invalidate();
+    }
+
+    /** The bar is being dragged: the keyboard's edge has not settled yet. */
+    public boolean isResizeDragging() {
+        return isResizeDragMode && resizeLayer != null && resizeLayer.dragging;
+    }
+
+    /** The keyboard takes this size at once, within what the screen allows. */
+    private void resizeTo(float scale) {
+        scale = Math.max(smallestResizeScale(), Math.min(largestScaleHere(), scale));
+        if (Math.abs(scale - userScale()) < 0.001f) return;
+        keyboardScale = scale;
+        requestLayout();
+        computeKeyBounds(getWidth());
+        invalidate();
+        resizeLayer.invalidate();
+    }
+
+    /** How much room the resize needs above the keyboard for its tallest size; 0 when not resizing. */
+    public int resizeRoomAbovePx() {
+        if (!isResizeDragMode) return 0;
+        return Math.max(0, heightForScale(largestScaleHere()) - getMeasuredHeight());
     }
 
     public boolean isResizeDragMode() {
         return isResizeDragMode;
-    }
-
-    // Commits the final chosen scale -- the single moment the real keyboard window ever
-    // actually resizes in this whole feature, called only when "Done" is pressed in the
-    // resize-preview popup.
-    void commitResizePreview(float finalScale) {
-        keyboardScale = Math.max(0.70f, Math.min(RESIZE_DRAG_MAX_SCALE, finalScale));
-        prefs.setKeyboardScale(keyboardScale);
-        isResizeDragMode = false;
-        dismissResizePreviewPopup();
-        requestLayout();
-        computeKeyBounds(getWidth());
-        invalidate();
-        soundController.playKeyClick();
-    }
-
-    private void showResizePreviewPopup() {
-        try {
-            int w = Math.max(getWidth(), getResources().getDisplayMetrics().widthPixels);
-            int maxPreviewHeight = (int) contentHeightForScale(RESIZE_DRAG_MAX_SCALE);
-            if (resizePreviewView == null) {
-                resizePreviewView = new ResizePreviewOverlayView(getContext());
-            }
-            resizePreviewView.totalPreviewHeightPx = maxPreviewHeight;
-            resizePreviewView.previewScale = keyboardScale;
-            resizePreviewView.resizeStartScale = keyboardScale;
-            resizePreviewView.isResizingDrag = false;
-            resizePreviewView.resizeDoneButtonPressed = false;
-            resizePreviewView.resizeResetButtonPressed = false;
-            resizePreviewView.computeOverlayRects(w, keyboardScale);
-
-            if (resizePreviewPopup == null) {
-                resizePreviewPopup = new PopupWindow(resizePreviewView, w, maxPreviewHeight, false);
-                resizePreviewPopup.setTouchable(true);
-                resizePreviewPopup.setFocusable(false);
-                resizePreviewPopup.setClippingEnabled(false);
-                resizePreviewPopup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            } else {
-                resizePreviewPopup.setWidth(w);
-                resizePreviewPopup.setHeight(maxPreviewHeight);
-            }
-
-            if (!resizePreviewPopup.isShowing() && getWindowToken() != null) {
-                int[] loc = new int[2];
-                getLocationInWindow(loc);
-                int kbBottomInWindow = loc[1] + getHeight();
-                int popupTopY = kbBottomInWindow - maxPreviewHeight;
-                resizePreviewPopup.showAtLocation(this, Gravity.NO_GRAVITY, 0, popupTopY);
-            }
-            resizePreviewView.invalidate();
-        } catch (Exception e) {
-            AppLogger.log("BlackBerryKeyboardView", "showResizePreviewPopup()", e);
-        }
-    }
-
-    private void dismissResizePreviewPopup() {
-        if (resizePreviewPopup != null) {
-            try {
-                if (resizePreviewPopup.isShowing()) {
-                    resizePreviewPopup.dismiss();
-                }
-            } catch (Exception e) {
-                AppLogger.log("BlackBerryKeyboardView", "dismissResizePreviewPopup()", e);
-            }
-        }
     }
 
     public void setToolbarIdleMode(boolean idle) {
@@ -2754,13 +2796,23 @@ public class BlackBerryKeyboardView extends View {
         return stripAnimFrom + (stripAnimTo - stripAnimFrom) * (el / (float) stripAnimMs);
     }
 
+    /** The keyboard was built again in place of one already showing (a setting changed): its
+     *  tools are already on screen, so they appear without sliding in again. */
+    private boolean stripAnimSkipOnce = false;
+
+    public void showToolsWithoutAnimationOnce() {
+        stripAnimSkipOnce = true;
+    }
+
     /** Moves the tools toward {@code to} from wherever they are now; jumps when the bar isn't on screen
      *  or the toolbar animation is switched off. */
     private void animateStripTools(float to) {
         long now = SystemClock.uptimeMillis();
         float from = stripToolsAnim(now);
         stripAnimTo = to;
-        if (!isShown() || from == to || !prefs.isToolbarAnimationEnabled()) {
+        boolean jump = stripAnimSkipOnce;
+        stripAnimSkipOnce = false;
+        if (jump || !isShown() || from == to || !prefs.isToolbarAnimationEnabled()) {
             stripAnimStart = -1L;
             return;
         }
@@ -2906,7 +2958,6 @@ public class BlackBerryKeyboardView extends View {
         float slot = stripToolPitch(n, getWidth());
         float iconSize = getStripIconSizePx();
         int color = toolbarIconColor;
-        float menuX = menuCenterX(getWidth());
         // The tool next to the button goes in first and comes out last.
         float stagger = n > 1 ? 0.4f : 0f;
         for (int i = 0; i < n; i++) {
@@ -2920,11 +2971,11 @@ public class BlackBerryKeyboardView extends View {
                 if (e <= 0f) continue;
                 int c = dimmedStripTools.contains(stripTools.get(i)) ? (color & 0x00FFFFFF) | 0x66000000 : color;
                 c = (c & 0x00FFFFFF) | (Math.round(Color.alpha(c) * e) << 24);
-                float x = menuX + (r.centerX() - menuX) * e;
-                float sc = 0.4f + 0.6f * e;
+                // Each tool slides down out of its own place as it fades, and back up into it.
+                float y = r.centerY() + (1f - e) * r.height() * 0.5f;
                 int save = canvas.save();
-                canvas.scale(sc, sc, x, r.centerY());
-                stripToolIcons.get(i).draw(canvas, x, r.centerY(), iconSize, c, false);
+                canvas.clipRect(r);
+                stripToolIcons.get(i).draw(canvas, r.centerX(), y, iconSize, c, false);
                 canvas.restoreToCount(save);
                 continue;
             }
@@ -3213,8 +3264,9 @@ public class BlackBerryKeyboardView extends View {
     public void setPasswordFieldMode(boolean enabled) {
         if (this.passwordFieldMode == enabled) return;
         this.passwordFieldMode = enabled;
-        computeKeyBounds(getWidth());
-        invalidate();
+        // The number row for passwords is a row of keys of its own: build the keys again (which
+        // also measures the keyboard again when the row comes or goes).
+        rebuildKeys();
     }
 
     /** Password fields and number pads: the mic and the emoji key stay in place, greyed out. */
@@ -3534,6 +3586,18 @@ public class BlackBerryKeyboardView extends View {
         CATALAN_ALTS.put("l", "l·l");
     }
 
+    // Vietnamese: the marked letters, then the tones. With Telex both can also be typed.
+    private static final Map<String, String> VIETNAMESE_ALTS = new HashMap<>();
+    static {
+        VIETNAMESE_ALTS.put("a", "ă,â,á,à,ả,ã,ạ");
+        VIETNAMESE_ALTS.put("d", "đ");
+        VIETNAMESE_ALTS.put("e", "ê,é,è,ẻ,ẽ,ẹ");
+        VIETNAMESE_ALTS.put("i", "í,ì,ỉ,ĩ,ị");
+        VIETNAMESE_ALTS.put("o", "ô,ơ,ó,ò,ỏ,õ,ọ");
+        VIETNAMESE_ALTS.put("u", "ư,ú,ù,ủ,ũ,ụ");
+        VIETNAMESE_ALTS.put("y", "ý,ỳ,ỷ,ỹ,ỵ");
+    }
+
     private List<String> latinAlts(String letter, List<String> raw) {
         boolean french = KeyboardPreferences.LANG_FR.equals(currentLangCode);
         boolean italian = KeyboardPreferences.LANG_IT.equals(currentLangCode);
@@ -3542,6 +3606,7 @@ public class BlackBerryKeyboardView extends View {
         boolean romanian = KeyboardPreferences.LANG_RO.equals(currentLangCode);
         boolean czech = KeyboardPreferences.LANG_CS.equals(currentLangCode);
         boolean catalan = KeyboardPreferences.LANG_CA.equals(currentLangCode);
+        boolean vietnamese = KeyboardPreferences.LANG_VI.equals(currentLangCode);
         boolean portuguese = KeyboardPreferences.LANG_PT.equals(currentLangCode)
                 || KeyboardPreferences.LANG_PT_BR.equals(currentLangCode);
         boolean spanish = KeyboardPreferences.LANG_ES.equals(currentLangCode) || french || portuguese;
@@ -3553,10 +3618,10 @@ public class BlackBerryKeyboardView extends View {
             if (!shifted) fil.add(letter.toUpperCase(Locale.ROOT));
             return fil;
         }
-        if (italian || polish || dutch || romanian || czech || catalan) {
-            // Italian / Polish / Dutch / Romanian / Czech / Catalan: its own letters, then the capital. Digits stay on the numbers/symbols page.
+        if (italian || polish || dutch || romanian || czech || catalan || vietnamese) {
+            // Italian / Polish / Dutch / Romanian / Czech / Catalan / Vietnamese: its own letters, then the capital. Digits stay on the numbers/symbols page.
             List<String> it = new ArrayList<>();
-            String acc = (polish ? POLISH_ALTS : dutch ? DUTCH_ALTS : romanian ? ROMANIAN_ALTS : czech ? CZECH_ALTS : catalan ? CATALAN_ALTS : ITALIAN_ALTS).get(letter.toLowerCase(Locale.ROOT));
+            String acc = (polish ? POLISH_ALTS : dutch ? DUTCH_ALTS : romanian ? ROMANIAN_ALTS : czech ? CZECH_ALTS : catalan ? CATALAN_ALTS : vietnamese ? VIETNAMESE_ALTS : ITALIAN_ALTS).get(letter.toLowerCase(Locale.ROOT));
             if (acc != null) for (String a : acc.split(",")) it.add(shifted ? a.toUpperCase(Locale.ROOT) : a);
             if (!shifted) it.add(letter.toUpperCase(Locale.ROOT));
             return it;
@@ -4245,6 +4310,7 @@ public class BlackBerryKeyboardView extends View {
         else if (KeyboardPreferences.LANG_PL.equals(currentLangCode)) own = "zł";
         else if (KeyboardPreferences.LANG_CS.equals(currentLangCode)) own = "Kč";
         else if (KeyboardPreferences.LANG_SV.equals(currentLangCode)) own = "kr";
+        else if (KeyboardPreferences.LANG_VI.equals(currentLangCode)) own = "₫";
         else if (isGerman || KeyboardPreferences.LANG_IT.equals(currentLangCode)
                 || KeyboardPreferences.LANG_NL.equals(currentLangCode)
                 || KeyboardPreferences.LANG_CA.equals(currentLangCode)
@@ -4332,14 +4398,17 @@ public class BlackBerryKeyboardView extends View {
         // The period key is a letter wide too, like the emoji key; the space bar takes the rest.
         float periodW = emojiW;
         float spaceW = 4.7f + (1.0f - periodW) - extraKeys * extraW;
-        float symW = 1.25f + (1.0f - emojiW);
+        // ?123 and Enter are one width, as on other keyboards: they share what is left
+        // after the emoji, space and period keys, so the space bar keeps its width.
+        float sideW = (1.25f + (1.0f - emojiW) + 1.35f) / 2f;
+        float symW = sideW;
         List<KeyDef> bottom = new ArrayList<>(Arrays.asList(
             new KeyDef(symLabel, "", Collections.<String>emptyList(), KeyType.SYMBOLS, symW),
 
             languageKeyShown()
                 ? new KeyDef("🌐", "", Collections.singletonList("😀"), KeyType.LANGUAGE, emojiW)
                 : (emojiKeyHidden()
-                    ? makeEmojiHostKey()
+                    ? makeEmojiHostKey(emojiW)
                     : new KeyDef("😀", "", Collections.<String>emptyList(), KeyType.EMOJI, emojiW)),
             new KeyDef(spaceLabel, "", Collections.<String>emptyList(), KeyType.SPACE, spaceW),
             // On the symbols pages the ? key is right there, so the period shows no ? of its own.
@@ -4352,7 +4421,7 @@ public class BlackBerryKeyboardView extends View {
                                     ? Arrays.asList("?", "¿", ",", "!", "¡", ";", ":", "…")
                                     : Arrays.asList("?", ",", "!", ";", ":", "…")),
                     KeyType.PERIOD, periodW),
-            new KeyDef("↵", "", Collections.<String>emptyList(), KeyType.ENTER, 1.35f)
+            new KeyDef("↵", "", Collections.<String>emptyList(), KeyType.ENTER, sideW)
         ));
         // Second symbols page, as on Gboard: the comma and period keys give way to < and >
         // (« and » for Arabic script).
@@ -4377,21 +4446,30 @@ public class BlackBerryKeyboardView extends View {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int w = MeasureSpec.getSize(widthMeasureSpec);
-        // The real keyboard window is never resized just by turning resize-drag mode on
-        // or off: the live preview now lives entirely in its own separate floating popup
-        // (see ResizePreviewOverlayView/resizePreviewPopup below), which can grow above
-        // the keyboard's own bounds without this view -- or the real IME window behind
-        // it -- changing size at all. This view's own height only ever changes once,
-        // when commitResizePreview() applies the final chosen scale.
         // A little free space under the bottom row, so its lower edge stays clear of the
         // system's navigation-gesture zone (touches inside it never reach the keys).
-        // Plus 1.1dp, so the keys sit a touch higher above the bottom of the screen.
-        int totalHeight = (int) contentHeightForScale(fittedScale()) + Math.round(bottomSafeDp * density)
-                + Math.round(KEYS_LIFT_DP * density);
+        // Plus 1.3dp, so the keys sit a touch higher above the bottom of the screen, and the
+        // empty space picked in settings.
+        int totalHeight = (int) contentHeightForScale(fittedScale()) + belowKeysPx();
         setMeasuredDimension(w, totalHeight);
     }
 
-    private static final float KEYS_LIFT_DP = 1.1f;
+    private static final float KEYS_LIFT_DP = 1.3f;
+    /** The empty space under the keys picked in settings, 0 unless set. */
+    private int bottomSpaceDp = 0;
+
+    /** The room under the keys. A phone held sideways has none to spare for the picked space. */
+    private int belowKeysPx() {
+        return Math.round(bottomSafeDp * density) + Math.round(KEYS_LIFT_DP * density)
+                + (shortScreenSideways() ? 0 : Math.round(bottomSpaceDp * density));
+    }
+
+    /** A keyboard built to replace one on screen keeps its gap over the gesture zone until
+     *  the window's insets reach it. */
+    public void takeBottomGapFrom(BlackBerryKeyboardView old) {
+        if (old == null) return;
+        bottomSafeDp = old.bottomSafeDp;
+    }
 
     @Override
     public android.view.WindowInsets onApplyWindowInsets(android.view.WindowInsets insets) {
@@ -4419,7 +4497,6 @@ public class BlackBerryKeyboardView extends View {
             nav = insets.getStableInsetBottom();
         }
         float insideDp = Math.max(0f, gesture - nav) / density;
-        gestureInsideDp = insideDp;
         if (insideDp <= 0f) return 0f; // no gesture zone reaching the keyboard: no extra space
         return Math.max(BOTTOM_SAFE_MIN_DP, Math.min(BOTTOM_SAFE_MAX_DP, insideDp * 0.35f));
     }
@@ -4447,10 +4524,8 @@ public class BlackBerryKeyboardView extends View {
     private void computeKeyBounds(int w) {
         keyGeometry = null;
         if (w <= 0) return;
-        // Content is always anchored flush at the top of the view, at the committed
-        // keyboardScale -- this view's own height always matches that scale exactly now
-        // (see onMeasure()), since the resize-drag preview lives entirely in its own
-        // separate floating popup and never grows this view itself.
+        // Content is always anchored flush at the top of the view, whose height follows the
+        // keyboard's size (see onMeasure()).
         float contentTopOffset = 0f;
         float sugH = getSuggestionBarHeight();
         float keyH = getKeyRowHeight();
@@ -4473,7 +4548,15 @@ public class BlackBerryKeyboardView extends View {
 
         boolean splitActive = isSplitKeyboardActive(w);
         tabletKeyGapX = splitActive ? 2.2f * density : 0f;
-        tabletKeyGapY = splitActive ? 0.8f * density : 0f;
+        // Half of the landscape cut comes off the space above each key, half off the space below.
+        tabletKeyGapY = (splitActive ? 0.8f * density : 0f) - landscapeGapCutPx() / 2f;
+        // With the number row the gaps between rows get smaller (11dp to 7dp by default), the same
+        // between every row, so the keys keep nearly their size and the rows' shared room comes
+        // mostly from the gaps.
+        if (numberRowShown && keyboardStyle != KeyboardPreferences.STYLE_BLACKBERRY_FRETS
+                && keyboardStyle != KeyboardPreferences.STYLE_CIRCLES) {
+            tabletKeyGapY -= NUMBER_ROW_GAP_SHRINK * (styleRowGapPx() - landscapeGapCutPx()) / 2f;
+        }
         splitDuplicateKeys.clear();
 
         // Landscape (a wide screen): a wide gap between the two halves. Portrait (an unfolded
@@ -4503,7 +4586,6 @@ public class BlackBerryKeyboardView extends View {
             float slotH = (rIdx == rows.size() - 1) ? botH
                     : (rIdx == 0 && numberRowShown) ? keyH * NUMBER_ROW_HEIGHT : keyH;
             if (rIdx == rows.size() - 1) topY += extraBottomRowGapPx();
-            if (rIdx == 1 && numberRowShown) topY += numberRowGapPx();
             float rowH = slotH;
             float slotPad = 0f;
             if (stretchToGaps && rIdx != rows.size() - 1 && slotH > usualRowH + 0.5f) {
@@ -4555,6 +4637,8 @@ public class BlackBerryKeyboardView extends View {
 
     private static float bottomRowWeight(KeyDef k, boolean tablet) {
         if (!tablet) return k.weight;
+        // The comma key in the emoji key's place is as wide as the emoji key.
+        if (k.emojiHost) return 0.80f;
         // if/else rather than a switch on the enum: javac 17 and 21 compile an enum switch
         // differently, which would stop F-Droid's build matching ours byte for byte.
         KeyType t = k.type;
@@ -4664,10 +4748,14 @@ public class BlackBerryKeyboardView extends View {
         drawShellBackground(canvas, now);
 
         float baseLetterSp = isHindi && !isSymbols ? 21.0f : ((!isRtlScript() && !isSymbols) ? 23.0f : 22.5f);
-        mainTextPaint.setTextSize(baseLetterSp * scaledDensity * keyFontScale);
+        // As LatinIME sizes labels from the key's height: where the keys are short (the number
+        // row on a phone held sideways) the letters shrink with them instead of overflowing.
+        mainTextPaint.setTextSize(Math.min(baseLetterSp * scaledDensity * keyFontScale,
+                letterKeyVisibleHeight() * MAX_LABEL_TO_KEY_HEIGHT));
         subTextPaint.setTextSize(10.5f * scaledDensity * Math.min(1.25f, keyFontScale));
         sugTextPaint.setTextSize(14.5f * scaledDensity * sugTextScale);
-        sugPrimaryTextPaint.setTextSize(15.5f * scaledDensity * sugTextScale);
+        // The middle word's size: a word picked from it flies up at the size it shows in the bar.
+        sugPrimaryTextPaint.setTextSize(14.5f * scaledDensity * sugTextScale);
 
         float sugTop = 0f;
         float sugBottom = sugTop + getSuggestionBarHeight();
@@ -5789,7 +5877,7 @@ public class BlackBerryKeyboardView extends View {
                     visRight = k.rect.right - hpad; visBottom = cy2 + d / 2f;
                 }
             } else {
-                float[] inset = keyVisibleInsetTopRight(k.type);
+                float[] inset = keyVisibleInsetTopRight(shapeType(k));
                 visLeft = k.rect.left + inset[0]; visTop = k.rect.top + inset[1];
                 visRight = k.rect.right - inset[0]; visBottom = k.rect.bottom - inset[1];
                 cornerRadius = inset[2];
@@ -5841,20 +5929,12 @@ public class BlackBerryKeyboardView extends View {
             subTextPaint.setTextSize(prevSubSize);
         }
 
-        if (k.type == KeyType.EMOJI && emojiKeySuggestion != null) {
-            // A suggestion is showing: tap accepts it, so this dot says the key still
-            // opens the full emoji list on a long-press.
-            float dotR = 2.2f * density;
-            float[] dp0 = emojiCornerCenter(k.rect, dotR);
-            int prevDotColor = iconStrokePaint.getColor();
-            Paint.Style prevDotStyle = iconStrokePaint.getStyle();
-            iconStrokePaint.setColor(subTextPaint.getColor());
-            iconStrokePaint.setStyle(Paint.Style.FILL);
-            canvas.drawCircle(dp0[0], dp0[1], dotR, iconStrokePaint);
-            iconStrokePaint.setStyle(prevDotStyle);
-            iconStrokePaint.setColor(prevDotColor);
+        if (k.type == KeyType.EMOJI && emojiKeySuggestion != null && cornerMarkFits(k)) {
+            // A suggestion is showing: tap accepts it, so the small smiley (the comma key's mark)
+            // says the key still opens the full emoji list on a long-press.
+            drawEmojiBadge(canvas, k.rect);
         }
-        if (isEmojiHost(k)) {
+        if (isEmojiHost(k) && cornerMarkFits(k)) {
             if (emojiKeySuggestion == null) drawEmojiBadge(canvas, k.rect);
             else drawCornerEmojiSuggestion(canvas, k.rect, emojiKeySuggestion);
         }
@@ -5913,19 +5993,19 @@ public class BlackBerryKeyboardView extends View {
         } else if (k.type == KeyType.ENTER) {
             drawLargeEnterIcon(canvas, k.rect, keyBodyCenterY(k));
         } else if (k.type == KeyType.SHIFT) {
-            drawShiftKeyIcon(canvas, k.rect, iconSizeFor(k));
+            drawShiftKeyIcon(canvas, k, iconSizeFor(k));
         } else if (k.type == KeyType.LANGUAGE) {
-            drawGlobeIcon(canvas, k.rect);
+            drawGlobeIcon(canvas, k);
         } else if (k.type == KeyType.EMOJI && emojiKeySuggestion == null) {
             // The emoji key is always the outlined smiley.
             drawEmojiLineIcon(canvas, k.rect);
         } else if (k.type == KeyType.EMOJI) {
             float prevSize = mainTextPaint.getTextSize();
             int prevAlpha = mainTextPaint.getAlpha();
-            String glyph = (k.type == KeyType.EMOJI) ? "😀" : k.main;
-            if (emojiKeySuggestion != null) glyph = emojiKeySuggestion;
+            String glyph = emojiKeySuggestion != null ? emojiKeySuggestion : "😀";
             mainTextPaint.setAlpha(255);
-            mainTextPaint.setTextSize(15.5f * scaledDensity);
+            // An emoji is about 1.15 times its font size across; it keeps clear of the corner smiley.
+            mainTextPaint.setTextSize(centreMarkSize(k) / 1.15f);
             float textY = k.rect.centerY() - (mainTextPaint.descent() + mainTextPaint.ascent()) / 2f + 1.0f * density;
             textY = fitLabelInKey(k, glyph, textY);
             canvas.drawText(glyph, k.rect.centerX(), textY, mainTextPaint);
@@ -5934,8 +6014,10 @@ public class BlackBerryKeyboardView extends View {
         } else {
             float prevSize = mainTextPaint.getTextSize();
             if (k.type == KeyType.SYMBOLS || k.type == KeyType.SYMBOLS_PAGE) {
-                // ?123 / ABC / أبجد ...: 16sp, a little smaller only if a label would not fit its key.
-                mainTextPaint.setTextSize(16f * scaledDensity);
+                // ?123 / ABC / أبجد ...: 16sp, as tall on the key as the English ?123 (Arabic and
+                // other digits draw smaller at the same size), a little smaller only if a label
+                // would not fit its key.
+                mainTextPaint.setTextSize(16f * scaledDensity * modeLabelScale(k.main));
                 float fitW = k.rect.width() * 0.78f;
                 float tw = mainTextPaint.measureText(k.main);
                 if (tw > fitW && tw > 0f) mainTextPaint.setTextSize(16f * scaledDensity * fitW / tw);
@@ -5959,8 +6041,9 @@ public class BlackBerryKeyboardView extends View {
     private long deleteTagStart = 0L;
     private float deleteTagX0 = 0f, deleteTagY = 0f, deleteTagDir = 1f;
     // Their own copies of the delete icon: the key's copy keeps its tint while these change each frame.
-    private final KeyIcon msBackspaceTag = new KeyIcon(getContext(), R.drawable.ms_backspace);
-    private final KeyIcon msBackspaceHalo = new KeyIcon(getContext(), R.drawable.ms_backspace);
+    private final KeyIcon msBackspaceTagBody = new KeyIcon(getContext(), R.drawable.ms_backspace_body);
+    private final KeyIcon msBackspaceTagX = new KeyIcon(getContext(), R.drawable.ms_backspace_x);
+    private final KeyIcon msBackspaceHalo = new KeyIcon(getContext(), R.drawable.ms_backspace_body);
 
     private float keyBounceScale(long elapsedMs) {
         float t = Math.max(0f, Math.min(1f, elapsedMs / (float) KEY_BOUNCE_MS));
@@ -6018,22 +6101,25 @@ public class BlackBerryKeyboardView extends View {
         else if (t < 0.7f) alpha = 1f;
         else alpha = 1f - (t - 0.7f) / 0.3f;
 
-        // The delete key's own icon, its point leading the way it flies. Drawn in the key labels'
-        // color with a thin halo of the opposite shade, so it shows over keys and the gaps between
-        // them on every theme (the gaps are dark on the silver theme's lower rows).
+        // The delete key's icon filled in, its point leading the way it flies: black with a white
+        // X on light themes, white with a black X on dark ones, with a thin halo of the X's shade
+        // so it shows over keys and the gaps between them on every theme.
         float size = 26f * density * scale;
         boolean mirror = deleteTagDir > 0f;
-        int ink = mainTextPaint.getColor();
-        boolean darkInk = !KeyStylePreviewView.isLightColor(ink);
-        int halo = darkInk ? Color.WHITE : Color.BLACK;
-        int haloColor = Color.argb((int) (150 * alpha), Color.red(halo), Color.green(halo), Color.blue(halo));
+        boolean lightTheme = !KeyStylePreviewView.isLightColor(mainTextPaint.getColor());
+        int body = lightTheme ? Color.BLACK : Color.WHITE;
+        int mark = lightTheme ? Color.WHITE : Color.BLACK;
+        int haloColor = Color.argb((int) (150 * alpha), Color.red(mark), Color.green(mark), Color.blue(mark));
         float o = Math.max(1f, 1.2f * density * scale);
         msBackspaceHalo.draw(canvas, cx - o, deleteTagY, size, haloColor, mirror);
         msBackspaceHalo.draw(canvas, cx + o, deleteTagY, size, haloColor, mirror);
         msBackspaceHalo.draw(canvas, cx, deleteTagY - o, size, haloColor, mirror);
         msBackspaceHalo.draw(canvas, cx, deleteTagY + o, size, haloColor, mirror);
-        msBackspaceTag.draw(canvas, cx, deleteTagY,
-                size, Color.argb((int) (255 * alpha), Color.red(ink), Color.green(ink), Color.blue(ink)), mirror);
+        int a255 = (int) (255 * alpha);
+        msBackspaceTagBody.draw(canvas, cx, deleteTagY, size,
+                Color.argb(a255, Color.red(body), Color.green(body), Color.blue(body)), mirror);
+        msBackspaceTagX.draw(canvas, cx, deleteTagY, size,
+                Color.argb(a255, Color.red(mark), Color.green(mark), Color.blue(mark)), mirror);
         postInvalidateOnAnimation();
     }
 
@@ -6058,12 +6144,12 @@ public class BlackBerryKeyboardView extends View {
             cellH = Math.min(cellH, d * (round ? 0.78f : 0.86f));
             if (round) cellW = Math.min(cellW, d * 0.78f);
         } else {
-            float[] in = keyVisibleInsetTopRight(k.type);
+            float[] in = keyVisibleInsetTopRight(shapeType(k));
             float bottomIn = in[1];
             if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL) {
-                bottomIn = materialBottomInsetDp(k.type, false) * density + tabletKeyGapY;
+                bottomIn = materialBottomInsetDp(shapeType(k), false) * density + tabletKeyGapY;
             } else if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND) {
-                bottomIn = materialBottomInsetDp(k.type, true) * density + tabletKeyGapY;
+                bottomIn = materialBottomInsetDp(shapeType(k), true) * density + tabletKeyGapY;
             }
             float visTop = k.rect.top + in[1], visBottom = k.rect.bottom - bottomIn;
             float pad = 1.5f * density;
@@ -6145,7 +6231,7 @@ public class BlackBerryKeyboardView extends View {
             bubbleR = d / 2f;
             keyVisibleTop = key.rect.centerY() - d / 2f;
         } else {
-            float[] inset = keyVisibleInsetTopRight(key.type);
+            float[] inset = keyVisibleInsetTopRight(shapeType(key));
             boolean flat = inset[0] == 0f && inset[1] == 0f;
             // The flat BlackBerry style has no gaps of its own: keep a small margin so the bubble reads as one key.
             float ix = flat ? 2.8f * density + tabletKeyGapX : inset[0];
@@ -6169,7 +6255,15 @@ public class BlackBerryKeyboardView extends View {
         RectF bubbleRect = drawRectA;
         bubbleRect.set(left, top, left + bubbleW, top + bubbleH);
 
-        drawPopupCardFrame(canvas, bubbleRect, bubbleR);
+        // It floats on a soft shadow, as Gboard's preview does: one blurred shadow drawn with
+        // the bubble (Android 9+ draws it on the GPU; earlier versions keep the framed card).
+        if (android.os.Build.VERSION.SDK_INT >= 28 && !isNeoRgbLedTheme()) {
+            previewBubblePaint.setColor(popupCardBgPaint.getColor());
+            previewBubblePaint.setShadowLayer(8f * density, 0f, 2f * density, Color.argb(46, 15, 23, 42));
+            canvas.drawRoundRect(bubbleRect, bubbleR, bubbleR, previewBubblePaint);
+        } else {
+            drawPopupCardFrame(canvas, bubbleRect, bubbleR);
+        }
 
         // The letter is 15% bigger than the same letter on the keys (it follows the letter-size
         // setting), and never bigger than the bubble, so no letter of any language sticks out
@@ -6289,8 +6383,8 @@ public class BlackBerryKeyboardView extends View {
                 || keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND) {
 
             boolean soft = (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND);
-            float topInset = materialTopInsetDp(key.type, soft) * density + gy;
-            float bottomInset = materialBottomInsetDp(key.type, soft) * density + gy;
+            float topInset = materialTopInsetDp(shapeType(key), soft) * density + gy;
+            float bottomInset = materialBottomInsetDp(shapeType(key), soft) * density + gy;
             float hInset = (soft ? 2.6f : MATERIAL_KEY_INSET_X_DP) * density + gx;
             scratchKeyRect.set(rawRect.left + hInset, rawRect.top + topInset, rawRect.right - hInset, rawRect.bottom - bottomInset);
             snapX(scratchKeyRect, rawRect, hInset);
@@ -6360,6 +6454,17 @@ public class BlackBerryKeyboardView extends View {
             shadow.set(r.left + fxParallaxShadowDx, r.top + 1.6f * density + fxParallaxShadowDy,
                     r.right + fxParallaxShadowDx, r.bottom + 1.6f * density + fxParallaxShadowDy);
             canvas.drawRoundRect(shadow, radius, radius, keyShadowPaint);
+            if (isSilverTheme() && !pressed) {
+                // On the silver theme's white keys a white top line does not show: the face shades
+                // a little darker toward its bottom instead, so the key still reads as raised.
+                int top = fillPaint.getColor();
+                stylePaint.setStyle(Paint.Style.FILL);
+                stylePaint.setShader(new LinearGradient(0f, r.top, 0f, r.bottom, top,
+                        darken(top, SILVER_RAISED_SHADE), Shader.TileMode.CLAMP));
+                canvas.drawRoundRect(r, radius, radius, stylePaint);
+                stylePaint.setShader(null);
+                return;
+            }
             canvas.drawRoundRect(r, radius, radius, fillPaint);
             stylePaint.setStyle(Paint.Style.STROKE);
             stylePaint.setStrokeWidth(1f * density);
@@ -6674,8 +6779,9 @@ public class BlackBerryKeyboardView extends View {
         return isEmojiHost(k) || (k != null && k.type == KeyType.EMOJI && emojiKeySuggestion != null);
     }
 
-    private KeyDef makeEmojiHostKey() {
-        KeyDef k = new KeyDef(isRtlScript() ? "،" : ",", "", Collections.singletonList("😀"), KeyType.CHAR, 1.0f);
+    /** The comma key in the emoji key's place, exactly as wide as the emoji key it replaces. */
+    private KeyDef makeEmojiHostKey(float weight) {
+        KeyDef k = new KeyDef(isRtlScript() ? "،" : ",", "", Collections.singletonList("😀"), KeyType.CHAR, weight);
         k.emojiHost = true;
         return k;
     }
@@ -6714,7 +6820,7 @@ public class BlackBerryKeyboardView extends View {
         return currentLangCode;
     }
 
-    static String languageDisplayName(String code) {
+    private String languageDisplayName(String code) {
         if (KeyboardPreferences.LANG_AR.equals(code)) return "العربية";
         if (KeyboardPreferences.LANG_ES.equals(code)) return "Español";
         if (KeyboardPreferences.LANG_FR.equals(code)) return "Français";
@@ -6741,6 +6847,7 @@ public class BlackBerryKeyboardView extends View {
         if (KeyboardPreferences.LANG_UK.equals(code)) return "Українська";
         if (KeyboardPreferences.LANG_EN_IN.equals(code)) return "English (IN)";
         if (KeyboardPreferences.LANG_EL.equals(code)) return "Ελληνικά";
+        if (KeyboardPreferences.LANG_VI.equals(code)) return "Tiếng Việt";
         return "English";
     }
 
@@ -6789,11 +6896,6 @@ public class BlackBerryKeyboardView extends View {
         if (listener != null) listener.onLanguageChanged(isArabic);
     }
 
-    /** The next enabled language, as the space bar's swipe does (the translate bar's language). */
-    public void switchToNextLanguage() {
-        toggleLanguage(1);
-    }
-
     /** Switches to an enabled language picked outside the keyboard (Android's keyboard picker). */
     public void switchToLanguage(String code) {
         if (code == null || code.equals(currentLangCode) || code.equals(prefs.multilingualPartner(currentLangCode))
@@ -6821,8 +6923,9 @@ public class BlackBerryKeyboardView extends View {
         }
     }
 
-    private void drawGlobeIcon(Canvas canvas, RectF rect) {
-        msLanguage.draw(canvas, rect.centerX(), rect.centerY(), 25f * density, iconStrokePaint.getColor(), false);
+    private void drawGlobeIcon(Canvas canvas, KeyDef k) {
+        msLanguage.draw(canvas, k.rect.centerX(), k.rect.centerY(), centreMarkSize(k),
+                iconStrokePaint.getColor(), false);
     }
 
     /** A simple outlined smiley for the emoji key: ring, two dot eyes and a smile. */
@@ -6833,18 +6936,6 @@ public class BlackBerryKeyboardView extends View {
         msEmoji.draw(canvas, rect.centerX(), rect.centerY(), 25f * density, color, false);
     }
 
-    /** Centre of a corner mark of the given radius, following each key style's own corner curve. */
-    private float[] emojiCornerCenter(RectF rect, float badgeR) {
-        // Tiny drawn face in the corner hints that a long-press on this key opens the emoji panel
-        // — a small drawing like the key's other corner marks, not a real emoji character.
-        // Placed in the top-right corner, well inside the key's edges so it never pokes outside it.
-        // rect is the key's raw layout cell, before the per-style gap/inset AND corner rounding
-        // that the visible key surface actually draws with — several styles (Pill, Glass, Outline,
-        // Soft raised, Circles) round that corner enough that just clearing the straight edges
-        // isn't enough; badgeCornerPos() follows the corner's own curve instead.
-        float[] v = visibleKeyBox(rect);
-        return badgeCornerPos(v[0], v[1], v[2], v[3], v[4], badgeR, 1.6f * density);
-    }
 
     /** The key's visible surface inside its layout cell: {left, top, right, bottom, corner radius}. */
     private float[] visibleKeyBox(RectF rect) {
@@ -6880,9 +6971,10 @@ public class BlackBerryKeyboardView extends View {
         return new float[]{v[2] - margin - badgeR, v[1] + margin + badgeR};
     }
 
-    /** The emoji suggestion, drawn vibrant at full opacity in the key's top-right corner. */
+    /** The emoji suggestion, drawn small and centred in the key's top-right corner, as wide as
+     *  the corner smiley it replaces (so it shrinks with it on a short key). */
     private void drawCornerEmojiSuggestion(Canvas canvas, RectF rect, String emoji) {
-        float size = 9.8f * scaledDensity;
+        float size = emojiBadgeRadius(rect) * 2.4f / 1.15f;
         float prevSize = mainTextPaint.getTextSize();
         Paint.Align prevAlign = mainTextPaint.getTextAlign();
         int prevAlpha = mainTextPaint.getAlpha();
@@ -6903,9 +6995,78 @@ public class BlackBerryKeyboardView extends View {
     private void drawEmojiBadge(Canvas canvas, RectF rect) {
         // The emoji key's smiley drawn small, in the hint color like the small alt-character
         // hint (k.sub), so it reads as a subtle hint mark rather than a full icon.
-        float badgeR = 4.5f * density;
+        float badgeR = emojiBadgeRadius(rect);
         float[] badgePos = emojiBadgeCenter(rect, badgeR);
         msEmoji.draw(canvas, badgePos[0], badgePos[1], badgeR * 2.4f, subTextPaint.getColor(), false);
+    }
+
+    /** The corner smiley's radius: 5dp, smaller on a short key (sideways, the smallest keyboard)
+     *  and on a round key whose corner sits close to its middle, so the mark in the middle (the
+     *  globe, a suggested emoji) always keeps at least BADGE_CLEAR_CENTRE_DP of room. */
+    private float emojiBadgeRadius(RectF rect) {
+        float[] v = visibleKeyBox(rect);
+        float r = Math.min(5.0f * density, (v[3] - v[1]) * 0.11f);
+        float floor = 2.5f * density, centre = BADGE_CLEAR_CENTRE_DP * density;
+        while (r > floor && !badgeClear(emojiBadgeCenter(rect, r), rect.centerX(), rect.centerY(),
+                centre, r * 1.2f + 1.5f * density)) {
+            r -= 0.25f * density;
+        }
+        return Math.max(floor, r);
+    }
+
+    /** The room (a square this wide, in dp) the corner smiley leaves in the middle of its key. */
+    private static final float BADGE_CLEAR_CENTRE_DP = 17f;
+    /** The smallest the globe or a suggested emoji gets to make room for the corner mark. */
+    private static final float MIN_CENTRE_MARK_DP = 14f;
+
+    /** The biggest a mark centred on the key (the globe, a suggested emoji) may be, up to want,
+     *  and still keep clear of the corner smiley: on a short key it shrinks only as needed. */
+    private float sizeClearOfBadge(RectF rect, float want) {
+        float badgeR = emojiBadgeRadius(rect);
+        float[] b = emojiBadgeCenter(rect, badgeR);
+        float clear = badgeR * 1.2f + 1.5f * density;   // the face is drawn 2.4 radii across
+        float cx = rect.centerX(), cy = rect.centerY();
+        float lo = 0f, hi = want;
+        if (badgeClear(b, cx, cy, want, clear)) return want;
+        for (int i = 0; i < 12; i++) {
+            float g = (lo + hi) / 2f;
+            if (badgeClear(b, cx, cy, g, clear)) lo = g; else hi = g;
+        }
+        // Never below MIN_CENTRE_MARK_DP: where even that leaves no room (a small round key), the
+        // corner mark is left out instead (see cornerMarkFits).
+        return Math.max(lo, Math.min(want, MIN_CENTRE_MARK_DP * density));
+    }
+
+    /** The size the key's middle mark asks for (the globe, a suggested emoji); 0 for the comma,
+     *  which sits low and small and never reaches the corner. */
+    private float centreMarkWant(KeyDef k) {
+        if (k.type == KeyType.LANGUAGE) return 25f * density;
+        if (k.type == KeyType.EMOJI && emojiKeySuggestion != null) return 15.5f * scaledDensity * 1.15f;
+        return 0f;
+    }
+
+    /** The size the middle mark is drawn at: room left by the corner mark, or its full size
+     *  where the corner mark is left out. */
+    private float centreMarkSize(KeyDef k) {
+        float want = centreMarkWant(k);
+        return cornerMarkFits(k) ? sizeClearOfBadge(k.rect, want) : want;
+    }
+
+    /** False where the corner mark can't keep clear of the middle one (a small round key): it is
+     *  then left out, as the key still opens the emoji list on a long-press. */
+    private boolean cornerMarkFits(KeyDef k) {
+        float want = centreMarkWant(k);
+        if (want <= 0f) return true;
+        float badgeR = emojiBadgeRadius(k.rect);
+        return badgeClear(emojiBadgeCenter(k.rect, badgeR), k.rect.centerX(), k.rect.centerY(),
+                sizeClearOfBadge(k.rect, want), badgeR * 1.2f + 1.5f * density);
+    }
+
+    /** True if a square of side g centred at (cx, cy) stays at least clear away from b. */
+    private static boolean badgeClear(float[] b, float cx, float cy, float g, float clear) {
+        float nx = Math.max(cx - g / 2f, Math.min(b[0], cx + g / 2f));
+        float ny = Math.max(cy - g / 2f, Math.min(b[1], cy + g / 2f));
+        return Math.hypot(b[0] - nx, b[1] - ny) >= clear;
     }
 
     /**
@@ -6915,8 +7076,20 @@ public class BlackBerryKeyboardView extends View {
      */
     /** Shift and Backspace icons: 32dp on their wide keys, 30dp where the key is one letter wide. */
     private float iconSizeFor(KeyDef k) {
-        return (k.weight <= 1f ? 30f : 32f) * density;
+        float size = (k.weight <= 1f ? 30f : 32f) * density;
+        // Where the keys are short (sideways, the number row) the icon shrinks with its key, as
+        // the letters do, instead of filling it.
+        if (k.rect.height() <= 0f) return size;
+        neoKeyShape(k, iconKeyShape);
+        return Math.min(size, iconKeyShape.height() * MAX_ICON_TO_KEY_HEIGHT);
     }
+
+    /** How far above its centre the Shift arrow reaches, as a share of the icon's size. */
+    private static final float SHIFT_ARROW_HALF_HEIGHT = 0.33f;
+
+    /** The tallest a key's icon may be, as a share of the key's visible height. */
+    private static final float MAX_ICON_TO_KEY_HEIGHT = 0.75f;
+    private final RectF iconKeyShape = new RectF();
 
     private void drawBackspaceIcon(Canvas canvas, RectF rect, float size) {
         msBackspace.draw(canvas, rect.centerX(), rect.centerY(), size, mainTextPaint.getColor(), false);
@@ -6957,9 +7130,15 @@ public class BlackBerryKeyboardView extends View {
         if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL
                 || keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND) {
             boolean soft = keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND;
-            cy += (materialTopInsetDp(k.type, soft) - materialBottomInsetDp(k.type, soft)) * density / 2f;
+            cy += (materialTopInsetDp(shapeType(k), soft) - materialBottomInsetDp(shapeType(k), soft)) * density / 2f;
         }
         return cy;
+    }
+
+    /** The type a key is shaped as: the comma key in the emoji key's place sits in the bottom
+     *  row, so it takes the bottom row's gaps (as the period key), not a letter key's. */
+    private static KeyType shapeType(KeyDef k) {
+        return k.emojiHost ? KeyType.PERIOD : k.type;
     }
 
     private float materialTopInsetDp(KeyType type, boolean soft) {
@@ -7020,30 +7199,6 @@ public class BlackBerryKeyboardView extends View {
                 // period key, the emoji face, letter hints) keep a little room from the lines.
                 return new float[]{3.5f * density + gx, 4f * density + gy, 0f};
         }
-    }
-
-    /**
-     * Where to center a circular badge of radius badgeR so it sits just inside the top-right
-     * corner of a rounded rect [visLeft,visTop,visRight,visBottom] with corner radius cornerR —
-     * following the corner's own curve (via its arc center) rather than just the straight edges,
-     * so it works whether the corner is barely rounded or the shape is almost a full circle.
-     */
-    private float[] badgeCornerPos(float visLeft, float visTop, float visRight, float visBottom,
-                                    float cornerR, float badgeR, float marginIn) {
-        float visW = visRight - visLeft, visH = visBottom - visTop;
-        float r = Math.min(cornerR, Math.min(visW, visH) / 2f);
-        float bx, by;
-        if (r <= badgeR + marginIn) {
-            bx = visRight - badgeR - marginIn;
-            by = visTop + badgeR + marginIn;
-        } else {
-            float arcCx = visRight - r, arcCy = visTop + r;
-            float dist = r - badgeR - marginIn;
-            float k = 0.70710678f; // sin(45°) == cos(45°)
-            bx = arcCx + dist * k;
-            by = arcCy - dist * k;
-        }
-        return new float[]{bx, by};
     }
 
     public void setVoiceListening(boolean listening) {
@@ -7320,17 +7475,24 @@ public class BlackBerryKeyboardView extends View {
         }
     }
 
-    private void drawShiftKeyIcon(Canvas canvas, RectF rect, float size) {
+    private void drawShiftKeyIcon(Canvas canvas, KeyDef key, float size) {
+        RectF rect = key.rect;
         int prevColor = mainTextPaint.getColor();
-        int color = (isCapsLock || isShift) ? 0xFF3B82F6 : prevColor;
-        msShift.draw(canvas, rect.centerX(), rect.centerY() + 1f * density, size, color, false);
+        int color = (isCapsLock || isShift) ? shiftActiveAccentPaint.getColor() : prevColor;
+        float iconY = rect.centerY() + 1f * density;
+        msShift.draw(canvas, rect.centerX(), iconY, size, color, false);
 
+        // The mark sits between the key's top and the arrow: where the key is short (sideways)
+        // it moves up with the smaller arrow instead of touching it.
+        neoKeyShape(key, iconKeyShape);
+        float arrowTop = iconY - size * SHIFT_ARROW_HALF_HEIGHT;
+        float markY = Math.min(rect.top + 8f * density, (iconKeyShape.top + arrowTop) / 2f);
         if (isCapsLock) {
             float lineHalfW = 9f * density;
-            canvas.drawLine(rect.centerX() - lineHalfW, rect.top + 8f * density, rect.centerX() + lineHalfW, rect.top + 8f * density, shiftActiveAccentPaint);
+            canvas.drawLine(rect.centerX() - lineHalfW, markY, rect.centerX() + lineHalfW, markY, shiftActiveAccentPaint);
         } else if (isShift) {
             float dotR = 2.2f * density;
-            canvas.drawCircle(rect.centerX(), rect.top + 8f * density, dotR, shiftActiveAccentPaint);
+            canvas.drawCircle(rect.centerX(), markY, dotR, shiftActiveAccentPaint);
         }
 
     }
@@ -7370,6 +7532,31 @@ public class BlackBerryKeyboardView extends View {
         }
     }
 
+    private final android.graphics.Rect modeLabelBounds = new android.graphics.Rect();
+    private final java.util.HashMap<String, Float> modeLabelScales = new java.util.HashMap<>();
+
+    /** How much larger a mode key's label is drawn so its letters stand as tall as the English
+     *  ?123 (at most 18sp of the 16, never smaller). Measured once per label. */
+    private float modeLabelScale(String label) {
+        Float cached = modeLabelScales.get(label);
+        if (cached != null) return cached;
+        android.graphics.Paint p = new android.graphics.Paint(mainTextPaint);
+        p.setTextSize(100f);
+        // A label with digits is matched on its digits alone (the question mark is taller than
+        // Arabic digits and would hide how small they draw); any other label as a whole.
+        StringBuilder digits = new StringBuilder();
+        for (int i = 0; i < label.length(); i++) if (Character.isDigit(label.charAt(i))) digits.append(label.charAt(i));
+        String ref = digits.length() > 0 ? "123" : "?123";
+        String measured = digits.length() > 0 ? digits.toString() : label;
+        p.getTextBounds(ref, 0, ref.length(), modeLabelBounds);
+        float refH = modeLabelBounds.height();
+        p.getTextBounds(measured, 0, measured.length(), modeLabelBounds);
+        float h = modeLabelBounds.height();
+        float scale = h > 0f && refH > 0f ? Math.max(1f, Math.min(18f / 16f, refH / h)) : 1f;
+        modeLabelScales.put(label, scale);
+        return scale;
+    }
+
     private void drawLargeEnterIcon(Canvas canvas, RectF rect, float cy) {
         // One step larger than the other key icons, centred on the drawn key.
         int color = enterArrowPaint.getColor();
@@ -7387,7 +7574,7 @@ public class BlackBerryKeyboardView extends View {
             default:
                 break;
         }
-        msEnter.draw(canvas, cx, cy, 31f * density, color, false);
+        msEnter.draw(canvas, cx, cy, 33f * density, color, false);
     }
 
     // Letters that can follow the word being typed (folded), and how to fold a key's letter the
@@ -7699,6 +7886,7 @@ public class BlackBerryKeyboardView extends View {
                 handler.removeCallbacks(spaceCursorHoldRunnable);
                 handler.removeCallbacks(spacePickerRunnable);
 
+                // While resizing nothing on the keyboard responds: its layer takes the touches.
                 if (isResizeDragMode) {
                     return true;
                 }
@@ -7768,10 +7956,9 @@ public class BlackBerryKeyboardView extends View {
 
                 touchDownKey = findKeyAt(x, y);
                 if (touchDownKey != null) touchDownKey = smartTouch(touchDownKey, x);
-                if (touchDownKey != null && forgivingLongPress(touchDownKey) && gestureInsideDp > 0f
-                        && y > getHeight() - gestureInsideDp * density) {
-                    touchDownKey = null;
-                }
+                // Inside the system's gesture zone a held press never reaches us (the system
+                // delivers press and release together), so a key's long-press can't happen there;
+                // its tap still works, as on any other part of the key.
                 // No emoji in a password or a number pad: the emoji key is greyed out and does nothing.
                 if (touchDownKey != null && touchDownKey.type == KeyType.EMOJI && voiceEmojiDisabled) {
                     touchDownKey = null;
@@ -7789,7 +7976,9 @@ public class BlackBerryKeyboardView extends View {
                         bounceKey = touchDownKey;
                         bounceStartTime = SystemClock.uptimeMillis();
                     }
-                    if (prefs.isKeyPreviewPopupEnabled()
+                    // No pop-up on the number pad, as on other keyboards: its keys are big
+                    // enough to see under the finger.
+                    if (prefs.isKeyPreviewPopupEnabled() && !isNumericFieldMode
                             && (touchDownKey.type == KeyType.CHAR || touchDownKey.type == KeyType.PERIOD)) {
 
                         activePreviewKey = touchDownKey;

@@ -22,12 +22,13 @@ final class ItalianUi {
         TEXT.put("Pin", "Blocca");
         TEXT.put("Expand", "Espandi");
         TEXT.put("Collapse", "Comprimi");
-        TEXT.put("Powered by KLIPY", "Con tecnologia KLIPY");
         TEXT.put("Search KLIPY...", "Cerca su KLIPY...");
         TEXT.put("Search emoji...", "Cerca emoji...");
         TEXT.put("No emoji found", "Nessuna emoji trovata");
         TEXT.put("Undo", "Annulla");
         TEXT.put("No recent emojis yet", "Nessuna emoji recente");
+        TEXT.put("No recent GIFs yet", "Nessuna GIF recente");
+        TEXT.put("No recent kaomoji yet", "Nessun kaomoji recente");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  Tieni premuta un'emoji per eliminarla");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  Tieni premuta una GIF per eliminarla");
         TEXT.put("Loading...", "Caricamento...");
@@ -39,6 +40,7 @@ final class ItalianUi {
         TEXT.put("This app doesn't allow sending GIFs here", "Questa app non consente di inviare GIF qui");
         TEXT.put("This app doesn't allow sending screenshots here", "Questa app non consente di inviare screenshot qui");
         TEXT.put("Couldn't load GIF", "Impossibile caricare la GIF");
+        TEXT.put("Couldn't load the sticker", "Impossibile caricare lo sticker");
         TEXT.put("Microphone permission is needed", "È necessaria l'autorizzazione per il microfono");
         TEXT.put("No internet connection for voice typing", "Nessuna connessione a Internet per la digitazione vocale");
         TEXT.put("Voice typing failed", "Digitazione vocale non riuscita");
@@ -53,7 +55,7 @@ final class ItalianUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  Tieni premuto il tuo adesivo per eliminarlo");
         TEXT.put("New sticker", "Nuovo adesivo");
         TEXT.put("Type your sticker's words...", "Scrivi le parole dell'adesivo...");
-        TEXT.put("Tap the sticker to change its color", "Tocca l'adesivo per cambiarne il colore");
+        TEXT.put("Tap to change color", "Tocca per cambiare colore");
         TEXT.put("My sticker", "Il mio adesivo");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  Tieni premuto un adesivo per eliminarlo");
         TEXT.put("All stickers", "Tutti gli adesivi");

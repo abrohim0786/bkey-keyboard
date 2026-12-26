@@ -22,12 +22,13 @@ final class UrduUi {
         TEXT.put("Pin", "پن کریں");
         TEXT.put("Expand", "پھیلائیں");
         TEXT.put("Collapse", "چھوٹا کریں");
-        TEXT.put("Powered by KLIPY", "KLIPY کے تعاون سے");
         TEXT.put("Search KLIPY...", "KLIPY میں تلاش کریں...");
         TEXT.put("Search emoji...", "ایموجی تلاش کریں...");
         TEXT.put("No emoji found", "کوئی ایموجی نہیں ملا");
         TEXT.put("Undo", "واپس لائیں");
         TEXT.put("No recent emojis yet", "ابھی تک کوئی حالیہ ایموجی نہیں");
+        TEXT.put("No recent GIFs yet", "ابھی تک کوئی حالیہ GIF نہیں");
+        TEXT.put("No recent kaomoji yet", "ابھی تک کوئی حالیہ کاؤموجی نہیں");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  کسی بھی ایموجی کو حذف کرنے کے لیے دیر تک دبائیں");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  کسی بھی GIF کو حذف کرنے کے لیے دیر تک دبائیں");
         TEXT.put("Loading...", "لوڈ ہو رہا ہے...");
@@ -39,6 +40,7 @@ final class UrduUi {
         TEXT.put("This app doesn't allow sending GIFs here", "یہ ایپ یہاں GIF بھیجنے کی اجازت نہیں دیتی");
         TEXT.put("This app doesn't allow sending screenshots here", "یہ ایپ یہاں اسکرین شاٹ بھیجنے کی اجازت نہیں دیتی");
         TEXT.put("Couldn't load GIF", "GIF لوڈ نہیں ہو سکا");
+        TEXT.put("Couldn't load the sticker", "اسٹیکر لوڈ نہیں ہو سکا");
         TEXT.put("Microphone permission is needed", "مائیکروفون کی اجازت درکار ہے");
         TEXT.put("No internet connection for voice typing", "وائس ٹائپنگ کے لیے انٹرنیٹ کنکشن نہیں ہے");
         TEXT.put("Voice typing failed", "وائس ٹائپنگ نہیں ہو سکی");
@@ -53,7 +55,7 @@ final class UrduUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  حذف کرنے کے لیے اپنے اسٹیکر کو دیر تک دبائیں");
         TEXT.put("New sticker", "نیا اسٹیکر");
         TEXT.put("Type your sticker's words...", "اسٹیکر کے الفاظ لکھیں...");
-        TEXT.put("Tap the sticker to change its color", "رنگ بدلنے کے لیے اسٹیکر پر ٹیپ کریں");
+        TEXT.put("Tap to change color", "رنگ بدلنے کے لیے ٹیپ کریں");
         TEXT.put("My sticker", "میرا اسٹیکر");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  کسی بھی اسٹیکر کو حذف کرنے کے لیے دیر تک دبائیں");
         TEXT.put("All stickers", "تمام اسٹیکرز");

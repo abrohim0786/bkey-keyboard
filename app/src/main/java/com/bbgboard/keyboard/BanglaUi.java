@@ -23,12 +23,13 @@ final class BanglaUi {
         TEXT.put("Pin", "পিন করুন");
         TEXT.put("Expand", "প্রসারিত করুন");
         TEXT.put("Collapse", "সংকুচিত করুন");
-        TEXT.put("Powered by KLIPY", "KLIPY দ্বারা চালিত");
         TEXT.put("Search KLIPY...", "KLIPY-তে খুঁজুন...");
         TEXT.put("Search emoji...", "ইমোজি খুঁজুন...");
         TEXT.put("No emoji found", "কোনো ইমোজি পাওয়া যায়নি");
         TEXT.put("Undo", "পূর্বাবস্থায় ফিরুন");
         TEXT.put("No recent emojis yet", "এখনও কোনো সাম্প্রতিক ইমোজি নেই");
+        TEXT.put("No recent GIFs yet", "এখনও কোনো সাম্প্রতিক GIF নেই");
+        TEXT.put("No recent kaomoji yet", "এখনও কোনো সাম্প্রতিক কাওমোজি নেই");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  যেকোনো ইমোজি মুছতে দীর্ঘক্ষণ চাপুন");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  যেকোনো GIF মুছতে দীর্ঘক্ষণ চাপুন");
         TEXT.put("Loading...", "লোড হচ্ছে...");
@@ -40,6 +41,7 @@ final class BanglaUi {
         TEXT.put("This app doesn't allow sending GIFs here", "এই অ্যাপ এখানে GIF পাঠানোর অনুমতি দেয় না");
         TEXT.put("This app doesn't allow sending screenshots here", "এই অ্যাপ এখানে স্ক্রিনশট পাঠানোর অনুমতি দেয় না");
         TEXT.put("Couldn't load GIF", "GIF লোড করা যায়নি");
+        TEXT.put("Couldn't load the sticker", "স্টিকার লোড করা যায়নি");
         TEXT.put("Microphone permission is needed", "মাইক্রোফোনের অনুমতি প্রয়োজন");
         TEXT.put("No internet connection for voice typing", "ভয়েস টাইপিংয়ের জন্য ইন্টারনেট সংযোগ নেই");
         TEXT.put("Voice typing failed", "ভয়েস টাইপিং ব্যর্থ হয়েছে");
@@ -54,7 +56,7 @@ final class BanglaUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  মুছতে আপনার স্টিকারে দীর্ঘক্ষণ চাপুন");
         TEXT.put("New sticker", "নতুন স্টিকার");
         TEXT.put("Type your sticker's words...", "স্টিকারের কথা লিখুন...");
-        TEXT.put("Tap the sticker to change its color", "রং বদলাতে স্টিকারে ট্যাপ করুন");
+        TEXT.put("Tap to change color", "রং বদলাতে ট্যাপ করুন");
         TEXT.put("My sticker", "আমার স্টিকার");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  যেকোনো স্টিকার মুছতে দীর্ঘক্ষণ চাপুন");
         TEXT.put("All stickers", "সব স্টিকার");

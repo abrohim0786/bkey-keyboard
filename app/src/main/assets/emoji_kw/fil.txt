@@ -38,6 +38,7 @@
 😔	malungkot na nag-iisip|malungkot|mukha|nag-iisip|nalulumbay|sayang
 😟	nag-aalala|balisa|mukha|nase-stress|ninenerbyos
 😕	nalilito|hm|lito|mukha|nagtataka|simangot|taka
+🫤	mukha na may diagonal na bibig|bigo|duda|lito|nagdududa
 🙁	medyo nakasimangot|malungkot|mukha|simangot
 ☹️	nakasimangot|malungkot|mukha|simangot
 😣	nagsisikap|masakit ulo|mukha|nagtitiyaga|namomroblema
@@ -45,9 +46,14 @@
 😫	pagod na mukha|bumabahing|mukha|umiidlip
 😩	pagod na pagod|ayaw|ayoko na|hala|mukha|nalulumbay|pagod|sawang sawa
 🥺	nagsusumamo na mukha|habag|malungkot|mata na kuwa|mata ng tuta|nagmamakaawa|please
+🥹	mukhang nagpipigil ng luha|awa|lungkot|nahihiya|naiiyak|pakiusap|please|tears of joy
 😢	umiiyak|iyak|luha|lungkot|malungkot|mukha|nalulumbay
 😭	umiiyak nang malakas|huhu|humahagulgol|humahagulhol|iyak|luha|lungkot|malungkot|mukha
 😮‍💨	mukhang humihinga palabas|buntong-hininga|exhale|haay|pagod|smiley
+🤥	nagsisinungaling|liar|mukha|pinocchio|sinungaling
+🫨	nanginginig na mukha|lindol|mukha|nabigla|nanginginig|vibrate
+🙂‍↔️	gumagalaw na mukha pahalang|hindi|umiiling
+🙂‍↕️	gumagalaw na mukha paayon|oo|tango
 😤	umuusok ang ilong|galit|galit na galit|inis|mukha|mukha na umuusok ang ilong|usok|yamot
 😠	galit|mukha|nakasimangot|simangot
 😡	nakasimangot at nakakunot ang noo|galit|inis|mukha|nagngingitngit|nakasimangot|namumula|nanggigigil|pikon|poot|yamot
@@ -64,10 +70,13 @@
 🤗	nangyayakap|gesture|mukha|mukhang yumayakap|yakap
 🤔	nag-iisip|hmm|isip|mukha|nagtataka
 🤭	mukha na nakatakip ang kamay sa bibig|kilig|oops|sorpresa|whoops
+🫢	mukha na may mga nakabukas na mata at kamay sa bibig|di makapaniwala|gulat|hiya|paghanga|pagkamangha|takot
+🫣	mukha na may sumisilip na mata|hiya|silip|tago|takot
 🤫	mukha na nagpapatahimik|quiet|shush|tahimik
 🫡	saludo|maaraw|ok|oo|tropa
 🫠	natutunaw na mukha|banas|hiya|init|lol|mukha|sarcastic|tunaw
 😶	mukhang walang bibig|hindi nagsasalita|keber|kebs|mukha|no comment|nr|tahimik|walang bibig
+🫥	dotted na linya na mukha|depressed|invisible|nakatago|walang pake|walang pakialam
 😶‍🌫️	mukhang nasa ulap
 😐	walang reaksyon|keber|kebs|mukha|neutral|nr|selos|walang emosyon
 😑	walang ekspresyon|keber|kebs|mukha|nr|selos|walang emosyon|walang reaksyon
@@ -120,12 +129,15 @@
 🙉	huwag makinig sa masama|hear no evil|ipinagbabawal|makinig|masama|mukha|nakatakip ang tainga|tainga|unggoy
 🙊	huwag magsalita nang masama|ipinagbabawal|magsalita|masama|mukha|speak no evil|tahimik|unggoy
 ❤️	pulang puso|mahal kita|pag-ibig|puso
+🩷	pink na puso|cute|gusto|kulay rosas|puso
 🧡	pusong dalandan|dalandan|orange|orange na puso
 💛	dilaw na puso|dilaw|mahal kita|puso
 💚	berdeng puso|berde|labyu|mahal kita|puso
 💙	asul na puso|asul|labyu|mahal kita|puso
+🩵	light blue na puso|cyan|light blue|puso|teal
 💜	purple na puso|i love you|purple|puso
 🖤	itim na puso|itim|masama|puso|sama
+🩶	grey na puso|gray|puso|silver
 🤍	puting puso|puso|puti
 🤎	kayumangging puso|kayumanggi|puso
 ❤️‍🔥	pusong nasa apoy|apoy|lust|pagmamahal|puso|sacred|sunog
@@ -160,17 +172,22 @@
 🤳	selfie|camera|cellphone|mobile phone|phone|picture|selpon|telepono
 💪	pinalaking biceps|biceps|braso|macho|masel|muscle|naka-flex
 🦾	mekanikal na braso|bakal na braso|pagiging naa-access|prosthetic
+🦿	mekanikal na binti|bakal na binti|pagiging naa-access|prosthetic
 🦵	hita|biyas|sipa
 🦶	paa|apakan|sipa|tapakan
 👂	tainga|dinig|katawan|makinig|rinig|tenga
 🦻	tainga na may hearing aid|hirap makarinig|pagiging naa-access
 👃	ilong|amoy|katawan|pang-amoy
 🧠	utak|matalas|matalino
+🫀	puso|organ|pulso|tibok ng puso
+🫁	baga|organ|pagbuga ng hangin|paghinga|pagsinghot ng hangin
 🦷	ngipin|dentista|puti|puting ngipin
+🦴	buto|kalansay
 👀	mga mata|dalawang mata|katawan|mata|omg|silip
 👁️	mata|isang mata|katawan
 👅	dila|belat|panlasa
 👄	bibig|ganda|halik|labi|lipstick|maganda
+🫦	kagat-labi|halik|kagat|labi|landi|lipstick|nag-aalala|ninenerbyos|sexy
 👌	kamay na nagpapahiwatig ng ok|anda|ayos|datung|kamay|kwarta|ok|okay|okey|oks|pera
 🤌	pakurot na daliri|daliri|hand gesture|kamay|pakurot|pasensya|relax|tahimik
 🤏	kamay na kumukurot|maliit na halaga
@@ -186,18 +203,29 @@
 🖕	hinlalato|daliri|gesture|kamay|middle finger
 👇	backhand ng hintuturo na nakaturo sa ibaba|backhand|daliri|hintuturo|kamay
 ☝️	hintuturo na nakaturo sa itaas|daliri|hintuturo|hintuturong nakaturo pataas|hintuturong nakaturo sa itaas|itaas|kamay|pataas
+🫵	hintuturong nakaturo sa tumitingin|duro|hintuturo|ikaw|kalabit|sisi|sundot|turo|tusok
 👋	kumakaway na kamay|babay|bumabati|hi|kamay|kamusta|kumakaway|kumusta|musta|paalam
 🤚	nakataas na baliktad na kamay|baliktad|nakataas
 🖐️	nakataas na nakabukas na kamay|daliri|kamay|nakabukas na kamay|palad|tumigil
 ✋	nakataas na kamay|apir|high five|hinto|kamay|palad
 🖖	vulcan salute|daliri|kamay|spock|star trek
+🫱	pakanang kamay|abot|handshake|kamay|kanan|kanang kamay
+🫲	pakaliwang kamay|abot|handshake|kaliwa|kaliwang kamay|kamay
+🫳	nakataob na palad|bitaw|dampot|kamay|kuha|pulot
+🫴	nakasalong palad|alok|halika|hawak|hingi|salo|sambot|tara
+🫷	pakaliwang tumutulak na kamay|apir|hintay|nakaaper|pakaliwa|tigil|tumatanggi|tumutulak
+🫸	pakanang tumutulak na kamay|apir|hintay|nakaaper|pakanan|tanggi|tigil|tulak
 💯	sandaang puntos|100|ayos|buo|gg|iskor|marka|nays|nice|oks|puntos|sandaan
+💢	simbolo ng galit|galit|inis|pikon|yamot
 💥	banggaan|boom|kislap|komiks|pagsabog|sabog
 💫	nahihilo|bituin|bulalakaw|comet|hilo|komiks|shooting star|tala|ulo|umpog
 💦	mga patak ng pawis|komiks|laway|pawis|tumatalsik
 💨	nagmamadali|bilis|bye|humaharurot|komiks|layas|naglaho|tumatakbo
 🕳️	butas|manhole
 💬	speech balloon|...|balloon|dialog|komiks|type|usapan
+👁️‍🗨️	mata sa speech bubble|mata|saksi|speech bubble
+🗨️	kaliwang speech bubble|balloon|dialog|komiks|usapan
+🗯️	kanang anger bubble|balloon|dialog|galit|komiks|pikon|sigaw|usapan
 💭	thought balloon|balloon|bubble|hmm|isip|komiks|nag-iisip
 💤	zzz|idlip|inaantok|komiks|logtu|natutulog|smiley|tulog
 👶	sanggol|anak|bagong silang|bata
@@ -205,29 +233,127 @@
 👦	batang lalaki|bata|binatilyo|lalaki
 👧	batang babae|anak|anak na babae|babae|bata|dalagita|pigtails
 🧑	tao|adult|hindi hindi tinukoy na kasarian|kasarian-neutral|matanda
+👱	taong may blond na buhok|blond|blonde ang buhok|buhok|lalaki|mukha|tao|taong may blonde na buhok
 👨	lalaki|bro|kaibigan|matanda|pare
 👩	babae|blonde|blondie|matanda
+🧑‍🦰	tao: pulang buhok|adult|hindi hindi tinukoy na kasarian|kasarian-neutral|matanda|pulang buhok|tao
+🧑‍🦱	tao: kulot na buhok|adult|hindi hindi tinukoy na kasarian|kasarian-neutral|kulot na buhok|matanda|tao
+🧑‍🦳	tao: puting buhok|adult|hindi hindi tinukoy na kasarian|kasarian-neutral|matanda|puting buhok|tao
+🧑‍🦲	tao: kalbo|adult|hindi hindi tinukoy na kasarian|kalbo|kasarian-neutral|matanda|tao
 🧓	mas matandang tao|hindi tinukoy na kasarian|kasarian-neutral|magulang|matanda|matandang adult|neutral na kasarian
 👴	matandang lalaki|lalaki|lolo|matalino|matanda|nalalagasan ng buhok
 👵	matandang babae|babae|blond|blondie|matalino|matanda|pangit na gupit
+🙍	taong nakasimangot|asar|ekspresyon|expression|iritable|nakasimangot|simangot|yamot
+🙎	taong naka-pout|babaeng nakasimangot|ekspresyon|expression|naka-pout|nakasimangot|pout|simangot|taong nakasimangot
+🙅	nagpapahiwatig na hindi pwede|HINDI|ayaw|bawal|gesture|hindi pwede|huwag|ipinagbabawal|kamay
+🙆	nagpapahiwatig na ok|OK|ayos|gesture|kamay|ok|pwede
+💁	taong nakatikwas ang kamay|babae|buhok|chismis|chismisan|chismosa|diva|impormasyon|kamay|mataray|sis|tao sa information desk|taray|tsismis|tsismisan|tsismosa|tulong|whatever
+🙋	masayang tao na nakataas ang kamay|ako|alam ko|gesture|kamay|masaya|muwestra|nakataas ang kamay|sagot|taas-kamay
+🧏	taong bingi|bingi|pagiging naa-access|pandinig|tainga
+🙇	yumuyukong tao|paggalang|paghingi ng paumanhin|sorry|tao|yuko|yumuyuko
+🤦	naka-facepalm|di makapaniwala|mukha|palad
+🤷	nagkikibit-balikat|di-alam|ewan|malay ko|nagtataka|shrug|walang pakialam
+🧑‍⚕️	health worker|doktor|healthcare|nars|therapist
+🧑‍🎓	estudyante|graduate|mag-aaral|nakapagtapos
+🧑‍🏫	guro|propesor|tagaturo
+🧑‍⚖️	hukom|timbangan
+🧑‍🌾	magsasaka|hardinero|rantsero
+🧑‍🍳	tagaluto|chef
+🧑‍🔧	mekaniko|elektrisyan|tubero
+🧑‍🏭	trabahador sa pabrika|industriyal|pabrika|pag-assemble|trabahador
+🧑‍💼	trabahador sa opisina|arkitekto|business|manager|puting collar
+🧑‍🔬	siyentipiko|biologist|chemist|inhinyero
+🧑‍💻	technologist|coder|developer|imbentor|software
+🧑‍🎤	mang-aawit|aktor|entertainer|rakista|star
+🧑‍🎨	pintor|palette
+🧑‍✈️	piloto|eroplano
+🧑‍🚀	astronaut|kalawakan|rocket
+🧑‍🚒	bumbero|trak ng bumbero
+👮	pulis|aresto|batas|officer|pulisya|sita|undercover
+🕵️	imbestigador|detective|espiya|tiktik
+💂	gwardya|bodyguard|british|fairy tale|kabalyero|kawal|king’s guard|queen’s guard
 👨‍👩‍👧‍👦	pamilya: lalaki, babae, batang babae, batang lalaki|ama|anak|babae|bata|batang babae|batang lalaki|ina|lalaki|nanay|pamilya|tatay
+🗣️	ulong nagsasalita|anino|nagsasalita|silhouette|ulo
+👤	silhouette ng bust|anino|bust|silhouette
+👥	silhouette ng mga bust|anino|bff|bust|silhouette
+🫂	tao na magkayakap|akap|kaibigan|kumusta|mahal|paalam|pag-ibig|salamat|yakap
+👣	mga bakas ng paa|bakas|disenyo|paa|yapak
 🧔	taong may balbas|balbas|balbas-sarado|lalaki: balbas|may balbas|tao
 👳	lalaking may suot na turban|lalaki|lalaking nakaturban|turban
+👲	lalaking may suot na sombrerong chinese|chinese|gua pi mao|lalaki|sombrero
 🧕	babae na may headscarf|babaeng may bandana|headscarf|hijab|mantilla|tichel
+🤵	taong naka-tuxedo|groom|kasal|lalaki|naka-tuxedo|pormal|tao|tuxedo
+👰	taong may suot na belo|babae|babaeng ikakasal|babaeng ikakasal na may suot na belo|belo|bride|ikakasal|kasal|tao|taong may belo
+🤰	buntis|babae|nagdadalang-tao
+🫃	lalaking buntis|bundat|busog|lalaki
+🫄	taong buntis|bundat|busog
+🤱	breast-feeding|breast|nagpapadede|nagpapasuso|sanggol
+🧑‍🍼	taong nagpapadede ng sanggol|nagpapadede|nagpapasuso|sanggol|tao
+👼	sanggol na anghel|angel|anghel|baby|cherubim|fantasy|mukha|sanggol
+🎅	santa claus|Christmas|Pasko|holiday|kapaskuhan|pagdiriwang|santa|selebrasyon
+🤶	mrs claus|Mrs. Claus|mother christmas|nanay|pasko
+🧑‍🎄	mx claus|Claus|christmas|claus|holiday|merry christmas|pasko|santa|tao|xmas
 🥷	ninja|assassin|madirigma|maliksi|manlalaban|nakatago|stealth|tao
+👷	construction worker|hard hat|helmet|konstruksyon|manggagawa|sombrero|sumbrero|trabahador|trabahador sa konstruksyon
+🫅	taong may korona|hari|kamahalaan|korona|maharlika|reyna
 🤴	prinsipe
 👸	prinsesa|alamat|babae|dugong-bughaw|fairy tale|fantasy|korona
 🦸	superhero|babaeng superhero|batman|hero|heroine|superman|superpower
 🦹	supervillain|criminal|kaaway|kalaban|kasamaan|kontra-bida|kriminal|masama|superpower
 🧙	salamangkero|mahika|mangkukulam|pantasya|wizard
+🧚	diwata|Oberon|Puck|Titania|mitikal|mito|pantasya
+🧛	bampira|Drakula|buhay na patay|costume|halloween|nakakatakot|supernatural
+🧜	merperson|fairytale|lalaking sirena|mermaid|merman|serena|sirena|syokoy
+🧝	duwende|mahiwaga|mitikal|pantasya
 🧞	genie|djinn|kahilingan|mistikal|pantasya|taong genie
+🧟	zombie|apocalypse|buhay na patay|halloween|horror|kakatakutan|nakakatakot|walking dead
+🧌	troll|halimaw|trolling
+💆	pagpapamasahe ng mukha|masahe|mukha|nakaka-relax|parlor|relax|salon|spa|therapy|treatment
+💇	pagpapagupit ng buhok|barbero|buhok|estilo|gupit|pagpapaganda|parlor|putol|salon
 🚶	taong naglalakad|lakad|naglalakad|pasyal|pedestrian|tao
+🧍	nakatayong tao|nakatayo|tumayo
+🧎	taong nakaluhod|lumuhod|nakaluhod
+🧑‍🦯	taong may tungkod|bulag|tungkod
+🧑‍🦼	tao sa de-kuryenteng wheelchair|pagiging naa-access|tao
+🧑‍🦽	tao sa manu-manong wheelchair|pagiging naa-access|wheelchair
 🏃	tumatakbo|bilis|karera|lalaking tumatakbo|mabilis|marathon|takbo|tao|taong tumatakbo
 💃	mananayaw|babae|dancer|elegante|salsa|sayaw|sumasayaw
 🕺	lalaking sumasayaw|flamenco|groove|lalaki|party|sayaw|sumasayaw
+🕴️	lumulutang na lalaking nakapormal|lalaki|levitation|lumulutang|nakapormal
+👯	mga babaeng may tainga ng kuneho|babae|bestfriend|bestie|bff|bunny|dancer|kambal|magkakambal|mananayaw|mga babae na may tainga ng kuneho|nagpa-party|sis|tainga ng kuneho|twin
+🧖	tao na nasa sauna|day spa|relax|sauna|spa|steam room|unwind
+🧗	tao na umaakyat|akyat|bundok|climber|rock climber
+🤺	fencer|espada|fencing|sport|tao
+🏇	karerahan ng kabayo|hinete|horse racing|jockey|kabayo|karera|karera ng kabayo
+⛷️	skier|niyebe|ski|snow
+🏂	snowboarder|niyebe|ski|snow|snowboard|sport
+🏌️	golfer|birdie|bola|caddy|driving range|golf|pga|putt|taong naggo-golf|tee
+🏄	surfer|alon|dagat|sport|surf|surfing|taong nagsu-surf
+🚣	bangkang de-sagwan|bangka|nagsasagwan|namamangka|rowboat|sagwan|sasakyan
+🏊	swimmer|lalaking lumalangoy|langoy|pool|sports|taong lumalangoy
+⛹️	taong naglalaro ng bola|basketball|basketbol|bata|bola|laro
+🏋️	weight lifter|bodybuilder|deadlift|ehersisyo|lifter|muscle|powerlifting|taong nagbubuhat ng weights|weights|workout
+🚴	nagbibisikleta|bicycle|bicyclist|bike|bisikleta|cyclist|lalaking nagbibisikleta|siklista
+🚵	mountain biker|athletic|bike|bisikleta|cyclist|lalaking nagma-mountain biking|nagba-bike|nagma-mountain bike
+🤸	taong nagka-cartwheel|aktibo|cartwheel|excited|gymnastics|masaya|sport|tao
+🤼	mga taong nagre-wrestling|laban|mga wrestler|sport|tao|wrestle|wrestler|wrestling tournament
+🤽	taong naglalaro ng water polo|Marco|polo|sport|tao|water
+🤾	taong naglalaro ng handball|bola|hagis|handball|salo|sambot|sport|tao
+🤹	taong nagja-juggle|balanse|juggle|multitask|skill
+🧘	tao na naka-lotus position|kapayapaan|meditation|relaxing|yoga|zen
+🛀	taong naliligo|bathtub|ligo|naliligo|tub|tubig
+🛌	taong nakahiga|hotel|logtu|natutulog|tulog|zz|zzzzz
+🧑‍🤝‍🧑	mga taong magkahawak-kamay|hawak|hawak-kamay|holding hands|magkapareha|magkaparehang magkahawak-kamay|tao
+👭	dalawang babaeng magkahawak-kamay|babae|hawak-kamay|holding hands|kamay|lgbt|magkaibigang babae|magkapareha|magkapatid na babae|pagkakaibigan|queer
+👫	lalaki at babaeng magkahawak-kamay|babae|babae at lalaking magkahawak-kamay|hawak-kamay|holding hands|kamay|lalaki|magkahawak-kamay|magkapareha
+👬	dalawang lalaking magkahawak-kamay|Gemini|bakla|hawak-kamay|kambal|lgbt|lgbtqia|magkapareha|mga lalaki|nagmamahalan|queer|zodiac
+💏	maghahalikan|couple|halik|magjowa|magkasintahan|pag-ibig|puso|romansa|sinta
+💑	magkapareha na may puso|couple|magjowa|magkapareha|magkasintahan|pag-ibig|puso|romansa|sinta
 🌙	crescent moon|buwan|crescent|kalawakan|ramadan
+🌚	new moon na may mukha|buwan|kalawakan|mukha|new moon
 🌛	first quarter moon na may mukha|buwan|first quarter|mukha|quarter
 🌜	last quarter moon na may mukha|buwan|last quarter|mukha|quarter
+🌡️	thermometer|lagay ng panahon|panahon
 🌝	full moon na may mukha|bilog na buwan|buwan|full moon|mukha
 🌞	araw na may mukha|araw|maliwanag|mukha|sinag
 🌕	full moon|bilog na buwan|buwan|kabilugan ng buwan|kalawakan
@@ -256,29 +382,67 @@
 ❄️	snowflake|lagay ng panahon|malamig|niyebe|panahon|snow|taglamig
 ☃️	snowman|lagay ng panahon|malamig|niyebe|panahon|snow|taglamig
 ⛄	snowman na walang niyebe|lagay ng panahon|malamig|niyebe|snowman
+☄️	comet|bulalakaw|kalawakan
 🌬️	mukha ng hangin|hangin|ihip|lagay ng panahon|mukha|panahon|umiihip
+🌀	buhawi|bagyo|ipu-ipo|nahihilo|panahon
 🌪️	ipu-ipo|buhawi|lagay ng panahon|panahon|unos
 🌫️	hamog|fog|lagay ng panahon|panahon|ulap
 🌈	bahaghari|bakla|genderqueer|lagay ng panahon|lesbyana|lgbt|lgbtqia|panahon|queer|rainbow|transgender|ulan
 ☔	payong na nauulanan|ambon|patak|payong|ulan
+⛱️	payong na nakabaon|araw|mainit|payong|ulan
 ☂️	payong|lagay ng panahon|mainit|maulan|panahon|ulan
 💧	maliit na patak|lagay ng panahon|luha|panahon|patak|pawis|tubig|ulan
 🌊	alon|dagat|karagatan|lagay ng panahon|tsunami
 🌍	globong nagpapakita sa europe at africa|africa|europe|globo|mundo
 🌎	globong nagpapakita sa america|america|amerika|globo|globong nagpapakita sa hilaga at timog amerika|mundo
 🌏	globong nagpapakita sa asia at australia|asia|australia|globo|mundo
+🌐	globong may mga meridian|globe|globo|internet|meridian|mundo|worldwide web
 🪐	planetang may singsing|planet|saturn|saturnine
 🌠	bulalakaw|bituin|kalawakan|shooting star|tala
 🌌	milky way|bituin|galaxy|kalawakan
 🕌	mosque|islam|muslim|relihiyon|sambahan
+🛕	hindu temple|hindu|sambahan|temple|templo
+🕍	sinagoga|Hudyo|Judaismo|relihiyon|sambahan|templo
+⛩️	shinto shrine|japanese|relihiyon|shinto|shrine|templo
 🕋	kaaba|cube|hajj|islam|muslim|relihiyon|umrah
+⛲	fountain
+⛺	tent|camping|scout
+🌁	mahamog|bundok|hamog|lagay ng panahon|panahon|tulay
+🌃	gabing maraming bituin|bituin|cityscape|gabi|lungsod
+🏙️	cityscape|gusali|lungsod
+🌄	pagsikat ng araw sa mga bundok|araw|bundok|pagsikat ng araw|umaga
+🌅	pagsikat ng araw|araw|dagat|umaga
+🌆	cityscape sa takipsilim|cityscape|gusali|lungsod|takipsilim
+🌇	paglubog ng araw|agaw-dilim|araw|cityscape|dapit-hapon|takipsilim
+🌉	tulay sa gabi|bituin|gabi|tulay
+♨️	hot springs|hot spring|japanese|mainit|onsen|umuusok
+🎠	kabayo sa carousel|amusement park|carousel|kabayo|merry-go-round
+🛝	padulas sa playground|laro|playground|slide
+🎡	ferris wheel|amusement park|ferris|gulong|perya|rides
+🎢	roller coaster|amusement park|coaster|perya|rides|roller
+💈	barber pole|barbero|buhok|gupit|pagpapagupit ng buhok
+🎪	circus tent|circus|tent
+🚂	makina ng tren|engine|makina|pnr|sasakyan|tren
+🚃	railway car|biyahe|sasakyan|tram|trambiya|tren|trolley|trolleybus
+🚄	high-speed train|bullet train|sasakyan|shinkansen|tren
+🚅	bullet train|bullet nose|high-speed train|shinkansen|tren
 📿	prayer beads|beads|kuwintas|pagdarasal|rosaryo
 🕯️	kandila|ilaw
 🪔	lamparang diya|diya|lampara|langis
 🎉	party popper|confetti|nasasabik|pagdiriwang|party|woohoo
 🎊	confetti ball|confetti|pagdiriwang|party
+🎋	tanabata tree|banner|japanese|kawayan|pagdiriwang|puno|tanabata
+🎍	pine decoration|Hapon|dekorasyon|kawayan|pine
+🎎	japanese na manika|festival|japanese|manika|manikang hapon|pagdiriwang|piyesta
+🎏	carp streamer|Hapon|carp|japanese|pagdiriwang|streamer
+🎐	wind chime|bell|chime|hangin
+🎑	moon viewing ceremony|buwan|moon ceremony|pagdiriwang|seremonya
+🧧	ampao|ampaw|ang pao|pera|pula envelope|pulang envelope|regalo
 🎈	lobo|kaarawan|pagdiriwang
 🎁	nakabalot na regalo|bday|birthday|kaarawan|kahon|pasko|regalo|ribbon|selebrasyon|sorpresa
+🎗️	nagpapaalalang ribbon|dilaw na ribbon|laso|paalala|reminder ribbon|ribbon|selebrasyon
+🎟️	mga admission ticket|ticket|tiket
+🎫	tiket|admission|stub|ticket
 🎂	birthday cake|cake|kaarawan|matamis|pagkain|panghimagas|pastry|selebrasyon
 🎀	ribbon|laso|pagdiriwang
 🎄	christmas tree|christmas|holiday|kapaskuhan|pasko
@@ -305,24 +469,43 @@
 🍁	dahon ng maple|dahon|halaman|maple|taglagas
 🍂	nalagas na dahon|dahon|halaman|taglagas
 🍃	dahong nililipad ng hangin|dahon|halaman|hangin|nililipad
+🪹	bakanteng pugad|kanlungan|pugad
+🪺	pugad na may mga itlog|kanlungan|may lamang pugad|pugad na may itlog
+🍄	kabute|halaman|mario|mushroom
 🌱	binhi|halaman|punla|seedling|tibtib
 🌲	evergreen|christmas tree|halaman|puno
 🌳	punong nalalagas ang dahon|deciduous|halaman|lagas-dahon|naglalagas ng dahon|puno
 🪴	nakapasong halaman|bahay|boring|halaman|kalikasan|pag-alaga|palakihin|walang silbi
 🌸	cherry blossom|bulaklak|halaman|sakura
+💮	white flower|bulaklak|puti
+🪷	lotus|bulaklak|ganda|kapayapaan
+🏵️	rosette|bulaklak|disenyo|halaman
 🌹	rosas|bulaklak|elegante|halaman|pag-ibig|romansa|valentine
 🥀	nalantang bulaklak|bulaklak|lanta
 🌺	gumamela|bulaklak|halaman|hibiscus
 🌻	mirasol|araw|bulaklak|halaman|sunflower
 🌼	bulaklak|buttercup|dandelion|halaman
 🌷	tulip|bulaklak|halaman
+🪻	hyacinth|bluebonnet|bulaklak|lavender|lupine|snapdragon
 💐	bungkos ng mga bulaklak|bouquet|bulaklak|halaman|pag-ibig|regalo
 🏜️	disyerto|cactus|mainit
 🏝️	islang walang nakatira|desert island|isla|walang nakatira
+🏞️	national park|parke
+🏟️	istadyum|stadium
+🏛️	klasikong gusali|classical|gusali
+🏗️	construction ng gusali|construction|crane|gusali
+🧱	brick|bricks|dingding|mortar|pader|semento
+🪨	bato|mabigat|malaking bato|matigas
+🪵	kahoy|lumber|puno|tabla|troso
+🛖	kubo|bahay|roundhouse|tahanan|tuloy
+🏘️	mga bahay|bahay|gusali
+🏚️	napabayaang bahay|bahay|guguho|gusali|lumang bahay|napabayaan
 🏔️	bundok na may niyebe sa tuktok|bundok|bundok na may niyebe|bundok na may snow|malamig|niyebe|taglamig
 ⛰️	bundok|tuktok
 🌋	bulkan|aktibidad ng bulkan|bundok|kalikasan|pagputok|pagsabog|putok
+🗻	bundok fuji|bundok|fuji|hapon|japan|mount fuji|mt fuji
 🏕️	camping|scout|tent
+🏖️	beach na may payong|bakasyon|beach|dagat|payong|summer
 🐶	mukha ng aso|alaga|aso|cute|hayop|mukha|pet|tuta
 🐱	mukha ng pusa|alaga|hayop|pusa
 🐭	mukha ng daga|bubuwit|bubwit|daga|hayop|mukha
@@ -340,20 +523,27 @@
 🐽	ilong ng baboy|baboy|hayop|ilong|oink
 🐸	palaka|hayop|mukha|prinsesa|prinsipe
 🐵	mukha ng unggoy|hayop|mukha|saging|unggoy
+🐒	unggoy|hayop|saging
 🐔	manok|hayop|ibon|poultry
 🐧	penguin|antartica|hayop|ibon
 🐦	ibon|hayop
 🐤	sisiw|hayop|ibon|manok
+🐥	nakaharap na sisiw|hayop|ibon|manok|sisiw
 🦆	bibi|ibon|pato
 🦅	agila|ibon
 🦉	kuwago|ibon|matalino|owl
+🦤	dodo|Mauritius|hayop|ibon|malaki|pagkaubos|pagkawala
+🪶	balahibo|ibon|lumilipad|magaan|pluma
 🦇	paniki|bampira|hayop
 🐺	mukha ng lobo|hayop|lobo|mukha
 🐗	baboy-ramo|baboy|hayop
 🐴	mukha ng kabayo|hayop|kabayo|mukha
+🫎	moose|antler|elk|hayop|mamalya
+🫏	asno|burro|hayop|mamalya|matigas ang ulo|mule
 🦄	unicorn|mukha|mukha ng unicorn
 🐝	bubuyog|honeybee|insekto
 🪱	uod|annelid|bulate|earthworm|hayop|lupa|parasite
+🦠	mikrobyo|agham|amoeba|bacteria|germs|siyensya|virus
 🐛	insekto|bug|uod
 🦋	paru-paro|insekto|maganda|mariposa
 🐌	kuhol|hayop|lamang-dagat|snail|suso
@@ -363,7 +553,9 @@
 🪲	salaginto|hayop|insekto|kulisap
 🦟	lamok|dengue|kagat|lagnat|malaria|sakit|virus
 🦗	kuliglig|insekto|tipaklong
+🪳	ipis|hayop|insekto|peste
 🕷️	gagamba|insekto
+🕸️	sapot|gagamba|insekto
 🦂	alakdan|insekto|scorpio|scorpion|scorpius|zodiac
 🐢	pagong|hayop|pawikan|tortoise
 🐍	ahas|hayop|ophiuchus|serpiyente|zodiac
@@ -371,7 +563,11 @@
 🦖	t-rex|dinosaur|tyrannosaurus rex
 🦕	sauropod|brachiosaurus|brontosaurus|dinosaur|diplodocus
 🐙	pugita|hayop|lamang-dagat|octopus
+🐚	pilipit na kabibe|hayop|kabibe|lamang-dagat
+🪸	korales|climate change|corals|dagat|reef
+🪼	dikya|aray|invertebrate|jelly|kamandag|marina|paso
 🦑	pusit|hayop|pagkain|pugita
+🦪	talaba|pagsisid|perlas
 🦐	hipon|maliit|pagkain|shellfish|sugpo
 🦞	lobster|claws|hayop|pagkain|panipit|seafood
 🦀	alimango|alimasag|cancer|hayop|lamang-dagat|talangka|zodiac
@@ -379,6 +575,7 @@
 🐠	tropical fish|hayop|isda|tropical
 🐟	isda|hayop|pisces|zodiac
 🐬	dolphin|flipper|hayop|isda
+🦭	seal|dagat|hayop|karagatan|sea Lion
 🐳	balyenang bumubuga ng tubig|balyena|beach|hayop|isda|karagatan
 🐋	balyena|hayop|isda|willy
 🦈	pating|hayop|isda
@@ -387,7 +584,9 @@
 🐆	leopard|hayop|zoo
 🦓	zebra|stripe
 🦍	gorilya|hayop
+🦧	orangutan|ape|hayop|tsonggo
 🐘	elepante|hayop
+🦣	mammoth|extinct|hayop|mabalahibo|malaki
 🦛	hippopotamus|hayop|hippo
 🦏	rhinoceros|hayop
 🐪	camel|disyerto|dromedary|hayop
@@ -404,14 +603,22 @@
 🦙	llama|alpaca|hayop|wool
 🐐	kambing|capricorn|hayop|zodiac
 🦌	usa|deer|hayop
+🦬	bison|baka|damulag|hayop|kalabaw
 🐕	aso|alaga|bantay|hayop|pet
+🦮	gabay na aso|bulag|gabay|guide dog|pagiging naa-access
+🐕‍🦺	asong panserbisyo|aso|pagiging naa-access|serbisyo|tulong
 🐩	poodle|alaga|aso|hayop|pet
 🐈	pusa|alaga|hayop|pet
 🐈‍⬛	itim na pusa|halloween|hayop|itim|malas|pamahiin|pusa|takot
 🐓	tandang|hayop|ibon|lalaki|manok|sabong
+🐣	bagong-pisang sisiw|bagong pisang sisiw|hayop|ibon|manok|sisiw
 🦃	pabo|hayop|thanksgiving|turkey
 🦚	peacock|ibon|makulay|pabo
 🦜	loro|ibon|nagsasalitang ibon|pirata
+🪽	pakpak|ibon|lumilipad|mala-anghel|metolohiya|mitolohiya|paglalayag
+🐦‍⬛	itim na ibon|caw|hayop|ibon|itim|raven|rook|tuka|uwak
+🪿	gansa|bumubusina|fowl|hangal|ibon
+🐦‍🔥	phoenix|firebird|pantasya|pantasya, firebird, muling pagsilang, reinkarnasyon|reinkarnasyon
 🦢	swan|gansa|ibon|ibong mahaba ang leeg|ugly duckling
 🦩	flamingo|magarbo|tropikal
 🕊️	kalapati|hayop|ibon|kapayapaan|lumilipad
@@ -430,15 +637,22 @@
 🐉	dragon|fairy tale|fantasy
 🐲	mukha ng dragon|dragon|fairy tale|fantasy|mukha
 ☕	mainit na inumin|inumin|kape|mainit|tasa|tsaa|umuusok
+🫖	teapot|inumin|pagkain|tsaa
 🍵	tasa ng tsaa na walang hawakan|inumin|tasa|tasa na walang hawakan|teacup|tsaa
 🧃	kahon ng inumin|inumin|juice|kahon ng juice
+🧉	mate|inumin
 🥤	baso na may straw|inumin|juice|soda
 🧋	bubble tea|bubble|gatas|inumin|pagkain|pearl|taiwan|tsaa
 🍶	sake|alak|bar|bote|inumin|tasa
+🍾	boteng naalis ang takip|bar|bote|champagne|cork|wine
 🍺	beer mug|alak|bar|beer|germany|inumin|mug|octoberfest|oktoberfest|tagay
 🍻	pagtagay sa mga beer mug|alak|bar|beer|cheers|inom|tagay
 🥂	toast|baso|cheers|inumin|mag-celebrate
+🥃	tumbler glass|alak|baso|shot|tumbler|whiskey|whisky
+🫗	binubuhos na likido|aksidente|oops|salin|tapon|tubig
 🍷	wine glass|alak|bar|cheers|club|glass|inumin|tagay|wine
+🍸	cocktail glass|alak|bar|baso|club|cocktail|glass|inumin|martini
+🍹	tropical drink|alak|bar|club|cocktail|inumin|party|tropical
 🥛	baso ng gatas|baso|gatas|inumin
 🍼	dede|anak|baby|bote|gatas|inumin|sanggol
 🍯	pulot-pukyutan|honey|matamis|pagkain
@@ -448,6 +662,7 @@
 🍐	peras|halaman|pear|prutas
 🍊	dalanghita|halaman|orange|prutas|vitamin c
 🍋	lemon|citrus|halaman|limon|prutas
+🍋‍🟩	dayap|asim|citrus|citrus, prutas, tropikal|maasim|mojito|prutas|salsa|tropikal
 🍌	saging|banana|halaman|potassium|prutas|saba
 🍉	pakwan|halaman|prutas|watermelon
 🍇	ubas|grapes|halaman|prutas
@@ -461,6 +676,7 @@
 🥥	niyog|gata|palmera|piña colada
 🥝	kiwi|food|fruit|pagkain|prutas
 🍅	kamatis|bunga|gulay|halaman|prutas
+🫒	olive|pagkain|salad
 🍆	talong|bunga|eggplant|gulay|halaman
 🥑	abokado|avocado|pagkain|prutas
 🥦	broccoli|gulay|wild cabbage
@@ -474,15 +690,19 @@
 🧅	sibuyas|pampalasa
 🥔	patatas|gulay|pagkain
 🍠	inihaw na kamote|inihaw|kamote|pagkain
+🍢	oden|fishball|kikiam|nakatuhog|pagkain|seafood|tuhog
 🥐	croissant|french|pagkain|tinapay
 🥯	bagel|bake|bakery|bilog|pagkain|panaderya|tinapay
 🍞	tinapay|pagkain
 🥖	baguette|french|pagkain|tinapay
+🫓	flatbread|arepa|biskwit|lavash|naan|pagkain|pita
 🥨	pretzel|baluktot
 🧀	piraso ng keso|dairy|keso|pagkain
 🥚	itlog|pagkain
 🍳	nagluluto|itlog|kawali|pagkain|prito|sunny side up
 🧈	mantikilya|dairy|produktong gawa sa gatas
+🧂	asin|condiment|shaker
+🥫	de-latang pagkain|lata
 🥞	pancakes|crêpe|hotcake|pagkain|pancake
 🧇	waffle|hindi makapagdesisyon|hindi makapagpasya|iron
 🥓	bacon|karne|pagkain
@@ -498,9 +718,11 @@
 🧆	falafel|chickpea|meatball
 🌮	taco|mexican|pagkain
 🌯	burrito|mexican|pagkain
+🫔	tamale|meryenda|mexican|nakabalot|pagkain
 🥗	salad na gulay|berde|pagkain|salad
 🥘	shallow pan ng pagkain|casserole|kaserola|paella|pagkain|pagkain sa kaserola
 🍲	kaserola ng pagkain|kaserola|nilaga|pagkain|sabaw
+🫕	fondue|keso|lusaw|luto|pagkain|swiss|tsokolate
 🍝	spaghetti|italian|meatball|pagkain|pasta|restaurant
 🍜	mainit na noodles|mangkok|noodle|pagkain|ramen
 🍛	curry rice|curry|kanin|pagkain
@@ -508,10 +730,14 @@
 🍙	rice ball|japanese|kanin|o-nigiri|onigiri|pagkain
 🍘	rice cracker|ampao|ampaw|kanin|pagkain
 🍥	fish cake na may swirl|fish cake|naruto|pagkain|swirl
+🥮	moon cake|fall|festival|pagkain|taglagas
+🍡	dango|dessert|japanese|matamis|nakatuhog|pagkain|panghimagas|tuhog
 🍣	sushi|japanese|kanin|pagkain|seafood
 🍤	piniritong hipon|hipon|pagkain|prito|tempura
 🍱	bento box|baon|baunan|bento|pagkain
 🥟	dumpling|empanada|gyoza|jiaozi|pierogi|potsticker|siomai|siopao
+🥠	fortune cookie|hula
+🥡	takeout box|balot|oyster pail|takeout
 🍦	swirl ice cream|dessert|ice cream|matamis|pagkain|panghimagas
 🍧	shaved ice|kinaskas na yelo|matamis|panghimagas|yelo
 🍨	ice cream|dessert|halo-halo|matamis|pagkain|panghimagas|sorbetes
@@ -526,12 +752,19 @@
 🍮	pudding|custard|dessert|matamis|pagkain|panghimagas
 🍿	popcorn|chichirya|pagkain|pikapika
 🥜	mani|gulay|pagkain
+🫘	beans|munggo|pagkain|sitaw
 🌰	kastanyas|almond|bunga|chestnut|halaman|mani
+🫚	luya|beer|rekado|ugat
+🫛	gisante|beans|edamame|gisantes|gulay|munggo|pod
+🍄‍🟫	kayumanggi na kabute|brown na kabute|gulay|kabute|kalikasan|pagkain|pagkain, kabute, kalikasan, gulay
 🥣	mangkok na may kutsara|agahan|cereal|lugaw|oatmeal
 🍴	tinidor at kutsilyo|hapag-kainan|kubyertos|kutsilyo|pagkain|tinidor
 🥄	kutsara|kain|kubyertos
 🔪	kutsilyo|armas|pagluluto|patalim|sandata
+🫙	garapon|container|garapa|lalagyan|walang laman
+🏺	amphora|Aquarius|banga|inumin|langis|sisidlan|zodiac
 🥢	chopsticks|hashi
+🍽️	tinidor, kutsilyo at pinggan|hapag-kainan|kain|kutsilyo|kutsilyo at pinggan|pagkain|pinggan|tinidor|tinidor at kutsilyo na may pinggan
 🚗	kotse|auto|automobile|maneho|nagmamaneho|sasakyan
 🚕	taxi|cab|grab|sasakyan|uber
 🚙	recreational vehicle|rv|sasakyan
@@ -548,108 +781,238 @@
 🚜	traktora|sasakyan|tractor
 🏍️	motorsiklo|angkas|habal|karera|motor|motorcycle
 🛵	motor scooter|motor|motorsiklo|scooter
+🦽	manu-manong wheelchair|accessibility|manual wheelchair|pagiging naa-access|pwd|wheelchair
+🦼	de-kuryenteng wheelchair|accessibility|motorized wheelchair|pagiging naa-access|pwd|wheelchair
+🛺	auto rickshaw|tuk tuk
 🚲	bisikleta|bicycle|bike|sasakyan
 🛴	micro scooter|scooter
+🛹	skateboard|board
+🛼	roller skate|roller|roller blade|skate|sports
+🚏	bus stop|babaan|sakayan
+🛣️	expressway|highway|kalsada
+🛤️	riles ng tren|riles|tren
+🛢️	drum ng langis|drum|langis
 🚨	ilaw ng police car|alerto|emergency|ilaw|pulis|pulisya|sirena|wangwang
+🚥	pahalang na traffic light|pahalang na stop light|signal|stop light|tawiran|traffic|traffic light|trapiko
 🚔	paparating na police car|paparating|patrol|patrol car|pulis|pulisya|sirena|wangwang
 🚍	paparating na bus|bus|paparating|sasakyan
 🚘	paparating na kotse|auto|automobile|kotse|paparating|sasakyan
 🚖	paparating na taxi|grab|paparating|sasakyan|taxi|uber
 🚆	tren|choo choo|sasakyan
 🚇	subway|biyahe|commute|metro|sasakyan|underground
+🚈	light rail|lrt|mrt|sasakyan|tren
 🚊	tram|lrt|mrt|sasakyan|trambiya|tren|trolley
+🚝	monorail|lrt|mrt|sasakyan|tren
+🚞	mountain railway|bundok|sasakyan|tren
+🚋	tram car|sasakyan|tram|trambiya|tren|trolley|trolley bus|trolleybus
 🚉	istasyon|lrt|mrt|platform|sasakyan|tren
 ✈️	eroplano|biyahe|jet|lipad|sasakyan|sasakyang panghimpapawid
+🛩️	maliit na eroplano|eroplano|sasakyan|sasakyang panghimpapawid
 🛫	pag-alis ng eroplano|eroplano|pag-check in|paglipad|sasakyan|sasakyang panghimpapawid
 🛬	pagdating ng eroplano|eroplano|pagbaba|paglapag|sasakyang panghimpapawid
+🪂	parachute|hang-glide|pag-skydive|paglipad sa ere|parasail|skydive
+💺	upuan|silya
 🚀	rocket|kalawakan|paglalakbay|sasakyan
 🛸	flying saucer|ufo
+🛎️	bellhop bell|bell|bellhop|hotel
+🧳	maleta|bagahe|pag-empake|pagbiyahe
 🚁	helicopter|sasakyan|sasakyang panghimpapawid
+🚟	suspension railway|sasakyan|suspension|tren
+🚠	mountain cable car|bundok|cable car|gondola lift|sasakyan
+🚡	cable car|gondola lift|sasakyan
+🛰️	satellite|kalawakan|sasakyan
 ⛵	bangkang may layag|bangka|layag|sailboat|sasakyang pandagat
+🛶	canoe|bangka
 🚤	speedboat|bakasyon|bangka|biyahe|de-motor|mayaman|sasakyan|sasakyang pandagat|sosyal|summer
+🛳️	pampasaherong barko|bapor|barko|pampasahero|sasakyan|sasakyang pandagat
+⛴️	ferry|bangka|barko|pampasahero|pandagat|pasahero|sasakyan|sasakyang pandagat
 🛥️	bangkang de-motor|bangka|de-motor|motor boat|motorboat|sasakyang pandagat
 🚢	barko|bangka|biyahe|layag|pampasahero|pasahero|sasakyan|sasakyang pandagat
 ⚓	angkla|anchor|bangka|barko|kagamitan
+🛟	salbabida|lifesaver|palutang|sagip|sagip-buhay
 ⛽	fuel pump|diesel|gas|gasolinahan|pump
+🛞	gulong|bilog|goma|kotse|sasakyan
 🚦	patayong traffic light|signal|stop light|tawiran|traffic|traffic light|trapiko
+🛑	stop sign|hinto|octagonal|sign
+🚧	construction|barrier|ginagawa|harang
 🏠	bahay|gusali|tahanan|umuwi|uwi
 🏡	bahay na may hardin|bahay|gusali|hardin|tahanan
 🏢	office building|gusali|opisina|trabaho
 🏣	japanese post office|gusali|japanese|post office
+🏤	post office|gusali|koreo|liham|padala|sulat
 🏥	ospital|doktor|gusali|medisina|pagamutan
 🏦	bangko|gusali|pera
 🏨	hotel|gusali
+🏩	motel|gusali|hotel|love hotel
 🏪	convenience store|24 hours|gusali|tindahan
 🏫	paaralan|eskwelahan|gusali|school
+🏬	department store|gusali|mall|tindahan
 🏭	pagawaan|factory|gusali|pabrika
+🏯	japanese castle|Hapon|Japanese|gusali|kastilyo|kuta|palasyo
 🏰	kastilyo|european|fairy tale|gusali|palasyo
+💒	kasalan|kapilya|kasal|pag-ibig|romance|romansa|simbahan
 🗼	tokyo tower|japan|tokyo|tore
 🗽	statue of liberty|america|amerika|kalayaan|kasarinlan|liberty|new york|rebulto|usa
+⛪	simbahan|gusali|katoliko|kristiyanismo|krus|relihiyon|sambahan
 🗺️	mapa ng mundo|mapa|mundo
+🗾	mapa ng japan|hapon|japan|mapa
 🧭	compass|direksyon|magnetic|nabigasyon
 📱	mobile phone|cell|komunikasyon|mobile|phone|telepono
+📲	mobile phone na may arrow|arrow|cell|mobile|phone|tanggap|telepono
 📞	receiver ng telepono|phone|receiver|tagatanggap|telepono|voip
+📟	pager|device|komunikasyon
+📠	fax machine|fax|telepono
 ☎️	telepono|pangtawag|pantawag
 💻	laptop computer|computer|laptop|pc|personal
 🖥️	desktop computer|computer|desktop|monitor|screen
 ⌨️	keyboard|computer
 🖨️	printer|computer
 🖱️	computer mouse|computer
+🖲️	trackball|computer
+💽	minidisc|computer|disk|minidisk|optical|optikal
+💾	floppy disk|computer|disk|diskette|floppy
+💿	optical disc|blu-ray|cd|computer|disk|dvd|optical|optikal
+📀	dvd|blu-ray|cd|computer|disk|optical|optikal
+🧮	abacus|kalkulasyon|pambilang
 🔋	baterya
+🪫	paubos ang baterya|low bat|low battery|paubos
 🔌	electric plug|de-kuryente|kuryente|plug|saksakan
 💡	bumbilya ng ilaw|bumbilya|comic|de-kuryente|ideya|ilaw
 🔦	flashlight|de-kuryente|ilaw|tool|torch
+🏮	pulang paper lantern|bar|ilaw|lantern|pula|pulang papel na lantern
 ⌚	relo|orasan|relos|wristwatch
 ⏰	alarm clock|alarm|huli|late|oras|orasan
+⏱️	stopwatch|oras|orasan|timer
+⏲️	timer|orasan
+🕰️	mantel clock|mantelpiece clock|orasan
 ⏳	hourglass na may bumabagsak na buhangin|buhangin|hourglass|orasan|sandglass|timer
 ⌛	hourglass|buhangin|orasan|sandglass|timer
 📡	satellite antenna|antenna|dish|satellite
 📷	camera|kamera|video
 📸	camera na may flash|camera|flash|kamera|video
 📹	video camera|camera|tbt|video
+📼	videotape|luma|makaluma|tape|vhs|video|video cassette|videocassette
+🔍	magnifying glass na nakahilig sa kaliwa|glass|kagamitan|kaliwa|magnifying|nakahilig|paghahanap|siyensiya|tool
+🔎	magnifying glass na nakahilig sa kanan|glass|kagamitan|kanan|lente|magnifying|nakahilig|paghahanap
 🎥	movie camera|bollywood|camera|cinema|hollywood|palabas|pelikula|record
+🎞️	frame ng film|cinema|mga frame|palabas|pelikula
+📽️	film projector|cinema|palabas|pelikula|projector|sine|video
+🎬	clapper board|action|board|clapper|direk|palabas|pelikula|sine
 📺	telebisyon|tv|video
 📻	radyo|tbt|video
+🎷	saxophone|instrumento|musika|sax
+🎺	trumpeta|instrumento|musika
+🪗	accordion|instrumento|musika
+🎸	gitara|instrumento|musika|pangtugtog|stratocaster
+🎹	keyboard na pangmusika|instrumento|keyboard|musika|piano
+🎻	biyulin|instrumento|musika|stradivarius|violin
+🪕	banjo|kwerdas|musika|stringed
+🥁	drum|drumsticks|musika
+🪘	mahabang drum|conga|drum|instrumento|tunog
+🪇	maracas|alogn|instrumento|kalansing|musika|percussion|rattle|tambol
+🪈	plawta|fife|musika|rekorder|woodwind
 🎙️	mikroponong pang-studio|kanta|karaoke|mic|mikropono|musika|studio
+🎚️	level slider|antas|level|music|musika|slider
+🎛️	mga control knob|kontrol|mga knob|musika|pihitan
 🎧	headphone|earbud|earphone
 🎤	mikropono|karaoke|mic|mik|tunog
 🎮	video game|controller|game|laro|playstation|xbox
 🕹️	joystick|controller|game|laro|video game
+🎰	slot machine|casino|japanese|laro|pachinko|sugal
 🎯	bullseye|dart|target
+🪀	yoyo|laruan|pabalik-balik|pataas-pababa
+🪁	saranggola|lumipad|pumailanlang
+🔫	water gun|armas|baril|kagamitan|pistol|revolver|sandata
 🎲	dice|die|laro|sugal
 🧩	jigsaw|clue|puzzle
+🧸	teddy bear|laruan|malambot|stuffed toy
+🪅	piñata|pagdiriwang|party|pista|piyesta|selebrasyon
+🪩	disco ball|disco|kinang|party|sayaw|sayawan
+🪆	manikang matryoshka|manika|russia
+♠️	spade|baraha|sugal
+♥️	heart|baraha|puso|sugal|suit
+♦️	diamond|baraha|dyamante|sugal
+♣️	club|baraha|sugal|suit
+♟️	chess pawn|chess|pawn
+🃏	joker|baraha|sugal|wildcard
+🀄	mahjong red dragon|laro|mahjong|pula|sugal
+🎴	flower playing card|baraha|bulaklak|card|flower|hanafuda|laro
+🎭	sining pantanghalan|aktor|aktres|maskara|pagtatanghal|pantanghalan|sining|tanghalan|teatro
+🖼️	frame na may larawan|frame|larawan|litrato|museo|painting|sining
+🎨	paleta ng pintor|art|makulay|malikhain|painting|paleta|pintor|sining
+🧵	sinulid|karayom|pananahi|spool|tali
+🪡	karayom|burda|pananahi|sinulid|sulsi|tahi
+🧶	yarn|paggantsilyo|pagtatahi
+🪢	buhol|nakapalupot|tali
 ⚽	bola ng soccer|bola|football|messi|ronaldo|soccer
 🏀	basketball|basketbol|bola|shoot|sport
 🏈	american football|american|bola|football
 ⚾	baseball|bola
+🥎	softball|bola|glab|glove|sports
 🎾	tennis|bola|bola ng tennis|sport|tennis ball
+🥏	lumilipad na disk|disc|frisbee|lumilipad na disc
+🎳	bowling|bola|pin
+🏏	cricket|bat|bola|laro
+🏑	field hockey|bola|hockey|stick
+🏒	stick at puck sa ice hockey|hockey|ice|laro|puck|stick|stick at puck
+🥍	lacrosse|bola|goal|sports|stick
 🏐	volleyball|bola|laro
 🏉	rugby football|bola|football|rugby
 🎱	billiards|8|billiard|bilyar|bola|eight|pool
+🔮	bolang kristal|bola|hula|kapalaran|kristal|magic|mahika|manghuhula|salamangka
+🪄	magic wand|magic|mahika|mangkukulam|salamangka|salamangkero
 🏓	ping pong|bat|bola|paddle|table tennis
 🏸	badminton|racket|racquet|raketa|shuttlecock
 🥊	boxing glove|boksing|boxing|glove|sport
 🥋	martial arts uniform|judo|karate|martial arts|taekwondo|uniform|uniporme
+🥅	net ng goal|goal|net|sport|sports
 ⛳	flag sa butas|butas|flag|golf
+⛸️	ice skate|ice|pag-skate|skating|snow|yelo
 🏹	pana|archer|arkero|mamamana|palaso|sagittarius|zodiac
+🛡️	kalasag|panangga|sandata|shield
+🪚	lagari|gamit|kahoy|karpintero
 🎣	pamingwit|fishing rod|isda|pangingisda|pole
+🤿	diving mask|dive mask|diving|scuba|scuba mask|snorkeling
+🎽	running shirt|atleta|karera|pantakbo|sash|shirt|takbo
+🎿	mga ski|niyebe|ski|snow|sports
+🛷	sled|nyebe|sledge|sleigh
+🥌	curling stone|bato|laro
 🔑	susi|naka-lock|password
 🗝️	lumang susi|naka-encrypt|naka-lock|susi
 🔒	kandado|naka-lock|nakasara|sarado
 🔓	nakabukas na kandado|hindi naka-lock|kandado|nakabukas
+🔏	kandado na may panulat|kandado|naka-lock|panulat|pen|pribado|sarado
 🔐	nakasarang kandado na may susi|kandado|ligtas|naka-lock|nakasara|sarado|susi
 📌	pushpin|aspile|pin
 📍	bilog na pushpin|aspile|bilog|lokasyon|mapa|pin|pushpin
 📎	paperclip|clip|pang-ipit|papel
 🖇️	magkakawing na paperclip|clips|naka-link|paperclip
+📏	tuwid na ruler|ruler|tuwid
+📐	tatsulok na ruler|anggulo|matematika|math|ruler|tatsulok
+✂️	gunting|gupit|kagamitan|paggupit|panggupit
+🗃️	kahon ng cardfile|box|card|file|kahon|lalagyan|paglalagyan
+🗄️	file cabinet|cabinet|dokumento|file
+🗑️	basurahan|basura|tapunan
 ✏️	lapis|panulat|pencil
 ✒️	itim na nib|itim|nib|panulat|pen
 🖊️	ball pen|ball|ballpen|ballpoint|panulat|pen
+🖌️	paintbrush|brush|pangpinta|pinta
+🖍️	krayola|pangkulay
 🖋️	fountain pen|fountain|panulat|pen
 📝	memo|lapis|panulat|tala
+💼	briefcase|attache case|bagahe|opisina
 📚	mga aklat|aklat|aklatan|edukasyon|kaalaman|libro|mga libro|paaralan
 📖	nakabukas na aklat|aklat|aklatan|edukasyon|kaalaman|libro|nakabukas|nobela
 📒	ledger|notebook|sulatan
+📃	pahinang bahagyang nakarolyo|dokumento|pahina|pahina na may tupi|tupi
+📜	kalatas|dokumento
+📄	pahinang nakaharap|dokumento|page|pahina|papel
+📰	dyaryo|balita|komunikasyon|papel
+🗞️	nakarolyong dyaryo|balita|dyaryo|nakarolyo|papel
+📑	mga bookmark tab|bookmark|marker|mga tab|palatandaan
+🔖	bookmark|palatandaan
+🏷️	label|etiketa|tatak
+🪙	barya|bakal|ginto|kayamanan|pera|pilak
 📓	notebook
 📔	notebook na may disenyo ang pabalat|aklat|libro|may disenyo|notebook|pabalat
 📕	nakasarang aklat|aklat|libro|nakasara|nakasarang libro
@@ -657,80 +1020,215 @@
 📘	asul na aklat|aklat|asul|asul na libro|edukasyon|libro|pagbabasa|pagbasa
 📙	orange na aklat|aklat|edukasyon|libro|orange|pag-aaral|pagbabasa|pagbasa
 📂	nakabukas na file folder|file|folder|nakabukas
+🗂️	mga divider ng card index|card|divider|index
 📁	file folder|dokumento|file|folder
 📅	kalendaryo|petsa
 📆	pinipilas na kalendaryo|kalendaryo|petsa|pinunit
+🗒️	spiral notepad|notebook|notepad|sulatan
+🗓️	spiral na kalendaryo|kalendaryo|sulatan
+📇	card index|card|index|rolodex
 📈	tumataas na chart|graph|paglago|pataas|tsart|uso
 📉	bumababang chart|graph|negatibo|pababa|tsart|uso
 📊	bar chart|bar|graph|tsart
+📋	clipboard|memo|notes|sulatan
 💰	supot ng pera|bag|balot|pera|supot
 💵	dollar bill|banknote|bill|dolyar|pera|salapi
 💴	yen bill|banknote|bill|note|pera|salapi|yen
 💶	euro bill|banknote|bill|euro|note|pera|salapi
 💷	pound bill|banknote|bill|note|pera|pound|salapi
+💸	perang may pakpak|banknote|bill|lipad|lumilipad na pera|pakpak|pera
 💳	credit card|card|credit|mag-swipe|magbayad|pera|utang
 🧾	resibo|accounting|bookkeeping|katibayan|patunay
+💹	pataas na chart na may yen|chart|graph|paglago|pagtaas|pera|tsart|yen
+✉️	sobre|e-mail|email|liham|sulat
+📧	e-mail|email|koreo|sulat
+📨	papasok na sobre|e-mail|email|incoming|natanggap|papasok|sobre|sulat|tanggap|tumanggap
+📩	sobreng may arrow|arrow|e-mail|email|outgoing|pakikipag-ugnayan|papalabas|sobre
+📤	outbox tray|box|koreo|liham|napadala|outbox|padala|palabas|sulat|tray
+📥	inbox tray|inbox|kahon|koreo|liham|natanggap|papasok|sulat|tray|tumanggap
+📦	package|kahon|padala|parsela
+📫	nakasarang mailbox na may nakataas na flag|hulugan|koreo|liham|mailbox|nakasara|nakasarang mailbox|nakataas|nakataas na flag|sarado|saradong mailbox|sulat
+📪	nakasarang mailbox na may nakababang flag|hulugan ng sulat|koreo|mailbox|nakababa|nakababang flag|nakasara
+📬	nakabukas na mailbox na may nakataas na flag|flag|hulugan ng sulat|koreo|liham|mail|mailbox|nakabukas|nakataas|sulat
+📭	nakabukas na mailbox na may nakababang flag|flag|hulugan ng sulat|koreo|liham|mailbox|nakababa|nakababang flag|nakabukas|nakabukas na mailbox|sulat
+📮	hulugan ng sulat|koreo|liham|mailbox|sulat
+🗳️	ballot box na may balota|balota|box|kahon
 🛠️	martilyo at liyabe|kagamitan|liyabe|lyabe|martilyo|spanner|tool
+🗡️	patalim|armas|kutsilyo|sandata
+⚔️	magkakrus na espada|armas|espada|magkakrus|sandata
 🔧	liyabe|kagamitan|lyabe|spanner
+🪛	screwdriver|gamit|tornilyo
+🔩	nut at bolt|bolt|kagamitan|nut
 🔨	martilyo|kagamitan|karpintero|pag-aayos|paggawa|pagkakarpintero|tool
+🪓	palakol|biyakin|kahoy|magsibak|maliit na palakol|pamputol|pansibak
+⛏️	piko|kagamitan|martilyo|pagmimina|pagmina|pick|tool
+⚒️	martilyo at piko|kagamitan|martilyo|piko
 ⚙️	gear|kagamitan|kogwil|makinarya|tool
+🗜️	compression|clamp|gato|i-compress|kagamitan|salansan
+⚖️	timbangan|balanse|hustisya|libra|zodiac
+🦯	baston|blind|bulag|pagiging naa-access|pwd
+🔗	kawing|kadena
+⛓️‍💥	lagot na kadena|lagot, nalalagot, kadena, posas, kalayaan
+⛓️	kadena|mga kadena
+🪝	kawit|huli|sabit|selling point
 🧰	kahon ng kagamitan|kaban|kagamitan|mekaniko|pulang kahon|toolbox
 🧲	magneto|atraksyon|horseshoe|magnet|magnetic
+🪜	hagdan|akyat|hakbang
+⚗️	alembic|chemistry|kagamitan|kimika|tool
 💣	bomba|armas|komiks|pampasabog|sabog|sandata
+🪃	boomerang|australia|rebound|repercussion
 🧪	test tube|chemist|chemistry|eksperimento|kemikal|laboratoryo|siyensya
+🧫	petri dish|bacteria|bakterya|biologist|biology|culture|laboratoryo|mikrobyo
 💊	pill|bitamina|doktor|gamot|sakit
+🩹	adhesive na bandaid|bandage|bandaid
+🩼	saklay|injured|kapansanan|pilay|tungkod
 💉	hiringgilya|bakuna|doktor|flu shot|gamot|karayom|sakit|shot|turok
+🩸	patak ng dugo|blood|blood donation|donasyon ng dugo|dugo|gamot|regla|sugat
 🩺	stethoscope|doktor|gamot|medicine|medisina|puso
+🩻	x-ray|buto|kalansay|skeleton
 🧬	dna|biologist|buhay|ebolusyon|gene|genetics
 🔬	microscope|agham|eksperimento|experiment|kagamitan|mikroskopyo|siyensiya|tool
 🔭	telescope|e.t.|kagamitan|siyensiya|teleskopyo|tool
 🛒	shopping cart|cart|pamimili|shopping|trolley
+🚬	sigarilyo|naninigarilyo|usok
+⚰️	kabaong|bampira|himlayan|kamatayan
+🪦	lapida|alaala|libingan|patay|puntod|sementeryo
+⚱️	sisidlan ng abo|abo|kamatayan|lamay|sisidlan
+🧿	nazar amulet|agimat|anting-anting|charm|nazar|talisman
+🪬	hamsa|gabay|hula|kamay|kapalaran|palad|suwerte
+🗿	moai|bantayog|mukha|rebulto
+🪧	karatula|demonstrasyon|protesta|welga
+🪪	identification card|ID|card|lisensya
 🛍️	mga shopping bag|bag|paper bag|shopping
 🎒	backpack na pang-eskwela|backpack|bag|estudyante|mag-aaral|satchel
+🩴	tsinelas|pang-beach na tsinelas|sandals|slippers
+👞	sapatos na panlalaki|kasuotan|panlalaki|sapatos
 👜	handbag|bag|pambabae
+👝	clutch bag|bag|handbag|pouch
 👛	pitaka|barya|coin purse|purse|shopping
 👓	salamin sa mata|eyeglasses|mata|salamin|shades
 🕶️	shades|maaraw|salamin sa mata|sunglasses
+🥽	goggles|proteksyon sa mata|swimming|welding
+🥼	kapa sa lab|doktor|eksperimento|lab coat|siyentista
+🦺	life vest|kaligtasan|pang-emergency
+👔	kurbata|damit|empleyado|kausotan|necktie|opisina|pormal
 👕	kamiseta|bihis|damit|kasuotan|kwelyo|shirt|shopping|t-shirt
 👖	pantalon|damit|jeans|kasuotan|maong|pang-ibaba
+🧣	bandana|leeg|scarf
+🧤	guwantes|kamay
+🧥	kapa|jacket|lamig|panlamig
+🧦	medyas|stocking
 👗	bestida|damit|daster|dress|kasuotan|pambabae|shopping
+👘	kimono|damit|hapon|japanese|kasuotan|tradisyonal
+🥻	sari|bestida|damit
+🩱	one-piece na swimsuit|bathing suit|one-piece swimsuit|panligo|swimsuit
+🩲	mga brief|bathing suit|damit panloob|one-piece|panligo|swimsuit|underwear
+🩳	shorts|bathing suit|damit panloob|panligo|swimwear|trunks|underwear
+👙	bikini|bathing suit|damit|kasuotan|pandagat|panlangoy|swimsuit
+👚	mga damit na pambabae|babae|blouse|damit|kasuotan|pambabae|shopping
+🪭	de-tiklop na pamaypay|mainit|nahihiya|pampalamig|sayaw|wagayway
 👟	running shoes|kasuotan|pang-atleta|rubber shoes|sapatos|shopping|sneakers|tennis shoes
+🥾	pang-hiking na bota|backpacking|bota|brown na sapatos|camping|hiking|panlabas
+🥿	flat na sapatos|ballet flat|kumportable|slip-on|tsinelas
 👠	high heels|fashion|heels|kasuotan|pambabae|sapatos|shopping
+👡	pambabaeng sandals|kasuotan|pambabae|sandals|sandalyas|sapatos
+🩰	sapatos pang-ballet|ballet|ballet shoes|sapatos na pang-ballet|sapatos na pansayaw|sayaw
+👢	pambabaeng boots|boots|damit|kasuotan|pambabae|sapatos|shopping
+🪮	pampili ng buhok|Afro|buhok|ipit|ipit sa buhok|pang-ipit|suklay|suyod
 🧢	sinisingil na sombrero|bent hat|cap|sombrero ng baseball
+🪖	helmet pang-militar|helmet|mandirigma|militar|sundalo
+⛑️	helmet ng rescue worker|aid|helmet ng rescue|krus|rescue
+💄	lipstick|cosmetics|date|kolorete|makeup
 👒	sumbrerong pambabae|kasuotan|pambabae|sombrero|sumbrero
+🎩	top hat|kasuotan|magic|mahika|mahikero|pormal|sombrero|sumbrero|tophat
+🎓	graduation cap|cap|graduation|iskolar|kasuotan|pagtatapos|toga
 💍	singsing|diamante|diamond|diyamante|engagement|pag-ibig|romance|romansa
+🔇	naka-off ang speaker|mute|naka-mute|silent|speaker|tahimik
+🔈	speaker na mahina ang sound|speaker|volume
+🔉	speaker na katamtaman ang sound|naka-medium|naka-on ang speaker|speaker|volume
+🔊	malakas ang speaker|maingay|malakas|speaker|volume
+📢	loudspeaker|anunsyo|malakas|pampublikong address|public address
+📣	megaphone|announcement|anunsyo|malakas
+📯	post horn|horn|post|postal|trumpeta
+🔕	bell na may slash|bawal|mute|silent|slash|tahimik|timbre
+🎼	musical score|iskor|kanta|musika|tugtog
 🌂	nakasarang payong|kagamitan|lagay ng panahon|mainit|maulan|panahon|payong|ulan
 🧹	walis|bruha|maglinis|magwalis|mangkukulam
 🧺	basket|paglalaba|pagsasaka|picnic
+🧻	rolyo ng tisyu|pangbanyo|papel|tisyu|toilet tissue
+🪣	timba|balde|igib|ligo|tubig
 🛏️	higaan|hotel|tulog
+🛋️	sofa at ilaw|hotel|ilaw|sofa|upuan
 🚪	pinto|labasan|pasukan|pintuan
+🛗	elevator|pagiging naa-access
+🪞	salamin|makeup|reflector|repleksyon
+🪟	bintana|bukasan|frame|sariwang hangin|view
 🪑	silya|umupo|upuan
+🚽	inodoro|banyo|cr|palikuran|toilet
+🪠	plunger|kubeta
 🚿	shower|ligo|tubig
 🛁	bathtub|ligo|maligo|tubig
+🪤	panghuli ng daga|daga|panghuli|patibong|silo|trap
+🪒	razor|matalas|pang-ahit
+🧴	bote ng losyon|bote ng lotion|lotion|moisturizer|shampoo|sunscreen
+🧷	perdible|diaper|punk rock
 🧼	sabon|bareta|habonera|pangligo|panglinis
+🫧	bula|dighay|ilalim ng tubig|lumulutang|malinis|sabon
 🪥	sipilyo|banyo|kalinisan|malinis|ngipin
+🧽	espongha|panglinis|porous|sumipsip
+🧯	pamatay apoy|apoy|fire extinguisher|pamatay ng apoy|pamuksa|pansugpo
 ✅	puting tsek|ayos|ayos na|checkmark|kumpleto|makapal|marka|putik|tapos|tapos na|tsek
 ❌	ekis|kansela|marka|multiplication|multiply|x
 ❎	button na ekis|ekis|marka|multiplication|multiply|parisukat|x
+➰	curly loop|kulot|loop|silo
+➿	dobleng curly loop|doble|kulot|loop|silo
+〽️	part alternation mark|bahagi|marka|pag-alternate
+✳️	asterisk na may walong sulok|asterisk|sulok|walo
+✴️	bituin na may walong sulok|bituin|matulis|sulok|walo
+❇️	kinang|kislap
 ❓	pulang tandang pananong|bantas|marka|pananda|pananong|tanda|tandang pananong|tanong
 ❔	puting tandang pananong|?|bantas|marka|naka-outline|tanong
 ❗	tandang padamdam|!|bantas|padamdam|pananda|tanda
+〰️	maalon na gitling|bantas|gitling|maalon
+💱	palitan ng pera|bangko|palitan|pera|salapi
 ❕	puting tandang padamdam|bantas|padamdam|pananda|puti
 ‼️	dobleng tandang padamdam|!|!!|bangbang|bantas|doble|marka|padamdam
 ⁉️	tandang padamdam at pananong|bantas|interrobang|marka|padamdam|pananong|tanong
+🏧	tanda ng atm|ATM|automated|bangko|karatula|pera|teller
+🚮	tanda na magtapon sa basurahan|basura|basurahan|magtapon|palatandaan
+🚰	naiinom na tubig|inumin|naiinom|tubig
+♿	wheelchair|kapansanan|magagamit|simbolo ng wheelchair
+🚹	banyong panlalaki|banyo|cr|lalaki|panlalaki|rest room
+🚺	banyong pambabae|babae|banyo|cr|pambabae|rest room
+🚻	banyo|cr|palikuran|rest room|restroom|toilet
+🚼	pansanggol|anak|baby|bata|palitan|simbolo|simbolo ng sanggol
+🚾	comfort room|aparador|banyo|cr|kubeta|palikuran|toilet|tubig|washroom|water closet
+🛂	passport control|kontrol|pasaporte|passport
+🛃	customs|empake|padala
+🛄	kuhanan ng bagahe|bagahe|baggage claim|biyahe|empake|impake|kuhanan|lakbay|maleta
+🛅	naiwang bagahe|bagahe|locker|maleta|naiwan
 ⚠️	babala|mag-ingat
+🚸	may mga batang tumatawid|babala|bata|pedestrian|tawiran|trapiko|tumatawid
 ⛔	hindi pwedeng pumasok|bawal|bawal pumasok|huwag|ipinagbabawal|pagpasok|trapiko
 🚫	bawal|huwag|ipinagbabawal|wag
+🚳	bawal ang mga bisikleta|bisikleta|huwag|ipinagbabawal|wala
 🚭	bawal manigarilyo|bawal|huwag|ipinagbabawal|manigarilyo|sigarilyo|wag
+🚯	bawal magkalat|basura|bawal|huwag|ipinagbabawal|kalat|magkalat
+🚱	hindi pwedeng inumin|bawal|huwag|inumin|ipinagbabawal|tubig
+🚷	bawal tumawid|bawal|huwag|ipinagbabawal|pedestrian|tumawid
 🔞	bawal ang hindi pa disiotso|18|bawal ang menor de edad|bawal ang wala pang labingwalong taon|ipinagbabawal|labingwalo|menor de edad|paghihigpit sa edad
+☢️	radioactive|simbolo
+☣️	biohazard|simbolo
 📵	bawal ang mga mobile phone|cell|huwag|ipinagbabawal|mobile|phone|telepono
 ♻️	simbolo ng pag-recycle|recycle|simbolo
 ✔️	malaking tsek|makapal|marka|tick|tsek
 ➕	plus|+|makapal|makapal na plus sign|malaking plus sign|matematika|senyas|sign
 ➖	minus|-|−|malaking minus sign|matematika|sign|simbolo
 ➗	divide|÷|division|malaking division sign|matematika|math|sign|simbolo
+🟰	madiin na equals sign|equal|equals|sagot
 ✖️	multiply|×|ekis|kansela|malaking multiplication x|multiplication|sign|x
 💲	malaking dollar sign|dolyar|malaking palatandaan|pera|salapi
+⚕️	simbolong pang-medikal|aesculapius|gamot|medisina|simbolo|staff
 ™️	trade mark|mark|marka|tm|trade|trademark
 ©️	karapatang magpalathala|copyright|karapatan|magpalathala|pag-aari
 ®️	rehistrado|legal
@@ -742,9 +1240,17 @@
 🟣	lilang bilog|bilog|lila|purple
 ⚫	itim na bilog|bilog|hugis|itim
 ⚪	puting bilog|bilog|hugis|puti
+🟥	pulang parisukat|parisukat|pula
+🟧	orange na parisukat|orange|parisukat|parisukat na orange
+🟨	dilaw na parisukat|dilaw|parisukat
+🟩	berdeng parisukat|berde|luntian|parisukat
+🟦	asul na parisukat|asul|parisukat
+🟪	lilang parisukat|lila|parisukat|purple|purple na parisukat
+🟫	brown na parisukat|brown|kuadrado|kwadrado|parisukat
 🟤	brown na bilog|bilog|bilog na kulay brown|brown
 🔺	pulang tatsulok na nakatutok pataas|hugis|nakatutok|pataas|pula|tatsulok
 🔻	pulang tatsulok na nakatutok pababa|hugis|pababa|pula|tatsulok
+💠	diamond na may tuldok|diamante|hugis|maganda|makinang|maliit|tuldok
 🔸	maliit na orange na diamond|diamante|diyamante|hugis|maliit|orange
 🔹	maliit na asul na diamond|asul|asul na diyamante|diamante|diyamante|hugis|maliit
 🔶	malaking orange na diamond|diamante|diyamante|hugis|malaki|orange
@@ -753,12 +1259,33 @@
 ⬜	malaking puting parisukat|hugis|malaki|parisukat|puti
 ◼️	katamtamang itim na parisukat|hugis|itim|katamtaman|parisukat
 ◻️	katamtamang puting parisukat|hugis|katamtaman|parisukat|puti
+◾	medyo maliit na itim na parisukat|hugis|itim|maliit|medyo|parisukat
+◽	medyo maliit na puting parisukat|hugis|maliit|parisukat|puti
+▪️	maliit na itim na parisukat|hugis|itim|maliit|parisukat
+▫️	maliit na puting parisukat|hugis|maliit|parisukat|puti
 ▶️	button na i-play|arrow|i-play|kanan|pag-play|pindutan|play|play button|tatsulok
 ⏸️	button na i-pause|bar|doble|patayo|pause|pindutan
 ⏹️	button na itigil|hinto|itigil|parisukat
 ⏺️	button na i-record|bilog|mag-record|pindutan|record|rekord
+⏏️	button na i-eject|eject|pindutan
+🎦	sinehan|camera|kamera|palabas|pelikula|sine
+🔅	button na diliman|dim|i-dim|liwanag|mababa|madilim|maliwanag|pindutan
+🔆	button na liwanagan|liwanag|maliwanag|pindutan
+📶	mga antenna bar|antenna|bar|cell|mobile|signal|telepono
+🛜	wireless|computer|internet|network
+📳	vibration mode|cell|komunikasyon|mobile|naka-vibrate|telepono
+📴	i-off ang mobile phone|cell|mobile|naka-off|telepono
+♀️	simbolo ng babae|babae|simbolo
+♂️	simbolo ng lalaki|Ginoo|lalaki|simbolo
+⚧️	simbolo ng transgender|transgender
 ⏭️	button na susunod na track|arrow|eksena|kasunod|kasunod na track|pindutan|sunod|susunod|tatsulok|track
+⏯️	button na i-play o i-pause|arrow|i-pause|i-play|kanan|pause|pindutan|play|tatsulok
+◀️	button na i-reverse|arrow|i-reverse|i-rewind|kaliwa|pindutan|reverse|reverse button|rewind|tatsulok
 ⏮️	button na huling track|arrow|huling eksena|nakaraan|pindutan|tatsulok|track
+🔼	button na itaas|arrow|pataas|pataas na button|pindutan|tatsulok
+⏫	button na i-fast up|arrow|bilisan|doble|pabilis|pabilisin|pataas|pindutan
+🔽	button na ibaba|arrow|ibaba|pababa|pababang button|pindutan|pula
+⏬	button na i-fast down|arrow|bagalan|doble|ibaba|pahinaan|pindutan
 ⏩	button na i-fast forward|arrow|doble|fast|pag-forward|pindutan
 ⏪	button na i-fast reverse|arrow|doble|i-fast reverse|i-rewind|pindutan
 🔀	button na i-shuffle ang mga track|arrow|button na i-shuffle|i-shuffle|nagkrus|pindutan|shuffle|tracks
@@ -778,27 +1305,42 @@
 ↔️	pakaliwa-pakanang arrow|arrow|pakaliwa|pakanan
 ↩️	pakanang arrow na kumurba pakaliwa|arrow|direksyon|kurba|pakaliwa|pakanan
 ↪️	pakaliwang arrow na kumurba pakanan|arrow|direksyon|kurba|pakaliwa
+⤴️	pakanang arrow na kumurba pataas|arrow|direksyon|kurba|pakaliwa|pataas
+⤵️	pakanang arrow na kumurba pababa|arrow|direksyon|kurba|pababa|pakanan
 🔙	back arrow|arrow|bumalik|pabalik
 🔚	end arrow|arrow|dulo|katapusan
 🔛	on! arrow|arrow|naka-on|on!
 🔜	soon arrow|arrow|malapit na|soon
 🔝	top arrow|arrow|ibabaw|itaas|tuktok
+🛐	sambahan|magdasal|pagdarasal|pagsamba|relihiyon|simbahan
+⚛️	atom|agham|simbolo ng atom|siyensya
+🕉️	om|Hindu|india|relihiyon
 ☑️	balotang may tsek|balota|kahon|tsek
 🔘	button ng radyo|bilog|buton|button|hugis|radio|radyo
 🔳	puting parisukat na button|buton|hugis|loob|may outline|parisukat|puti
 🔲	itim na parisukat na button|buton|gilid|hugis|itim|pantay|parisukat
 ℹ️	pinagmulan ng impormasyon|i|impormasyon|info
+🆔	button na id|ID|ID button|pagkakakilanlan|pindutan
 Ⓜ️	binilugang m|bilog|binilugan|m
 🆗	button na ok|ok|okay|pindutan
+🅿️	button na p|P|paradahan|parking|pindutan
 🆒	button na cool|astig|cool|pindutan
 🆕	button na new|bago|new|pindutan
+🆖	button na ng|NG|pindutan
+🅾️	button na o|O|blood type|dugo|pindutan|uri
 🆓	button na free|free|libre|pindutan
 🆙	button na up!|marka|pindutan|up!
+🆚	button na vs|VS|pindutan|versus
 🆘	button na sos|pindutan|sos|tulong
 🔤	input na mga latin na titik|abakada|abc|alpabeto|ilagay|latin|titik
+🅰️	button na a|a|blood type|dugo|pindutan|uri
+🆎	button na ab|AB|blood type|dugo|pindutan|uri|uri ng dugo
+🅱️	button na b|B|b|blood type|dugo|pindutan|uri
+🆑	button na cl|CL|pindutan
 🔠	input na latin na uppercase|abcd|ilagay|input|latin|malaking letra|malalaki|titik|uppercase
 🔡	input na latin na lowercase|abcd|ilagay|input|latin|lowercase|maliit na letra|maliliit|titik
 🔢	input na mga numero|1234|ilagay|input|numero
+🔣	input na mga simbolo|ilagay|input|simbolo|〒♪&%
 0️⃣	keycap: 0|0|keycap|walâ
 1️⃣	keycap: 1|1|isa|keycap
 2️⃣	keycap: 2|2|dalawa|keycap
@@ -811,11 +1353,32 @@
 9️⃣	keycap: 9|9|keycap|siyam
 ☪️	star and crescent|bituin|buwan|crescent|islam|muslim|relihiyon
 ✡️	star of david|bituin|david|hudyo|jew|jewish|relihiyon
+☸️	gulong ng dharma|Buddhist|budismo|dharma|gulong|relihiyon
 ☮️	simbolo ng kapayapaan|kapayapaan|katahimikan|simbolo
+🕎	menorah|Hudyo|Judaism|Judaismo|hanukkah|kandelabra|kandila|relihiyon
+🔯	six-pointed star na may tuldok|David|Hudyo|Judaism|bituin|jew|jewish|kapalaran|relihiyon|suwerte|swerte|tuldok
+🪯	khanda|Sikh|relihiyon
+♈	aries|horoscope|ram|zodiac
+♉	taurus|horoscope|toro|zodiac
+♊	gemini|horoscope|kambal|zodiac
+♋	cancer|alimango|horoscope|zodiac
+♌	leo|horoscope|leon|zodiac
+♍	virgo|horoscope|zodiac
+♎	libra|balanse|horoscope|hustisya|timbangan|zodiac
+♏	scorpio|alakdan|horoscope|scorpion|scorpius|zodiac
+♐	sagittarius|archer|pana|zodiac
+♑	capricorn|kambing|zodiac
+♒	aquarius|tubig|zodiac
+♓	pisces|isda|zodiac
+⛎	ophiuchus|ahas|serpiyente|zodiac
 ✝️	latin na krus|kristiyanismo|krus|latin|latinong krus|relihiyon
+☦️	orthodox na krus|Kristiyanismo|Orthodox|krus|relihiyon
 ☯️	yin yang|pilosopiya|relihiyon|taoism|taoismo|taoist|tsina|yang|yin|yinyang
 ♾️	infinity|forever|panghabang buhay|walang katapusan
 🔱	trident emblem|anchor|angkla|emblem|sibat|trident
+📛	badge ng pangalan|badge|pangalan
+🔰	japanese na simbolo para sa baguhan|Hapones|baguhan|berde|chevron|dahon|dilaw|simbolo
+⭕	malaking bilog|bilog|makapal|malaki|o
 ⚜️	flordelis|fleur-de-lis|kawal
 🏁	checkered na bandila|bandila|checkered|checkered flag|karera
 🚩	tatsulok na bandila|bandila|golf|himpilan|kampo|poste|tatsulok
@@ -823,6 +1386,8 @@
 🏴	itim na bandila|bandila|itim|iwinawagayway
 🏳️	puting bandila|bandila|iwinawagayway|karera|puti
 🏳️‍🌈	bahagharing bandila|bahaghari|bandera|bandila|genderqueer|lgbt|lgbtqia|pride|transgender|watawat
+🏳️‍⚧️	bandila ng transgender|asul|bandila|pink|puti|transgender
+🏴‍☠️	bandila ng pirata|Jolly Roger|kayamanan|magnanakaw|pirata
 🇸🇦	bandila: saudi arabia|bandila
 🇦🇪	bandila: united arab emirates|bandila
 🇰🇼	bandila: kuwait|bandila
@@ -911,3 +1476,176 @@
 🇻🇪	bandila: venezuela|bandila
 🇨🇺	bandila: cuba|bandila
 🇳🇿	bandila: new zealand|bandila
+🇦🇨	bandila: acsencion island|bandila
+🇦🇩	bandila: andorra|bandila
+🇦🇬	bandila: antigua & barbuda|bandila
+🇦🇮	bandila: anguilla|bandila
+🇦🇱	bandila: albania|bandila
+🇦🇴	bandila: angola|bandila
+🇦🇶	bandila: antarctica|bandila
+🇦🇸	bandila: american samoa|bandila
+🇦🇼	bandila: aruba|bandila
+🇦🇽	bandila: åland islands|bandila
+🇧🇦	bandila: bosnia and herzegovina|bandila
+🇧🇧	bandila: barbados|bandila
+🇧🇫	bandila: burkina faso|bandila
+🇧🇬	bandila: bulgaria|bandila
+🇧🇮	bandila: burundi|bandila
+🇧🇯	bandila: benin|bandila
+🇧🇱	bandila: st. barthélemy|bandila
+🇧🇲	bandila: bermuda|bandila
+🇧🇳	bandila: brunei|bandila
+🇧🇴	bandila: bolivia|bandila
+🇧🇶	bandila: caribbean netherlands|bandila
+🇧🇸	bandila: bahamas|bandila
+🇧🇹	bandila: bhutan|bandila
+🇧🇻	bandila: bouvet island|bandila
+🇧🇼	bandila: botswana|bandila
+🇧🇾	bandila: belarus|bandila
+🇧🇿	bandila: belize|bandila
+🇨🇨	bandila: cocos (keeling) islands|bandila
+🇨🇩	bandila: congo - kinshasa|bandila
+🇨🇫	bandila: central african republic|bandila
+🇨🇬	bandila: congo - brazzaville|bandila
+🇨🇰	bandila: cook islands|bandila
+🇨🇵	bandila: clipperton island|bandila
+🇨🇷	bandila: costa rica|bandila
+🇨🇻	bandila: cape verde|bandila
+🇨🇼	bandila: curaçao|bandila
+🇨🇽	bandila: christmas island|bandila
+🇨🇾	bandila: cyprus|bandila
+🇩🇬	bandila: diego garcia|bandila
+🇩🇯	bandila: djibouti|bandila
+🇩🇲	bandila: dominica|bandila
+🇩🇴	bandila: dominican republic|bandila
+🇪🇦	bandila: ceuta & melilla|bandila
+🇪🇨	bandila: ecuador|bandila
+🇪🇪	bandila: estonia|bandila
+🇪🇭	bandila: kanlurang sahara|bandila
+🇪🇷	bandila: eritrea|bandila
+🇪🇺	bandila: european union|bandila
+🇫🇯	bandila: fiji|bandila
+🇫🇰	bandila: falkland islands|bandila
+🇫🇲	bandila: micronesia|bandila
+🇫🇴	bandila: faroe islands|bandila
+🇬🇦	bandila: gabon|bandila
+🇬🇩	bandila: grenada|bandila
+🇬🇫	bandila: french guiana|bandila
+🇬🇬	bandila: guernsey|bandila
+🇬🇮	bandila: gibraltar|bandila
+🇬🇱	bandila: greenland|bandila
+🇬🇲	bandila: gambia|bandila
+🇬🇳	bandila: guinea|bandila
+🇬🇵	bandila: guadeloupe|bandila
+🇬🇶	bandila: equatorial guinea|bandila
+🇬🇸	bandila: south georgia & south sandwich islands|bandila
+🇬🇹	bandila: guatemala|bandila
+🇬🇺	bandila: guam|bandila
+🇬🇼	bandila: guinea-bissau|bandila
+🇬🇾	bandila: guyana|bandila
+🇭🇰	bandila: hong kong sar china|bandila
+🇭🇲	bandila: heard & mcdonald islands|bandila
+🇭🇳	bandila: honduras|bandila
+🇭🇷	bandila: croatia|bandila
+🇭🇹	bandila: haiti|bandila
+🇮🇨	bandila: canary islands|bandila
+🇮🇱	bandila: israel|bandila
+🇮🇲	bandila: isle of man|bandila
+🇮🇴	bandila: british indian ocean territory|bandila
+🇮🇸	bandila: iceland|bandila
+🇯🇪	bandila: jersey|bandila
+🇯🇲	bandila: jamaica|bandila
+🇰🇬	bandila: kyrgyzstan|bandila
+🇰🇭	bandila: cambodia|bandila
+🇰🇮	bandila: kiribati|bandila
+🇰🇲	bandila: comoros|bandila
+🇰🇳	bandila: st. kitts & nevis|bandila
+🇰🇵	bandila: hilagang korea|bandila
+🇰🇾	bandila: cayman islands|bandila
+🇱🇦	bandila: laos|bandila
+🇱🇨	bandila: saint lucia|bandila
+🇱🇮	bandila: liechtenstein|bandila
+🇱🇷	bandila: liberia|bandila
+🇱🇸	bandila: lesotho|bandila
+🇱🇹	bandila: lithuania|bandila
+🇱🇺	bandila: luxembourg|bandila
+🇱🇻	bandila: latvia|bandila
+🇲🇨	bandila: monaco|bandila
+🇲🇩	bandila: moldova|bandila
+🇲🇪	bandila: montenegro|bandila
+🇲🇫	bandila: saint martin|bandila
+🇲🇬	bandila: madagascar|bandila
+🇲🇭	bandila: marshall islands|bandila
+🇲🇰	bandila: north macedonia|bandila
+🇲🇱	bandila: mali|bandila
+🇲🇲	bandila: myanmar (burma)|bandila
+🇲🇳	bandila: mongolia|bandila
+🇲🇴	bandila: macau sar china|bandila
+🇲🇵	bandila: northern mariana islands|bandila
+🇲🇶	bandila: martinique|bandila
+🇲🇸	bandila: montserrat|bandila
+🇲🇹	bandila: malta|bandila
+🇲🇺	bandila: mauritius|bandila
+🇲🇻	bandila: maldives|bandila
+🇲🇼	bandila: malawi|bandila
+🇲🇿	bandila: mozambique|bandila
+🇳🇦	bandila: namibia|bandila
+🇳🇨	bandila: new caledonia|bandila
+🇳🇪	bandila: niger|bandila
+🇳🇫	bandila: norfolk island|bandila
+🇳🇮	bandila: nicaragua|bandila
+🇳🇷	bandila: nauru|bandila
+🇳🇺	bandila: niue|bandila
+🇵🇦	bandila: panama|bandila
+🇵🇫	bandila: french polynesia|bandila
+🇵🇬	bandila: papua new guinea|bandila
+🇵🇲	bandila: st. pierre & miquelon|bandila
+🇵🇳	bandila: pitcairn islands|bandila
+🇵🇷	bandila: puerto rico|bandila
+🇵🇼	bandila: palau|bandila
+🇵🇾	bandila: paraguay|bandila
+🇷🇪	bandila: réunion|bandila
+🇷🇸	bandila: serbia|bandila
+🇷🇼	bandila: rwanda|bandila
+🇸🇧	bandila: solomon islands|bandila
+🇸🇨	bandila: seychelles|bandila
+🇸🇭	bandila: st. helena|bandila
+🇸🇮	bandila: slovenia|bandila
+🇸🇯	bandila: svalbard & jan mayen|bandila
+🇸🇰	bandila: slovakia|bandila
+🇸🇱	bandila: sierra leone|bandila
+🇸🇲	bandila: san marino|bandila
+🇸🇷	bandila: suriname|bandila
+🇸🇸	bandila: timog sudan|bandila
+🇸🇹	bandila: são tomé & príncipe|bandila
+🇸🇻	bandila: el salvador|bandila
+🇸🇽	bandila: sint maarten|bandila
+🇸🇿	bandila: swaziland|bandila
+🇹🇦	bandila: tristan de cunha|bandila
+🇹🇨	bandila: turks & caicos islands|bandila
+🇹🇩	bandila: chad|bandila
+🇹🇫	bandila: french southern territories|bandila
+🇹🇬	bandila: togo|bandila
+🇹🇯	bandila: tajikistan|bandila
+🇹🇰	bandila: tokelau|bandila
+🇹🇱	bandila: timor-leste|bandila
+🇹🇲	bandila: turkmenistan|bandila
+🇹🇴	bandila: tonga|bandila
+🇹🇹	bandila: trinidad & tobago|bandila
+🇹🇻	bandila: tuvalu|bandila
+🇹🇼	bandila: taiwan|bandila
+🇺🇲	bandila: u.s. outlying islands|bandila
+🇺🇾	bandila: uruguay|bandila
+🇻🇦	bandila: vatican city|bandila
+🇻🇨	bandila: st. vincent & grenadines|bandila
+🇻🇬	bandila: british virgin islands|bandila
+🇻🇮	bandila: u.s. virgin islands|bandila
+🇻🇺	bandila: vanuatu|bandila
+🇼🇫	bandila: wallis & futuna|bandila
+🇼🇸	bandila: samoa|bandila
+🇽🇰	bandila: kosovo|bandila
+🇾🇹	bandila: mayotte|bandila
+🇿🇲	bandila: zambia|bandila
+🏴󠁧󠁢󠁥󠁮󠁧󠁿	bandila: england|bandila
+🏴󠁧󠁢󠁳󠁣󠁴󠁿	bandila: scotland|bandila
+🏴󠁧󠁢󠁷󠁬󠁳󠁿	bandila: wales|bandila

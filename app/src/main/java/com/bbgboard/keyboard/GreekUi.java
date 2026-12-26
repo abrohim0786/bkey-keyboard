@@ -21,12 +21,13 @@ final class GreekUi {
         TEXT.put("Pin", "Καρφίτσωμα");
         TEXT.put("Expand", "Ανάπτυξη");
         TEXT.put("Collapse", "Σύμπτυξη");
-        TEXT.put("Powered by KLIPY", "Με την υποστήριξη του KLIPY");
         TEXT.put("Search KLIPY...", "Αναζήτηση στο KLIPY...");
         TEXT.put("Search emoji...", "Αναζήτηση emoji...");
         TEXT.put("No emoji found", "Δεν βρέθηκαν emoji");
         TEXT.put("Undo", "Αναίρεση");
         TEXT.put("No recent emojis yet", "Δεν υπάρχουν πρόσφατα emoji ακόμα");
+        TEXT.put("No recent GIFs yet", "Δεν υπάρχουν πρόσφατα GIF ακόμα");
+        TEXT.put("No recent kaomoji yet", "Δεν υπάρχουν πρόσφατα kaomoji ακόμα");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  Πατήστε παρατεταμένα ένα emoji για να το διαγράψετε");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  Πατήστε παρατεταμένα ένα GIF για να το διαγράψετε");
         TEXT.put("Loading...", "Φόρτωση...");
@@ -38,6 +39,7 @@ final class GreekUi {
         TEXT.put("This app doesn't allow sending GIFs here", "Αυτή η εφαρμογή δεν επιτρέπει την αποστολή GIF εδώ");
         TEXT.put("This app doesn't allow sending screenshots here", "Αυτή η εφαρμογή δεν επιτρέπει την αποστολή στιγμιότυπων εδώ");
         TEXT.put("Couldn't load GIF", "Δεν ήταν δυνατή η φόρτωση του GIF");
+        TEXT.put("Couldn't load the sticker", "Δεν ήταν δυνατή η φόρτωση του αυτοκόλλητου");
         TEXT.put("Microphone permission is needed", "Απαιτείται άδεια για το μικρόφωνο");
         TEXT.put("No internet connection for voice typing", "Δεν υπάρχει σύνδεση στο διαδίκτυο για φωνητική πληκτρολόγηση");
         TEXT.put("Voice typing failed", "Η φωνητική πληκτρολόγηση απέτυχε");
@@ -70,7 +72,7 @@ final class GreekUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  Πατήστε παρατεταμένα το αυτοκόλλητό σας για να το διαγράψετε");
         TEXT.put("New sticker", "Νέο αυτοκόλλητο");
         TEXT.put("Type your sticker's words...", "Γράψτε τις λέξεις του αυτοκόλλητου...");
-        TEXT.put("Tap the sticker to change its color", "Πατήστε το αυτοκόλλητο για να αλλάξετε το χρώμα του");
+        TEXT.put("Tap to change color", "Πατήστε για αλλαγή χρώματος");
         TEXT.put("My sticker", "Το αυτοκόλλητό μου");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  Πατήστε παρατεταμένα ένα αυτοκόλλητο για να το διαγράψετε");
         TEXT.put("All stickers", "Όλα τα αυτοκόλλητα");

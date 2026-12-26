@@ -103,8 +103,9 @@ public class KeyboardPreferences {
     public static final String LANG_SV = "sv";
     public static final String LANG_SW = "sw";
     public static final String LANG_EL = "el";
+    public static final String LANG_VI = "vi";
     // Every language the keyboard knows how to type in, in the order they're offered in settings.
-    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_EN_IN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR, LANG_FIL, LANG_IT, LANG_MS, LANG_PL, LANG_NL, LANG_UK, LANG_RO, LANG_CS, LANG_CA, LANG_SV, LANG_SW, LANG_EL};
+    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_EN_IN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR, LANG_FIL, LANG_IT, LANG_MS, LANG_PL, LANG_NL, LANG_UK, LANG_RO, LANG_CS, LANG_CA, LANG_SV, LANG_SW, LANG_EL, LANG_VI};
 
     public static final int SWIPE_SOUND_BB_AIR_FLICK = 0;
     public static final int SWIPE_SOUND_VELVET_BRUSH = 1;
@@ -355,7 +356,9 @@ public class KeyboardPreferences {
     }
 
     /** The longest text a sticker the user makes can have (in characters). */
-    public static final int MY_STICKER_MAX_CHARS = 30;
+    public static final int MY_STICKER_MAX_CHARS = 25;
+    /** Stickers made while the limit was 30 characters are kept. */
+    private static final int MY_STICKER_KEPT_MAX_CHARS = 30;
     private static final int MY_STICKERS_MAX = 60;
 
     /** Stickers the user wrote, newest first, as {words, color index}. Only the text is kept. */
@@ -368,7 +371,7 @@ public class KeyboardPreferences {
                 for (int i = 0; i < arr.length(); i++) {
                     JSONObject o = arr.optJSONObject(i);
                     if (o == null) continue;
-                    String t = cleanMyStickerText(o.optString("t", ""));
+                    String t = cleanMyStickerText(o.optString("t", ""), MY_STICKER_KEPT_MAX_CHARS);
                     if (t != null) list.add(new String[]{t, String.valueOf(o.optInt("i", 0))});
                 }
             }
@@ -380,7 +383,7 @@ public class KeyboardPreferences {
 
     /** Adds a sticker the user wrote at the top; false if the text is empty or too long. */
     public boolean addMySticker(String words, int color) {
-        String t = cleanMyStickerText(words);
+        String t = cleanMyStickerText(words, MY_STICKER_MAX_CHARS);
         if (t == null) return false;
         List<String[]> current = getMyStickers();
         removeSticker(current, t, color);
@@ -396,11 +399,11 @@ public class KeyboardPreferences {
         saveStickers("my_stickers_v1", current);
     }
 
-    /** One line of text, trimmed, 1 to MY_STICKER_MAX_CHARS characters; null if it isn't. */
-    static String cleanMyStickerText(String words) {
+    /** One line of text, trimmed, 1 to max characters; null if it isn't. */
+    static String cleanMyStickerText(String words, int max) {
         if (words == null) return null;
         String t = words.replace('\n', ' ').replace('\r', ' ').trim();
-        if (t.isEmpty() || t.codePointCount(0, t.length()) > MY_STICKER_MAX_CHARS) return null;
+        if (t.isEmpty() || t.codePointCount(0, t.length()) > max) return null;
         return t;
     }
 
@@ -489,12 +492,21 @@ public class KeyboardPreferences {
         current.remove(face);
         current.add(0, face);
         while (current.size() > 24) current.remove(current.size() - 1);
+        saveRecentKaomoji(current);
+    }
+
+    public void removeRecentKaomoji(String face) {
+        List<String> current = new ArrayList<>(getRecentKaomoji());
+        if (current.remove(face)) saveRecentKaomoji(current);
+    }
+
+    private void saveRecentKaomoji(List<String> list) {
         try {
             JSONArray arr = new JSONArray();
-            for (String k : current) arr.put(k);
+            for (String k : list) arr.put(k);
             prefs.edit().putString("recent_kaomoji_v1", arr.toString()).apply();
         } catch (Exception e) {
-            AppLogger.log("KeyboardPreferences", "recordUsedKaomoji()", e);
+            AppLogger.log("KeyboardPreferences", "saveRecentKaomoji()", e);
         }
     }
 
@@ -509,7 +521,9 @@ public class KeyboardPreferences {
                     if (o == null) continue;
                     String preview = o.optString("p", "");
                     String full = o.optString("f", "");
-                    if (!preview.isEmpty() && !full.isEmpty()) list.add(new String[]{preview, full});
+                    // The preview's width and height ("0" for GIFs saved before sizes were kept).
+                    if (!preview.isEmpty() && !full.isEmpty()) list.add(new String[]{preview, full,
+                            String.valueOf(o.optInt("w", 0)), String.valueOf(o.optInt("h", 0))});
                 }
             }
         } catch (Exception e) {
@@ -518,13 +532,13 @@ public class KeyboardPreferences {
         return list;
     }
 
-    public void recordUsedGif(String previewUrl, String fullUrl) {
+    public void recordUsedGif(String previewUrl, String fullUrl, int width, int height) {
         if (previewUrl == null || previewUrl.isEmpty() || fullUrl == null || fullUrl.isEmpty()) return;
         List<String[]> current = new ArrayList<>(getRecentGifs());
         for (int i = current.size() - 1; i >= 0; i--) {
             if (fullUrl.equals(current.get(i)[1])) current.remove(i);
         }
-        current.add(0, new String[]{previewUrl, fullUrl});
+        current.add(0, new String[]{previewUrl, fullUrl, String.valueOf(width), String.valueOf(height)});
         while (current.size() > 16) {
             current.remove(current.size() - 1);
         }
@@ -547,11 +561,70 @@ public class KeyboardPreferences {
                 JSONObject o = new JSONObject();
                 o.put("p", g[0]);
                 o.put("f", g[1]);
+                if (g.length > 3) {
+                    o.put("w", Integer.parseInt(g[2]));
+                    o.put("h", Integer.parseInt(g[3]));
+                }
                 arr.put(o);
             }
             prefs.edit().putString("recent_gifs_v1", arr.toString()).apply();
         } catch (Exception e) {
             AppLogger.log("KeyboardPreferences", "saveRecentGifs()", e);
+        }
+    }
+
+    /** KLIPY stickers sent lately, newest first: {preview, webp, png, gif} (a missing file is ""). */
+    public List<String[]> getRecentKlipyStickers() {
+        List<String[]> list = new ArrayList<>();
+        try {
+            String raw = prefs.getString("recent_klipy_stickers_v1", null);
+            if (raw != null && !raw.isEmpty()) {
+                JSONArray arr = new JSONArray(raw);
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.optJSONObject(i);
+                    if (o == null || o.optString("p", "").isEmpty()) continue;
+                    list.add(new String[]{o.optString("p", ""), o.optString("w", ""), o.optString("n", ""), o.optString("g", "")});
+                }
+            }
+        } catch (Exception e) {
+            AppLogger.log("KeyboardPreferences", "getRecentKlipyStickers()", e);
+        }
+        return list;
+    }
+
+    public void recordUsedKlipySticker(String preview, String webp, String png, String gif) {
+        if (preview == null || preview.isEmpty()) return;
+        List<String[]> current = new ArrayList<>(getRecentKlipyStickers());
+        for (int i = current.size() - 1; i >= 0; i--) {
+            if (preview.equals(current.get(i)[0])) current.remove(i);
+        }
+        current.add(0, new String[]{preview, webp == null ? "" : webp, png == null ? "" : png, gif == null ? "" : gif});
+        while (current.size() > 16) current.remove(current.size() - 1);
+        saveRecentKlipyStickers(current);
+    }
+
+    public void removeRecentKlipySticker(String preview) {
+        List<String[]> current = new ArrayList<>(getRecentKlipyStickers());
+        for (int i = current.size() - 1; i >= 0; i--) {
+            if (current.get(i)[0].equals(preview)) current.remove(i);
+        }
+        saveRecentKlipyStickers(current);
+    }
+
+    private void saveRecentKlipyStickers(List<String[]> list) {
+        try {
+            JSONArray arr = new JSONArray();
+            for (String[] s : list) {
+                JSONObject o = new JSONObject();
+                o.put("p", s[0]);
+                o.put("w", s[1]);
+                o.put("n", s[2]);
+                o.put("g", s[3]);
+                arr.put(o);
+            }
+            prefs.edit().putString("recent_klipy_stickers_v1", arr.toString()).apply();
+        } catch (Exception e) {
+            AppLogger.log("KeyboardPreferences", "saveRecentKlipyStickers()", e);
         }
     }
 
@@ -592,6 +665,34 @@ public class KeyboardPreferences {
     public void setKeyboardScale(float scale) {
         float clamped = Math.max(0.70f, Math.min(1.45f, scale));
         prefs.edit().putFloat("keyboard_scale", clamped).apply();
+    }
+
+    /** The size picked with the toolbar's resize for one screen and way of holding it
+     *  ("" is the phone upright, the one settings shows), as Gboard keeps one per orientation.
+     *  Until it is resized there, the upright size. */
+    public float getKeyboardScale(String mode) {
+        if (mode.isEmpty()) return getKeyboardScale();
+        return prefs.getFloat("keyboard_scale" + mode, getKeyboardScale());
+    }
+
+    public void setKeyboardScale(String mode, float scale) {
+        if (mode.isEmpty()) {
+            setKeyboardScale(scale);
+            return;
+        }
+        prefs.edit().putFloat("keyboard_scale" + mode, Math.max(0.5f, Math.min(1.45f, scale))).apply();
+    }
+
+    /** The most empty space that can be added under the keyboard: about 6 mm. */
+    public static final int MAX_BOTTOM_SPACE_DP = 40;
+
+    /** Empty space under the keyboard that raises it from the bottom of the screen. */
+    public int getBottomSpaceDp() {
+        return Math.max(0, Math.min(MAX_BOTTOM_SPACE_DP, prefs.getInt("bottom_space_dp", 0)));
+    }
+
+    public void setBottomSpaceDp(int dp) {
+        prefs.edit().putInt("bottom_space_dp", Math.max(0, Math.min(MAX_BOTTOM_SPACE_DP, dp))).apply();
     }
 
     /** Suggestion bar height shown as 100%. */
@@ -1070,10 +1171,15 @@ public class KeyboardPreferences {
         prefs.edit().putInt("swipe_sound_volume", clamped).apply();
     }
 
-    /** 0 = system default haptic; otherwise a custom buzz length in ms (1..45). */
+    private static final int DEFAULT_VIBRATION_MS = 25;
+
+    /** 0 = system default haptic, when chosen on the slider; otherwise a buzz length in ms (1..50). */
     public int getVibrationMs() {
-        int v = prefs.getInt("vibration_ms", 0);
-        return v <= 0 ? 0 : Math.max(1, Math.min(45, v));
+        // Touch vibration turned off on the phone stays off until a strength is chosen here.
+        if (!prefs.contains("vibration_ms") && android.provider.Settings.System.getInt(appCtx.getContentResolver(),
+                android.provider.Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 0) return 0;
+        int v = prefs.getInt("vibration_ms", DEFAULT_VIBRATION_MS);
+        return v <= 0 ? 0 : Math.max(1, Math.min(50, v));
     }
 
     public void setVibrationMs(int ms) {
@@ -1193,7 +1299,7 @@ public class KeyboardPreferences {
         setSwipeDownMode(enabled ? SWIPE_DOWN_COPY_PASTE : SWIPE_DOWN_SYMBOLS);
     }
 
-    /** Toolbar icons tuck into the menu button when suggestions show, and come back after. On by default. */
+    /** Toolbar icons slide down and hide when suggestions show, and come back after. On by default. */
     public boolean isToolbarAnimationEnabled() {
         return prefs.getBoolean("toolbar_anim_enabled", true);
     }
@@ -1282,6 +1388,13 @@ public class KeyboardPreferences {
         }
     }
 
+    /** True once, the first time asked after this version is installed: the picture cache is to be emptied. */
+    public boolean takeImageCacheReset() {
+        if (prefs.getBoolean("image_cache_reset_v1", false)) return false;
+        prefs.edit().putBoolean("image_cache_reset_v1", true).apply();
+        return true;
+    }
+
     public boolean isNumberRowForPasswords() {
         return prefs.getBoolean("number_row_for_passwords", true);
     }
@@ -1337,25 +1450,6 @@ public class KeyboardPreferences {
 
     public void setArabicIndicDigits(boolean enabled) {
         prefs.edit().putBoolean("arabic_indic_digits", enabled).apply();
-    }
-
-    /** Translation (bkey Plus): the user agreed that the text typed into the translate field
-     *  is sent to MyMemory to be translated. Asked once, before the first translation. */
-    public boolean isTranslateConsented() {
-        return prefs.getBoolean("translate_consented", false);
-    }
-
-    public void setTranslateConsented(boolean agreed) {
-        prefs.edit().putBoolean("translate_consented", agreed).apply();
-    }
-
-    /** The language last translated into, or "" for none yet. */
-    public String getTranslateTarget() {
-        return prefs.getString("translate_target", "");
-    }
-
-    public void setTranslateTarget(String code) {
-        prefs.edit().putString("translate_target", code == null ? "" : code).apply();
     }
 
     public boolean isScreenshotClipEnabled() {
@@ -1478,6 +1572,14 @@ public class KeyboardPreferences {
 
     public void setGifTabEnabled(boolean enabled) {
         prefs.edit().putBoolean("gif_tab_enabled", enabled).apply();
+    }
+
+    public boolean isStickerTabEnabled() {
+        return prefs.getBoolean("sticker_tab_enabled", true);
+    }
+
+    public void setStickerTabEnabled(boolean enabled) {
+        prefs.edit().putBoolean("sticker_tab_enabled", enabled).apply();
     }
 
     public boolean isClipChipEnabled() {

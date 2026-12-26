@@ -32,12 +32,17 @@ final class GifDownloadCache {
     }
 
     static String downloadBlocking(Context c, String url) {
+        return downloadBlocking(c, url, ".gif");
+    }
+
+    /** As above, saved with this extension (".gif", ".webp" or ".png") so it is served as that type. */
+    static String downloadBlocking(Context c, String url, String ext) {
         HttpURLConnection conn = null;
         try {
             File cacheDir = dir(c);
             // Unique name every time — never reused/served from a prior download of the
             // same URL, so nothing here is treated as a cached/stored copy of the GIF provider media.
-            String name = "g" + System.nanoTime() + ".gif";
+            String name = "g" + System.nanoTime() + ext;
             File dest = new File(cacheDir, name);
             conn = (HttpURLConnection) new URL(url).openConnection();
             conn.setConnectTimeout(8000);

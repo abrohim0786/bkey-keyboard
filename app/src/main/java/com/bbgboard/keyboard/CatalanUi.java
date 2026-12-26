@@ -21,12 +21,13 @@ final class CatalanUi {
         TEXT.put("Pin", "Fixa");
         TEXT.put("Expand", "Desplega");
         TEXT.put("Collapse", "Replega");
-        TEXT.put("Powered by KLIPY", "Amb la tecnologia de KLIPY");
         TEXT.put("Search KLIPY...", "Cerca a KLIPY...");
         TEXT.put("Search emoji...", "Cerca emojis...");
         TEXT.put("No emoji found", "No s'ha trobat cap emoji");
         TEXT.put("Undo", "Desfés");
         TEXT.put("No recent emojis yet", "Encara no hi ha emojis recents");
+        TEXT.put("No recent GIFs yet", "Encara no hi ha GIF recents");
+        TEXT.put("No recent kaomoji yet", "Encara no hi ha kaomojis recents");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  Mantén premut un emoji per suprimir-lo");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  Mantén premut un GIF per suprimir-lo");
         TEXT.put("Loading...", "S'està carregant...");
@@ -38,6 +39,7 @@ final class CatalanUi {
         TEXT.put("This app doesn't allow sending GIFs here", "Aquesta aplicació no permet enviar GIF aquí");
         TEXT.put("This app doesn't allow sending screenshots here", "Aquesta aplicació no permet enviar captures de pantalla aquí");
         TEXT.put("Couldn't load GIF", "No s'ha pogut carregar el GIF");
+        TEXT.put("Couldn't load the sticker", "No s'ha pogut carregar l'adhesiu");
         TEXT.put("Microphone permission is needed", "Cal el permís del micròfon");
         TEXT.put("No internet connection for voice typing", "No hi ha connexió a internet per a l'escriptura per veu");
         TEXT.put("Voice typing failed", "L'escriptura per veu ha fallat");
@@ -52,7 +54,7 @@ final class CatalanUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  Mantén premut el teu adhesiu per suprimir-lo");
         TEXT.put("New sticker", "Adhesiu nou");
         TEXT.put("Type your sticker's words...", "Escriu les paraules de l'adhesiu...");
-        TEXT.put("Tap the sticker to change its color", "Toca l'adhesiu per canviar-ne el color");
+        TEXT.put("Tap to change color", "Toca per canviar el color");
         TEXT.put("My sticker", "El meu adhesiu");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  Mantén premut un adhesiu per suprimir-lo");
         TEXT.put("All stickers", "Tots els adhesius");

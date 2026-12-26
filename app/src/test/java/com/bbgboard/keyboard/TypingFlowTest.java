@@ -631,4 +631,65 @@ public class TypingFlowTest {
         type("αλλα ", true);
         assertEquals("ευχαριστώ και αλλα ", text());
     }
+
+    @Test
+    public void vietnameseTelexWritesTheMarksInPlace() throws Exception {
+        useLanguage(KeyboardPreferences.LANG_VI);
+        type("Tooi yeeu tieengs Vieejt", true);
+        assertEquals("Tôi yêu tiếng Việt", text());
+        // Backspace takes one letter off, and typing goes on from there.
+        ime.onBackspaceSingle();
+        report();
+        assertEquals("Tôi yêu tiếng Việ", text());
+        type("t nguwowif", true);
+        assertEquals("Tôi yêu tiếng Việt người", text());
+        // A link or an address keeps its letters.
+        type(" www.aas me@as", true);
+        assertEquals("Tôi yêu tiếng Việt người www.aas me@as", text());
+    }
+
+    @Test
+    public void vietnameseSuggestsBeforeTheMarksAreTyped() throws Exception {
+        useLanguage(KeyboardPreferences.LANG_VI);
+        type("khong", true);
+        settle();
+        assertTrue(barWords().toString(), barWords().contains("không"));
+        type(" tie", true);
+        type("e", true);
+        settle();
+        assertTrue(barWords().toString(), barWords().contains("tiền") || barWords().contains("tiếng"));
+    }
+
+    @Test
+    public void vietnameseOffersTheRestOfAWordOfTwoSyllables() throws Exception {
+        useLanguage(KeyboardPreferences.LANG_VI);
+        type("camr ", true);
+        settle();
+        assertTrue(barWords().toString(), barWords().contains("ơn"));
+        type("o", true);
+        settle();
+        assertTrue(barWords().toString(), barWords().contains("ơn"));
+    }
+
+    @Test
+    public void vietnamesePutsWordsWithTheSameLettersFirst() throws Exception {
+        useLanguage(KeyboardPreferences.LANG_VI);
+        type("chi", true);
+        settle();
+        assertTrue(barWords().toString(), barWords().contains("chị"));
+        // A word that only lacks its marks is not treated as a slip.
+        type(" bien", true);
+        settle();
+        assertTrue(barWords().toString(), barWords().contains("biển"));
+        type(" khoong ", true);
+        settle();
+        assertTrue(barWords().toString(), barWords().contains("phải"));
+    }
+
+    @Test
+    public void otherLanguagesNeverUseTelex() throws Exception {
+        useLanguage(KeyboardPreferences.LANG_EN);
+        type("as aa dd ow", true);
+        assertEquals("as aa dd ow", text());
+    }
 }

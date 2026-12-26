@@ -68,8 +68,6 @@ public class ModernIconView extends View {
     public static final int ICON_CALL = 56;
     public static final int ICON_MAIL = 57;
     public static final int ICON_ADD = 58;
-    public static final int ICON_TRANSLATE = 59;
-    public static final int ICON_SWAP = 60;
 
     private boolean filled = false;
     private boolean bold = false;
@@ -222,8 +220,6 @@ public class ModernIconView extends View {
             case ICON_MIC: return R.drawable.ms_mic_w400;
             case ICON_SHIELD_CHECK: return R.drawable.ms_verified_user_w400;
             case ICON_SHARE: return R.drawable.ms_share_w400;
-            case ICON_TRANSLATE: return R.drawable.ms_translate_w400;
-            case ICON_SWAP: return R.drawable.ms_swap_horiz_w400;
             default: return iconRes(type, false);
         }
     }
@@ -289,8 +285,6 @@ public class ModernIconView extends View {
             case ICON_CALL: return R.drawable.ms_call;
             case ICON_MAIL: return R.drawable.ms_mail;
             case ICON_ADD: return R.drawable.ms_add;
-            case ICON_TRANSLATE: return R.drawable.ms_translate_w400;
-            case ICON_SWAP: return R.drawable.ms_swap_horiz_w400;
             default: return 0;
         }
     }

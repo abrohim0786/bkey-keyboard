@@ -38,6 +38,7 @@
 😔	peinzend gezicht|afgewezen|balen|gezicht|moedeloos|peinzend|smiley|teleurgesteld|terneergeslagen|triest|verdrietig|verloren
 😟	bezorgd gezicht|bedroefd|bezorgd|gestresst|gezicht|nerveus|smiley|stress|triest|zenuwen|zorgen
 😕	verward gezicht|gezicht|hmm|ik weet het niet|in de war|ontevreden|peinzend|smiley|teleurgesteld|uhm|verward
+🫤	gezicht met schuine mond|gefrustreerd|het zal wel|meh|onzeker|sceptisch|smiley|teleurgesteld
 🙁	licht fronsend gezicht|fronsen|fronsend|gezicht|licht|verdrietig
 ☹️	fronsend gezicht|fronsen|fronsend|gezicht|verdrietig
 😣	volhardend gezicht|concentratie|concentreren|focus|gezicht|hoofdpijn|volharden|volharding
@@ -45,9 +46,14 @@
 😫	vermoeid gezicht|bah|gezicht|jakkes|moe|niesen|niezen|smiley|vermoeid|vies
 😩	moe gezicht|aanstellen|gezicht|honger|moe|nee|ontevreden|smiley|tegenzin|vermoeid|zeuren
 🥺	smekend gezicht|alsjeblieft|genade|gezicht|grote ogen|smeken|smekende blik|smiley|verdrietig|waarom niet|zielig gezicht
+🥹	gezicht dat tranen tegenhoudt|alsjeblieft|aww|beschaamd|bewondering|dankbaar|dankbaarheid|gevoelens|houden|huilen|tegen|tranen|trots|verdrietig|vreugde|weerstaan
 😢	huilend gezicht|bedroefd|gevoelens|gezicht|huilen|smiley|traan|triest
 😭	hard huilend gezicht|bedroefd|gezicht|hard huilen|huilen|ontroostbaar|smiley|snikken|traan|tranen|tranen met tuiten
 😮‍💨	gezicht dat uitademt|blazen|fluisteren|fluiten|kreunen|naar adem snakken|opgelucht|roken|rook|smiley|uitademen|uitgeput
+🤥	liegend gezicht|gezicht|leugen|leugenaar|liegen|pinokkio
+🫨	schuddend gezicht|aardbeving|gek|gezicht|omg|paniek|schok|schudden|trillen|verbijstering|verrassing|wauw|wow
+🙂‍↔️	hoofd dat horizontaal beweegt|bewegen|heen en weer|horizontaal|nee|schudden|van links naar rechts
+🙂‍↕️	hoofd dat verticaal beweegt|bewegen|instemmen|ja|knikken|op en neer|verticaal
 😤	gezicht blazend van woede|boos|gewonnen|gezicht|gezicht met stoom uit neus|kokend van woede|ontevreden|triomf|witheet|woedend|ziedend
 😠	boos gezicht|boos|fronsen|gefrustreerd|gezicht|kwaad|smiley|woedend
 😡	pruilend gezicht|boos|gezicht|kwaad|pruilend|rood|smiley|woede|woedend
@@ -64,10 +70,13 @@
 🤗	blij gezicht met uitgestoken handen|blij|gezicht|handen|knuffel|knuffelen|uitgestoken
 🤔	nadenkend gezicht|afvragen|denken|gezicht|hmm|kin|nadenken|nadenkend|overwegen
 🤭	gezicht met hand over de mond|geheim|geschrokken|gezicht met hand over mond|giechelen|oeps|smiley|verrast
+🫢	gezicht met open ogen en hand voor mond|bang|geschokt|gezicht met open ogen en hand over de mond|ongeloof|ontzag|schaamte|smiley|verbazing|verrassing
+🫣	gezicht met glurend oog|geboeid|gluren|smiley|spieken|staren|stiekem|stiekem kijken
 🤫	gezicht dat tot stilte maant|gezicht|manen|sst|stil|stilte
 🫡	saluerend gezicht|bevel|ja|oké|saluut|smiley|troepen|zonnig
 🫠	smeltend gezicht|beschaamd|gezicht|haha|heet|lol|oplossen|sarcasme|sarcastisch|smelt|smelten|verdwijnen|vloeibaar|warm
 😶	gezicht zonder mond|geen mond|geheim|gezicht|mond|niets zeggen|persoon|rustig|smiley|sprakeloos|stil|zwijgen
+🫥	gezicht in stippellijn|depressief|depri|gedeprimeerd|introvert|onzichtbaar|smiley|verbergen|verdwijnen
 😶‍🌫️	gezicht in de wolken|afwezig|gezicht in de mist|hoofd in de wolken
 😐	neutraal gezicht|geen commentaar|gezicht|jaloers|neutraal|niet leuk|ongemakkelijk|pokerface|pokergezicht|uitdrukkingsloos|uitgestreken
 😑	uitdrukkingsloos gezicht|dichtgeknepen|geen commentaar|geen uitdrukking|gezicht|jaloers|lame|omg|ontevreden|smiley|tegenzin|ugh|uitdrukkingsloos|vooruit|wtf
@@ -120,12 +129,15 @@
 🙉	geen kwaad horen|aap|dier|gebaar|geen|geheim|gezicht|horen|kwaad|luisteren|niet|uit den boze|verboden|wil niet horen
 🙊	geen kwaad spreken|aap|gebaar|geen|geheim|gezicht|kwaad|niet|oeps|spreken|stiekem|uit den boze|verboden
 ❤️	rood hart|emotie|hart|liefde
+🩷	roze hart|hart|leuk|liefde|roze|schattig
 🧡	oranje hart|oranje
 💛	geel hart|emotie|geel|hart|hou van jou|hvj|liefde
 💚	groen hart|groen|hart|hou van jou|hvj|romantisch|xoxo
 💙	blauw hart|blauw|emotie|hart|hou van jou|hvj|liefde|romantiek
+🩵	lichtblauw hart|blauwgroen|groenblauw|hart|lichtblauw
 💜	paars hart|emotie|hart|hou van jou|hvj|paars
 🖤	zwart hart|hart|kwaad|slecht|verdorven|zwart
+🩶	grijs hart|grijs|hart|leigrijs|zilver
 🤍	wit hart|hart|liefde|symbool|wit
 🤎	bruin hart|bruin|hart|liefde|symbool
 ❤️‍🔥	hart in vuur en vlam|branden|hart|heilig hart|liefde|lust
@@ -160,17 +172,22 @@
 🤳	selfie|camera|telefoon
 💪	spierballen|aanspannen|arm|biceps|bodybuilder|flex|gewichtheffen|spannen|spier|spierbal|sportschool|sterk|strip
 🦾	armprothese|bionische arm|kunstarm|mechanische arm|prothese|toegankelijkheid
+🦿	beenprothese|bionisch been|kunstbeen|mechanisch been|prothese|toegankelijkheid
 🦵	been|gebogen|knie|ledemaat|schop|voet
 🦶	voet|enkel|schop|schoppen|stampen|trap
 👂	oor|geluid|horen|lichaam|luisteren
 🦻	oor met gehoorapparaat|doof|gehoorapparaat|oor met oorapparaat|oorapparaat|slechthorend|toegankelijkheid
 👃	neus|geur|lichaam|ruiken|stinkt
 🧠	brein|hersenen|intelligent|slim
+🫀	hart|anatomisch|cardiologie|echt|hartslag|orgaan|polsslag|rood
+🫁	longen|adem|ademhaling|inademen|lichaam|lucht|orgaan|uitademen|zuurstof
 🦷	tand|parelmoer|tandarts|tanden|wit
+🦴	bot|botten|hond|skelet|vorkbeen
 👀	ogen|gezicht|kijken|omg|ondeugend|oog|staren
 👁️	oog|één oog|lichaam|pupil
 👅	tong|lichaam|lik|slurp
 👄	mond|kus|lippen|open mond|roze lippen|zoen
+🫦	mond die op lip bijt|angst|bezorgd|flirten|lippen|nerveus|ongemakkelijk|ongerust|sexy
 👌	OK-handgebaar|fantastisch|geweldig|goed|hand|oké|prima|top|vingers
 🤌	samengeknepen vingers|gebaar|hand|handgebaar|Italiaans|maffia|ondervraging|samengeknepen|sarcastisch|vingers
 🤏	hand met samengeknepen vingers|beetje|gebaar voor kleine hoeveelheid|hand|klein|kleine hoeveelheid|vingers|weinig
@@ -186,18 +203,29 @@
 🖕	middelvinger|hand|midden|vinger
 👇	achterkant van hand met omlaag wijzende wijsvinger|achterkant|hand|omlaag|vinger|wijs|wijsvinger|wijzen
 ☝️	omhoog wijzende wijsvinger|dit|hand|omhoog|vinger|wijs|wijsvinger|wijzen
+🫵	wijsvinger die naar de kijker wijst|aanwijzen|hand|jij|vinger|wijzen
 👋	zwaaiende hand|ben je er|doei|groet|groeten|hallo|hand|is daar iemand|moet gaan|spreek je later|tot later|tot ziens|ttyl|zwaai|zwaaien
 🤚	achterkant van opgeheven hand|achterzijde opgestoken hand|hand|hand omhoog|handrug|opgestoken|rug van hand|vijf vingers
 🖐️	opgeheven hand met uitgestoken vingers|hand|opgeheven|stop|uitgestoken|vinger|vingers
 ✋	opgeheven hand|5|hand|hoog|opgeheven|stop|vijf
 🖖	Vulcaanse groet|hand|leef lang en voorspoedig|spock|star trek|vinger|vulcan|vulcangroet
+🫱	hand naar rechts|hand|handdruk|naar rechts|rechts|reiken|schudden|vasthouden
+🫲	hand naar links|eens|hand|handdruk|links|naar links|uitgestoken hand
+🫳	handpalm omlaag|hand|laten vallen|oprapen|wegjagen|wegsturen
+🫴	handpalm omhoog|aanbieden|hand|kom|vangen|wenken
+🫷	hand die naar links duwt|duwen|high five|naar links|stoppen|wachten|weigeren
+🫸	hand die naar rechts duwt|duwen|high five|naar rechts|stoppen|wachten|weigeren
 💯	maximumscore|100|100 punten|beste|cijfer|fantastisch|foutloos|getal|geweldig|score|top|zeker
+💢	woedesymbool|boos|cartoonesk|kwaad|ontdaan|strip|symbool|teken|woede
 💥	botsing|boem|bom|botsen|ontploffen|strip
 💫	duizelig|cartoonesk|ster|strip|vallende ster
 💦	zweetdruppels|druppels|spetteren|sporten|strip|water|work-out|zweet
 💨	wegrennen|cartoonesk|moet gaan|rennen|rook|scheet|strip|vertrokken|weg|wind
 🕳️	gat|hole
 💬	spraakballon|aan het typen|ballon|cartoonesk|dialoog|spraak|strip|tekstballon|tekstballon met puntjes
+👁️‍🗨️	spraakballon met oog|ballon|bubbel|getuige|oog|spraak
+🗨️	spraakballon naar links|dialoog|spraak|zwarte spraakballon
+🗯️	boze spraakballon naar rechts|ballon|kwaad|tekstballon boos|woede|woedeballon|woedeballon naar rechts
 💭	gedachteballon|ballon|besef|cartoonesk|dagdromen|denkballon|denkwolkje|gedachten|gedachtenballon|strip|uitvinden|uitvinding
 💤	slaapsymbool|cartoonesk|goedenacht|moe|rust|saai|slaap|slaapwel|slapen|slaperig|strip|vermoeid|zzz
 👶	baby|jong|kindje|pasgeboren|persoon
@@ -205,29 +233,127 @@
 👦	jongen|jong|kind|persoon
 👧	meisje|dochter|enthousiast|jong|maagd|persoon|staartjes|sterrenbeeld
 🧑	volwassene|persoon
+👱	persoon met blond haar|blond|blond haar|mens|persoon
 👨	man|volwassen|vriend
 👩	vrouw|dame|volwassene
+🧑‍🦰	volwassene: rood haar|persoon|rood haar|volwassene
+🧑‍🦱	volwassene: krullend haar|krullend haar|persoon|volwassene
+🧑‍🦳	volwassene: wit haar|persoon|volwassene|wit haar
+🧑‍🦲	volwassene: kaal|kaal|persoon|volwassene
 🧓	oudere persoon|bejaard|genderneutraal|niet nader omschreven geslacht|oud|ouder persoon|oudere volwassene|persoon|volwassene
 👴	oude man|grootvader|kaal|man|opa|oud|ouder|volwassen|wijs
 👵	oude vrouw|dame|grootmoeder|oma|oud|ouder|volwassene|vrouw|wijs
+🙍	fronsend persoon|bedroefd|frons|fronzen|persoon|teleurgesteld|uitdrukking|verdrietig|verontrust|vrouw
+🙎	pruilend persoon|humeurig|persoon|pruilen|pruilende vrouw|pruillip|skeptisch|teleurgesteld|uitdrukking|vrouw
+🙅	persoon die nee-gebaar maakt|NEE|gebaar|hand|illegaal|niet|persoon|verboden
+🙆	persoon die ok-gebaar maakt|OK|gebaar|gebaren|hand|oefening|omg|persoon
+💁	persoon achter informatiebalie|brutaal|hand|hand ophouden|hulp|informatie|knikken|persoon|roddelen|sarcasme|sarcastisch|uitleg geven|vrouw met hand omhoog
+🙋	persoon met opgeheven hand|antwoord|blij|gebaar|hand|ik weet het|omhoog|persoon|vraag|vrouw die hand opsteekt
+🧏	doof persoon|doof|horen|oor|slechthorend|toegankelijkheid
+🙇	buigende persoon|buigende man|buiging|diepe buiging|excuses|gebaar|persoon|persoon die buiging maakt|sorry|spijt|verontschuldiging
+🤦	persoon die het gezicht met de hand bedekt|ergernis|gebaar|gezicht|hand voor gezicht|niet opnieuw|ongeloof|ongelooflijk|palm|persoon|schaamte|zucht
+🤷	persoon die schouders ophaalt|gebaar|idk|ik weet het niet|misschien|onverschilligheid|onwetend|onwetendheid|schouderophalen|twijfel
+🧑‍⚕️	gezondheidsmedewerker|dokter|gezondheidszorg|therapeut|verpleegster
+🧑‍🎓	student|scholier
+🧑‍🏫	docent|leraar|professor
+🧑‍⚖️	rechter|recht|weegschaal
+🧑‍🌾	boer|tuinder|veehouder
+🧑‍🍳	kok|chef-kok
+🧑‍🔧	monteur|elektricien|handelsman|loodgieter
+🧑‍🏭	fabrieksarbeider|arbeider|fabriek|industrieel|lopende band
+🧑‍💼	kantoormedewerker|architect|bedrijf|manager
+🧑‍🔬	wetenschapper|bioloog|ingenieur|natuurkundige|scheikundige
+🧑‍💻	technoloog|ontwikkelaar|programmeur|techneut|uitvinder
+🧑‍🎤	zanger|acteur|entertainer|rock|ster
+🧑‍🎨	kunstenaar|palet
+🧑‍✈️	piloot|vliegtuig
+🧑‍🚀	astronaut|raket
+🧑‍🚒	brandweerman|brandweerwagen
+👮	politieagent|agent|arresteren|beroep|boete|misdaad|persoon|politie|politieman|werk
+🕵️	detective|speurder|spion
+💂	wachter|bewaker|buckingham palace|londen
 👨‍👩‍👧‍👦	gezin: man, vrouw, meisje, jongen|gezin|jongen|kind|man|meisje|vrouw
+🗣️	silhouet van sprekend hoofd|gezicht|hoofd|silhouet|spreek|spreken
+👤	silhouet van persoon|buste|mysterieus|schaduw|silhouet
+👥	silhouet van twee personen|bff|buste|bustes in silhouet|schaduw|silhouet|vrienden
+🫂	personen in een omhelzing|bedankt|dag|hallo|knuffel|knuffelen|liefde|omhelzing|persoon|vriendschap
+👣	voetafdrukken|afdruk|blote voeten|kleding|lopen|onderweg|voetafdruk
 🧔	persoon: baard|baard|bebaard|persoon|persoon met baard
 👳	persoon met tulband|dragen|persoon|tulband
+👲	man met chinees petje|gua pi mao|hoed|man|man met chinese hoed|persoon|petje
 🧕	vrouw met hoofddoek|hidjab|hijab|hoofddoek|mantilla|persoon|sluier
+🤵	persoon in smoking|bruiloft|formeel|persoon|smoking
+👰	persoon met sluier|bruiloft|persoon|sluier
+🤰	zwangere vrouw|vrouw|zwanger
+🫃	zwangere man|buik|man|opgeblazen|te veel eten|vol|zwanger
+🫄	zwanger persoon|baby|buik|opgeblazen|persoon|vol|zwanger
+🤱	borstvoeding|baby|borst|de borst geven|persoon
+🧑‍🍼	persoon die een baby voedt|baby|borstvoeding|oppas|ouder|pasgeboren|voeden|voeding
+👼	baby-engel|baby|engel|fantasie|gezicht|kerk|sprookje
+🎅	kerstman|Kerstmis|fantasie|feestdag|kerst|viering|vrolijk
+🤶	kerstvrouw|feest|kerst|kerstmis|moedertje kerst|persoon|viering
+🧑‍🎄	kersttransgender|Kerstman|feestdagen|kerst|kerstdagen|kerstman|kerstmis|kerstmuts|kerstvrouw|persoon
 🥷	ninja|geheim|japan|krijger|persoon|samurai|sluipmoordenaar|vechten|verborgen|zwaard
+👷	bouwvakker|bouw|helm|klusser|man|persoon|renovatie|renoveren|werk
+🫅	persoon met kroon|edele|heerser|iemand van koninklijken bloede|keizer|koning|koninklijk|persoon|regaal
 🤴	prins|fantasie|koning|koninklijk|kroon|royalty|sprookje
 👸	prinses|fantasie|koningin|kroon|persoon|sprookje|vrouw met kroon
 🦸	superheld|goed|held|superkracht
 🦹	superschurk|crimineel|kwaad|schurk|slecht|superkracht
 🧙	magiër|fantasie|heks|magie|spreuk|sprookje|tovenaar|tovenares
+🧚	elfje|fantasie|mythe|persoon|pixie|sprookje|vleugels
+🧛	vampier|Dracula|bloed|eng|halloween|ondode|snijtanden|tanden|verkleden
+🧜	zeemeermin|drietand|folklore|meermin|oceaan|schepsel|sirene|sprookje|zee
+🧝	elf|In de ban van de ring-stijl|LOTR-stijl|fantasie|folklore|legolas|magisch|mythe
 🧞	geest in de fles|aladin|djinn|fantasie|geest|lamp|mythe|sprookje|wens
+🧟	zombie|eng|halloween|horror|levende doden|lopende dode|monster|ondode
+🧌	trol|fantasie|monster|trollen
+💆	persoon die hoofdmassage krijgt|gespannen|gezicht|gezichtsmassage|hoofdpijn|massage|ontspannen|persoon|relaxen|salon|spa|spanning
+💇	persoon die wordt geknipt|beauty|beroep|haar knippen|kapper|kapsalon|kapsel|kapster|salon|schaar|schoonheid
 🚶	voetganger|lopen|persoon|slenteren|stappen|struien|wandelaar|wandelen
+🧍	staande persoon|persoon|staan|staand
+🧎	knielende persoon|knielen|knielend|knieën|persoon
+🧑‍🦯	persoon met taststok|blind|toegankelijkheid
+🧑‍🦼	persoon in elektrische rolstoel|rolstoel|toegankelijkheid
+🧑‍🦽	persoon in rolstoel|rolstoel|toegankelijkheid
 🏃	hardloper|hardlopen|hollen|joggen|man|marathon|persoon|rennen|snel|sport
 💃	dansende vrouw|dansen|dansende vrouw met rode jurk|danseres|elegant|feest|flamenco|persoon|salsa|tango|vrouw
 🕺	dansende man|dansen|disco|feest|festival|flamenco|man|persoon|salsa|tango
+🕴️	zwevende man in pak|pak|persoon|zaken|zwevend
+👯	mensen met konijnenoren|bestie|bff|dansen|danser|danseressen|feesten|konijnenoor|konijnenoren|meisje|personen|tweeling|vriendinnen|vrouw
+🧖	persoon in ruimte vol stoom|hamam|ontspannen|persoon in stomende ruimte|relaxen|sauna|stoombad|stoomcabine|stoomruimte
+🧗	klimmende persoon|alpinisme|berg|bergbeklimmen|bergbeklimmer|klimmen|klimmer|sport
+🤺	schermer|degen|persoon|schermen
+🏇	jockey op renpaard|jockey|paard|paardrijden|racen|renpaard|sport
+⛷️	skiër|ski|sneeuw
+🏂	snowboarder|ski|sneeuw|snowboard|sport
+🏌️	golfer|bal|birdie|golf|golfbaan|golfbal|green|persoon die golf speelt|pga|sport
+🏄	surfer|golf|golven|oceaan|sport|strand|surfen|surfende persoon|zee
+🚣	persoon in roeiboot|boot|meer|persoon in boot|roeiboot|roeien|roeiende persoon|roeispaan|sport
+🏊	zwemmende persoon|freestyle|persoon|sport|triatlon|zwemmen|zwemmer
+⛹️	basketbalspeler|NBA|bal|basketbal|basketballer|dribbelen|persoon met bal|sport|vrije worp
+🏋️	gewichtheffer|bodybuilder|gewicht|heffer|krachtsport|krachttraining|sport|sportschool|sterk|trainen|work-out
+🚴	fietsende persoon|fiets|fietsen|fietser|persoon|sport|wielrennen
+🚵	persoon op mountainbike|berg|fiets|fietsen|fietser|mountainbiken|persoon|sport
+🤸	persoon die een radslag doet|blij|buiten|gymnastiek|olympische spelen|persoon|radslag|sport|turnen
+🤼	personen die worstelen|duel|olympische spelen|sport|toernooi|worstelaar|worstelen
+🤽	persoon die waterpolo speelt|persoon|polo|spelen|sport|water|waterpolo|zwemmen
+🤾	persoon die handbal speelt|bal|gooien|handbal|sport|springen|worp
+🤹	persoon die jongleert|balanceren|balans|beheren|hanteren|jongleren|multitasken|nummer|persoon|vaardigheid
+🧘	persoon in lotushouding|benen gekruist|kleermakerszit|meditatie|ontspannen|relax|yoga|zen
+🛀	persoon in badkuip|bad|badkuip|badkuip met douche|persoon in bad
+🛌	persoon in bed|bed|deken|dutje|goedenacht|hotel|moe|slaap|slaapwel|slapen|vermoeid|welterusten|zzz
+🧑‍🤝‍🧑	personen hand in hand|hand|hand in hand|handen vasthouden|koppeltje|paar|persoon|samen|stel|vasthouden
+👭	vrouwen hand in hand|beste vrienden|bff|daten|flirten|hand|meisjes|paar|schatje|tweeling|vasthouden|vrienden|vrouwen|zussen
+👫	man en vrouw hand in hand|afspraakje|bae|date|flirten|hand|hand in hand|koppel|man|stel|vasthouden|verliefd|vrienden|vrouw
+👬	mannen hand in hand|beste vrienden|bff|broers|daten|flirten|hand|jongens|paar|schatje|tweeling|vasthouden|vrienden
+💏	kus|afspraakje|date|kussen|liefde|personen|romantiek|stel|stelletje|verliefd
+💑	stel met hart|hart|jubileum|liefde|personen|relatie|romantiek|stel|stelletje|stelletje met hart|verliefd
 🌙	maansikkel|avond|halvemaan|maan|ramadan|ruimte|sikkel|slapen
+🌚	nieuwe maan met gezicht|avond|gezicht|maan|nieuwe maan-gezicht|ruimte
 🌛	maan met gezicht in eerste kwartier|avond|eerste kwartier|gezicht|kwartier|maan|maan in eerste kwartier met gezicht|ruimte|slapen
 🌜	maan met gezicht in laatste kwartier|avond|gezicht|kwartier|laatste kwartier|maan|maan in laatste kwartier met gezicht|ruimte|slapen
+🌡️	thermometer|koorts|weer
 🌝	volle maan met gezicht|avond|gezicht|helder|heldere maan|maan|ruimte|vol|volle maan
 🌞	zon met gezicht|gezicht|helder|warm|weer|zon|zonneschijn
 🌕	volle maan|avond|maan|ruimte|vol
@@ -256,29 +382,67 @@
 ❄️	sneeuwvlok|koud|sneeuw|weer
 ☃️	sneeuwpop|koud|sneeuw|weer
 ⛄	sneeuwpop zonder sneeuwvlokken|koud|sneeuw|sneeuwpop
+☄️	komeet|ruimte|vuurbal
 🌬️	gezicht dat wind blaast|blazen|gezicht|weer|wind|wind met gezicht|wolk
+🌀	cycloon|duizelig|spiraal|twister|tyfoon|weer
 🌪️	tornado|storm|weer|wervelwind|wolk
 🌫️	mist|bewolkt|weer|wolk
 🌈	regenboog|genderqueer|glbt|homoseksueel|lesbisch|lgbt|lgbtq|lgtbqia|lhbt|natuur|pride|queer|regen|transgender|weer
 ☔	paraplu met regendruppels|druppels|kleding|paraplu|regen|weer
+⛱️	strandparasol|parasol|parasol op de grond|regen|zon
 ☂️	paraplu|geopende paraplu|kleding|open paraplu|regen|weer
 💧	druppel|bedroefd|koud|strip|water|weer|zweet
 🌊	golf|golfsurfen|golven|Japan|Kanagawa|oceaan|surfen|water|weer|zee
 🌍	wereldbol met Europa-Afrika|aarde|Afrika|Europa|wereld|wereldbol
 🌎	wereldbol met Noord- en Zuid-Amerika|aarde|amerika|Noord- en Zuid-Amerika|wereld|wereldbol
 🌏	wereldbol met Azië-Australië|aarde|Australië|Azië|wereld|wereldbol
+🌐	wereldbol met meridianen|aarde|internet|meridianen|wereld|wereldbol|www
 🪐	planeet met ringen|heelal|planeet|ringen|ruimte|Saturnus|zonnestelsel|zwaarmoedig
 🌠	vallende ster|hemel|ruimte|ster|vallen|vallend
 🌌	melkweg|ruimte
 🕌	moskee|geloof|islam|moslim|religie
+🛕	hindoetempel|India|gebouw|geloof|goden|hindoe|religie|tempel
+🕍	synagoge|geloof|jodendom|jood|joods|religie|tempel
+⛩️	shinto-tempel|geloof|japans|poort|religie|shinto|tempel|torii
 🕋	kaäba|bedevaart|geloof|islam|mekka|moslim|religie
+⛲	fontein
+⛺	tent|kamperen
+🌁	mistig|mist
+🌃	sterrenhemel|metropool|miljoenenstad|nacht|stad bij nacht|sterren
+🏙️	stadsgezicht|flatgebouwen|gebouw|metropool|miljoenenstad|stad
+🌄	zonsopgang in de bergen|berg|bergen|ochtend|zon|zonsopgang
+🌅	zonsopgang|ochtend|zon
+🌆	stad bij schemering|avond|gebouw|landschap|metropool|miljoenenstad|schemer|stad|zonsondergang
+🌇	zonsondergang|flatgebouwen|gebouw|metropool|miljoenenstad|schemer|zon
+🌉	brug bij nacht|avond|brug|nacht|nachtelijke brug
+♨️	warmwaterbronnen|bronnen|stomend|warm
+🎠	draaimolenpaard|carrousel|draaimolen|kermis|paard|pretpark
+🛝	glijbaan|glijden|kind|kinderen|speeltuin|spelen
+🎡	reuzenrad|kermis|pretpark|rad
+🎢	achtbaan|baan|pretpark
+💈	kapperspaal|kapper|kapsel|paal
+🎪	circustent|circus|tent
+🚂	locomotief|reizen|spoor|spoorweg|stoom|stoomtrein|trein|vervoermiddel|voertuig
+🚃	treinwagon|elektrisch|spoor|tram|trein|trolleybus|vervoermiddel|voertuig|wagon
+🚄	hogesnelheidstrein|hsl|shinkansen|snelheid|spoor|trein|ultrasnel|vervoermiddel|voertuig
+🚅	hogesnelheidstrein met kogelneus|hoge snelheid|kogeltrein|neus|reizen|shinkansen|snelheid|spoorweg|trein
 📿	gebedssnoer|gebed|gebedsketting|gebedskralen|geloof|ketting|kleding|kralen
 🕯️	kaars|kaarslicht|licht
 🪔	diya-lamp|diya|lamp|licht|olie|vlam
 🎉	feestknaller|confetti|feest|hoera|jarig|knaller|partypopper|verjaardag|viering
 🎊	confettibal|bal|confetti|feest|hoera|jarig|verjaardag|viering
+🎋	tanabataboom|boom|boom met papierlinten|feest|japans|papierlinten|tanabata
+🎍	dennenboomversiering|bamboe|den|dennentakdecoratie|feest|japans|plant
+🎎	japanse poppen|feest|festival|japans|pop|poppen|viering
+🎏	karperslinger|feest|karper|karpers|karperwimpel|slinger|wimpel
+🎐	windorgel|bel|feest|wind|windklokkenspel
+🎑	maanobservatieceremonie|ceremonie|feest|maan|maanceremonie|viering
+🧧	rode envelop|cadeau|geld|geluk|geschenk|hóngbāo|lai see|rode enveloppe|voorspoed
 🎈	ballon|feest|jarig|verjaardag|vieren|viering
 🎁	ingepakt cadeau|cadeau|cadeautje|cadeauverpakking met strik|feest|ingepakt|verpakking
+🎗️	bewustzijnslintje|herinnering|herinneringslintje|lintje|viering
+🎟️	entreekaartjes|entree|kaartje|toegang|toegangskaartje
+🎫	ticket|entree|entreekaartje|kaartje|toegang|toegangskaartje
 🎂	verjaardagstaart|dessert|gebak|gelukkig|taart|verjaardag|viering|zoet
 🎀	strik|feest|roze lint|viering
 🎄	kerstboom|boom|feest|Kerstmis|viering
@@ -305,24 +469,43 @@
 🍁	esdoornblad|blad|esdoorn|vallend
 🍂	vallende bladeren|blad|gevallen|herfst|vallend
 🍃	blad in de wind|blad|blazen|fladderen|wind
+🪹	leeg nest|leeg|nest|nestelen|tak|thuis
+🪺	nest met eieren|ei|eieren|nest|nestelen|tak|vogel
+🍄	paddenstoel|schimmel|zwam
 🌱	zaailing|jong|plant|spruit|stekje
 🌲	naaldboom|boom|bos|dennenboom|kerst
 🌳	loofboom|boom|bos|groen|habitat|verliezen
 🪴	potplant|decor|groeien|huis|plant|pot|verzorgen
 🌸	kersenbloesem|bloem|bloesem|kers|lente|plant|voorjaar
+💮	witte bloem|bloem|wit
+🪷	lotus|Boeddhisme|Hindoeïsme|bloem|puurheid|rust|schoonheid|sereen|vrede
+🏵️	rozet|plant
 🌹	roos|bloem|elegant|liefde|plant|rood|schoonheid|valentijn
 🥀	verwelkte bloem|bloem|sterven|verwelkt
 🌺	hibiscus|bloem|plant
 🌻	zonnebloem|bloem|buiten|plant|zon
 🌼	bloesem|bloem|boterbloem|paardenbloem|plant
 🌷	tulp|bloem|bloesem|groei|plant
+🪻	hyacint|bloem|lavendel|leeuwenbek|lupine|vlinderbloemige
 💐	boeket|afspraakje|bedankt|beterschap|bloem|date|jubileum|romantiek|verjaardag
 🏜️	woestijn
 🏝️	onbewoond eiland|eiland|onbewoond
+🏞️	nationaal park|natuurgebied|park
+🏟️	stadion|amfitheater
+🏛️	klassiek gebouw|gebouw|historisch gebouw|klassiek|klassieke oudheid|renaissance|rome|zuilen
+🏗️	woningbouw|bouw|bouwen|haven|hijskraan
+🧱	baksteen|bakstenen|cement|gemetseld|klei|metselen|mortel|muur|steen
+🪨	rots|betrouwbaar|graniet|rotsblok|steen|sterk|zwaar
+🪵	hout|balk|bijl|boomstam|hakken|open haard|stam|timmerhout|vuur|zagen
+🛖	hut|huis|joert|onderdak|ronde hut|strand|woning
+🏘️	huizen|buurt|huis
+🏚️	vervallen huis|bouwval|gebouw|huis|vervallen
 🏔️	berg met besneeuwde toppen|berg|koud|sneeuw
 ⛰️	berg
 🌋	vulkaan|berg|lava|magma|natuur|vulkaanuitbarsting
+🗻	berg fuji|Fuji|berg|fuji|natuur|vulkaan
 🏕️	kamperen|camping|tent
+🏖️	strand met parasol|parasol|strand
 🐶	hondengezicht|dier|gezicht|hond|huisdier|puppy|puppy’s|schattig
 🐱	kattengezicht|dier|gezicht|huisdier|kat|kitten
 🐭	muizengezicht|dier|gezicht|muis
@@ -340,20 +523,27 @@
 🐽	varkensneus|gezicht|neus|varken
 🐸	kikker|dier|gezicht
 🐵	apengezicht|aap|banaan|dier|gezicht
+🐒	aap|banaan|dier
 🐔	kip|dier|gevogelte
 🐧	pinguïn|antarctica|dier|vogel
 🐦	vogel|dier|duif
 🐤	kuikentje|baby|dier|gevogelte|kuiken|vogel
+🐥	naar voren kijkend kuikentje|baby|dier|gevogelte|kuiken|vogel
 🦆	eend|dier|vogel|woerd
 🦅	adelaar|dier|ornithologie|vogel
 🦉	uil|dier|vogel|wijs|wijsheid
+🦤	dodo|dier|groot|ornithologie|uitsterven|vogel
+🪶	veer|licht|verenkleed|vlucht|vogel
 🦇	vleermuis|dier|vampier
 🐺	wolf|dier|gezicht
 🐗	zwijn|dier|varken
 🐴	paardengezicht|boerderij|dier|dressuur|gezicht|paard|paarden
+🫎	eland|dier|gewei|zoogdier
+🫏	ezel|dier|grauwtje|koppig|muildier|pakezel|zoogdier
 🦄	eenhoorn|gezicht
 🐝	honingbij|bij|dier|hommel|honing|insect|lente|natuur
 🪱	worm|dier|parasiet|regenworm|ringworm
+🦠	microbe|amoebe|bacteriën|virus|wetenschap
 🐛	insect|beestje|dier|tuin
 🦋	vlinder|insect|mooi
 🐌	slak|dier|escargot|naaktslak|natuur|tuin
@@ -363,7 +553,9 @@
 🪲	kever|beestje|dier|insect
 🦟	mug|beet|insect|koorts|malaria|ongedierte|virus|ziekte
 🦗	krekel|dier|insect|Orthoptera|sprinkhaan
+🪳	kakkerlak|bakkerstor|dier|insect|plaag
 🕷️	spin|dier|insect
+🕸️	spinnenweb|spin|web
 🦂	schorpioen|Scorpio|Scorpius|sterrenbeeld
 🐢	schildpad|dier|waterschildpad
 🐍	slang|dier|dierenriem|drager|Ophiuchus|serpent
@@ -371,7 +563,11 @@
 🦖	T-Rex|dinosaurus|Rex|T|Tyrannosaurus
 🦕	sauropode|brachiosaurus|brontosaurus|dinosaurus|diplodocus
 🐙	octopus|dier|oceaan|wezen
+🐚	schelp|dier|spiraal|strand|zee
+🪸	koraal|klimaat|oceaan|rif|verandering|zee
+🪼	kwal|aquarium|au|beet|branden|dier|gelei|leven|oceaan|ongewerveld|plankton|steek|tentakels|zee
 🦑	inktvis|dier|voedsel|weekdier
+🦪	oester|duiken|parel
 🦐	garnaal|klein|schaaldier|voedsel
 🦞	kreeft|bisque|dier|scharen|zeevruchten
 🦀	krab|dierenriem|kreeft
@@ -379,6 +575,7 @@
 🐠	tropische vis|dier|tropisch|vis|vissen
 🐟	vis|dier|eten|Pisces|sterrenbeeld|vissen
 🐬	dolfijn|dier|flipper|oceaan|strand
+🦭	zeehond|dier|leeuw|oceaan|zee
 🐳	spuitende walvis|dier|gezicht|oceaan|spuitend|strand|walvis
 🐋	walvis|dier|oceaan|strand
 🦈	haai|dier|vis
@@ -387,7 +584,9 @@
 🐆	luipaard|dier|dierentuin|groot|kat|roofdier
 🦓	zebra|dier|streep
 🦍	gorilla|dier
+🦧	orang-oetang|aap|dier
 🐘	olifant|dier
+🦣	mammoet|dier|groot|slagtand|uitsterven|wollig
 🦛	nijlpaard|dier|hippopotamus
 🦏	neushoorn|dier
 🐪	dromedaris|bult|dier|één|kameel|woestijn
@@ -404,14 +603,22 @@
 🦙	lama|alpaca|dier|guanaco|vicuña|wol
 🐐	geit|boerderij|Capricorn|dier|melk|sterrenbeeld
 🦌	hert|dier
+🦬	bizon|buffel|dier|kudde|wisent
 🐕	hond|dier|dieren|honden|huisdier
+🦮	blindengeleidehond|blind|dier|geleide|hond|toegankelijkheid
+🐕‍🦺	assistentiehond|assistentie|dier|hond|hulp|toegankelijkheid
 🐩	poedel|dier|hond|pluizig
 🐈	kat|dier|dieren|huisdier|katten|kitten
 🐈‍⬛	zwarte kat|dier|halloween|kat|katachtig|miauw|pech|zwart
 🐓	haan|dier|ornithologie|vogel
+🐣	kuiken uit ei|baby|dier|ei|kuiken|uitkomen|vogel
 🦃	kalkoen|dier|gevogelte
 🦚	pauw|dier|kleurrijk|mooie vogel|opzichtig|pauwhen|pronkerig|trots|trots als een pauw|vogel
 🦜	papegaai|dier|lorre|napraten|piraat|praten|vogel
+🪽	vleugel|engelachtig|luchtvaart|mythologie|vliegen|vogel
+🐦‍⬛	merel|dier|kauw|kraai|kraaiachtige|ornithologie|raaf|roek|snavel|vogel|zwart
+🪿	gans|gevogelte|onnozel|snateren|vogel
+🐦‍🔥	feniks|as|fantasie|hergeboorte|herrezen|mythe|reïncarnatie|vogel|vuurvogel
 🦢	zwaan|dier|jonge zwaan|lelijk eendje|vogel|zwanenjong
 🦩	flamingo|dier|flamboyant|ornithologie|tropisch|vogel
 🕊️	duif|ornithologie|vliegen|vogel|vrede
@@ -430,15 +637,22 @@
 🐉	draak|dier|ridders|sprookje
 🐲	drakengezicht|dier|draak|gezicht|sprookje
 ☕	warme drank|café|cafeïne|chai|drank|drinken|koffie|ochtend|stomen|thee|warm
+🫖	theepot|drinken|eten|pot|thee|zettten
 🍵	theekopje zonder oor|drankje|drinken|kop|thee|theekopje
 🧃	pakje drinken|drankje|pakje|rietje|sap|zoet
+🧉	maté|drank
 🥤	beker met rietje|drinken|frisdrank|sap|water
 🧋	bubbelthee|boba|bubbel|melk|parel|thee|voedsel
 🍶	sake|bar|café|drankje|drinken|fles|kopje
+🍾	fles met knallende kurk|bar|drinken|fles|knallen|kurk
 🍺	bierglas|alcohol|bar|bier|café|drinken|duitsland|glas|oktoberfest|pils|pint
 🍻	klinkende bierglazen|alcohol|bar|bier|café|drinken|glas|proosten|proostende bierglazen
 🥂	klinkende glazen|drinken|glas|glazen|klinken|toosten|vieren
+🥃	tumblerglas|glas|likeur|shot|tumbler|whiskey|whisky
+🫗	vloeistof uitgieten|drinken|gieten|glas|leeg|morsen|oeps|ongelukje
 🍷	wijnglas|alcohol|bar|café|drankje|drinken|glas|restaurant|wijn
+🍸	cocktailglas|alcohol|bar|café|cocktail|drinken|glas|mad men|martini
+🍹	tropisch drankje|alcohol|bar|club|drankjes|drinken|dronken|mai tai|mix|tropisch
 🥛	glas melk|drinken|glas|melk
 🍼	babyflesje|baby|babyfles|drinken|fles|flesje|flesvoeding|geboorte|melk
 🍯	honingpot|beer|eten|honing|pot|vat|zoet
@@ -448,6 +662,7 @@
 🍐	peer|fruit
 🍊	mandarijn|c|citrus|fruit|nectarine|sinaasappel|vitamine
 🍋	citroen|citrus|fruit|zuur
+🍋‍🟩	limoen|citrus|cocktail|fruit|groen|margarita|sap|tropisch|vrucht|zuur
 🍌	banaan|fruit|kalium
 🍉	watermeloen|fruit
 🍇	druiven|Dionysus|druif|fruit
@@ -461,6 +676,7 @@
 🥥	kokosnoot|eten|palm|palmboom|pina colada|voedsel
 🥝	kiwi|fruit|voedsel
 🍅	tomaat|fruit|groente|voedsel
+🫒	olijf|voedsel
 🍆	aubergine|groente
 🥑	avocado|fruit|voedsel
 🥦	broccoli|kool|wild
@@ -474,15 +690,19 @@
 🧅	ui|smaakmaker
 🥔	aardappel|groente|voedsel
 🍠	gepofte zoete aardappel|aardappel|eten|gepoft|zoet
+🍢	oden|eten|kebab|restaurant|spies|stokje|zeevruchten
 🥐	croissant|brood|eten|frans|ontbijt|voedsel
 🥯	bagel|bakkerij|brood|ontbijt|spread
 🍞	brood|eten|koolhydraten|tarwe|voedsel
 🥖	stokbrood|brood|eten|Frans
+🫓	platbrood|arepa|brood|eten|gordita|lavash|naan|pita
 🥨	pretzel|gedraaid|krakeling
 🧀	stuk kaas|kaas|plak
 🥚	ei|ontbijt|voedsel
 🍳	koken|bakken|ei|gemakkelijk|ontbijt|pan|restaurant|spiegelei
 🧈	boter|zuivel
+🧂	zout|gezouten|overstuur|smaak|specerij|zoutvaatje
+🥫	blikvoedsel|blik|ingeblikt|voedsel
 🥞	pannenkoeken|crêpe|eten|flensje|ontbijt|pannenkoek
 🧇	wafel|besluiteloos|ijzer|ontbijt
 🥓	bacon|eten|ontbijt|spek|vlees
@@ -498,9 +718,11 @@
 🧆	falafel|gehaktbal|kikkererwt
 🌮	taco|mexicaans
 🌯	burrito|mexicaans|wrap
+🫔	tamale|Mexicaans|eten|pamonha|verpakt
 🥗	groene salade|eten|groen|salade
 🥘	paellapan|braadpan|eten|ondiep|paella|pan
 🍲	stoofschotel|pan|soep|voedsel
+🫕	fondue|chocolade|eten|gesmolten|kaas|pot|ski
 🍝	spaghetti|eten|gehaktballen|pasta|restaurant
 🍜	dampende kom|chopsticks|dampend|eten|kom|noedels|pho|ramen|soep
 🍛	curry en rijst|curry|rijst|voedsel
@@ -508,10 +730,14 @@
 🍙	rijstballetje|balletje|eten|Japans|rijst
 🍘	rijstwafel|cracker|eten|rijst
 🍥	viskoekje met krul|koekje|krul|vis|viskoekje
+🥮	maancake|cake|festival|herfst|maan|yuèbǐng
+🍡	dango|Japans|dessert|spies|stokje|zoet
 🍣	sushi|eten
 🍤	gefrituurde garnaal|garnaal|garnalen|gefrituurd|tempura
 🍱	bentobox|bento|box|voedsel
 🥟	knoedel|dumpling|empanada|gyōza|jiaozi|pierogi|potsticker
+🥠	gelukskoekje|geluk|koekje|profetie
+🥡	afhaalmaaltijd|bezorgen|doggybag|eten|oesteremmer|stokjes|voedsel
 🍦	softijs|dessert|eten|ijs|restaurant|room|zoet
 🍧	geschaafd ijs|dessert|geschaafd|ijs|restaurant|zoet
 🍨	ijs|dessert|eten|restaurant|room|zoet
@@ -526,12 +752,19 @@
 🍮	vla|dessert|pudding|zoet
 🍿	popcorn|film|maïs|pop
 🥜	pinda’s|eten|groente|noot|pinda
+🫘	bonen|kidneyboon|klein|peulvrucht|voedsel
 🌰	kastanje|amandel|plant
+🫚	gemberwortel|bier|gember|specerij|wortel
+🫛	erwtendop|bonen|dop|edamame|erwt|groente|peul|peulvrucht
+🍄‍🟫	bruine paddestoel|bruine paddenstoel|champignon|eten|groente|natuur|paddenstoel|paddo|pizza|schimmel|shiitake
 🥣	kom met lepel|cornflakes|eten|muesli|ontbijt|ontbijtgranen|pap|soep|voedsel
 🍴	mes en vork|bestek|eten|honger|koken|lekker|lunch|mes|ontbijt|restaurant|uit eten|vork|vork en mes
 🥄	lepel|bestek|tafelgerei
 🔪	keukenmes|koken|koksmes|mes|wapen
+🫙	pot|container|leeg|niets|saus|specerij|winkel
+🏺	amfora|amfoor|drinken|horoscoop|koken|kruik|sterrenbeeld|waterman
 🥢	chopsticks|eetstokjes|eten|stokjes
+🍽️	mes en vork met bord|bord|diner|eten|koken|mes|vork
 🚗	auto|automobiel|rijden|vervoermiddel|voertuig
 🚕	taxi|taxichauffeur|uber|vervoermiddel|voertuig
 🚙	SUV|auto|kampeerauto|recreatie|rijden|vervoermiddel|voertuig
@@ -548,108 +781,238 @@
 🚜	tractor|trekker|vervoermiddel|voertuig
 🏍️	motor|racen|vervoermiddel|voertuig
 🛵	scooter|brommer|motor|vervoermiddel|voertuig
+🦽	rolstoel|duwen|toegankelijkheid|zitten
+🦼	elektrische rolstoel|rijden|toegankelijkheid|wiel
+🛺	riksja|Azië|Thailand|auto|tuktuk|vervoer|wagen
 🚲	fiets|fietsen|rijwiel|spinning|vervoermiddel|voertuig
 🛴	step|autoped|steppen|vervoermiddel|voertuig
+🛹	skateboard|board|deck|skate|skaten|skater|wielen
+🛼	rolschaats|hobby|rollerskate|rollerskates|rolschaatsen|schaats|skaten|sport|sporten
+🚏	bushalte|bus|halte
+🛣️	snelweg|autosnelweg|weg
+🛤️	treinspoor|spoor|trein
+🛢️	olievat|olie|vat
 🚨	zwaailicht van politieauto|alarm|auto|baken|draaiend|licht|noodgeval|politie|sirene|waarschuwing
+🚥	horizontaal verkeerslicht|licht|stoplicht|verkeer|verkeerslichten
 🚔	naderende politieauto|auto|hulpdienst|naderend|politie|tegemoetkomende politiewagen|vervoermiddel|voertuig
 🚍	naderende bus|bus|naderend|tegemoetkomende bus|vervoermiddel|voertuig
 🚘	naderende auto|auto|automobiel|naderend|tegemoetkomende auto|vervoermiddel|voertuig
 🚖	naderende taxi|auto’s|geel|naderend|rijden|roepen|taxi
 🚆	trein|aankomst|spoor|vertrek|vervoermiddel|voertuig
 🚇	metro|ondergrondse|vervoermiddel|voertuig
+🚈	lightrail|monorail|spoor|vervoermiddel|voertuig
 🚊	tram|trolleybus|vervoermiddel|voertuig
+🚝	monorail|vervoermiddel|voertuig
+🚞	bergspoor|berg|spoor|vervoermiddel|voertuig|wagon
+🚋	tramwagon|tram|trolleybus|vervoermiddel|voertuig|wagon
 🚉	treinstation|spoor|station|trein|vervoermiddel|voertuig
 ✈️	vliegtuig|luchtvaartuig|reizen|vervoermiddel|vliegen|vliegmachine
+🛩️	vliegtuigje|jet|klein vliegtuig|luchtvaartuig|vervoermiddel|vliegmachine|vliegtuig
 🛫	vertrek van vliegtuig|inchecken|opstijgen|vertrek|vertrekken|vervoermiddel|vliegmachine|vliegtuig|voertuig
 🛬	aankomst van vliegtuig|aankomen|aankomst|landen|landing|vervoermiddel|vliegmachine|vliegtuig|voertuig
+🪂	parachute|activiteit|deltavliegen|hanggliden|parachutespringen|parasailen|skydiven
+💺	stoel|treinstoel|vliegtuigstoel
 🚀	raket|lancering|ruimte|ruimtereis|vervoermiddel|voertuig
 🛸	vliegende schotel|aliens|buitenaards|buitenaardse wezens|science fiction|UFO|vervoermiddel|voertuig
+🛎️	piccolobel|balie|baliebel|bel|hotel
+🧳	bagage|inpakken|koffer|reis|reizen|rolkoffer|trolley
 🚁	helikopter|roflcopter|roflkopter|vervoermiddel|voertuig
+🚟	zweeftrein|hangend spoor|spoor|vervoermiddel|voertuig|zwevend
+🚠	bergkabelbaan|berg|gondel|kabel|skilift|vervoermiddel|voertuig
+🚡	kabelbaan|baan|gondel|kabel|transportbaan|vervoermiddel|voertuig
+🛰️	satelliet|ruimte|ruimtevaart
 ⛵	zeilboot|boot|jacht|jachthaven|vaartuig|vervoermiddel|zee
+🛶	kano|boot|kajak|vaartuig|vervoermiddel
 🚤	speedboot|boot|jacht|luxe|miljonair|reizen|vaartuig|zomer
+🛳️	passagiersschip|passagier|schip|veerboot|vervoermiddel|voertuig
+⛴️	veerboot|boot|passagier|veerpont
 🛥️	motorboot|boot|vaartuig|vervoermiddel
 🚢	schip|boot|passagier|passagiersschip|titanic|vaartuig
 ⚓	anker|hulpmiddel|schip
+🛟	reddingsboei|boei|drijven|redden|reddingsgordel|reddingsvest|veiligheid|verdrinken|zwemmen
 ⛽	benzinestation|benzine|benzinepomp|brandstof|pomp|station
+🛞	wiel|auto|band|cirkel|draaien|velg|velgen|vervoer|voertuig
 🚦	verticaal verkeerslicht|kruising|licht|stoplicht|verkeer|verkeerslicht|verkeerslichten
+🛑	stopteken|achthoekig|bord|stop|verkeersteken
+🚧	bouwwerkzaamheden|barricade|werkzaamheden
 🏠	huis|gebouw|settelen|thuis|villa|voorstad|vrijstaande woning
 🏡	huis met tuin|gebouw|huis|huisje boompje beestje|settelen|thuis|tuin|voorstad|vrijstaande woning
 🏢	kantoorgebouw|gebouw|kantoorbaan|werk
 🏣	Japans postkantoor|gebouw|Japans|post
+🏤	postkantoor|Europees|europees|gebouw|post
 🏥	ziekenhuis|dokter|gebouw|medicijnen
 🏦	bank|gebouw
 🏨	hotel|gebouw
+🏩	love-hotel|gebouw|hotel|liefde|liefdeshotel|lovehotel
 🏪	supermarkt|boodschappen|gebouw|winkel
 🏫	school|gebouw
+🏬	warenhuis|gebouw|winkel|winkelen
 🏭	fabriek|gebouw
+🏯	japans kasteel|Japans|gebouw|kasteel
 🏰	kasteel|europees|gebouw|middeleeuwen
+💒	bruiloft|huwelijk|kapel|romantiek|trouwkapel
 🗼	Tokio-toren|Tokio|tokiotoren|toren
 🗽	vrijheidsbeeld|beeld|new york|nyc|vrijheid
+⛪	kerk|christelijk|geloof|kapel|kruis|religie
 🗺️	wereldkaart|kaart|wereld
+🗾	kaart van japan|Japan|japan|kaart
 🧭	kompas|magnetisch|navigatie|oriëntatielopen|oriënteringslopen|richting
 📱	mobiele telefoon|bellen|communicatie|mobiel|smartphone|telefoon
+📲	mobiel met pijl|bellen|mobiel|mobiele telefoon|ontvangen|pijl|smartphone|telefoon
 📞	telefoonhoorn|bellen|hoorn|telefoon
+📟	pager|pieper
+📠	fax|communicatie|faxapparaat
 ☎️	telefoon|rode telefoon met hoorn|vaste telefoon
 💻	laptop|computer|notebook|pc|personal computer
 🖥️	desktop|beeldscherm|computer|monitor
 ⌨️	toetsenbord|computer
 🖨️	printer|afdrukken|computer
 🖱️	computermuis|computer|muis
+🖲️	trackball|computer
+💽	harddisk|computer|disk|minidisc|optisch
+💾	floppydisk|computer|disk|diskette|floppy|opslaan
+💿	optische schijf|blu-ray|cd|cd-rom|computer|dvd|optisch|schijf
+📀	dvd|blu-ray|cd|computer|optisch|schijf
+🧮	abacus|berekenen|optellen|rekenen|rekenmachine|tellen|telraam
 🔋	batterij
+🪫	batterij bijna leeg|accu|batterij|electronisch|lege batterij|weinig batterijlading
 🔌	stekker|elektriciteit|elektrisch
 💡	gloeilamp|elektrisch|idee|lamp|licht|peertje|strip
 🔦	zaklamp|elektrisch|lamp|licht|zaklantaarn
+🏮	rode papieren lantaarn|bar|lantaarn|licht|rood
 ⌚	horloge|klok|polshorloge|tijd
 ⏰	wekker|alarm|klok|tijd
+⏱️	stopwatch|klok|timer
+⏲️	keukenwekker|klok|kookwekker|timer
+🕰️	klok|pendule|staande klok|tijd
 ⏳	zandloper met stromend zand|tijd|timer|zand|zandloper
 ⌛	zandloper|tijd|timer|zand
 📡	satellietschotel|antenne|communicatie|satelliet|schotel
 📷	camera|fotocamera|fotograferen|selfie|snap|video
 📸	camera met flitser|camera|flitser|fotograferen|video
 📹	videocamera|camcorder|camera|video
+📼	videoband|band|film|vhs|video
+🔍	vergrootglas naar links gericht|gereedschap|glas|vergrootglas|vergroten|zoeken
+🔎	vergrootglas naar rechts gericht|gereedschap|glas|vergrootglas|vergroten|zoeken
 🎥	filmcamera|bioscoop|bollywood|camera|film|hollywood|opnemen
+🎞️	filmframes|bioscoop|film|filmrol|films|frames
+📽️	filmprojector|bioscoop|film|projector|video
+🎬	klapbord|actie|entertainment|film|filmklapper|filmset|klapper|opnames
 📺	tv|beeld|beeldbuis|televisie
 📻	radio|entertainment|muziek
+🎷	saxofoon|instrument|muziek|muziekinstrument|sax
+🎺	trompet|instrument|muziek|muziekinstrument
+🪗	accordeon|bandoneon|concertina|instrument|muziek|trek|trekzak
+🎸	gitaar|instrument|muziek|muziekinstrument|strat|stratocaster
+🎹	piano|instrument|keyboard|muziek|muziekinstrument
+🎻	viool|instrument|muziek|muziekinstrument|stradivarius
+🪕	banjo|besnaard|instrument|muziek|snaarinstrument|spelen
+🥁	trommel|drummen|drums|drumsticks|muziek|muziekinstrument|trommelen|trommelstokken
+🪘	hoge trom|beat|conga|hoog|instrument|ritme|trom
+🪇	sambaballen|instrument|muziek|percussie|ratelen|schudden
+🪈	fluit|blokfluit|dwarsfluit|houtblazer|muziek|pijperfluit
 🎙️	studiomicrofoon|microfoon|muziek|studio
+🎚️	schuifregelaar|muziek|niveau|schuifje|volumeregelaar
+🎛️	controleknoppen|bediening|knoppen|muziek
 🎧	hoofdtelefoon|geluid|koptelefoon|oordopje
 🎤	microfoon|geluid|karaoke|muziek|zingen
 🎮	videogame|controller|game|gamecontroller|playstation|spel|videospel|xbox
 🕹️	joystick|game|videogame|videospel
+🎰	fruitautomaat|casino|eenarmige bandiet|gokkast|gokken|spel
 🎯	directe treffer|bullseye|bull’s eye|darts|doelwit|in de roos|spel|sport|treffer|voltreffer
+🪀	jojo|fluctueren|kinderen|op en neer|speelgoed|spelen
+🪁	vlieger|buiten|opstijgen|spelen|vliegen|zweven
+🔫	waterpistool|gereedschap|pistool|revolver|vuurwapen|wapen|water
 🎲	dobbelsteen|dobbelen|dobbelstenen|spel|yahtzee
 🧩	puzzelstukje|aanwijzing|gekoppeld|legpuzzel|passen|passend|puzzel|schakel|stukje
+🧸	teddybeer|beer|beertje|knuffel|knuffelbeer|knuffelbeest|pluche|speelgoed|speeltje|teddy beer
+🪅	piñata|Mexicaans|Mexico|cinco de mayo|feest|snoep|snoepgoed|vieren|viering
+🪩	spiegelbal|dans|dansen|disco|discobal|feest|glitter
+🪆	matroesjka|Rusland|Russisch|baboesjka|baboesjka’s|genest|pop|poppetjes|rusland
+♠️	schoppen|kaart|kaarten|spel
+♥️	harten|hart|kaart|kaarten|spel
+♦️	ruiten|kaart|kaarten|ruit|spel|vorm
+♣️	klaveren|kaart|kaarten|klaver|spel
+♟️	pion|schaken|slachtoffer|waardeloos
+🃏	jokerkaart|joker|kaart|kaarten|spel|spelen
+🀄	mahjong rode draak|mahjong|rode draak|rood|spel|stenen
+🎴	speelkaarten|bloem|bloemenkaart|bloemspeelkaarten|hanafuda|japans|kaart|kaartspel|spel|spelen
+🎭	toneelkunsten|kunst|masker|maskers|optreden|theater|toneel|toneelkunst|treurspel
+🖼️	lijst met afbeelding|afbeelding|kunst|lijst|museum|schilderij
+🎨	schilderspalet|creatief|kleurrijk|kunst|kunstzinnig|museum|palet|schilderen|schilderij
+🧵	garen|draad|klos|naaien|naald
+🪡	naald|borduren|draad|hechten|hechtingen|hobby|kleding|kleermaken|naaien|speld
+🧶	wol|bal|bol|breien|draad|haken
+🪢	knoop|boot|geknoopt|hobby|knopen|kronkel|padvinder|streng|touw|zeilen
 ⚽	voetbal|bal|futsal|messi|ronaldo|sport
 🏀	basketbal|bal|basket|sport
 🏈	american football|amerikaans|bal|football|sport|super bowl
 ⚾	honkbal|bal|sport
+🥎	softbal|bal|handschoen|onderarm|onderhands|sport|werpen
 🎾	tennis|bal|sport|tennisbal|tennisracket
+🥏	frisbee|schijf|ultiem|ultimate|vliegende schotel|werpschotel
+🎳	bowlen|bal|spel|sport|strike
+🏏	cricket|bal|bat|cricketbat|cricketbat en bal|slaghout|sport|wedstrijd
+🏑	hockey|bal|hockeystick|hockeystick en bal|sport|stick|veld|wedstrijd
+🏒	ijshockeystick en puck|ijs|ijshockey|puck|sport|stick|wedstrijd
+🥍	lacrosse|bal|doel|sport|stick
 🏐	volleybal|bal|wedstrijd
 🏉	rugby|bal|football|sport|voetbal
 🎱	biljart|8|8 ball|8-ball|acht|bal|pool|spel
+🔮	kristallen bol|bol|glazen bol|kristal|magie|sprookje|toekomst voorspellen|waarzeggen|waarzeggerij
+🪄	toverstok|goochelaar|goochelen|heks|magie|magiër|tovenaar|toveren|tovertruc
 🏓	pingpong|bal|bat|batje|sport|tafeltennis|wedstrijd
 🏸	badminton|badmintonracket en shuttle|pluimbal|racket|shuttle|sport|wedstrijd
 🥊	bokshandschoen|boksen|handschoen|sport
 🥋	pak voor vechtsporten|judo|karate|kunst|taekwondo|uniform|vecht
+🥅	doelnet|doel|goal|net|sport
 ⛳	vlag in hole|golf|hole|sport
+⛸️	schaats|ijs|kunstschaatsen|schaatsen|sport|witte schaats
 🏹	pijl en boog|boog|boogschieten|boogschutter|horoscoop|pijl|sport|sterrenbeeld|wapen
+🛡️	schild|bescherming|middeleeuwen|wapen
+🪚	houtzaag|afzagen|gereedschap|hout|timmeren|timmerman|voorwerp|zaag|zagen
 🎣	vishengel|hengel|sport|vis
+🤿	duikbril|duiken|duikmasker|onder water|scuba|scubaduiken|snorkelen|vis|zee
+🎽	hardloopshirt|atletiek|hardlopen|shirt|sjerp|sport
+🎿	ski’s|laars en skis|ski|skis|skischoen|skiën|sneeuw|sport|wintersport
+🛷	slee|rodelen|roetsjen|slede|sleetje|sleeën|sneeuw
+🥌	curlingsteen|curling|kei|spel|sport|steen
 🔑	sleutel|beveiligd|op slot|openen|wachtwoord
 🗝️	oude sleutel|aanwijzing|oud|ouderwetse sleutel|sleutel|slot
 🔒	slot|gesloten slot|privé
 🔓	geopend hangslot|gekraakt slot|geopend|hangslot|open|open slot|openen
+🔏	slot met pen|inkt|pen|privacy|slot|slot met vulpen|vulpen
 🔐	gesloten slot met sleutel|beveiligd|gesloten|sleutel|slok|slot met sleutel
 📌	punaise|speld
 📍	ronde speld|kaart|kopspeld|locatie|speld
 📎	paperclip|clip
 🖇️	twee paperclips aan elkaar|aan elkaar|paperclip|paperclips|vastgemaakt
+📏	liniaal|meetinstrument|meten|rechte lijn|wiskunde
+📐	geodriehoek|driehoek|geo|liniaal|meetinstrument|meten|wiskunde
+✂️	schaar|gereedschap|knippen
+🗃️	kaartenbak|archief|bak|kaart
+🗄️	archiefkast|archief|archiveren|kast
+🗑️	prullenmand|prullenbak|recyclen
 ✏️	potlood
 ✒️	kroontjespen met zwarte punt|pen|punt|vulpen
 🖊️	pen|ballpoint|balpen
+🖌️	kwast|penseel|schilderen|schilderkwast|verven
+🖍️	krijtje|krijt|rood krijtje
 🖋️	vulpen|pen
 📝	memo|aantekeningen|opmerkingen|papier|potlood
+💼	aktentas|aktetas|boekentas|handtas|kantoor
 📚	boeken|boek|educatie|kennis|lezen|onderwijs|opleiding|school
 📖	geopend boek|boek|geopend|open
 📒	grootboek|map|notitieboek|ringband|schrift
+📃	omkrullende pagina|bladzijde|document|half opgerold papier|krul|pagina|pagina met krul|papier
+📜	rol|papier|papierrol|perkament|perkamentpapier
+📄	pagina met bovenzijde omhoog|bladzijde|document|pagina
+📰	krant|dagblad|nieuws|nieuwsblad|voorpagina|weekblad
+🗞️	opgerolde krant|dagblad|krant|nieuws|nieuwsblad|opgerold|weekblad
+📑	bladwijzertabs|bladwijzer|bladwijzers|markering|tabbladen|tabs
+🔖	bladwijzer|markering
+🏷️	label
+🪙	munt|dollar|euro|geld|goud|metaal|rijk|schat|zilver
 📓	schrift|notitieboek
 📔	versierd schrift|boek|decoratief|notitieboekje|omslag|opleiding|school|schrijven|versierd
 📕	gesloten boek|bibliotheek|boek|educatie|gesloten|lezen|onderwijs
@@ -657,80 +1020,215 @@
 📘	blauw boek|bibliotheek|blauw|boek|educatie|lezen|onderwijs
 📙	oranje boek|bibliotheek|boek|educatie|lezen|onderwijs|oranje
 📂	geopende map|bestand|geopende bestandsmap|map|open
+🗂️	tabbladen|index|kaart|kaarten
 📁	bestandsmap|bestand|map
 📅	kalender|datum
 📆	scheurkalender|kalender
+🗒️	schrijfblok met spiraal|notitie|notitieblok|schrijfblok|spiraal
+🗓️	kalender met spiraal|blok|jaarkalender|kalender|omlegkalender|spiraal
+📇	kaartindex|index|kaart|rolodex|systeemkaarten
 📈	stijgende trend|diagram|grafiek|grafiek met stijgende trend|groei|positief|stijgend
 📉	dalende trend|dalend|daling|diagram|grafiek|grafiek met dalende trend|negatief
 📊	staafdiagram|diagram|grafiek|staaf|staafgrafiek
+📋	klembord|notities|to-dolijst
 💰	zak met geld|dollar|geld|geldzak|rijk|zak
 💵	dollarbiljet|bankbiljet|biljet|briefgeld|briefje|dollar|geld|valuta
 💴	yenbiljet|bankbiljet|biljet|briefgeld|briefje|geld|valuta|yen
 💶	eurobiljet|bankbiljet|biljet|briefgeld|briefje|euro|geld|valuta
 💷	pondbiljet|bankbiljet|biljet|briefgeld|briefje|geld|pond|valuta
+💸	vliegend geld|bankbiljet|biljet|briefgeld|dollar|geld|geld met vleugels|vleugels|vliegen|vliegend bankbiljet
 💳	creditcard|bank|betaalkaart|geld|kaart|krediet|pinpas
 🧾	kassabon|administratie|bewijs|boekhouden|boekhouding|bonnetje|factuur|kwitantie|rekening
+💹	stijgende grafiek met yenteken|bank|geld|grafiek|groei|markt|stijging|toenemend|trend|valuta|yen
+✉️	envelop|brief|e-mail|mail
+📧	e-mail|brief|mail|post
+📨	inkomende post|binnengekomen|brief|e-mail|elektronische post|envelop|inkomend|mail|ontvangen|post
+📩	envelop met pijl|brief|communicatie|e-mail|envelop|omlaag|pijl|post|uitgaand|verzenden|verzonden
+📤	postvak uit|brief|mail|post|postvak|uitgaand|verzonden
+📥	postvak in|brief|inkomend|mail|ontvangen|post|postvak
+📦	pakket|bezorging|dichtgeplakte doos|doos|pakketje
+📫	gesloten brievenbus met vlaggetje omhoog|brievenbus|gesloten|post|postbus
+📪	gesloten brievenbus met vlaggetje omlaag|brievenbus|gesloten|omlaag|post|postbus
+📬	open brievenbus met vlaggetje omhoog|brievenbus|open|post|postbus
+📭	open brievenbus met vlaggetje omlaag|brievenbus|omlaag|open|post|postbus
+📮	brievenbus|brief posten|brievenbus met brief|post|postbus
+🗳️	stembus met stembiljet|doos|stem uitbrengen|stembus
 🛠️	hamer en moersleutel|gereedschap|hamer|klussen|moersleutel
+🗡️	dolk|mes|wapen
+⚔️	gekruiste zwaarden|degens gekruist|gekruist|wapen|zwaarden
 🔧	moersleutel|engelse sleutel|gereedschap|schroefsleutel
+🪛	schroevendraaier|gereedschap|klussen|repareren|schroef
+🔩	bout en moer|bout|gereedschap|moer
 🔨	hamer|gereedschap|timmeren
+🪓	bijl|gereedschap|hakken|hout|houthakker|splijten
+⛏️	pikhouweel|gereedschap|mijnbouw
+⚒️	twee hamers|gereedschap|hamer|hamer en pikhouweel|hamers|pikhouweel
 ⚙️	tandwiel|gereedschap|instellingen|radertje|tandrad
+🗜️	lijmklem|bankschroef|gereedschap|samendrukken
+⚖️	weegschaal|Libra|balans|dierenriem|gerechtigheid|gewichten|horoscoop|recht|sterrenbeeld|weegschaal in balans
+🦯	taststok|blind|blindenstok|lopen|toegankelijkheid
+🔗	schakels|twee ringen
+⛓️‍💥	gebroken ketting|boeien|breek|gebroken|ketting|vrijheid
+⛓️	kettingen|ketting
+🪝	haak|aanbeveling|bocht|hengel|kronkel|vangen|verstrikken|vissen
 🧰	gereedschapskist|doos|gereedschap|kist|monteur|rode kist
 🧲	magneet|aantrekking|aantrekkingskracht|hoefijzer|magnetisch|positief negatief|uvormig
+🪜	ladder|klimmen|omhoog|omlaag|sport|trede|voorwerp
+⚗️	distilleerkolf|gereedschap|scheikunde
 💣	bom|cartoonbom|explosie|gevaarlijk|ontploffing|strip
+🪃	boemerang|Australië|buiten|reactie|spel|terugslag
 🧪	reageerbuis|chemicus|experiment|lab|laboratorium|scheikunde|scheikundige|wetenschap
+🧫	petrischaal|bacterie|bacteriën|biologe|biologie|bioloog|cultuur|kweek|lab|laboratorium
 💊	pil|dokter|geneeskunde|medicatie|medicijn|vitamine|ziek
+🩹	pleister|bloed|pijn|snee|verband|wond|ziekenhuis
+🩼	kruk|gewond|handicap|lopen|mobiliteitshulp|stok|wandelstok
 💉	injectiespuit|dokter|gereedschap|griep|injectie|medicijn|naald|spuit|vaccinatie|ziek
+🩸	bloeddruppel|bloed|bloeden|donatie|druppel|medicijnen|menstruatie|verwonding
 🩺	stethoscoop|arts|dokter|geneeskunde|hart|medicijnen|ziekenhuis
+🩻	röntgenfoto|borstkas|botten|dokter|medisch|ribben|skelet|ziek|ziekenhuis
 🧬	DNA|biologe|bioloog|evolutie|gen|genetica|genetisch|leven
 🔬	microscoop|experiment|gereedschap|instrument|laboratorium|onderzoek|wetenschap
 🔭	telescoop|buitenaards leven|gereedschap|heelal|instrument|sterrenkijker|wetenschap
 🛒	winkelwagen|boodschappen|shoppen|wagen|wagentje|winkelen
+🚬	sigaret|roken
+⚰️	doodskist|dood|kist|vampier
+🪦	grafsteen|begraafplaats|begrafenis|dood|graf|grafzerk|kerkhof|overleden|voorwerp
+⚱️	urn|as|begrafenis|dood
+🧿	nazar-amulet|Nazar|amulet|bedel|blauw|boze oog|kraal|nazar|talisman
+🪬	hamsa|Fatima|Maria|Mirjam|amulet|bescherming|geluk|hand|handpalm|oog
+🗿	moai-beeld|beelden|gezicht|moai|paaseiland|reizen|standbeeld
+🪧	plakkaat|bord|demonstratie|mars|poster|protest|protesteren|slogan|voorwerp
+🪪	legitimatiebewijs|ID|ID-kaart|beveiliging|identificatie|identiteitskaart|overheid|vergunning
 🛍️	boodschappentassen|hotel|tas|winkelen
 🎒	schooltas|boekentas|rugzak|school|tas
+🩴	teenslipper|sandaal|sandalen|schoen|slipper|strand|strandslipper|zōri
+👞	herenschoen|formeel|kleding|leren schoen|man|nette schoen|schoen
 👜	handtas|accessoire|kleding|modieuze tas|tas|winkelen
+👝	tasje|accessoire|clutch|enveloptas|handtas|kleding|tas
 👛	portemonnee|accessoire|beurs|geld uitgeven|kleding|knip|munt|portefeuille|roze portemonnee|winkelen
 👓	bril|bijziend|brillen|kleding|oog|verziend|zien|zonnebril
 🕶️	zonnebril|bril|brillen|donker|oog
+🥽	oogscherm|bescherming|bril|duik|duiken|lassen|oog|zwemmen
+🥼	labjas|dokter|dr.|experiment|jas|kleding|lab|wetenschapper|wit
+🦺	veiligheidsvest|gevaarlijk|noodgeval|veilig|veiligheid|vest
+👔	stropdas|formeel|kleding|overhemd|pak
 👕	T-shirt|blauw shirt|kleding|kraag|poloshirt|shirt|vrijetijdskleding
 👖	spijkerbroek|broek|jeans|kleding
+🧣	sjaal|koud|nek
+🧤	handschoenen|hand
+🧥	jas|blazer|brr|jack|koud|warm aankleden
+🧦	sokken|kousen
 👗	jurk|blauwe jurk|dansen|kleding|kledingstuk|sjiek|winkelen
+👘	kimono|japans|japon|kleding
+🥻	sari|jurk|kledij|kleding
+🩱	badpak|badpak uit één stuk|strand|zomer|zwembad|zwemgerief|zwemmen|zwempak
+🩲	slip|onderbroek|ondergoed|sporten|strand|zwembroek|zwemgerief|zwemkleding|zwemmen
+🩳	korte broek|badpak|broek|ondergoed|pak|zwem
+👙	bikini|kleding|zwembad|zwemkleding|zwemmen
+👚	dameskleding|blouse|dames|kleding|shirt
+🪭	opvouwbare waaier|afkoelen|dansen|fladderen|heet|verlegen|waaier
 👟	sportschoen|atletiek|hardlopen|kleding|rennen|schoen|sneaker|sporten
+🥾	wandelschoen|backpacken|bruin|buiten|kamperen|laars|schoen|wandelen
+🥿	platte schoen|ballerina|ballerina’s|comfortabel|flatjes|instapper|slip-on
 👠	schoen met hoge hak|hak|hoge hak|kleding|naaldhak|pump|schoen|stiletto|vrouw
+👡	damessandaal|hak|hoge hak|kleding|muiltje|sandaal|schoen|schoen met open teen|vrouw
+🩰	balletschoenen|ballerina|ballet|dans|dansen|pirouette|schoenen|spitzen
+👢	dameslaars|kleding|laars|schoen|vrouw
+🪮	haarkam|afro|haar|kam|kroes
 🧢	pet|baseballcap|hoofddeksel
+🪖	legerhelm|helm|krijger|leger|militair|oorlog|soldaat|vechter|voorwerp
+⛑️	helm van reddingswerker|gezicht|helm|hoed|hulp|kruis|redding|werknemer
+💄	lippenstift|afspraakje|cosmetica|date|make-up|opmaken
 👒	dameshoed|hoed|hoed met strik|kleding|vrouw
+🎩	hoge hoed|fancy|formeel|goochelen|goochelhoed|hoed|hoog|kleding
+🎓	academische baret|afstuderen|baret|feest|hoed|kleding|opleiding|student
 💍	ring|bruiloft|diamant|glinsteren|romantiek|schitteren|trouwen|verloving
+🔇	speaker uit|dempen|geen geluid|geluid uit|luidspreker|mute|speaker|stil|volume
+🔈	speaker|laag volume|luidspreker|volume|zacht
+🔉	speaker aan|gemiddeld volume|luidspreker|speaker|volume
+🔊	speaker luid|hard|hoog volume|luid|luidspreker|speaker|volume
+📢	luidspreker|luid|megafoon|toespraak|toespreken
+📣	megafoon|communicatie|geluid|gouden megafoon|juichen|versterken
+📯	posthoorn|blaasinstrument|hoorn|jachthoorn|post
+🔕	doorgestreepte bel|bel|dempen|geen|geen geluid|geluid uit|niet toegestaan|stil|stilte
+🎼	notenschift|g-sleutel|muziek|partituur
 🌂	ingevouwen paraplu|dichte paraplu|kleding|paraplu|regen|weer
 🧹	bezem|bezemsteel|heks|schoonmaken|vegen
 🧺	mand|boeren|landbouw|oogsten|picknick|wasgoed|wasmand
+🧻	rol papier|closetrol|keukenrol|papieren handdoek|toiletpapier|toiletrol|wc-papier|wc-rol
+🪣	emmer|aker|dweil|dweilen|poetsen|putemmer|schoonmaken|vat|voorwerp|water
 🛏️	bed|hotel|slapen
+🛋️	bank en lamp|bank|hotel|lamp|sofa
 🚪	deur|achterdeur|gesloten deur|voordeur
+🛗	lift|hijstoestel|machine|omhoog|omlaag|personenlift|toegankelijkheid|voorwerp
+🪞	spiegel|make-up|opmaken|reflectie|reflector|speculum|spiegelbeeld|spiegels|voorwerp|weerspiegeling
+🪟	raam|doorzichtig|frisse lucht|kijken|kozijn|opening|raamkozijn|uitzicht|venster|voorwerp
 🪑	hoge stoel|meubels|meubelstuk|stoel|zetel|zitten
+🚽	toilet|wc
+🪠	ontstopper|kracht|loodgieter|poep|wc|zuiger|zuigkracht
 🚿	douche|douchekop|water
 🛁	badkuip|bad|badkuip met douche
+🪤	muizenval|aas|kaas|lokken|strik|valstrik|vangen
+🪒	scheermes|baard|badkamer|mesjes|scheren|scherp|voorwerp
+🧴	lotionfles|crème|huidcrème|hydraterende lotion|lotion|lotion flacon|moisturizer|shampoo|zonnebrandcrème|zonnebrandolie
+🧷	veiligheidsspeld|luier|luierspeld|punk|speld
 🧼	zeep|baden|inzepen|schoon|schoonmaken|schuim|stuk zeep|wassen|zeepbakje|zeephouder
+🫧	zeepbellen|bad|bubbel|bubbels|onderwater|schoon|wassen|zeep
 🪥	tandenborstel|badkamer|borstel|hygiëne|poetsen|tanden|tandheelkunde|toiletartikelen
+🧽	spons|absorberen|absorberend|baden|poreus|schoonmaken|schrobben
+🧯	brandblusapparaat|blusapparaat|blussen|blusser|brandblusser|doven|vuur
 ✅	knop voor vinkje|afgevinkt|check|gedaan|klaar|knop|markeren|vink|vinkje|voltooid|✓
 ❌	kruisteken|annuleren|kruis|teken|vermenigvuldigen|vermenigvuldiging|x|×
 ❎	knop voor kruis|knop|kruis|teken|vermenigvuldigen|vermenigvuldiging|vierkant|x|×
+➰	gekrulde lus|gedraaid|lus
+➿	dubbele gekrulde lus|dubbel|krul|krullend|lus
+〽️	rolwisselingsmarkering|markering|rolwisseling|teken
+✳️	achtpuntige asterisk|*|achtpuntig|asterisk
+✴️	achtpuntige ster|*|achtpuntige|ster
+❇️	sprankeling|*
 ❓	rood vraagteken|?|interpunctie|rood|teken|vraag
 ❔	wit vraagteken|?|contour|interpunctie|teken|vraag|wit
 ❗	rood uitroepteken|!|interpunctie|rood|teken|uitroep
+〰️	golvend streepje|golvend|interpunctie|streepje
+💱	geld wisselen|bank|geld|valuta|wisselen
 ❕	wit uitroepteken|!|contour|interpunctie|teken|uitroep|wit
 ‼️	dubbel uitroepteken|!|!!|dubbel|interpunctie|teken|uitroep
 ⁉️	uitroepteken en vraagteken|!|!?|?|interpunctie|teken|uitroep|vraag|vraagteken-uitroepteken
+🏧	pinautomaat|ATM|bank|contant|geautomatiseerd|geld|pinnen|teken
+🚮	prullenbaksymbool|afval|prullenbak|teken|vuilnisbak
+🚰	drinkwater|drink|drinkbaar|water
+♿	rolstoelsymbool|handicap|rolstoel|symbool|toegang
+🚹	herentoilet|heren|man|plee|toilet|urinoir|wc
+🚺	damestoilet|dames|plee|toilet|vrouw|wc
+🚻	toiletten|plee|toilet|wc
+🚼	babysymbool|baby|symbool|verschonen
+🚾	wc|toilet|wasgelegenheid|water
+🛂	paspoortcontrole|controle|paspoort
+🛃	douane|inpakken
+🛄	bagage afhalen|aangekomen|bagage|ingecheckt|inpakken|klaar|koffer|ophalen|reis|reisje|reizen|tassen|vliegtuig
+🛅	bagagekluis|achtergelaten|bagage|kluisje|koffer
 ⚠️	waarschuwing|voorzichtig
+🚸	overstekende kinderen|kind|kinderen|oversteekplaats|verkeer|voetganger
 ⛔	geen toegang|belemmerd|doorgang|geen|ingang|mislukt|niet|toegang|verboden|verkeer
 🚫	verboden|nee|niet|roken|toegang
+🚳	geen fietsen|fiets|fietsen|nee|niet|verboden
 🚭	niet roken|nee|niet|roken|verboden
+🚯	geen afval weggooien|geen|niet|verboden|zwerfvuil
+🚱	geen drinkwater|droog|niet drinkbaar|verboden|water
+🚷	geen voetgangers|nee|niet|verboden|voetganger|voetgangers
 🔞	niemand onder de 18|18|achttien|beperking|één|leeftijd|minderjarig|nee|niet|verboden
+☢️	radioactief|teken
+☣️	biologisch gevaar|teken
 📵	geen mobiele telefoon|mobiel|nee|niet|telefoon|telefoons|verboden
 ♻️	recycling-symbool|recycle|recycling|symbool
 ✔️	vinkje|afgevinkt|check|dikgedrukt|klaar|teken|✓
 ➕	plus|+
 ➖	min|-|dikgedrukt|teken|wiskunde|−
 ➗	delen|deling|dikgedrukt|teken|wiskunde|÷
+🟰	vetgedrukt gelijkteken|dikgedrukt|gelijk|gelijkheid|is gelijk aan|teken|uitkomst|wiskunde
 ✖️	vermenigvuldigen|annuleren|teken|x|×
 💲	vetgedrukt dollarteken|betalen|dikgedrukt dollarteken|dollar|dollarteken|geld|munteenheid|valuta
+⚕️	esculaap|medicijnen|medisch|staf|symbool
 ™️	handelsmerksymbool|handel|handelsmerk|merk|tm
 ©️	copyright|C
 ®️	gedeponeerd|R
@@ -742,9 +1240,17 @@
 🟣	paarse cirkel|cirkel|paars
 ⚫	zwarte cirkel|cirkel|geometrisch|zwart
 ⚪	witte cirkel|cirkel|geometrisch|wit
+🟥	rood vierkant|kaart|penalty|rood|vierkant
+🟧	oranje vierkant|oranje|vierkant
+🟨	geel vierkant|geel|kaart|penalty|vierkant
+🟩	groen vierkant|groen|vierkant
+🟦	blauw vierkant|blauw|vierkant
+🟪	paars vierkant|paars|vierkant
+🟫	bruin vierkant|bruin|vierkant
 🟤	bruine cirkel|bruin|cirkel
 🔺	rode omhoogwijzende driehoek|driehoek|geometrisch|omhoog|rood|wijzend
 🔻	rode omlaagwijzende driehoek|driehoek|geometrisch|omlaag|rood|wijzend
+💠	ruitvorm met stip erin|diamant|geometrisch|stip|strip
 🔸	kleine oranje ruit|diamant|geometrisch|klein|oranje
 🔹	kleine blauwe ruit|blauw|diamant|geometrisch|klein
 🔶	grote oranje ruit|diamant|geometrisch|groot|oranje
@@ -753,12 +1259,33 @@
 ⬜	groot wit vierkant|geometrisch|groot|vierkant|wit
 ◼️	middelgroot zwart vierkant|geometrisch|middelgroot|vierkant|zwart
 ◻️	middelgroot wit vierkant|middelgroot|vierkant|wit
+◾	klein tot middelgroot zwart vierkant|geometrisch|klein tot middelgroot|vierkant|zwart
+◽	klein tot middelgroot wit vierkant|geometrisch|klein tot middelgroot|vierkant|wit
+▪️	klein zwart vierkant|geometrisch|klein|vierkant|zwart
+▫️	klein wit vierkant|geometrisch|klein|vierkant|wit
 ▶️	knop voor afspelen|afspelen|driehoek|knop|pijl|rechts
 ⏸️	pauzeknop|dubbel|knop|pauze|streep|verticaal
 ⏹️	knop voor stoppen|stoppen|vierkant
 ⏺️	knop voor opnemen|knop|opnemen|rondje
+⏏️	knop voor uitwerpen|uitwerpen
+🎦	knop voor filmen|bioscoop|camera|film|filmen
+🔅	knop voor lagere helderheid|dimmen|helderheid|laag
+🔆	knop voor hogere helderheid|helder|helderheid|knop|licht
+📶	mobiel signaal|antenne|communicatie|mobiel|signaal|streep|streepjes|telefoon
+🛜	draadloos|computer|internet|netwerk
+📳	trilstand|communicatie|mobiel|modus|telefoon|trillen
+📴	telefoon uit|mobiel|telefoon|uit
+♀️	vrouwelijkheidssymbool|vrouw
+♂️	mannelijkheidssymbool|man
+⚧️	transgendersymbool|transgender
 ⏭️	knop voor volgende nummer|driehoek|knop|nummer|pijl|scène|volgende
+⏯️	knop voor afspelen of pauzeren|driehoek|knop|pauzeren|pijl|rechts|spelen
+◀️	knop voor terugspoelen|achteruit|driehoek|knop|links|pijl
 ⏮️	knop voor vorige nummer|driehoek|knop|laatste|nummer|pijl|scène|vorige
+🔼	knop voor omhoog|knop|omhoog|pijl|rood
+⏫	knop voor versneld omhoog|dubbel|knop|omhoog|pijl|snel
+🔽	knop voor omlaag|beneden|knop|omlaag|pijl|rood
+⏬	knop voor versneld omlaag|dubbel|knop|omlaag|pijl|snel
 ⏩	knop voor snel vooruitspoelen|dubbel|knop|pijl|snel|vooruit
 ⏪	knop voor versneld terugspoelen|dubbele pijl links|links|pijl|terugspoelen
 🔀	knop voor shuffle|gekruist|knop|nummers|pijl|shuffle
@@ -778,27 +1305,42 @@
 ↔️	pijl naar links en rechts|pijl
 ↩️	pijl naar rechts die naar links draait|gebogen|links|pijl|rechts
 ↪️	pijl naar links die naar rechts draait|gebogen|links|pijl|rechts
+⤴️	pijl naar rechts die omhoog draait|omhoog|pijl|rechts
+⤵️	pijl naar rechts die omlaag draait|gebogen|omlaag|pijl|rechts
 🔙	BACK-pijl|BACK|pijl
 🔚	END-pijl|END|pijl
 🔛	ON!-pijl|ON!|pijl|teken
 🔜	SOON-pijl|onderweg|pijl|SOON|zo terug
 🔝	TOP-pijl|omhoog|pijl|TOP
+🛐	gebedsruimte|bidden|godsdienst|plaats|religie
+⚛️	atoomsymbool|atheïst|atoom|symbool
+🕉️	om-symbool|hindoeïsme|om|religie
 ☑️	vinkje in vak|check|klaar|stem|uit|vak|vink|vinkje|✓
 🔘	keuzerondje|geometrisch|knop|radio
 🔳	witte vierkante knop|geometrisch|knop|omlijnd|vierkant|wit
 🔲	zwarte vierkante knop|geometrisch|knop|vierkant|zwart
 ℹ️	informatie|I
+🆔	id-knop|ID|identiteit|knop
 Ⓜ️	M in cirkel|cirkel|in cirkel|M
 🆗	OK-knop|knop|OK|oké
+🅿️	p-knop|P|knop|parkeren
 🆒	COOL-knop|COOL|knop
 🆕	NEW-knop|knop|NEW
+🆖	ng-knop|NG|knop
+🅾️	bloedgroep o|O|bloed|groep|knop
 🆓	FREE-knop|FREE|knop
 🆙	UP!-knop|knop|teken|UP|UP!
+🆚	vs-knop|VS|knop|versus
 🆘	SOS-knop|help|knop|SOS
 🔤	Latijns alfabet|abc|alfabet|invoeren|Latijns|letters
+🅰️	bloedgroep a|bloed|groep|knop
+🆎	bloedgroep ab|AB|bloed|groep|knop
+🅱️	bloedgroep b|B|bloed|groep|knop
+🆑	cl-knop|CL|knop
 🔠	hoofdletters|ABCD|invoeren|Latijns|letters
 🔡	kleine letters|abcd|invoeren|Latijns|letters
 🔢	cijfers|1234|invoeren
+🔣	symbolen|%|&|invoeren|♪|〒
 #️⃣	toets: #|toets
 *️⃣	toets: *|toets
 0️⃣	toets: 0|0|nul|toets
@@ -814,11 +1356,32 @@
 🔟	toets: 10|toets
 ☪️	wassende maan en ster|islam|moslim|ramadan|religie|ster|wassende maan
 ✡️	davidster|David|Jodendom|Jood|Joods|religie|ster
+☸️	wiel van dharma|Boeddhistisch|dharma|religie|wiel
 ☮️	vredessymbool|helend|symbool|vrede|vredig
+🕎	menora|hannuka|jodendom|joods|kandelaar|religie
+🔯	zespuntige ster|geluk|jodendom|joods|met stip|ster|zespuntig
+🪯	khanda|religie|sikh
+♈	ram (sterrenbeeld)|Aries|dierenriem|horoscoop|ram
+♉	stier (sterrenbeeld)|Taurus|dierenriem|horoscoop|os|stier
+♊	tweelingen (sterrenbeeld)|Gemini|dierenriem|horoscoop|tweelingen
+♋	kreeft (sterrenbeeld)|Cancer|dierenriem|horoscoop|kreeft
+♌	leeuw (sterrenbeeld)|Leo|dierenriem|horoscoop|leeuw
+♍	maagd (sterrenbeeld)|Virgo|dierenriem|horoscoop|maagd
+♎	weegschaal (sterrenbeeld)|Libra|balans|dierenriem|gerechtigheid|horoscoop|weegschaal
+♏	schorpioen (sterrenbeeld)|Scorpio|dierenriem|horoscoop|schorpioen|scorpius
+♐	boogschutter (sterrenbeeld)|Sagittarius|boogschutter|dierenriem|horoscoop
+♑	steenbok (sterrenbeeld)|Capricorn|dierenriem|horoscoop|steenbok
+♒	waterman (sterrenbeeld)|Aquarius|dierenriem|drager|horoscoop|water|waterman
+♓	vissen (sterrenbeeld)|Pisces|dierenriem|horoscoop|vissen
+⛎	slangendrager (sterrenbeeld)|Ophiuchus|dierenriem|drager|horoscoop|serpent|slang|slangendrager
 ✝️	christelijk kruis|christelijk|christus|kruis|Latijns|religie
+☦️	russisch kruis|Christelijk|kruis|orthodox|religie
 ☯️	yin en yang|leven|moeilijk|religie|tao|taoist|totaal|yang|yin
 ♾️	oneindig|eeuwig|grenzeloos|universeel
 🔱	drietand-symbool|anker|drietand|embleem|gereedschap|poseidon|schip
+📛	naamkaartje|badge|kaartje|naam
+🔰	japans symbool voor beginner|Japans|beginner|blad|chevron|geel|gereedschap|groen|symbool
+⭕	lege rode cirkel|cirkel|groot|hol|o|rood|vet
 ⚜️	fleur de lis|fleur-de-lis|ridders
 🏁	geblokte vlag|finish|Formule 1|geblokt|racen|sport|vlag
 🚩	driehoekige vlag|golf|locatie|puntvlag|vlag
@@ -826,6 +1389,8 @@
 🏴	zwarte vlag|vlag|wapperend|zwart
 🏳️	witte vlag|vlag|wapperend|wit
 🏳️‍🌈	regenboogvlag|biseksueel|glbt|glbtq|homoseksueel|lesbisch|lgbt|lgbtq|lgbtqia|lhbt|pride|queer|regenboog|transgender|twijfelend|vlag
+🏳️‍⚧️	transgendervlag|lichtblauw|roze|transgender|vlag|wit
+🏴‍☠️	piratenvlag|Jolly Roger|piraat|plunderen|schat
 🇸🇦	vlag: Saoedi-Arabië|vlag
 🇦🇪	vlag: Verenigde Arabische Emiraten|vlag
 🇰🇼	vlag: Koeweit|vlag
@@ -914,3 +1479,176 @@
 🇻🇪	vlag: Venezuela|vlag
 🇨🇺	vlag: Cuba|vlag
 🇳🇿	vlag: Nieuw-Zeeland|vlag
+🇦🇨	vlag: ascension|vlag
+🇦🇩	vlag: andorra|vlag
+🇦🇬	vlag: antigua en barbuda|vlag
+🇦🇮	vlag: anguilla|vlag
+🇦🇱	vlag: albanië|vlag
+🇦🇴	vlag: angola|vlag
+🇦🇶	vlag: antarctica|vlag
+🇦🇸	vlag: amerikaans-samoa|vlag
+🇦🇼	vlag: aruba|vlag
+🇦🇽	vlag: åland|vlag
+🇧🇦	vlag: bosnië en herzegovina|vlag
+🇧🇧	vlag: barbados|vlag
+🇧🇫	vlag: burkina faso|vlag
+🇧🇬	vlag: bulgarije|vlag
+🇧🇮	vlag: burundi|vlag
+🇧🇯	vlag: benin|vlag
+🇧🇱	vlag: saint-barthélemy|vlag
+🇧🇲	vlag: bermuda|vlag
+🇧🇳	vlag: brunei|vlag
+🇧🇴	vlag: bolivia|vlag
+🇧🇶	vlag: caribisch nederland|vlag
+🇧🇸	vlag: bahama’s|vlag
+🇧🇹	vlag: bhutan|vlag
+🇧🇻	vlag: bouveteiland|vlag
+🇧🇼	vlag: botswana|vlag
+🇧🇾	vlag: belarus|vlag
+🇧🇿	vlag: belize|vlag
+🇨🇨	vlag: cocoseilanden|vlag
+🇨🇩	vlag: congo-kinshasa|vlag
+🇨🇫	vlag: centraal-afrikaanse republiek|vlag
+🇨🇬	vlag: congo-brazzaville|vlag
+🇨🇰	vlag: cookeilanden|vlag
+🇨🇵	vlag: clipperton|vlag
+🇨🇷	vlag: costa rica|vlag
+🇨🇻	vlag: kaapverdië|vlag
+🇨🇼	vlag: curaçao|vlag
+🇨🇽	vlag: christmaseiland|vlag
+🇨🇾	vlag: cyprus|vlag
+🇩🇬	vlag: diego garcia|vlag
+🇩🇯	vlag: djibouti|vlag
+🇩🇲	vlag: dominica|vlag
+🇩🇴	vlag: dominicaanse republiek|vlag
+🇪🇦	vlag: ceuta en melilla|vlag
+🇪🇨	vlag: ecuador|vlag
+🇪🇪	vlag: estland|vlag
+🇪🇭	vlag: westelijke sahara|vlag
+🇪🇷	vlag: eritrea|vlag
+🇪🇺	vlag: europese unie|vlag
+🇫🇯	vlag: fiji|vlag
+🇫🇰	vlag: falklandeilanden|vlag
+🇫🇲	vlag: micronesia|vlag
+🇫🇴	vlag: faeröer|vlag
+🇬🇦	vlag: gabon|vlag
+🇬🇩	vlag: grenada|vlag
+🇬🇫	vlag: frans-guyana|vlag
+🇬🇬	vlag: guernsey|vlag
+🇬🇮	vlag: gibraltar|vlag
+🇬🇱	vlag: groenland|vlag
+🇬🇲	vlag: gambia|vlag
+🇬🇳	vlag: guinee|vlag
+🇬🇵	vlag: guadeloupe|vlag
+🇬🇶	vlag: equatoriaal-guinea|vlag
+🇬🇸	vlag: zuid-georgia en zuidelijke sandwicheilanden|vlag
+🇬🇹	vlag: guatemala|vlag
+🇬🇺	vlag: guam|vlag
+🇬🇼	vlag: guinee-bissau|vlag
+🇬🇾	vlag: guyana|vlag
+🇭🇰	vlag: hongkong sar van china|vlag
+🇭🇲	vlag: heard en mcdonaldeilanden|vlag
+🇭🇳	vlag: honduras|vlag
+🇭🇷	vlag: kroatië|vlag
+🇭🇹	vlag: haïti|vlag
+🇮🇨	vlag: canarische eilanden|vlag
+🇮🇱	vlag: israël|vlag
+🇮🇲	vlag: isle of man|vlag
+🇮🇴	vlag: brits indische oceaanterritorium|vlag
+🇮🇸	vlag: ijsland|vlag
+🇯🇪	vlag: jersey|vlag
+🇯🇲	vlag: jamaica|vlag
+🇰🇬	vlag: kirgizië|vlag
+🇰🇭	vlag: cambodja|vlag
+🇰🇮	vlag: kiribati|vlag
+🇰🇲	vlag: comoren|vlag
+🇰🇳	vlag: saint kitts en nevis|vlag
+🇰🇵	vlag: noord-korea|vlag
+🇰🇾	vlag: kaaimaneilanden|vlag
+🇱🇦	vlag: laos|vlag
+🇱🇨	vlag: saint lucia|vlag
+🇱🇮	vlag: liechtenstein|vlag
+🇱🇷	vlag: liberia|vlag
+🇱🇸	vlag: lesotho|vlag
+🇱🇹	vlag: litouwen|vlag
+🇱🇺	vlag: luxemburg|vlag
+🇱🇻	vlag: letland|vlag
+🇲🇨	vlag: monaco|vlag
+🇲🇩	vlag: moldavië|vlag
+🇲🇪	vlag: montenegro|vlag
+🇲🇫	vlag: saint-martin|vlag
+🇲🇬	vlag: madagaskar|vlag
+🇲🇭	vlag: marshalleilanden|vlag
+🇲🇰	vlag: noord-macedonië|vlag
+🇲🇱	vlag: mali|vlag
+🇲🇲	vlag: myanmar (birma)|vlag
+🇲🇳	vlag: mongolië|vlag
+🇲🇴	vlag: macau sar van china|vlag
+🇲🇵	vlag: noordelijke marianen|vlag
+🇲🇶	vlag: martinique|vlag
+🇲🇸	vlag: montserrat|vlag
+🇲🇹	vlag: malta|vlag
+🇲🇺	vlag: mauritius|vlag
+🇲🇻	vlag: maldiven|vlag
+🇲🇼	vlag: malawi|vlag
+🇲🇿	vlag: mozambique|vlag
+🇳🇦	vlag: namibië|vlag
+🇳🇨	vlag: nieuw-caledonië|vlag
+🇳🇪	vlag: niger|vlag
+🇳🇫	vlag: norfolk|vlag
+🇳🇮	vlag: nicaragua|vlag
+🇳🇷	vlag: nauru|vlag
+🇳🇺	vlag: niue|vlag
+🇵🇦	vlag: panama|vlag
+🇵🇫	vlag: frans-polynesië|vlag
+🇵🇬	vlag: papoea-nieuw-guinea|vlag
+🇵🇲	vlag: saint-pierre en miquelon|vlag
+🇵🇳	vlag: pitcairneilanden|vlag
+🇵🇷	vlag: puerto rico|vlag
+🇵🇼	vlag: palau|vlag
+🇵🇾	vlag: paraguay|vlag
+🇷🇪	vlag: réunion|vlag
+🇷🇸	vlag: servië|vlag
+🇷🇼	vlag: rwanda|vlag
+🇸🇧	vlag: salomonseilanden|vlag
+🇸🇨	vlag: seychellen|vlag
+🇸🇭	vlag: sint-helena|vlag
+🇸🇮	vlag: slovenië|vlag
+🇸🇯	vlag: spitsbergen en jan mayen|vlag
+🇸🇰	vlag: slowakije|vlag
+🇸🇱	vlag: sierra leone|vlag
+🇸🇲	vlag: san marino|vlag
+🇸🇷	vlag: suriname|vlag
+🇸🇸	vlag: zuid-soedan|vlag
+🇸🇹	vlag: sao tomé en principe|vlag
+🇸🇻	vlag: el salvador|vlag
+🇸🇽	vlag: sint-maarten|vlag
+🇸🇿	vlag: eswatini|vlag
+🇹🇦	vlag: tristan da cunha|vlag
+🇹🇨	vlag: turks- en caicoseilanden|vlag
+🇹🇩	vlag: tsjaad|vlag
+🇹🇫	vlag: franse gebieden in de zuidelijke indische oceaan|vlag
+🇹🇬	vlag: togo|vlag
+🇹🇯	vlag: tadzjikistan|vlag
+🇹🇰	vlag: tokelau|vlag
+🇹🇱	vlag: oost-timor|vlag
+🇹🇲	vlag: turkmenistan|vlag
+🇹🇴	vlag: tonga|vlag
+🇹🇹	vlag: trinidad en tobago|vlag
+🇹🇻	vlag: tuvalu|vlag
+🇹🇼	vlag: taiwan|vlag
+🇺🇲	vlag: kleine afgelegen eilanden van de verenigde staten|vlag
+🇺🇾	vlag: uruguay|vlag
+🇻🇦	vlag: vaticaanstad|vlag
+🇻🇨	vlag: saint vincent en de grenadines|vlag
+🇻🇬	vlag: britse maagdeneilanden|vlag
+🇻🇮	vlag: amerikaanse maagdeneilanden|vlag
+🇻🇺	vlag: vanuatu|vlag
+🇼🇫	vlag: wallis en futuna|vlag
+🇼🇸	vlag: samoa|vlag
+🇽🇰	vlag: kosovo|vlag
+🇾🇹	vlag: mayotte|vlag
+🇿🇲	vlag: zambia|vlag
+🏴󠁧󠁢󠁥󠁮󠁧󠁿	vlag: engeland|vlag
+🏴󠁧󠁢󠁳󠁣󠁴󠁿	vlag: schotland|vlag
+🏴󠁧󠁢󠁷󠁬󠁳󠁿	vlag: wales|vlag

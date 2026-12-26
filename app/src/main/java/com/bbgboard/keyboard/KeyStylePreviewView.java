@@ -71,7 +71,7 @@ final class KeyStylePreviewView extends View {
             shell = BlackBerryKeyboardView.GRADIENT_MID; keyBg = 0x33FFFFFF; special = 0x1FFFFFFF;
             shadow = 0x00000000; divider = 0x2EFFFFFF; outline = 0x80FFFFFF; label = Color.WHITE;
         } else if (light) {
-            shell = col("#EAEEF3"); keyBg = col("#FFFFFF"); special = col("#DCE2EA");
+            shell = col(silver ? "#EAEEF3" : "#E7EBF0"); keyBg = col("#FAFBFC"); special = col(silver ? "#DCE2EA" : "#D8DEE7");
             shadow = col("#C5CDD8"); divider = col("#DCE2EA"); outline = col("#94A3B8"); label = col("#1E293B");
         } else if (themeMode == KeyboardPreferences.THEME_MIDNIGHT_SLATE) {
             // Lighter than the real keyboard so the navy shows in this small tile.

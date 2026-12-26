@@ -21,12 +21,13 @@ final class CzechUi {
         TEXT.put("Pin", "Připnout");
         TEXT.put("Expand", "Rozbalit");
         TEXT.put("Collapse", "Sbalit");
-        TEXT.put("Powered by KLIPY", "Využívá KLIPY");
         TEXT.put("Search KLIPY...", "Hledat v KLIPY...");
         TEXT.put("Search emoji...", "Hledat emoji...");
         TEXT.put("No emoji found", "Žádné emoji nenalezeno");
         TEXT.put("Undo", "Zpět");
         TEXT.put("No recent emojis yet", "Zatím žádné nedávné emoji");
+        TEXT.put("No recent GIFs yet", "Zatím žádné nedávné GIFy");
+        TEXT.put("No recent kaomoji yet", "Zatím žádné nedávné kaomoji");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  Emoji smažete dlouhým stisknutím");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  GIF smažete dlouhým stisknutím");
         TEXT.put("Loading...", "Načítání...");
@@ -38,6 +39,7 @@ final class CzechUi {
         TEXT.put("This app doesn't allow sending GIFs here", "Tato aplikace sem nedovoluje posílat GIFy");
         TEXT.put("This app doesn't allow sending screenshots here", "Tato aplikace sem nedovoluje posílat snímky obrazovky");
         TEXT.put("Couldn't load GIF", "GIF nelze načíst");
+        TEXT.put("Couldn't load the sticker", "Nálepku nelze načíst");
         TEXT.put("Microphone permission is needed", "Je potřeba oprávnění k mikrofonu");
         TEXT.put("No internet connection for voice typing", "Pro hlasové zadávání chybí připojení k internetu");
         TEXT.put("Voice typing failed", "Hlasové zadávání selhalo");
@@ -52,7 +54,7 @@ final class CzechUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  Nálepku smažete dlouhým stisknutím");
         TEXT.put("New sticker", "Nová nálepka");
         TEXT.put("Type your sticker's words...", "Napište slova nálepky...");
-        TEXT.put("Tap the sticker to change its color", "Klepnutím na nálepku změníte barvu");
+        TEXT.put("Tap to change color", "Klepnutím změníte barvu");
         TEXT.put("My sticker", "Moje nálepka");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  Nálepku smažete dlouhým stisknutím");
         TEXT.put("All stickers", "Všechny nálepky");

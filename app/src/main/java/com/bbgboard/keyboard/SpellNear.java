@@ -45,20 +45,32 @@ final class SpellNear {
      * sounds the same) counts as ten times less common, so "wondow" finds "window".
      */
     static String nearWordOnKeys(String typedLower, Map<String, Integer> rank, String alphabet) {
-        if (typedLower == null || typedLower.length() < 3 || rank == null || rank.isEmpty()) return null;
-        String best = null;
-        long bestScore = Long.MAX_VALUE;
+        List<String> words = nearWords(typedLower, rank, alphabet, true, 1);
+        return words.isEmpty() ? null : words.get(0);
+    }
+
+    /**
+     * The dictionary words one edit away, best first, at most max of them: by how common each is,
+     * and with onKeys a change to a far key counting ten times less (see nearWordOnKeys). The
+     * spell checker offers these as its choices, as LatinIME offers several.
+     */
+    static List<String> nearWords(String typedLower, Map<String, Integer> rank, String alphabet, boolean onKeys, int max) {
+        List<String> out = new ArrayList<>();
+        if (typedLower == null || typedLower.length() < 3 || rank == null || rank.isEmpty() || max <= 0) return out;
+        List<long[]> scored = new ArrayList<>();
+        List<String> words = new ArrayList<>();
         for (String c : edits(typedLower, alphabet)) {
             if (c.equals(typedLower)) continue;
             Integer r = rank.get(c);
             if (r == null) continue;
-            long score = (long) (r + 1) * (farChange(typedLower, c) ? 10 : 1);
-            if (score < bestScore || (score == bestScore && c.compareTo(best) < 0)) {
-                bestScore = score;
-                best = c;
-            }
+            long score = (long) (r + 1) * (onKeys && farChange(typedLower, c) ? 10 : 1);
+            scored.add(new long[]{score, words.size()});
+            words.add(c);
         }
-        return best;
+        scored.sort((a, b) -> a[0] != b[0] ? Long.compare(a[0], b[0])
+                : words.get((int) a[1]).compareTo(words.get((int) b[1])));
+        for (int i = 0; i < scored.size() && out.size() < max; i++) out.add(words.get((int) scored.get(i)[1]));
+        return out;
     }
 
     /** One letter changed for a letter on a key that is not next to it (and doesn't sound the same). */

@@ -21,12 +21,13 @@ final class RomanianUi {
         TEXT.put("Pin", "Fixează");
         TEXT.put("Expand", "Extinde");
         TEXT.put("Collapse", "Restrânge");
-        TEXT.put("Powered by KLIPY", "Oferit de KLIPY");
         TEXT.put("Search KLIPY...", "Caută în KLIPY...");
         TEXT.put("Search emoji...", "Caută emoji...");
         TEXT.put("No emoji found", "Niciun emoji găsit");
         TEXT.put("Undo", "Anulează");
         TEXT.put("No recent emojis yet", "Încă nu există emoji recente");
+        TEXT.put("No recent GIFs yet", "Încă nu există GIF-uri recente");
+        TEXT.put("No recent kaomoji yet", "Încă nu există kaomoji recente");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  Ține apăsat un emoji pentru a-l șterge");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  Ține apăsat un GIF pentru a-l șterge");
         TEXT.put("Loading...", "Se încarcă...");
@@ -38,6 +39,7 @@ final class RomanianUi {
         TEXT.put("This app doesn't allow sending GIFs here", "Această aplicație nu permite trimiterea de GIF-uri aici");
         TEXT.put("This app doesn't allow sending screenshots here", "Această aplicație nu permite trimiterea de capturi de ecran aici");
         TEXT.put("Couldn't load GIF", "Nu s-a putut încărca GIF-ul");
+        TEXT.put("Couldn't load the sticker", "Nu s-a putut încărca autocolantul");
         TEXT.put("Microphone permission is needed", "Este necesară permisiunea pentru microfon");
         TEXT.put("No internet connection for voice typing", "Nu există conexiune la internet pentru dictare");
         TEXT.put("Voice typing failed", "Dictarea a eșuat");
@@ -52,7 +54,7 @@ final class RomanianUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  Ține apăsat autocolantul tău pentru a-l șterge");
         TEXT.put("New sticker", "Autocolant nou");
         TEXT.put("Type your sticker's words...", "Scrie cuvintele autocolantului...");
-        TEXT.put("Tap the sticker to change its color", "Atinge autocolantul pentru a-i schimba culoarea");
+        TEXT.put("Tap to change color", "Atinge pentru a schimba culoarea");
         TEXT.put("My sticker", "Autocolantul meu");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  Ține apăsat un autocolant pentru a-l șterge");
         TEXT.put("All stickers", "Toate autocolantele");

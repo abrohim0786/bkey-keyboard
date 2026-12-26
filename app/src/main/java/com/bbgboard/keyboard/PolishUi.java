@@ -21,12 +21,13 @@ final class PolishUi {
         TEXT.put("Pin", "Przypnij");
         TEXT.put("Expand", "Rozwiń");
         TEXT.put("Collapse", "Zwiń");
-        TEXT.put("Powered by KLIPY", "Dostarczane przez KLIPY");
         TEXT.put("Search KLIPY...", "Szukaj w KLIPY...");
         TEXT.put("Search emoji...", "Szukaj emoji...");
         TEXT.put("No emoji found", "Nie znaleziono emoji");
         TEXT.put("Undo", "Cofnij");
         TEXT.put("No recent emojis yet", "Brak ostatnio używanych emoji");
+        TEXT.put("No recent GIFs yet", "Brak ostatnio używanych GIF-ów");
+        TEXT.put("No recent kaomoji yet", "Brak ostatnio używanych kaomoji");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  Przytrzymaj emoji, aby je usunąć");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  Przytrzymaj GIF, aby go usunąć");
         TEXT.put("Loading...", "Wczytywanie...");
@@ -38,6 +39,7 @@ final class PolishUi {
         TEXT.put("This app doesn't allow sending GIFs here", "Ta aplikacja nie pozwala tutaj wysyłać GIF-ów");
         TEXT.put("This app doesn't allow sending screenshots here", "Ta aplikacja nie pozwala tutaj wysyłać zrzutów ekranu");
         TEXT.put("Couldn't load GIF", "Nie udało się wczytać GIF-a");
+        TEXT.put("Couldn't load the sticker", "Nie udało się wczytać naklejki");
         TEXT.put("Microphone permission is needed", "Potrzebne jest uprawnienie do mikrofonu");
         TEXT.put("No internet connection for voice typing", "Brak połączenia z internetem do pisania głosowego");
         TEXT.put("Voice typing failed", "Pisanie głosowe nie powiodło się");
@@ -52,7 +54,7 @@ final class PolishUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  Przytrzymaj swoją naklejkę, aby ją usunąć");
         TEXT.put("New sticker", "Nowa naklejka");
         TEXT.put("Type your sticker's words...", "Wpisz słowa naklejki...");
-        TEXT.put("Tap the sticker to change its color", "Dotknij naklejki, aby zmienić jej kolor");
+        TEXT.put("Tap to change color", "Dotknij, aby zmienić kolor");
         TEXT.put("My sticker", "Moja naklejka");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  Przytrzymaj naklejkę, aby ją usunąć");
         TEXT.put("All stickers", "Wszystkie naklejki");

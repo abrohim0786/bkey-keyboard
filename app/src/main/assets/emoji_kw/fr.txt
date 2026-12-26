@@ -38,6 +38,7 @@
 😔	visage pensif|abattu|déçu|émoticône|horrible|mort|pensif|perdu|triste|visage
 😟	visage inquiet|anxieux|émoticône|inquiet|préoccupé|stressé|surpris|triste|visage
 😕	visage confus|confus|désolé|émoticône|ennuyé|je ne sais pas|triste|visage
+🫤	visage avec bouche en diagonale|bof|confus|déçu|euh|frustration|incertain|sceptique
 🙁	visage légèrement mécontent|émoticône|mécontent|triste|visage
 ☹️	visage mécontent|émoticône|malheureux|mécontent|triste|visage
 😣	visage persévérant|concentré|émoticône|mal de tête|migraine|persévérant|visage
@@ -45,9 +46,14 @@
 😫	visage fatigué|contrarié|émoticône|fatigue|mécontent|triste|visage
 😩	visage épuisé|échec|émoticône|épuisé|faim|fatigué|mécontent|non|pleurer|sommeil|triste|visage|visage las
 🥺	visage implorant|embarrassé|excuse|gros yeux|pardon|pitié|s’il te plaît|supplication|supplie|yeux de chiens battus
+🥹	visage retenant ses larmes|admiration|fierté|gratitude|larmes de joie|pleurs|retenir ses larmes|triste|ému
 😢	visage qui pleure|émoticône|horrible|larme|larmes|malheureux|pleurer|triste
 😭	visage qui pleure à chaudes larmes|émoticône|larme|larmes|malheureux|pleurer|pleurs|sangloter|triste|visage
 😮‍💨	visage expirant|chuchoter|découragé|déçu|expiration|exténué|fatigué|siffler|souffler|soulagement|soupir|sursaut
+🤥	visage de menteur|mensonge|menteur|pinocchio|visage|visage dont le nez s’allonge|émoticône
+🫨	visage secoué|choc|fou|omg|ouah|panique|secoué|surprenant|tremblement|tremblement de terre|vibration|étourdi
+🙂‍↔️	tête secouée horizontalement|non|secouer
+🙂‍↕️	tête secouée verticalement|hochement de tête|oui
 😤	visage avec fumée sortant des narines|colère|émoticône|énervé|fâché|mécontent|triomphe|victoire|visage
 😠	visage en colère|colère|émoticône|exaspéré|fâché|frustré|mécontent|rageur|sourcils froncés
 😡	visage boudeur|colère|émoticône|énervé|exaspéré|fâché|furieux|mécontent|rageur|rouge|rouge de colère|sourcils froncés
@@ -64,10 +70,13 @@
 🤗	visage qui fait un câlin|câlin|émoticône|gentil|mains|visage
 🤔	visage en pleine réflexion|émoticône|hum|méditer|penser|réfléchir|réflexion|visage
 🤭	visage avec une main sur la bouche|malin|oops|oups|rigole|secret|surprise|visage avec main devant la bouche
+🫢	visage avec yeux ouverts et main sur la bouche|choqué|embarrassé|gêné|impressionné|stupéfait|surpris|étonné
+🫣	visage qui regarde entre ses doigts|captivé|effrayé|fasciné|jeter un coup d’œil|regarder fixement|se cacher|timide
 🤫	visage avec un doigt sur la bouche|chut|pas un bruit|silence|tête qui dit chut
 🫡	visage qui fait un salut militaire|armée|bonne chance|compris|ok|oui|respect|salut
 🫠	visage qui fond|disparaître|fondre|gêne|liquéfié|liquide|sarcasme|se dissoudre
 😶	visage sans bouche|émoticône|muet|ne rien dire|neutre|sans commentaires|sans expression|sans voix|se taire|secret|silence|sourdine
+🫥	visage en pointillés|disparaître|déprimé|introverti|invisible|se cacher
 😶‍🌫️	visage dans les nuages|brouillard|dans les nuages|distrait|visage dans le brouillard
 😐	visage neutre|émoticône|gêné|neutre|ni chaud ni froid|pas drôle|peu importe|rester de marbre|sans commentaires|sans rire|visage sans expression
 😑	visage sans expression|émoticône|inexpressif|mécontent|neutre|peu importe|sans expression|visage
@@ -120,12 +129,15 @@
 🙉	singe ne rien entendre|animal|écouter|geste|interdit|ne pas entendre|non|oreilles|rien vu rien entendu|secret|singe|sourd|visage
 🙊	singe ne rien dire|animal|bouche cousue|chut|geste|interdit|motus|muet|non|parler|se taire|secret|silence|singe|visage
 ❤️	cœur rouge|amour|cœur|sentiment
+🩷	cœur rose|143|adorable|aimer|amour|cœur|jtm|mignon|rose|émotion
 🧡	cœur orange|coeur orange|orange
 💛	cœur jaune|amour|cœur|sentiment
 💚	cœur vert|amour|cœur|sentiment|vert
 💙	cœur bleu|amour|cœur|sentiment
+🩵	cœur bleu clair|143|aimer|amour|bleu ciel|bleu clair|cyan|jtm|mignon|spécial|émotion
 💜	cœur violet|amour|cœur|sentiment|violet
 🖤	cœur noir|cœur|noir
+🩶	cœur gris|143|amour|ardoise|argent|argenté|cœur|gris|jtm|spécial|émotion
 🤍	cœur blanc|blanc|cœur
 🤎	cœur marron|brun|cœur|marron
 ❤️‍🔥	cœur enflammé|amour|désir|feu|passion
@@ -160,17 +172,22 @@
 🤳	selfie|appareil photo|photo|téléphone
 💪	biceps contracté|bande dessinée|bd|biceps|bodybuilding|contracté|corps|culturisme|entraînement|exercice|force|haltérophilie|muscle|muscles|soulever
 🦾	bras mécanique|accessibilité|bras|bras robot|handicap|prothèse|prothèse de bras
+🦿	jambe mécanique|accessibilité|handicap|jambe artificielle|jambe robot|prothèse|prothèse de jambe
 🦵	jambe|coup de pied|cuisse|genou|genou fléchi|genoux|membre|pied
 🦶	pied|cheville|coup de pied|pas lourd
 👂	oreille|corps|écouter|entendre|ouïe|son
 🦻	oreille appareillée|accessibilité|handicap|malentendant|prothèse auditive|sonotone|sourd|surdité
 👃	nez|corps|narines|odeur|sentir
 🧠	cerveau|intelligent|intelligente
+🫀	cœur|anatomie|battement de coeur|battements|cardiologie|organe|pouls|pulsation
+🫁	poumons|anatomie|expiration|inspiration|organe|respiration|respirer|souffle
 🦷	dent|carie|dentiste|émail diamant
+🦴	os|chien|halloween|squelette
 👀	yeux|chercher|corps|coup d’œil|œil|regarder|visage|voir
 👁️	œil|corps
 👅	langue|corps|lécher
 👄	bouche|baiser|beauté|bise|bisou|corps|embrasser|lèvres|rouge à lèvres
+🫦	lèvres qui se mordent|anxieux|flirt|inquiet|lèvre mordue|mal à l’aise|nerveux
 👌	ok|compris|d’accord|geste|main|nickel|parfait|super|tout va bien
 🤌	bout des doigts joints|agacement|argumentation|doigts|geste|interrogation|main|parler avec les mains|patience|silence !
 🤏	pouce et index rapprochés|à deux doigts|petit|petite|petite quantité|petite somme|peu|un peu
@@ -186,18 +203,29 @@
 🖕	doigt d’honneur|doigt|main|majeur
 👇	main avec index pointant vers le bas|bas|doigt|index|index vers le bas|main|montrer
 ☝️	index pointant vers le haut|doigt|haut|index|index pointé vers le haut|main|moi
+🫵	index pointant vers l’utilisateur|pointer|toi
 👋	signe de la main|à bientôt|à plus tard|au revoir|bonjour|bye|coucou|hello|il y a quelqu’un ?|main|main qui salue|salut|signe
 🤚	dos de main levée|levée|main
 🖐️	main levée doigts écartés|doigts|main|paume|stop
 ✋	main levée|feuille|main|paume de la main|stop|tope là
 🖖	salut vulcain|doigts|main|spock|star trek|vulcain
+🫱	main vers la droite|droite|serrer la main|tenir la main|vers la droite
+🫲	main vers la gauche|gauche|serrer la main|tenir la main|vers la gauche
+🫳	main paume vers le bas|chasser|choisir|faire partir|laisser tomber|ouste|rejeter
+🫴	main paume vers le haut|appeler de la main|attirer|faire venir|offre
+🫷	main qui pousse vers la gauche|arrêter|attendre|bloquer|gauche|halte|high five|main|pousser|refuser|stop|tape m’en cinq|top là
+🫸	main qui pousse vers la droite|arrêter|attendre|bloquer|droite|halte|high five|main|pousser|refuser|stop|tape m’en cinq|top là
 💯	cent points|100|cent|score
+💢	symbole de colère|BD|bande dessinée|colère|dessin|furieux
 💥	explosion|bande dessinée|bd|bombe|boum|collision|détonation|étincelles
 💫	étourdissement|bande dessinée|bd|étincelles|étoile|étoile filante|tournis|voir des étoiles
 💦	gouttes de sueur|bande dessinée|bd|eau|éclabousser|éclaboussures|effort|entraînement|gouttes|sueur
 💨	décamper|bande dessinée|bd|déguerpir|détaler|filer|fumée|nuage|partir en courant|pet|vent|vite
 🕳️	trou
 💬	bulle de parole|bande dessinée|bd|bulle|dialogue|écrire|message|sms
+👁️‍🗨️	œil dans une bulle de bd|BD|bande dessinée|bulle de BD|témoin|voir|œil
+🗨️	bulle de parole gauche|bulle|bulle à gauche|dialogue|gauche
+🗯️	bulle colère droite|BD|bande dessinée|bulle|colère|crier|droite|hurler
 💭	bulle de pensée|bande dessinée|bd|bulle|idée|imaginer|inventer|invention|pensée|penser|rêve|rêver
 💤	endormi|bande dessinée|bd|bonne nuit|dormir|fatigué|ronfler|zzz
 👶	bébé|émoticône|enceinte|enfant|nouveau-né|petit
@@ -205,29 +233,127 @@
 👦	garçon|émoticône|enfant|jeune|personne
 👧	fille|couettes|émoticône|enfant|grands yeux|jeune|nattes|personne|petite fille|tresses|vierge|visage|zodiaque
 🧑	adulte|genre neutre|non-genré
+👱	personne blonde|blond|cheveux|garçon|homme|humain|tête|visage
 👨	homme|ami|garçon|personne|petit ami|pote
 👩	femme|blonde|coupe de cheveux|personne
+🧑‍🦰	adulte : cheveux roux|adulte|cheveux roux|genre neutre|non-genré
+🧑‍🦱	adulte : cheveux bouclés|adulte|cheveux bouclés|genre neutre|non-genré
+🧑‍🦳	adulte : cheveux blancs|adulte|cheveux blancs|genre neutre|non-genré
+🧑‍🦲	adulte : chauve|adulte|chauve|genre neutre|non-genré
 🧓	personne âgée|adulte|âgé|genre neutre|non-genré
 👴	homme âgé|âgé|chauve|émoticône|grand-père|homme|papi|personne|personne âgée|sage|vieux monsieur
 👵	femme âgée|âgée|blonde|dame|émoticône|femme|grand-mère|mamie|personne|sage
+🙍	personne fronçant les sourcils|contrariée|déçue|embêtée|femme|froncer|geste|gênée|mécontente|pas contente|personne|sourcils|triste
+🙎	personne qui boude|bouder|déçue|expression|faire la tête|femme|froncer les sourcils|fâchée|geste|inquiète|moue|personne|énervée
+🙅	personne faisant un geste d’interdiction|aucune chance|bloquer|femme|geste|impossible|interdit|main|niet|non|pas possible|stop
+🙆	personne faisant un geste d’acceptation|OK|danser|d’accord|exercice|femme|geste|grandir|lever les bras|main|personne
+💁	personne paume vers le haut|aide|diva|femme|information|insouciante|main|personne|peu importe|potins|prétentieuse|sarcastique|sophistiqué
+🙋	personne qui lève la main|compte sur moi|content|femme qui lève la main|geste|ici|je sais|levée|main|moi|participer|présente
+🧏	personne sourde|accessibilité|entendre|malentendant|oreille|sourd|surdité
+🙇	personne qui s’incline|OK|confus|désolé|excuses|geste|gronder|incliné|j’ai compris|pardon|personne inclinée
+🤦	personne avec la paume sur le visage|drame|exaspération|femme avec paume sur visage|geste|incroyable|incrédulité|j’en peux plus|main|pas possible|paume de main|personne|visage
+🤷	personne qui hausse les épaules|aucune idée|c’est comme ça|doute|femme qui hausse les épaules|haussement d’épaules|ignorance|indifférence|je ne sais pas|personne|peut-être|que faire|qui sait
+🧑‍⚕️	professionnel de la santé (tous genres)|docteur|infirmier|médecin|santé|thérapeute
+🧑‍🎓	étudiant (tous genres)|diplôme|étudiant|étudiante
+🧑‍🏫	personnel enseignant|enseignant|enseignante|formateur|formatrice|professeur
+🧑‍⚖️	juge|balance
+🧑‍🌾	fermier (tous genres)|fermier|fermière|jardinier|jardinière
+🧑‍🍳	cuisinier (tous genres)|chef|cuisinier|cuisinière
+🧑‍🔧	mécanicien (tous genres)|artisan|mécanicien|mécanicienne|plombier|électricien|électricienne
+🧑‍🏭	ouvrier (tous genres)|assemblage|industrie|ouvrier|ouvrière|usine
+🧑‍💼	employé de bureau (tous genres)|affaires|architecte|bureau|employé de bureau|employée de bureau
+🧑‍🔬	scientifique|chimiste
+🧑‍💻	informaticien (tous genres)|développeur|développeuse|informaticien|informaticienne|logiciels|technologie
+🧑‍🎤	chanteur (tous genres)|artiste|chanteur|chanteuse|rock|star
+🧑‍🎨	artiste|palette
+🧑‍✈️	pilote|avion
+🧑‍🚀	astronaute|fusée
+🧑‍🚒	pompier|camion de pompiers
+👮	officier de police|autorité|flic|homme|loi|métier|officier|personne|police|policier|tenue|uniforme
+🕵️	détective|enquêteur|espion|homme
+💂	garde|Buckingham Palace|Londres|casque|garde homme
 👨‍👩‍👧‍👦	famille : homme, femme, fille et garçon|enfant|famille|famille avec un père, une mère et un fils|femme|fille|fils|garçon|homme|mère|père
+🗣️	tête qui parle|parler|silhouette
+👤	silhouette de buste|buste|mystère|ombre
+👥	silhouettes de bustes|amis|bff|bustes|gens|meilleur ami|meilleure amie|meilleures amies|meilleurs amis|personnes|silhouettes|tout le monde
+🫂	étreinte|accolade|amitié|au revoir|bonjour|câlin|embrassades|gratitude|merci|personne
+👣	traces de pas|empreintes|pied|pieds|pieds nus
 🧔	personne barbue|barbe|barbu|personne avec une barbe
 👳	personne en turban|homme avec turban|oriental|personne avec turban|turban|visage
+👲	homme avec casquette chinoise|casquette mao|chapeau|homme
 🧕	femme avec foulard|bandana|femme avec un voile|foulard|hijab|mantilla|tichel|voile
+🤵	personne en smoking|homme|marié|personne mariée|smoking|élégant
+👰	personne mariée avec voile|mariage|mariée|mariée avec voile|voile
+🤰	femme enceinte|enceinte|femme
+🫃	homme enceint|enceinte|grossesse|homme enceinte|personne enceinte|trop mangé|ventre
+🫄	personne enceinte|enceinte|grossesse|trop mangé|ventre
+🤱	allaitement|bébé|maman|nourrice|nourrir le bébé|sein|soins
+🧑‍🍼	personne allaitant un bébé|allaitement|biberon|bébé|homme|maman|mère|nounou|nouveau-né|papa|personne|père
+👼	bébé ange|ailes|ange|auréole|bébé|fantastique|visage|église|émoticône
+🎅	père noël|Noël|Santa Claus|bonnet|fêtes|magie|noël|père|tradition
+🤶	mère noël|Noël|Santa|bonnet|fêtes|mère
+🧑‍🎄	santa|Noël|Papa Noël|Père Noël|Saint-Nicolas|joyeux Noël|noël|personne
 🥷	ninja|assassin|combat|furtif|guerrier|masqué|personne|sabre|secret|soldat
+👷	personnel du bâtiment|BTP|bâtiment|casque|chantier|construction|homme|métier|ouvrier|personne|réparer
+🫅	personne avec une couronne|monarque|noble|royal|royauté
 🤴	prince|couronne|royal|royauté
 👸	princesse|conte de fées|couronne|fantastique|personne|reine
 🦸	super-héros|bien|cape|force|heroïne|héroïne|héros|personnage|sauver le monde|super pouvoir|super-pouvoir|superhéros|superman|vengeur|voler
 🦹	super-vilain|cape|criminel|déguisement|diabolique|mal|mauvais|méchant|personnage|super pouvoir|super vilain|super-pouvoir
 🧙	mage|chapeau|enchantement|ensorceleur|envoûtement|jeu de rôle|magicien|personnage|sorcier|sorcière|sortilège
+🧚	personnage féérique|Fée clochette|Obéron|Puck|Titania|ailes|déguisement|fée|féerie|magie|voler
+🧛	vampire|Dracula|canines|cape|conte|dents|dracula|déguisement|halloween|mort-vivant|personnage|sang
+🧜	créature aquatique|ariel|folklore|mer|océan|personnage|petite sirène|queue de poisson|sirène|trident|triton
+🧝	elfe|conte|elf|le seigneur des anneaux|legolas|magique|oreilles|personnage
 🧞	génie|aladin|djinn|homme génie|lampe magique|magie|personnage|souhait|voeu|vœu
+🧟	zombie|effrayant|flippant|halloween|horreur|mort vivant|mort-vivant|personnage|peur
+🧌	troll|conte de fées|légende|monstre|mythe|troller
+💆	personne qui se fait masser|détente|femme qui se fait masser|fermer les yeux|massage|relaxation|repos|salon|thérapie|tête|visage|zen
+💇	personne qui se fait couper les cheveux|barbier|beauté|cheveux|ciseaux|coiffure|coupe de cheveux|couper|femme qui se fait couper les cheveux|personne|salon|style
 🚶	personne qui marche|balade|en route|flâner|homme|marche|marcher|nonchalant|personne|piéton|promenade|se balader
+🧍	personne debout|debout
+🧎	personne à genoux|prière|religion|à genoux
+🧑‍🦯	personne avec une canne blanche|accessibilité|aveugle
+🧑‍🦼	personne en fauteuil motorisé|accessibilité|fauteuil roulant
+🧑‍🦽	personne en fauteuil roulant manuel|accessibilité|fauteuil roulant
 🏃	personne qui court|arriver|coureur|courir|course à pied|homme qui court|jogging|marathon|marathonien|pressé|rapide|sportif|vite
 💃	danseuse|danse|femme|femme qui danse|fête|flamenco|rythme|salsa|sortir danser|tango
 🕺	danseur|danse|femme|fête|flamenco|homme|homme qui danse|rythme|salsa
+🕴️	homme d’affaires en lévitation|affaires|costume|homme
+👯	personnes avec des oreilles de lapin|amies|bunny|danseuse|double|déguisement|femme|femmes|fille|filles|fête|jumelles|oreilles de lapin|synchro
+🧖	personne au hammam|bien-être|chaud|détente|hammam|personne dans un sauna|relaxation|sauna|spa|vapeur
+🧗	personne qui grimpe|alpiniste|escalader|grimper|grimpeur|montagne|personne qui escalade|sport
+🤺	escrimeur|escrime|escrimeuse|personne|sport|épée
+🏇	course hippique|cheval|course de chevaux|jockey|sport
+⛷️	skieur|neige|ski|sport
+🏂	snowboardeur|homme|neige|ski|snowboard|sport
+🏌️	joueur de golf|balle|golf|golfeur|green|homme|personne|pga|pitch|sport
+🏄	personne faisant du surf|glisse|homme|mer|océan|personne|plage|planche|sport|surf|vagues
+🚣	personne ramant dans une barque|barque|bateau|lac|naviguer|personne|pêche|ramer|rameur|rivière|sport
+🏊	personne nageant|crawl|eau|exercice|homme|nage|nageur|natation|personne|piscine|sport
+⛹️	personne avec ballon|athlétique|ballon|basket-ball|basketteur|dribble|joueur|match|personne|rebond|sport
+🏋️	haltérophile|bodybuilding|entraînement|force|haltérophilie|homme|lever des poids|muscles|personne|poids|sport
+🚴	cycliste|course|guidon|homme|personne|pédaler|rouler|sport|tour de france|vélo
+🚵	personne en vtt|VTT|coureur|cyclisme|grimper|homme en VTT|montagne|personne|sport|tour de France|vélo
+🤸	personne faisant la roue|agilité|athlète|faire la roue|femme faisant la roue|gymnaste|gymnastique|personne|roue|sport
+🤼	personnes faisant de la lutte|bataille|lutte|lutteur|lutteurs|personnes|sport
+🤽	personne jouant au water-polo|ballon|homme qui joue au water-polo|personne|piscine|sport|water-polo
+🤾	personne jouant au handball|athlète|ballon|handball|handballeur|lancer|personne|sport
+🤹	personne qui jongle|artiste|cirque|gérer|jongler|jongleur|multitâche
+🧘	personne dans la posture du lotus|détendu|femme|lotus|méditation|personne assise en position du lotus|position du lotus|relax|relaxation|tailleur|yoga|zen
+🛀	personne prenant un bain|baignoire|bain|personne qui prend un bain
+🛌	personne au lit|auberge|bonne nuit|coucher|dodo|dormir|fatigué|hôtel|lit|sieste
+🧑‍🤝‍🧑	deux personnes se tenant la main|couple|couple homosexuel|gay|main|personne|personnes se tenant par la main|poignée de main|tenir la main
+👭	deux femmes se tenant la main|LGBT|LGBTQ|LGBTQIA|amies|amitié|amoureuses|couple|deux femmes se donnant la main|femmes|filles|gay|homosexuelles|jumelles|lesbiennes|main dans la main|meilleures amies|petite amie|rendez-vous|sœurs
+👫	femme et homme se tenant la main|amis|amoureux|couple|femme|homme|homme et femme se donnant la main|main dans la main|petit ami|petite amie|rendez-vous
+👬	deux hommes se tenant la main|Gémeaux|LGBT|amis|amitié|amoureux|couple|deux hommes se donnant la main|fils|frères|gay|hommes|homosexuels|jumeaux|main dans la main|meilleurs amis|petit ami|rendez-vous|zodiaque
+💏	bisou|amour|anniversaire|baiser|couple|femme|homme
+💑	couple avec cœur|amour|anniversaire|couple|cœur|femme|homme|rendez-vous
 🌙	croissant de lune|croissant|espace|lune|nuit|ramadan
+🌚	nouvelle lune avec visage|espace|lune|nouvelle lune à visage|nuit|visage
 🌛	premier quartier de lune avec visage|croissant de lune|espace|lune|lune à visage|nuit|premier quartier de lune|quartier|visage
 🌜	dernier quartier de lune avec visage|croissant de lune|dernier quartier de lune|lune|lune à visage|nuit|quartier|visage
+🌡️	thermomètre|météo
 🌝	pleine lune avec visage|lune|lune à visage|nuit|pleine lune|sourire|visage
 🌞	soleil avec visage|chaleur|chaud|éclatant|ensoleillé|jour|lumière|météo|plage|rayon de soleil|soleil|soleil à visage
 🌕	pleine lune|espace|lune|nuit
@@ -256,29 +382,67 @@
 ❄️	flocon|flocon de neige|froid|météo|neige
 ☃️	bonhomme de neige|bonhomme de neige avec flocons|flocons|neige
 ⛄	bonhomme de neige sans neige|bonhomme de neige|bonhomme de neige sans flocons|froid|neige
+☄️	comète|espace|météore
 🌬️	vent avec visage|météo|nuage|souffle|vent|visage|visage du vent
+🌀	cyclone|spirale|tourbillon|typhon|vertige
 🌪️	tornade|cyclone|météo|nuage|tourbillon
 🌫️	brouillard|brume|fog|météo|nuage
 🌈	arc-en-ciel|bisexuelle|gay pride|homosexuelle|lesbienne|lgbtqia|météo|nature|pluie|transgenre
 ☔	parapluie avec gouttes de pluie|gouttes|météo|parapluie|parapluie avec gouttes|pluie
+⛱️	parasol sur le sol|météo|parapluie|parapluie au sol|parasol|plage|pluie|soleil|voyage
 ☂️	parapluie ouvert|parapluie|pluie
 💧	goutte d’eau|bd|eau|froid|goutte|larme|météo|nature|pluie|sueurs froides|tristesse
 🌊	vague|eau|kanagawa|lame|large|marée|mer|nature|océan|remous|rouleau|surf
 🌍	globe tourné sur l’afrique et l’europe|afrique|espace|europe|globe|globe présentant l’europe et l’afrique|monde|planète|terre
 🌎	globe tourné sur les amériques|amérique|espace|globe|globe présentant l’amérique|monde|planète|terre
 🌏	globe tourné sur l’asie et l’australie|asie|australie|espace|globe|globe présentant l’asie et l’australie|monde|planète|terre
+🌐	globe avec méridiens|Internet|globe terrestre|monde|méridiens|net|toile
 🪐	planète à anneaux|anneaux|saturne|saturnien|saturnienne
 🌠	étoile filante|espace|étoile|nuit
 🌌	voie lactée|espace
 🕌	mosquée|islam|musulman|musulmane|religion|voyage
+🛕	temple hindou|bouddhisme|hindou|pagode|religion|stupa|temple|temple bouddhiste
+🕍	synagogue|judaïsme|juif|juive|religion|temple|voyage
+⛩️	sanctuaire shinto|religion|shinto|voyage
 🕋	kaaba|islam|musulman|musulmane|religion|voyage
+⛲	fontaine|eau
+⛺	tente|camping|nature|voyage
+🌁	brume|brouillard|voyage
+🌃	nuit étoilée|nuit|ville|voyage|étoiles
+🏙️	ville|bâtiment|voyage
+🌄	soleil levant derrière les montagnes|lever de soleil|matin|nature|soleil|voyage
+🌅	soleil levant|lever de soleil|matin|nature|soleil|voyage
+🌆	ville au crépuscule|coucher de soleil|crépuscule|immeubles|soir|soleil|tombée de la nuit|ville|voyage
+🌇	coucher de soleil|coucher de soleil en ville|crépuscule|soir|soleil|tombée de la nuit|ville|voyage
+🌉	pont de nuit|nuit|pont
+♨️	sources chaudes|chaud|source|vapeur
+🎠	cheval de manège|cheval|manège
+🛝	toboggan|aire de jeu|glissade|jouer
+🎡	grande roue|attractions|parc d’attractions|roue
+🎢	montagnes russes|attractions|montagnes|parc d’attractions|russes
+💈	enseigne de barbier|barbier|coiffeur|coiffure|enseigne|salon
+🎪	chapiteau|cirque
+🚂	locomotive|chemin de fer|machine à vapeur|moyen de transport|rail|tchou tchou|train|vapeur|voyage
+🚃	wagon|chemin de fer|moyen de transport|rail|train|tram|tramway|voiture|voyage
+🚄	tgv|chemin de fer|moyen de transport|rail|rapide|train|train à grande vitesse|vitesse|voyage
+🚅	train à grande vitesse|TGV|chemin de fer|moyen de transport|rail|rapide|train|voyage
 📿	chapelet|accessoire|collier|perles|prière|religion|vêtements
 🕯️	bougie|chandelle|lumière
 🪔	diya|ārtī|diwali|fête inde|huile|lampe|lampe à beurre|lampe inde
 🎉	cotillons|anniversaire|fête|super
 🎊	confettis|anniversaire|fête
+🎋	arbre à vœux|Japon|Tanabata|arbre|fête|prières|vœux
+🎍	bambou décoratif|bambou|fête|japonais|plante
+🎎	poupées japonaises|Japon|festival|poupées
+🎏	koinobori|carpe|fête
+🎐	carillon éolien|carillon|clochette|fête|vent
+🎑	cérémonie de la lune|cérémonie|lune
+🧧	enveloppe rouge|argent|bonne chance|cadeau|hóngbāo|lai see
 🎈	ballon gonflable|anniversaire|ballon|ballon de baudruche|fête
 🎁	cadeau|anniversaire|cadeau emballé|fête|noël|nœud|surprise
+🎗️	ruban de mémoire|mémoire|ruban|souvenir
+🎟️	billet d’entrée|place|spectacle
+🎫	billet|place|spectacle
 🎂	gâteau d’anniversaire|anniversaire|bougies|dessert|fête|gâteau|goûter|joyeux anniversaire|nourriture|pâtisserie
 🎀	ruban|fête|nœud|ruban rose
 🎄	sapin de noël|arbre|fête|fêtes|guirlandes|noël
@@ -305,24 +469,43 @@
 🍁	feuille d’érable|automne|érable|feuille|feuille morte|tomber
 🍂	feuille morte|automne|feuille|feuilles mortes|tomber
 🍃	feuille virevoltante|bourrasque|feuille|souffle|tourbillon de feuilles|vent|virevolter
+🪹	nid vide|branches|faire son nid|maison|nid
+🪺	nid avec œufs|branches|faire son nid|nid|oiseau
+🍄	champignon|Mario|champignon vénéneux|plante
 🌱	jeune pousse|germe|jeune plant|plante|plantule|pousser|printemps|semis
 🌲	conifère|arbre|feuilles persistantes|forêt|pin|plante|sapin|sapin de noël
 🌳	arbre à feuilles caduques|arbre|feuilles caduques|feuillu|forêt|nature|plante
 🪴	plante en pot|décoration|ennuyeux|faire pousser|intérieur|nature|plante|pousser|prendre soin
 🌸	fleur de cerisier|bourgeon|fleur|plante|printemps
+💮	fleur blanche|fleur
+🪷	lotus|beauté|bouddhisme|calme|fleur|hindouisme|pureté|sérénité
+🏵️	rosette|plante
 🌹	rose|amour|beauté|fleur|plante|rouge|saint-valentin
 🥀	fleur fanée|fanée|fleur|mort|rose
 🌺	hibiscus|fleur|plante
 🌻	tournesol|champs|fleur|plante|soleil
 🌼	bourgeon|bouton d’or|dent-de-lion|fleur|pissenlit|plante|printemps
 🌷	tulipe|bourgeon|fleur|plante|printemps
+🪻	jacinthe|fleur|fleurir|indigo|lavande|lilas|lupin|mauve|muflier|plante|printemps|violet
 💐	bouquet|amoureux|anniversaire|fleur|fleurs|plante|rendez-vous|roses
 🏜️	désert|voyage
 🏝️	île déserte|cocotier|île|palmier|voyage
+🏞️	parc national|nature|voyage
+🏟️	stade
+🏛️	monument classique|colonnes|monument|voyage
+🏗️	construction d’un bâtiment|chantier|construction|grue
+🧱	brique|argile|briques|mortier|mur|mur de briques|the wall|voie 9 3/4
+🪨	rocher|caillou|dur|lourd|pierre|roc|roche|solide
+🪵	bois|arbre|bûche|bûcheron|rondins|tronc
+🛖	hutte|abri|case|maison|maisonnette|yourte
+🏘️	maisons|bâtiment|bâtiments|maison|pavillons
+🏚️	maison abandonnée|maison
 🏔️	montagne enneigée|froid|montagne|neige|sommet|voyage
 ⛰️	montagne|nature|sommet|voyage
 🌋	volcan|éruption|lave|nature
+🗻	mont fuji|montagne|nature|sommet|voyage
 🏕️	camping|nature|tente avec un sapin|voyage
+🏖️	plage avec parasol|parasol|plage|voyage
 🐶	tête de chien|animal|animal domestique|chien|chiot|visage
 🐱	tête de chat|animal|chat|chaton|miaou|minou
 🐭	tête de souris|animal|souris|visage
@@ -340,20 +523,27 @@
 🐽	groin|animal|cochon|ferme|flair|museau|porc|sentir|tête de cochon
 🐸	grenouille|animal|crapaud|tête|tête de grenouille
 🐵	tête de singe|animal|georges le petit curieux|singe|sourire|visage
+🐒	singe|animal|primate
 🐔	poule|animal|coq|ferme|oiseau|poulet|volaille
 🐧	pingouin|animal|antarctique|banquise|manchot|oiseau
 🐦	oiseau|animal|ornithologie
 🐤	poussin|animal|oiseau|tête de poussin
+🐥	poussin de face|animal|bébé|nouveau-né|oiseau|poussin
 🦆	canard|animal|coin-coin|oiseau
 🦅	aigle|animal|oiseau|rapace
 🦉	chouette|animal|hibou|oiseau|sage
+🦤	dodo|Dronte|Maurice|animal|espèce éteinte|extinction|grand|oiseau
+🪶	plume|léger|oiseau|plumage|voler|écrire|écrivain
 🦇	chauve-souris|animal|vampire
 🐺	loup|animal|louve|tête|tête de loup
 🐗	sanglier|animal|game of thrones
 🐴	tête de cheval|animal|cheval|dressage|équitation|ferme|jument
+🫎	élan|animal|bois|cervidé|mammifère|orignal|ramure
+🫏	âne|animal|bourricot|mammifère|mule|têtu
 🦄	licorne|animal|licrone|tête|tête de licorne
 🐝	abeille|animal|bourdon|guêpe|insecte|miel|nature|printemps
 🪱	lombric|animal|annélide|insecte|parasite|ver|ver de terre
+🦠	microbe|amibe|bactérie|biologie|microorganisme|phagocytose|pseudopode|science|virus
 🐛	chenille|animal|insecte|jardin
 🦋	papillon|animal|insecte|mignon|printemps
 🐌	escargot|animal|jardin|lentement|nature
@@ -363,7 +553,9 @@
 🪲	scarabée|animal|insecte
 🦟	moustique|fièvre|infection|insecte|maladie|malaria|piqûre|virus
 🦗	criquet|animal|insecte|sauterelle
+🪳	cafard|animal|blatte|coquerelle|insecte|nuisible
 🕷️	araignée|animal|insecte
+🕸️	toile d’araignée|araignée|toile
 🦂	scorpion|animal|astrologie|désert|horoscope|zodiaque
 🐢	tortue|animal|carapace|lentement|reptile
 🐍	serpent|animal|reptile|serpent à sonnette|venin
@@ -371,7 +563,11 @@
 🦖	t-rex|animal|dinosaure|t. rex|tyrannosaure|tyrannosaurus rex
 🦕	sauropode|animal|brachiosaure|brontosaure|dinosaure|diplodocus
 🐙	pieuvre|animal|créature|mer|mollusque|océan|poulpe
+🐚	coquille en spirale|animal|conque|coquillage|coquille|mer|plage|spirale
+🪸	corail|océan|réchauffement climatique|récif
+🪼	méduse|animal|aquarium|aïe|brûlure|gélatineux|invertébré|marin|mer|mou|océan|piqûre|plancton|tentacules|vie marine
 🦑	calamar|aliment|animal|encornet|mollusque|nourriture
+🦪	huître|coquillage|coquille|mollusque|perle
 🦐	crevette|aliment|crustacé|fruits de mer|nourriture
 🦞	homard|animal|bisque|fruit de mer|fruits de mer|pinces
 🦀	crabe|animal|astrologie|cancer|horoscope|mer|pinces|plage|zodiaque
@@ -379,6 +575,7 @@
 🐠	poisson tropical|animal|poisson
 🐟	poisson|alimentation|animal|astrologie|horoscope|manger|nourriture|poissons|repas|zodiaque
 🐬	dauphin|animal|flipper|mer|océan|plage
+🦭	phoque|animal|lion de mer|océan|otarie
 🐳	baleine soufflant par son évent|animal|baleine|baleine avec évent|mer|océan|plage|souffle
 🐋	baleine|animal|mer|océan|plage
 🦈	requin|animal|dents de la mer|poisson
@@ -387,7 +584,9 @@
 🐆	léopard|animal|félin|prédateur|zoo
 🦓	zèbre|animal|noir et blanc|rayure|rayures|zébrure
 🦍	gorille|animal|primate
+🦧	orang-outan|animal|primate|singe
 🐘	éléphant|animal|pachyderme|trompe
+🦣	mammouth|animal|défenses|extinction|grand|géant|laineux
 🦛	hippopotame|animal|hippo
 🦏	rhinocéros|animal|corne
 🐪	dromadaire|animal|bosse|désert|une bosse
@@ -404,14 +603,22 @@
 🦙	lama|alpaca|alpaga|animal|guanaco|laine|llama|pérou|vicuña|vigogne
 🐐	chèvre|animal|astrologie|capricorne|ferme|fromage|horoscope|lait|zodiaque
 🦌	cerf|animal|bois
+🦬	bison|animal|buffle|cornes|herbivore|nature|troupeau
 🐕	chien|aboyer|animal|animal domestique
+🦮	chien guide|accessibilité|animal|aveugle|guide|malvoyant|non-voyant
+🐕‍🦺	chien d’assistance|accessibilité|aide|animal|assistance|chien-guide|handicap
 🐩	caniche|animal|chien
 🐈	chat|animal|animal domestique|chaton|miaou|miauler
 🐈‍⬛	chat noir|animal|chat|chaton|félin|halloween|malchanceux|matou|miaou|noir|superstition
 🐓	coq|animal|oiseau|volaille
+🐣	poussin qui éclôt|animal|bébé|naissance|naître|nouveau-né|oiseau|poussin|éclosion|œuf
 🦃	dindon|action de grâces|animal|dinde|oiseau|thanksgiving|volaille
 🦚	paon|animal|bel oiseau|coloré|fier|fière|oiseau|paonne|prétentieux
 🦜	perroquet|animal|oiseau|parle|pirate|répète
+🪽	aile|angélique|aviation|céleste|mythologie|oiseau|s’envoler|s’élever|voler
+🐦‍⬛	oiseau noir|animal|bec|corbeau|corneille|corvidé|croasser|merle|noir|oiseau
+🪿	oie|animal|bête|cacarder|canard|jars|oiseau|troupeau|volaille|volée
+🐦‍🔥	phénix|ailes|cendres|feu|gloire|immortel|mythologie|oiseau|renaissance|renaître|revivre|transformation
 🦢	cygne|animal|jeune cygne|oiseau|vilain petit canard
 🦩	flamant|animal|oiseau|rose|tropical
 🕊️	colombe|animal|oiseau|paix|rameau|voler
@@ -430,15 +637,22 @@
 🐉	dragon|animal|chine|chinois|game of thrones|mythe|tradition
 🐲	tête de dragon|animal|dragon|mythe|tradition
 ☕	boisson chaude|boisson|café|caféine|matin|thé
+🫖	théière|boisson|boisson chaude|infusion|thé
 🍵	tasse|boisson|tasse de thé sans anse|thé
 🧃	briquette de jus|boisson|carton|jus|jus de fruits|paille
+🧉	maté|boisson
 🥤	gobelet avec paille|boisson|eau|jus de fruit|jus de fruits|soda|verre avec une paille
 🧋	thé aux perles|boba|boisson|bubble tea|bulle|lait|paille|perle|thé aux bulles|thé froid|zenzou
 🍶	saké|boisson|bouteille|bouteille et verre|restaurant|verre
+🍾	bouteille de champagne|alcool|boisson|bouchon|bouteille|champagne|félicitations|fête|pop
 🍺	chope|alcool|bar|bière|boisson|chope de bière|oktoberfest|picoler|pinte|santé
 🍻	chopes de bière|alcool|bière|boisson|santé|tchin|trinquer
 🥂	trinquer|alcool|célébrer|champagne|fêter|santé|tchin|verre|verres
+🥃	verre tumbler|alcool|liqueur|tumbler|verre|whisky
+🫗	verser un liquide|accident|boisson|eau|oups|renverser|verre|verser|vider
 🍷	verre de vin|alcool|bar|boisson|club|restaurant|verre|verre à vin|vin
+🍸	cocktail|alcool|bar|boisson|club|martini|verre|verre à cocktail|verre à pied
+🍹	cocktail tropical|alcool|bar|boîte|cocktail|fête|tequila sunrise|verre
 🥛	verre de lait|boisson|lait|verre
 🍼	biberon|bébé|boisson|lait|naissance|nouveau-né|tétine
 🍯	pot de miel|miel|nourriture|ours|pot|sucré
@@ -448,6 +662,7 @@
 🍐	poire|fruit|nourriture
 🍊	mandarine|agrume|clémentine|fruit|nourriture|orange|vitamine c
 🍋	citron|acide|agrume|fruit|nourriture|zeste
+🍋‍🟩	citron vert|acide|agrume|citron|fruit|lime|mojito|tropical|vert|zeste
 🍌	banane|fruit|nourriture|potassium
 🍉	pastèque|fruit
 🍇	raisin|fruit|nourriture
@@ -461,6 +676,7 @@
 🥥	noix de coco|coco|fruit|nourriture|palmier|piña colada
 🥝	kiwi|fruit|nourriture
 🍅	tomate|fruit|légume|nourriture|plante
+🫒	olive|aliment|apéritif|apéro|nourriture|olivier|rameau
 🍆	aubergine|légume|nourriture
 🥑	avocat|fruit|nourriture
 🥦	brocoli|broccoli|chou|chou sauvage|légume
@@ -474,15 +690,19 @@
 🧅	oignon|assaisonnement|condiment|légume|ognon
 🥔	pomme de terre|légume|nourriture|patate|purée
 🍠	patate douce|nourriture|patate|patate douce au four
+🍢	brochette de poisson|brochette|fruits de mer|nourriture|restaurant
 🥐	croissant|nourriture|pain|petit-déjeuner|viennoiserie
 🥯	bagel|boulangerie|petit-déjeuner|sandwich|schmear
 🍞	pain|miche|nourriture|pain de mie
 🥖	baguette|nourriture|pain
+🫓	galette|arepa|gordita|lavash|naan|nourriture|pain plat|pita
 🥨	bretzel|nourriture|torsade
 🧀	part de fromage|fromage|nourriture
 🥚	œuf|nourriture
 🍳	œuf au plat|cuisine|friture|nourriture|œuf|petit-déjeuner|poêle|poêle à frire|se faire cuire un œuf
 🧈	beurre|gras|produit laitier
+🧂	sel|condiment|salière|salé|saveur
+🥫	aliments en conserve|boîte de conserve|conserve|nourriture
 🥞	pancakes|crêpe|goûter|nourriture|pancake|petit-déjeuner
 🧇	gaufre|brunch|gourmandise|goûter|moule|pâtisserie|petit déjeuner|petit-déjeuner
 🥓	lard|bacon|nourriture|porc|viande
@@ -498,9 +718,11 @@
 🧆	falafels|boulette|boulettes|falafel|pois chiches|seitan|soja|viande
 🌮	taco|mexicain|nourriture
 🌯	burrito|kebab|mexicain|wrap
+🫔	tamal|mexicain|nourriture|pamonha|papillote
 🥗	salade verte|nourriture|salade|verte
 🥘	plat mitonné|casserole|espagne|paella|plat|poêle|riz
 🍲	marmite|nourriture|ragoût
+🫕	fondue|Suisse|bourguignonne|chocolat|fromage|plat|poêlon|savoyarde|ski|suisse
 🍝	spaghetti|italien|nourriture|pâtes|restaurant|sauce bolognaise
 🍜	bol fumant|bol|nouilles|nourriture|ramen|vapeur
 🍛	riz au curry|curry|nourriture|riz
@@ -508,10 +730,14 @@
 🍙	boulette de riz|japonais|nourriture|onigiri|plat|riz
 🍘	galette de riz|cracker|nourriture|riz
 🍥	croquette de poisson|gâteau|narutomaki|nourriture|poisson|restaurant|surimi
+🥮	gâteau de lune|automne|festival|moon cake|yuèbǐng
+🍡	brochette de bonbons|bonbons|dango|dessert|japonais|nourriture
 🍣	sushi|japonais|nourriture|poisson|riz
 🍤	beignet de crevette|crevette
 🍱	boîte déjeuner|bento|boîte|déjeuner|nourriture
 🥟	boulette de pâte|dumpling|empanada|gyoza|jiaozi|pierogi|potsticker|ravioli
+🥠	biscuit chinois|nourriture|prophétie
+🥡	boîte à emporter|baguettes|carton|chinois|nourriture à emporter
 🍦	glace italienne|cornet de glace|dessert|glace|nourriture|sucré
 🍧	granité|coupe de glace|crème glacée|dessert|glace|nourriture|restaurant|sucré
 🍨	glace|coupe de glace|crème|crème glacée|dessert|nourriture|restaurant|sucré
@@ -526,12 +752,19 @@
 🍮	crème renversée|dessert|flan|nourriture|pudding|sucré
 🍿	pop-corn|cinéma|nourriture
 🥜	cacahuètes|arachide|cacahuète|noisette|nourriture
+🫘	haricots|haricot rouge|légume|légumineuse|nourriture|petit|rognon
 🌰	châtaigne|marron|nourriture|plante
+🫚	racine de gingembre|bière|gingembre|naturel|racine|santé|épice
+🫛	cosse de petits pois|cosse|edamame|fève|haricot|légume|légumineuse|pois|soja
+🍄‍🟫	champignon marron|automne|brun|champignon|cèpe|fongus|marron|nature|nourriture
 🥣	bol avec cuillère|bol avec une cuillère|céréales|congee|déjeuner|petit déjeuner|soupe
 🍴	fourchette et couteau|couteau et fourchette|couverts|faim|manger|nourriture|repas|restaurant
 🥄	cuillère|couvert|manger
 🔪	couteau de cuisine|arme|chef|couteau|cuisine|outil
+🫙	bocal|condiments|conserver|pot|rien|récipient|sauce|vide
+🏺	amphore|Grèce|Verseau|astrologie|cuisine|grec|horoscope|vase|zodiaque
 🥢	baguettes|hashi
+🍽️	fourchette et couteau avec assiette|assiette|assiette et couverts|couteau|cuisine|fourchette|restaurant|table
 🚗	voiture|automobile|conduire|moyen de transport|véhicule|voyage
 🚕	taxi|moyen de transport|taxi jaune|uber|véhicule
 🚙	véhicule utilitaire sport|automobile|conduire|loisirs|moyen de transport|véhicule de loisirs|voiture|voyage
@@ -548,108 +781,238 @@
 🚜	tracteur|moyen de transport|véhicule
 🏍️	moto|course
 🛵	scooter
+🦽	fauteuil roulant manuel|accessibilité|fauteuil roulant|handicap
+🦼	fauteuil motorisé|accessibilité|fauteuil roulant|fauteuil roulant motorisé|handicap
+🛺	tuk tuk|rickshaw|taxi|thaï|tricycle
 🚲	vélo|bicyclette|cyclisme|moyen de transport|voyage
 🛴	trottinette
+🛹	planche à roulettes|glisse|longboard|roulettes|skate|skateboard
+🛼	patin à roulettes|derby|roller|roulette|roulettes|sport
+🚏	arrêt de bus|bus
+🛣️	autoroute|route|voyage
+🛤️	voie ferrée|chemin de fer|rail|train|voyage
+🛢️	baril de pétrole|baril|pétrole
 🚨	gyrophare|alarme|alerte|lumière|police|sirène|urgences|voiture
+🚥	feu tricolore horizontal|carrefour|croisement|feu|feu de circulation|tricolore
 🚔	voiture de police de face|police|véhicule|voiture de police qui arrive
 🚍	bus de face|bus|bus qui arrive|car|moyen de transport
 🚘	voiture de face|automobile|conduire|moyen de transport|véhicule|voiture|voiture qui arrive|voyage
 🚖	taxi de face|joe le taxi|new york|taxi|taxi jaune|uber|voiture
 🚆	train|arrivée|chemin de fer|moyen de transport|rail|voyage
 🚇	métro|moyen de transport
+🚈	métro léger|RER|monorail|moyen de transport|métro|rail
 🚊	tramway|moyen de transport|rer|tram|transport|trolley|trolleybus
+🚝	monorail|moyen de transport|véhicule
+🚞	train de montagne|chemin de fer|moyen de transport|rail|train|voyage|wagon
+🚋	wagon de tramway|moyen de transport|tram|trolleybus|voiture|voyage
 🚉	gare|chemin de fer|moyen de transport|rail|rer|train
 ✈️	avion|avion en vol|jet|moyen de transport|véhicule|vol|voyage
+🛩️	petit avion|avion|moyen de transport|voyage
 🛫	avion au décollage|avion|décollage|départ|moyen de transport|voyage
 🛬	avion à l’atterrissage|arrivée|atterrissage|avion|moyen de transport|voyage
+🪂	parachute|chute libre|parachute ascensionnel|parapente|sensations fortes
+💺	siège|chaise|fauteuil|place
 🚀	fusée|décollage|espace|moyen de transport|voyage
 🛸	soucoupe volante|alien|extraterrestre|ovni
+🛎️	cloche de comptoir|cloche|clochette|hôtel|réception|sonnette
+🧳	bagage|valise|voyage
 🚁	hélicoptère|hélico|moyen de transport|véhicule
+🚟	train suspendu|moyen de transport|train|voyage
+🚠	téléphérique|montagne|moyen de transport|ski|télécabine
+🚡	tramway aérien|moyen de transport|tramway|télécabine
+🛰️	satellite|espace
 ⛵	voilier|bateau|mer|moyen de transport|plaisance|voyage|yacht
+🛶	canoë|bateau|rame|ramer
 🚤	hors-bord|bateau|été|luxe|moyen de transport|vedette|voyage
+🛳️	paquebot|bateau|croisière|voyage
+⛴️	ferry|bateau|moyen de transport|voyage
 🛥️	bateau à moteur|bateau
 🚢	navire|bateau|croisière|moyen de transport|paquebot|titanic|voyage
 ⚓	ancre|bateau|outil|voyage
+🛟	bouée de sauvetage|flotter|sauver|sauveteur|secours|sécurité
 ⛽	pompe à essence|diesel|essence|gazole|station
+🛞	roue|cercle|pneu|tourner|voiture|véhicule
 🚦	feu tricolore vertical|carrefour|croisement|feu|feu de circulation|tricolore
+🛑	stop|octogonal|panneau|signe
+🚧	travaux|barrière
 🏠	maison|bâtiment|foyer|maison simple|pavillon|résidentiel
 🏡	maison avec jardin|foyer|jardin|maison|pavillon|résidentiel
 🏢	immeuble de bureaux|bureaux|immeuble|ville
 🏣	bureau de poste japonais|bâtiment|japon|poste|poste japonaise|voyage
+🏤	bureau de poste|bâtiment|européen|poste
 🏥	hôpital|bâtiment|docteur|médecin|urgences
 🏦	banque|bâtiment
 🏨	hôtel|bâtiment|voyage
+🏩	love hotel|amour|bâtiment|cœur|hôtel|voyage
 🏪	supérette|24h/24|bâtiment|épicerie|magasin|supermarché
 🏫	école|bâtiment
+🏬	grand magasin|bâtiment|centre commercial|magasin
 🏭	usine|bâtiment
+🏯	château japonais|bâtiment|château|japonais|voyage
 🏰	château|bâtiment|européen|voyage
+💒	mariage|amour|chapelle|cœur|église
 🗼	tour de tokyo|japon|tokyo|tour|voyage
 🗽	statue de la liberté|liberté|new york|statue|voyage
+⛪	église|bâtiment|chapelle|chrétien|croix|religion|voyage
 🗺️	carte du monde|carte|monde|planisphère|voyage
+🗾	carte du japon|carte|japon|voyage
 🧭	boussole|compas|direction|magnétique|navigation|orientation
 📱	téléphone portable|communication|smartphone|téléphone
+📲	appel entrant|appel|communication|recevoir un appel|smartphone|téléphone portable avec une flèche
 📞	combiné téléphonique|communication|téléphone
+📟	bipeur|bip|communication|pager
+📠	fax|communication|télécopieur
 ☎️	téléphone|téléphone rouge
 💻	ordinateur portable|bureau|ordinateur|travail
 🖥️	ordinateur de bureau|moniteur|ordinateur
 ⌨️	clavier|informatique|ordinateur
 🖨️	imprimante|imprimer|ordinateur
 🖱️	souris d’ordinateur|informatique|souris
+🖲️	boule de commande|informatique|ordinateur|souris à boule|trackball
+💽	disque d’ordinateur|disque|minidisc
+💾	disquette|disque|informatique|ordinateur
+💿	cd|DVD|blu-ray|disque
+📀	dvd|CD|blu-ray|disque
+🧮	abaque|boulier|calcul|calculation|math|mathématiques
 🔋	pile
+🪫	pile faible|batterie|batterie faible|déchargé|électronique|énergie faible
 🔌	câble avec fiche électrique|branché|électricité|prise|prise électrique
 💡	ampoule|allumer|bande dessinée|bd|dessin|idée|lampe|lumière
 🔦	torche|lampe électrique|lampe torche|lumière|outil
+🏮	lampion rouge|japonais|lanterne|lumière|restaurant|rouge
 ⌚	montre|heure
 ⏰	réveil|alarme|attendre|dring|heure|matin|retard|sonnerie
+⏱️	chronomètre|heure|temps
+⏲️	horloge|heure|minuteur|temps
+🕰️	pendule|horloge|horloge posée
 ⏳	sablier avec sable qui coule|attendre|chronomètre|minuteur|sable|sablier|temps
 ⌛	sablier|chronomètre|minuteur|sable|temps
 📡	antenne satellite|antenne|antenne parabolique|parabole|satellite|science
 📷	appareil photo|photo|selfie|vidéo
 📸	appareil photo avec flash|appareil photo|flash
 📹	caméscope|caméra|filmer|vidéo
+📼	cassette vidéo|magnétoscope|vhs|vidéocassette|vintage
+🔍	loupe orientée à gauche|agrandir|chercher|détective|loupe|loupe gauche|recherche
+🔎	loupe orientée à droite|agrandir|chercher|détective|loupe|loupe droite|recherche
 🎥	caméra|cinéma|film|filmer|réalisateur|réalisatrice|vidéo
+🎞️	pellicule|bande|cinéma|film
+📽️	projecteur cinématographique|cinéma|film|projecteur|vidéo
+🎬	clap|action|film|ça tourne
 📺	téléviseur|petit écran|télé|télévision|tv
 📻	radio|actualités|communication|loisirs|musique|vidéo
+🎷	saxophone|instrument|musique
+🎺	trompette|instrument|musique
+🪗	accordéon|bandonéon|concert|concertina|instrument|musique|mélodie|piano à bretelles
+🎸	guitare|guitare électrique|instrument|musique
+🎹	piano|clavier|instrument|musique|touches
+🎻	violon|instrument|musique
+🪕	banjo|cordes|instrument|instrument à cordes|musique
+🥁	batterie|baguette|baguettes|musique|tambour
+🪘	djembé|battement|conga|instrument|musique|percussions|rythme|tambour
+🪇	maracas|cha cha cha|danse|danser|fête|hochet|instrument|musique|percussion|secouer
+🪈	flûte|bois|fanfare|fifre|flûte à bec|flûtiste|instrument|musique|orchestre|piccolo
 🎙️	micro de studio|chant|enregistrement|micro|microphone|musique|studio
+🎚️	curseur de niveau|curseur|musique|niveau
+🎛️	boutons de réglage|boutons|boutons de commande|boutons de contrôle|commande|musique|réglages
 🎧	casque|écouteur|écouteurs|musique|son
 🎤	micro|chanter|karaoke|karaoké|microphone|musique
 🎮	jeu vidéo|joystick|manette|playstation|xbox
 🕹️	manette de jeu|jeu|jeu vidéo|joystick
+🎰	machine à sous|casino|jeu
 🎯	dans le mille|cible|fléchettes|jeu
+🪀	yoyo|descendre|jouet|monter|osciller
+🪁	cerf-volant|planer|voler
+🔫	pistolet à eau|arme|arme à feu|flingue|pistolet|revolver
 🎲	dés|dé|hasard|jeu
 🧩	pièce de puzzle|assemblage|énigme|indice|interloqué|pièce manquante|puzzle
+🧸	ours en peluche|jeu|jouet|nounours|ours|peluche
+🪅	piñata|5 mai|bonbons|cinco de mayo|confiseries|fête|mexicain
+🪩	boule à facettes|briller|danse|disco|fête|soirée
+🪆	poupées russes|emboîté|empiler|jouet|matriochka|poupée gigogne|poupée russe|russe|russie
+♠️	pique|carte|couleur|jeu
+♥️	cœur cartes|cartes à jouer|couleur|cœur|jeu|rouge
+♦️	carreau|carreaux|carte|couleur|jeu
+♣️	trèfle cartes|cartes à jouer|couleur|jeu|noir|trèfle
+♟️	pion d’échec|duper|sacrifiable|échec
+🃏	carte joker|Joker|cartes à jouer|jeu
+🀄	dragon rouge mahjong|jeu|mah-jong|mahjong|rouge
+🎴	jeu des fleurs|carte|carte à jouer|fleur|fleurs|japonais|jeu
+🎭	spectacle vivant|acteur|actrice|art|masque|spectacle|théâtre
+🖼️	cadre avec image|art|image|musée|peinture|tableau|tableau encadré
+🎨	palette de peinture|art|artiste|couleurs|musée de peinture|peindre|peintre|peinture
+🧵	bobine de fil|aiguille|bobine|coudre|couture|ficelle|fil
+🪡	aiguille à coudre|broderie|coudre|couture|fil à coudre|points|suture|tailleur
+🧶	fil|boule|crochet|laine|pelote|tricot
+🪢	nœud|attacher|corde|entrelacer|lien|noué|tordre
 ⚽	ballon de football|balle|ballon|football|sport
 🏀	basket|ballon|basket-ball|panier|sport
 🏈	football américain|ballon|sport|super bowl
 ⚾	baseball|balle|balle de baseball|sport
+🥎	softball|balle|gant|sports
 🎾	tennis|balle|balle de tennis|sport
+🥏	disque volant|discoplane|disque|disque-volant|frisbee|sport|ultimate|ultime-passe
+🎳	bowling|boule|jeu|partie|quilles|sport|strike
+🏏	cricket|balle|balle de cricket|batte|jeu|match|sport
+🏑	hockey sur gazon|balle|crosse|hockey|sport
+🏒	hockey sur glace|crosse|hockey|palet|sport
+🥍	crosse|balle|but|lacrosse|raquette|sport
 🏐	volley-ball|ballon|jeu|match|sport|volley
 🏉	rugby|ballon|sport
 🎱	boule de billard|8|billard|boule magique|huit|jeu|pool
+🔮	boule de cristal|avenir|cristal|magie|voyant|voyante
+🪄	baguette magique|abracadabra|magicien|magie|sorcier|sorcière|sort|tour de magie
 🏓	ping-pong|balle|jeu|partie|raquette|sport|tennis de table
 🏸	badminton|jeu|match|raquette|sport|volant
 🥊	gant de boxe|boxe|gant|sport
 🥋	tenue d’arts martiaux|arts martiaux|judo|karaté|kimono|sport|taekwondo|tenue
+🥅	cage|but|filet|sport
 ⛳	drapeau de golf|golf|sport|trou
+⛸️	patin à glace|glace|patin|patiner|patinoire|sport
 🏹	arc et flèche|arc|archer|astrologie|flèche|horoscope|sagittaire|sport|tir à l’arc|zodiaque
+🛡️	bouclier|arme
+🪚	scie|bois|outil|scie à bois|scie égoïne|scier
 🎣	pêche à la ligne|canne à pêche|pêche|sport
+🤿	masque de plongée|apnée|masque|masque et tuba|plonger|plongée|snorkeling|tuba
+🎽	maillot de course|athlétisme|course à pied|jogging|running|sport|tee-shirt de course
+🎿	ski|neige|sport
+🛷	luge|glisser|neige|traîneau
+🥌	pierre de curling|curling|granit|jeu|match|partie|pierre|sport
 🔑	clé|mot de passe|ouvrir|serrure
 🗝️	clé ancienne|clé|fermer|indice|serrure|verrouiller
 🔒	cadenas fermé|cadenas|privé|verrouillé|verrouiller
 🔓	cadenas ouvert|cadenas|déverrouiller|ouvert|ouvrir
+🔏	cadenas fermé avec stylo|cadenas avec un stylo plume|confidentiel|privé|stylo plume|verrouillé
 🔐	cadenas fermé avec clé|cadenas|cadenas avec une clé|clé|fermé|privé|sécurisé|verrouillé
 📌	punaise|fournitures
 📍	épingle|carte|emplacement|fournitures|punaise ronde
 📎	trombone|fournitures
 🖇️	trombones|fournitures
+📏	règle|fournitures|mathématiques|règle plate
+📐	équerre|fournitures|mathématiques
+✂️	ciseaux|couper|découper|fournitures|papier
+🗃️	boîte à dossiers|classeur|dossier
+🗄️	meuble à dossiers|classement|classer|classeur|dossier|meuble
+🗑️	corbeille à papiers|corbeille|poubelle
 ✏️	crayon|crayon à papier|gomme|mine
 ✒️	stylo plume noir|écrire|stylo
 🖊️	stylo|écrire|stylo bille|stylo-bille
+🖌️	pinceau|peinture
+🖍️	crayon pastel|pastel|rouge
 🖋️	stylo plume|écrire|stylo
 📝	mémo|bloc-notes|crayon|écrire
+💼	porte-documents|accessoire|bureau|cartable
 📚	livres|apprendre|bibliothèque|école|enseignement|étudier|lecture|lire|littérature|manuels scolaires|roman|savoir
 📖	livre ouvert|apprendre|bibliothèque|école|enseignement|étudier|lecture|lire|littérature|manuel scolaire|roman|savoir
 📒	carnet de compte|cahier|classeur|grand livre
+📃	page enroulée|document|page
+📜	parchemin|papier
+📄	page|document
+📰	journal|actualités|communication|gros titres|presse|une
+🗞️	journal roulé|actualités|journal|presse
+📑	signets|marque|marqueur|onglets|signet
+🔖	marque-page|marqueur|signet
+🏷️	étiquette
+🪙	pièce|argent|euro|fortune|métal|or|pièce de monnaie|riche|sou|trésor
 📓	carnet|cahier|écrire
 📔	carnet avec couverture|cahier|carnet|école|écrire|livre
 📕	livre fermé|apprendre|école|enseignement|lire|littérature|livre|livre rouge|manuel scolaire|savoir
@@ -657,80 +1020,215 @@
 📘	livre bleu|apprendre|école|éducation|lecture|lire|littérature|livre|manuel scolaire|roman
 📙	livre orange|apprendre|école|éducation|lecture|lire|littérature|livre|manuel scolaire|roman
 📂	dossier ouvert|dossier|ouvrir|ouvrir le dossier|répertoire
+🗂️	intercalaires|classement|classeur|index|intercalaire
 📁	dossier|fichier|répertoire
 📅	calendrier|date
 📆	éphéméride|agenda|calendrier|date|planning
+🗒️	bloc-notes à spirale|bloc-notes à spirales|cahier|notes
+🗓️	calendrier à spirale|bloc-notes|calendrier|calendrier à spirales
+📇	carnet d’adresses|carte|fiche|index|rolodex|vintage
 📈	graphique en hausse|croissance|données|graphique|hausse|haut|tendance
 📉	graphique en baisse|baisse|bas|chute|données|graphique|négatif|tendance
 📊	graphiques à barres|données|graphique
+📋	porte-bloc|fournitures|liste|presse-papiers
 💰	sac plein d’argent|argent|avare|banque|dollar|parier|payer|sac|sac d’argent
 💵	billet en dollars|argent|billet|billet de banque|dollar|payer
 💴	billet en yens|argent|billet|billet de banque|payer|yens
 💶	billet en euros|argent|billet|billet de banque|euros|payer
 💷	billet en livres|argent|billet|billet de banque|livres|payer
+💸	billet avec des ailes|ailes|argent|billet|billet de banque|dollars|payer
 💳	carte bancaire|argent|bancaire|banque|carte|carte de crédit|payer
 🧾	reçu|compta|comptabilité|comptable|facture|faire les comptes|justificatif|preuve|ticket de caisse
+💹	courbe avec yen en hausse|banque|croissance|devise|graphique|hausse|marché|monnaie|tendance|yen
+✉️	enveloppe|courrier électronique|e-mail|lettre|message
+📧	e-mail|courriel|courrier électronique|lettre|message
+📨	message reçu|courriel|courrier|courrier électronique|e-mail|enveloppe|envoyer|lettre|message|message électronique|recevoir
+📩	enveloppe avec flèche|communication|courriel|courrier électronique|e-mail|enveloppe|envoi|envoyer|flèche|message|message envoyé|message électronique
+📤	boîte d’envoi|courriel|courrier électronique|e-mail|envoyer|flèche|lettre|message|message électronique
+📥	boîte de réception|courriel|courrier électronique|e-mail|flèche|lettre|message|message électronique|recevoir
+📦	colis|boîte|livraison|paquet
+📫	boîte aux lettres fermée drapeau levé|boîte aux lettres|courrier
+📪	boîte aux lettres fermée drapeau baissé|boîte aux lettres|courrier
+📬	boîte aux lettres ouverte drapeau levé|boîte aux lettres|courrier
+📭	boîte aux lettres ouverte drapeau baissé|boîte aux lettres|courrier
+📮	boîte aux lettres|courrier|poste
+🗳️	urne électorale|a voté|bulletin de vote|urne|urne électorale avec un bulletin|voter
 🛠️	marteau et clé à molette|clé|clé à molette|marteau|outil|outils
+🗡️	dague|arme|couteau|poignard
+⚔️	épées croisées|arme|armes|croisées|épées
 🔧	clé à molette|clé|outil|travaux
+🪛	tournevis|outil|outillage|vis
+🔩	vis et écrou|boulon|outil|travaux|vis|écrou
 🔨	marteau|outil|réparer|travaux
+🪓	hache|bois|bûcheron|fendre|hachette
+⛏️	pioche|mine|outil
+⚒️	marteau et pioche|burin|marteau|marteau et burin|outil|outils|pioche
 ⚙️	roue dentée|engrenage|outil
+🗜️	serre-joint|compresser|comprimer|outil|serre-joints
+⚖️	balance à poids|astrologie|balance|horoscope|justice|poids|zodiaque
+🦯	canne blanche|accessibilité|aveugle|déficient visuel|malvoyant
+🔗	chaînons|chaîne|maillons|mousqueton
+⛓️‍💥	chaîne brisée|chaîne|chaîne cassée|chaîne rompue|liberté
+⛓️	chaînes|chaîne
+🪝	crochet|accrocher|appâter|attraper|capitaine|ferrer|hameçon|hameçonner
 🧰	boîte à outils|caisse à outils|coffre|mécanique|mécano|outil|outils
 🧲	aimant|aimanter|attirer|attraction|fer à cheval|magnet|magnétique|positif négatif
+🪜	échelle|ascension|barreau|escabeau|grimper|monter|échelon
+⚗️	alambic|chimie|outil
 💣	bombe|bande dessinée|bd|boum|danger|dessin|explosion
+🪃	boomerang|aborigène|australie|jeu|outil|retour|répercussion
 🧪	tube à essai|chimie|chimiste|expérience|expérimentation|labo|laboratoire|réaction|science|sciences
+🧫	boîte de pétri|bactérie|bactériologie|biologie|biologiste|boîte de petri|culture|labo|laboratoire|micro-organismes|microbiologie|science
 💊	pilule|docteur|gélule|malade|médecine|médicament|vitamines
+🩹	sparadrap|bandage|bobo|médecine|pansement|premiers secours
+🩼	béquille|accident|aide|blessé|boiter|canne|handicap
 💉	seringue|aiguille|docteur|malade|médecine|piqûre|vaccin|vaccination
+🩸	goutte de sang|don du sang|menstruation|menstruations|médecine|règles|sang
 🩺	stéthoscope|cœur|diagnostic|docteur|médecin|médecine|poumons
+🩻	radiographie|cage thoracique|docteur|médical|os|rayons X|squelette
 🧬	adn|biologie|biologiste|évolution|gène|génétique|science|vie
 🔬	microscope|expérience|laboratoire|outil|science
 🔭	télescope|astronomie|espace|outil|planètes|science
 🛒	chariot|caddie|courses|panier|shopping|supermarché
+🚬	cigarette|cigarette allumée|fumer|fumeur|signe Fumeur
+⚰️	cercueil|enterrement|mort|obsèques|vampire
+🪦	pierre tombale|RIP|cimetière|enterrement|funérailles|mort|mémorial|stèle|sépulture|tombe
+⚱️	urne funéraire|cendres|mort|obsèques|urne
+🧿	mauvais œil|amulette|l’oeil bleu|mauvais oeil|nazar|nazar boncuk|nazarboncuk|perle|superstition|talisman|talisman turc|œil bleu
+🪬	main de fatma|Fatma|Myriam|amulette|chance|hamsa|khamsa|protection
+🗿	moai|moaï|monolithe|statue|voyage|île de Pâques
+🪧	pancarte|affiche|grève|manifestation|panneau|protestation|signe|écriteau
+🪪	carte d’identité|justificatif|papiers|permis de conduire|pièce d’identité|sécurité
 🛍️	sacs de shopping|achats|courses|sac|sacs|shopping
 🎒	cartable|école|sac|sac à dos
+🩴	tong|claquettes|mer|plage|sandales|sandales de plage|tatanes|tongs|été
+👞	chaussure d’homme|accessoire|chaussure|coup de pied|courses|homme|marron|pied|shopping|vêtements
 👜	sac à main|accessoire|courses|sac|shopping|vêtements
+👝	pochette|accessoire|sac|sac à main|trousse|vêtements
 👛	porte-monnaie|accessoire|courses|monnaie|sac à main|shopping|vêtements
 👓	lunettes de vue|accessoire|lunettes|œil|vêtements|yeux
 🕶️	lunettes de soleil|lunettes|lunettes noires|soleil
+🥽	lunettes|lunettes de chimiste|lunettes de labo|lunettes de piscine|lunettes de protection|lunettes de soudage|lunettes de soudure|masque|natation|protection des yeux|soudage
+🥼	blouse blanche|blouse|docteur|expérience|expérimentation|labo|laboratoire|manteau blanc|médecin|scientifique|vêtements
+🦺	gilet de sécurité|chantier|fluo|gilet jaune|gilet orange|sécurité|sûreté|visibilité
+👔	cravate|chemise|travail|vêtements
 👕	t-shirt|bleu|chemise|courses|décontracté|polo|shopping|tee-shirt|vêtements|week-end
 👖	jean|bleu|courses|denim|pantalon|shopping|vêtements|week-end
+🧣	foulard|cou|froid|glagla|vêtements|écharpe
+🧤	gants|gant|main|vêtements
+🧥	manteau|froid|glagla|veste|vêtements
+🧦	chaussettes|pieds|vêtements
 👗	robe|courses|élégante|jolie|shopping|vêtements
+👘	kimono|vêtements
+🥻	sari|inde|mode|robe|traditionnel|vêtement
+🩱	maillot de bain une pièce|maillot|maillot de bain|maillot une pièce
+🩲	slip|maillot de bain|slip de bain|sous-vêtement|une pièce
+🩳	short|baignade|caleçon|maillot de bain|piscine|plage|short de bain|sous-vêtement
+👙	bikini|maillot de bain|nager|piscine|plage|vêtements
+👚	vêtements de femme|chemise|chemisier|courses|femme|shopping|vêtements
+🪭	éventail|agiter|chaleur|charmer|chaud|danse|danser|rafraîchir|timide|éventer
 👟	chaussure de sport|accessoire|athlétisme|basket|chaussure|coup de pied|courir|courses|shopping|tennis|vêtements|vite
+🥾	chaussure de randonnée|camping|chaussure de marche|chaussures de chantier|chaussures de montagne|chaussures de sécurité|chaussures marron|marche|rando|randonnée|timberland|vêtements
+🥿	chaussure plate|ballerine|chaussure sans lacets|chaussures plates|mule|vêtements
 👠	chaussure à talon haut|accessoire|chaussure|chaussure à talon|chaussure de femme|courses|mode|shopping|stilletto|talon aiguille|talon haut|vêtements
+👡	sandale de femme|chaussure|chaussure de femme|chaussure à talon|femme|sandale|talon haut|vêtements
+🩰	chaussons de danse|ballerines|ballet|chaussures|classique|danse
+👢	botte de femme|accessoire|botte|chaussure|courses|femme|shopping|vêtements
+🪮	peigne afro|afro|cheveux|démêler|démêloir|peigne|peigner
 🧢	casquette américaine|baseball cap|casquette|casquette de baseball|chapeau|vêtements
+🪖	casque militaire|armée|casque|guerre|guerrier|militaire|protection|soldat|équipement
+⛑️	casque de secouriste|assistance|casque|casque croix blanche|casque de sauveteur|croix|secours
+💄	rouge à lèvres|cosmétiques|maquillage|rendez-vous
 👒	chapeau de femme|chapeau|femme|vêtements
+🎩	haut de forme|accessoire|chapeau|haut-de-forme|magie|vêtements|élégant
+🎓	toque universitaire|accessoire|chapeau|diplôme|université|vêtements|étudiant
 💍	bague|alliance|amour|brillant|diamant|étincelant|fiançailles|mariage|solitaire
+🔇	muet|chut|enceinte|haut-parleur barré|haut-parleur d’enceinte|silence|son|sourdine
+🔈	volume des enceintes faible|enceinte|haut-parleur|haut-parleur d’enceinte|son|volume bas
+🔉	volume des enceintes moyen|enceinte|haut-parleur|haut-parleur d’enceinte|son|volume moyen
+🔊	volume des enceintes élevé|enceinte|fort|haut-parleur|haut-parleur d’enceinte|musique|son|volume élevé
+📢	haut-parleur|communication|fort|message|mégaphone|son
+📣	porte-voix|encourager|hourra|manifestation|mégaphone
+📯	cor postal|cor de facteur|facteur|poste
+🔕	alarme désactivée|barrée|cloche|silence
+🎼	partition|musique|note
 🌂	parapluie fermé|météo|parapluie|pluie
 🧹	balai|balais|balayage|ménage|nettoie|nettoyage|nettoyé|nettoyer|sorcière
 🧺	panier|agriculture|cueillette|lessive|linge|pique-nique
+🧻	rouleau de papier|essuie-tout|papier hygiénique|papier toilette|rouleau de pq
+🪣	seau|conteneur|plage
 🛏️	lit|dormir|hôtel
+🛋️	canapé et lampe|canapé|canapé avec une lampe|lampe
 🚪	porte|placard|porte d’entrée
+🛗	ascenseur|accessibilité|descente|monte-charge|monte-personnes|montée
+🪞	miroir|beauté|glace|image|maquillage|psyché|reflet
+🪟	fenêtre|air frais|cadre|carreaux|ouverture|transparent|vitre|vue
 🪑	chaise|assis|siège
+🚽	toilettes|WC|cabinets
+🪠	ventouse|bouché|déboucheur|dégorgement|outil|plombier|succion|toilettes
 🚿	douche|eau|pommeau de douche
 🛁	baignoire|bain|mousse
+🪤	tapette à souris|appât|apât|fromage|leurre|piège|piège à souris|rat|tapette
+🪒	rasoir|coupant|lame|raser|tranchant
+🧴	bouteille de lotion|après-shampoing|crème hydratante|crème pour le corps|crème solaire|flacon|hydratant|lotion|shampoing|shampooing
+🧷	épingle de sûreté|couche|imperdable|lange|punk rock|épingle de nourrice|épingle à nourrice
 🧼	savon|bain|bulles|lavage|laver|me lave|me laver|mousse|pain de savon|porte-savon|se lave|se laver
+🫧	bulles|bulle|propre|savon|sous l’eau
 🪥	brosse à dents|brosse|brosser les dents|dentaire|dents|hygiène|laver|laver les dents|salle de bain
+🧽	éponge|absorbante|absorbe|laver|nettoyage|nettoyer|poreuse|savonner
+🧯	extincteur|chaud|feu|fire|incendie|éteindre
 ✅	bouton coché|✓|carré|coche|coche blanche|marque|ok|oui|sélection|terminé|voilà
 ❌	croix|×|annuler|croix rouge|multiplication|multiplier|x
 ❎	bouton croix|×|croix|multiplier|vert|x
+➰	boucle|bouclette
+➿	double boucle|boucle
+〽️	alternance|symbole
+✳️	astérisque huit branches|*|astérique|astérique huit branches|astérisque|huit|étoile
+✴️	étoile huit branches|*|astérisque|huit|étoile
+❇️	éclat|*|briller|scintiller|étinceler|étincelle
 ❓	point d’interrogation rouge|?|interrogation|point d’interrogation|ponctuation|question
 ❔	point d’interrogation blanc|?|interrogation|ponctuation|question
 ❗	point d’exclamation rouge|!|exclamation|point d’exclamation|ponctuation
+〰️	ligne ondulée|ponctuation|tiret|trait d’union ondulé|vague
+💱	conversion de devise|argent|banque|change|conversion|devise
 ❕	point d’exclamation blanc|!|exclamation|ponctuation|surprise
 ‼️	double point d’exclamation|!|!!|exclamation|point|ponctuation|surprise
 ⁉️	points d’exclamation et d’interrogation|!|!?|?|exclamation|interrogation|point d’exclamation et d’interrogation|ponctuation|question|surprise
+🏧	distributeur de billets|argent|banque|dab|distributeur|distributeur automatiques de billets|guichet automatique|retrait
+🚮	icône poubelle|corbeille|déchets|jeter|poubelle
+🚰	eau potable|eau|eau du robinet|robinet
+♿	symbole accès handicapés|accès|accès handicapés|fauteuil roulant|mobilité réduite
+🚹	symbole toilettes hommes|WC|homme|symbole Homme|toilettes
+🚺	symbole toilettes femmes|WC|femme|symbole Femme|toilettes
+🚻	panneau toilettes|WC|toilettes
+🚼	symbole bébé|bébé|espace de change
+🚾	wc|toilettes
+🛂	contrôle des passeports|contrôle|passeport
+🛃	douane|douanes
+🛄	retrait des bagages|arrivée|avion|aéroport|bagages|valise|voyage
+🛅	consigne|bagages|casier|clé|valise
 ⚠️	symbole d’avertissement|attention|avertissement
+🚸	traversée d’enfants|circulation|enfants|piétons|école
 ⛔	sens interdit|circulation|entrée interdite|interdiction|interdit|non|panneau
 🚫	symbole d’interdiction|entrée interdite|interdiction|interdit
+🚳	vélos interdits|bicyclette|interdiction|interdit|vélo
 🚭	interdiction de fumer|cigarette barrée|fumer|interdiction|interdit|interdit de fumer
+🚯	dépôt d’ordures interdit|déchets|interdiction|interdit|ne pas jeter
+🚱	eau non potable|eau|imbuvable|interdiction|interdit|ne pas boire
+🚷	interdit aux piétons|interdiction|interdit
 🔞	18 ans et plus|dix-huit|interdiction|interdit|interdit aux mineurs|interdit aux moins de dix-huit ans|limite d’âge|majorité|mineur
+☢️	radioactif|radioactivité|symbole
+☣️	danger biologique|danger|symbole
 📵	téléphones portables interdits|interdiction|interdit|portable|téléphone
 ♻️	symbole recyclage|recyclage
 ✔️	coche|✓|coche noire|ok|oui|sélection|terminé|voilà
 ➕	plus|+|addition|ajouter|arithmétique|mathématiques|signe plus|somme
 ➖	moins|-|−|arithmétique|mathématiques|signe moins|soustraction|soustraire
 ➗	signe diviser|÷|algèbre|diviser|division|math|mathématique|mathématiques|signe
+🟰	signe égal gras|mathématiques|réponse|égal|égalité
 ✖️	signe multiplier|*|×|annuler|croix noire|multiplication|multiplier|non|x
 💲	symbole dollar|argent|devise|dollar|espèces|payer
+⚕️	caducée|Esculape|docteur|médecine|personnel
 ™️	marque commerciale déposée|marque déposée|tm
 ©️	symbole copyright|©|c|copyright|droits d’auteur|propriété intellectuelle
 ®️	marque déposée|®|marque commerciale|r
@@ -742,9 +1240,17 @@
 🟣	disque violet|cercle|forme géométrique|géométrie|rond|violet
 ⚫	disque noir|cercle|forme géométrique|géométrie|noir|rond
 ⚪	disque blanc|blanc|cercle|forme géométrique|géométrie|rond
+🟥	carré rouge|carré|forme géométrique|géométrie|rouge
+🟧	carré orange|carré|forme géométrique|géométrie|orange
+🟨	carré jaune|carré|forme géométrique|géométrie|jaune
+🟩	carré vert|carré|forme géométrique|géométrie|vert
+🟦	carré bleu|bleu|carré|forme géométrique|géométrie
+🟪	carré violet|carré|forme géométrique|géométrie|violet
+🟫	carré marron|carré|carré brun|forme géométrique|géométrie|marron
 🟤	disque marron|brun|cercle|disque brun|forme géométrique|géométrie|marron|rond
 🔺	triangle rouge pointant vers le haut|flèche|forme géométrique|géométrie|rouge|triangle haut|triangle rouge pointé vers le haut
 🔻	triangle rouge pointant vers le bas|bas|flèche|forme|géométrie|rouge|triangle bas|triangle rouge pointé vers le bas
+💠	diamant avec un point|BD|bande dessinée|dessin|diamant|géométrie|géométrique|intérieur
 🔸	petit losange orange|forme géométrique|géométrie|losange
 🔹	petit losange bleu|forme géométrique|géométrie|losange
 🔶	grand losange orange|forme géométrique|géométrie|losange
@@ -753,12 +1259,33 @@
 ⬜	grand carré blanc|carré|forme|géométrie
 ◼️	carré moyen noir|carré|forme|forme géométrique|géométrie
 ◻️	carré moyen blanc|carré|forme|forme géométrique|géométrie
+◾	carré petit moyen noir|carré|forme|géométrie
+◽	carré petit moyen blanc|carré|forme|géométrie
+▪️	petit carré noir|carré|forme|forme géométrique|géométrie
+▫️	petit carré blanc|carré|forme|forme géométrique|géométrie
 ▶️	bouton lecture|droite|flèche|lecture|lire|triangle
 ⏸️	bouton pause|pause
 ⏹️	bouton stop|carré|stop
 ⏺️	bouton enregistrer|cercle|enregistrement|enregistrer|point blanc
+⏏️	bouton éjecter|éjecter
+🎦	cinéma|caméra|film
+🔅	luminosité faible|brillance|luminosité|lumière|soleil
+🔆	luminosité élevée|brillance|luminosité|lumière|soleil
+📶	barres de réseau|communication|couverture|portable|réception|réseau|téléphone
+🛜	sans fil|Wi-Fi|connexion|haut débit|hotspot|internet|ordinateur|routeur|réseau|smartphone|wifi|wlan
+📳	mode vibreur|communication|portable|téléphone|vibreur
+📴	téléphone éteint|portable|téléphone|éteindre
+♀️	symbole de la femme|femme
+♂️	symbole de l’homme|homme
+⚧️	symbole de la communauté transgenre|transgenre
 ⏭️	bouton piste suivante|bouton suivant|double flèche|piste suivante|scène suivante|suivant|triangle
+⏯️	bouton lecture/pause|flèche|lecture|pause|triangle
+◀️	bouton retour|flèche|gauche|retour|triangle
 ⏮️	bouton piste précédente|bouton précédent|flèche|piste précédente|précédent|scène précédente|triangle
+🔼	petit triangle haut|bouton haut|flèche|haut
+⏫	double flèche vers le haut|flèche double|flèche vers le haut|haut|rapide
+🔽	petit triangle bas|bas|bouton bas|flèche
+⏬	double flèche vers le bas|bas|flèche double|flèche vers le bas|rapide
 ⏩	bouton avance rapide|avance|avance rapide|bouton|double flèche|flèche avance rapide
 ⏪	bouton retour rapide|bouton|double flèche|flèche|flèche retour rapide|retour|retour rapide
 🔀	bouton lecture aléatoire|flèche|flèches croisées|lecture aléatoire
@@ -778,27 +1305,42 @@
 ↔️	flèche gauche droite|flèche
 ↩️	flèche courbe gauche|flèche
 ↪️	flèche courbe droite|flèche
+⤴️	flèche courbe haut|flèche|flèche courbe vers la droite et le haut
+⤵️	flèche courbe bas|bas|flèche
 🔙	flèche retour|flèche|flèche vers la gauche|retour
 🔚	flèche fin|fin|flèche|flèche vers la gauche
 🔛	flèche activé|activé|droite et gauche|flèche|flèche dans les deux sens
 🔜	flèche bientôt|bientôt|flèche
 🔝	flèche en haut|flèche|flèche vers le haut|haut
+🛐	lieu de culte|culte|prier|religion
+⚛️	symbole de l’atome|athée|atome
+🕉️	om|hindou|religion
 ☑️	case cochée|✓|bouton|carré|coche|ok|oui|sélection|terminé|voilà
 🔘	bouton radio|bouton|forme|géométrie|géométrique|radio|rond
 🔳	carré blanc|bouton|carré|forme|géométrie
 🔲	carré noir|bouton|carré|forme|géométrie
 ℹ️	source d’informations|guichet d’informations|i|informations
+🆔	bouton identifiant|ID|bouton|icône Identifiant|identifiant
 Ⓜ️	m encerclé|cercle|m
 🆗	bouton ok|icône ok|ok
+🅿️	bouton p|P|bouton|panneau parking|parking
 🆒	bouton cool|cool|icône cool
 🆕	bouton nouveau|icône nouveau|nouveau|nouveauté
+🆖	bouton pas bien|NG|bouton NG|interdit|mauvais
+🅾️	groupe sanguin o|O|groupe sanguin
 🆓	bouton gratuit|gratuit|icône gratuit
 🆙	bouton vers le haut|icône nouveauté|nouveau|nouveauté|up
+🆚	bouton vs|contre|icône Contre|versus|vs
 🆘	bouton sos|à l’aide|au secours|icône sos|sos
 🔤	alphabet latin|abc|alphabet|lettres|saisie|saisie de lettres
+🅰️	groupe sanguin a|A|groupe sanguin
+🆎	groupe sanguin ab|AB|groupe sanguin
+🅱️	groupe sanguin b|B|groupe sanguin
+🆑	bouton effacer|CL|effacer|icône Effacer
 🔠	majuscules|abcd|alphabet latin|lettres|lettres latines|saisie|saisie en lettres majuscules
 🔡	minuscules|abcd|alphabet latin|lettre|lettres|lettres latines|saisie|saisie de lettres minuscules
 🔢	saisie de chiffres|1234|chiffres|saisie
+🔣	saisie de symboles|saisie|symboles
 #️⃣	touches : #|touches
 *️⃣	touches : *|touches
 0️⃣	touches : 0|0|touches|zéro
@@ -814,11 +1356,32 @@
 🔟	touches : 10|touches
 ☪️	lune et étoile|étoile|islam|lune|musulman|musulmane|ramadan|religion
 ✡️	étoile de david|david|étoile|judaïsme|juif|juive|religion
+☸️	roue du dharma|bouddhisme|bouddhiste|dharma|religion|roue|roue de dharma
 ☮️	symbole de paix|paix|paix et amour|peace and love
+🕎	chandelier à sept branches|Hanoucca|Hanoukka|candélabre|chandelier|judaïsme|juif|juive|menora|menorah|religion
+🔯	étoile à 6 branches|chance|judaïsme|juif|juive|étoile
+🪯	khanda|deg tegh fateh|foi|khalsa|religion|sikh|sikhisme
+♈	bélier zodiaque|Bélier|astrologie|horoscope|zodiaque
+♉	taureau|astrologie|horoscope|zodiaque
+♊	gémeaux|astrologie|horoscope|zodiaque
+♋	cancer|astrologie|crabe|horoscope|zodiaque
+♌	lion|astrologie|horoscope|zodiaque
+♍	vierge|astrologie|horoscope|zodiaque
+♎	balance|astrologie|horoscope|justice|zodiaque
+♏	scorpion zodiaque|Scorpion|astrologie|horoscope|zodiaque
+♐	sagittaire|astrologie|horoscope|zodiaque
+♑	capricorne|astrologie|chèvre|horoscope|zodiaque
+♒	verseau|astrologie|eau|horoscope|zodiaque
+♓	poissons|astrologie|horoscope|zodiaque
+⛎	serpentaire|Ophiuchus|ophiuchus|serpent|zodiaque
 ✝️	croix latine|chrétien|chrétienne|croix|religion
+☦️	croix orthodoxe|chrétien|chrétienne|croix|religion
 ☯️	yin yang|complémentaire|religion|tao|taoïsme|yang|yin
 ♾️	infini|éternité|illimité|universel
 🔱	trident|ancre|bateau|fourche|mer|poséidon
+📛	badge nominatif|badge|nom
+🔰	symbole japonais de débutant|chevron|chevron jaune et vert|débutant|symbole japonais
+⭕	cercle rouge|0|O|anneau|cercle|gros cercle|o|rouge
 ⚜️	fleur de lys|blason|fleur de lis|reine|roi|royauté française
 🏁	drapeau à damier|course automobile|damier|drapeau|formule 1|ligne d’arrivée|sport automobile|vainqueur
 🚩	drapeau triangulaire|drapeau|drapeau rouge|fanion|golf
@@ -826,6 +1389,8 @@
 🏴	drapeau noir|drapeau|drapeau qui flotte au vent
 🏳️	drapeau blanc|drapeau|drapeau qui flotte au vent
 🏳️‍🌈	drapeau arc-en-ciel|arc-en-ciel|drapeau|lgbt
+🏳️‍⚧️	drapeau transgenre|blanc|bleu clair|rose|transgenre
+🏴‍☠️	drapeau de pirate|pillage|piller|pirate|trésor
 🇸🇦	drapeau : arabie saoudite|drapeau
 🇦🇪	drapeau : émirats arabes unis|drapeau
 🇰🇼	drapeau : koweït|drapeau
@@ -914,3 +1479,176 @@
 🇻🇪	drapeau : venezuela|drapeau
 🇨🇺	drapeau : cuba|drapeau
 🇳🇿	drapeau : nouvelle-zélande|drapeau
+🇦🇨	drapeau : île de l’ascension|drapeau
+🇦🇩	drapeau : andorre|drapeau
+🇦🇬	drapeau : antigua-et-barbuda|drapeau
+🇦🇮	drapeau : anguilla|drapeau
+🇦🇱	drapeau : albanie|drapeau
+🇦🇴	drapeau : angola|drapeau
+🇦🇶	drapeau : antarctique|drapeau
+🇦🇸	drapeau : samoa américaines|drapeau
+🇦🇼	drapeau : aruba|drapeau
+🇦🇽	drapeau : îles åland|drapeau
+🇧🇦	drapeau : bosnie-herzégovine|drapeau
+🇧🇧	drapeau : barbade|drapeau
+🇧🇫	drapeau : burkina faso|drapeau
+🇧🇬	drapeau : bulgarie|drapeau
+🇧🇮	drapeau : burundi|drapeau
+🇧🇯	drapeau : bénin|drapeau
+🇧🇱	drapeau : saint-barthélemy|drapeau
+🇧🇲	drapeau : bermudes|drapeau
+🇧🇳	drapeau : brunei|drapeau
+🇧🇴	drapeau : bolivie|drapeau
+🇧🇶	drapeau : pays-bas caribéens|drapeau
+🇧🇸	drapeau : bahamas|drapeau
+🇧🇹	drapeau : bhoutan|drapeau
+🇧🇻	drapeau : île bouvet|drapeau
+🇧🇼	drapeau : botswana|drapeau
+🇧🇾	drapeau : biélorussie|drapeau
+🇧🇿	drapeau : belize|drapeau
+🇨🇨	drapeau : îles cocos|drapeau
+🇨🇩	drapeau : congo-kinshasa|drapeau
+🇨🇫	drapeau : république centrafricaine|drapeau
+🇨🇬	drapeau : congo-brazzaville|drapeau
+🇨🇰	drapeau : îles cook|drapeau
+🇨🇵	drapeau : île clipperton|drapeau
+🇨🇷	drapeau : costa rica|drapeau
+🇨🇻	drapeau : cap-vert|drapeau
+🇨🇼	drapeau : curaçao|drapeau
+🇨🇽	drapeau : île christmas|drapeau
+🇨🇾	drapeau : chypre|drapeau
+🇩🇬	drapeau : diego garcia|drapeau
+🇩🇯	drapeau : djibouti|drapeau
+🇩🇲	drapeau : dominique|drapeau
+🇩🇴	drapeau : république dominicaine|drapeau
+🇪🇦	drapeau : ceuta et melilla|drapeau
+🇪🇨	drapeau : équateur|drapeau
+🇪🇪	drapeau : estonie|drapeau
+🇪🇭	drapeau : sahara occidental|drapeau
+🇪🇷	drapeau : érythrée|drapeau
+🇪🇺	drapeau : union européenne|drapeau
+🇫🇯	drapeau : fidji|drapeau
+🇫🇰	drapeau : îles malouines|drapeau
+🇫🇲	drapeau : micronésie|drapeau
+🇫🇴	drapeau : îles féroé|drapeau
+🇬🇦	drapeau : gabon|drapeau
+🇬🇩	drapeau : grenade|drapeau
+🇬🇫	drapeau : guyane française|drapeau
+🇬🇬	drapeau : guernesey|drapeau
+🇬🇮	drapeau : gibraltar|drapeau
+🇬🇱	drapeau : groenland|drapeau
+🇬🇲	drapeau : gambie|drapeau
+🇬🇳	drapeau : guinée|drapeau
+🇬🇵	drapeau : guadeloupe|drapeau
+🇬🇶	drapeau : guinée équatoriale|drapeau
+🇬🇸	drapeau : géorgie du sud-et-les îles sandwich du sud|drapeau
+🇬🇹	drapeau : guatemala|drapeau
+🇬🇺	drapeau : guam|drapeau
+🇬🇼	drapeau : guinée-bissau|drapeau
+🇬🇾	drapeau : guyana|drapeau
+🇭🇰	drapeau : r.a.s. chinoise de hong kong|drapeau
+🇭🇲	drapeau : îles heard-et-macdonald|drapeau
+🇭🇳	drapeau : honduras|drapeau
+🇭🇷	drapeau : croatie|drapeau
+🇭🇹	drapeau : haïti|drapeau
+🇮🇨	drapeau : îles canaries|drapeau
+🇮🇱	drapeau : israël|drapeau
+🇮🇲	drapeau : île de man|drapeau
+🇮🇴	drapeau : territoire britannique de l’océan indien|drapeau
+🇮🇸	drapeau : islande|drapeau
+🇯🇪	drapeau : jersey|drapeau
+🇯🇲	drapeau : jamaïque|drapeau
+🇰🇬	drapeau : kirghizstan|drapeau
+🇰🇭	drapeau : cambodge|drapeau
+🇰🇮	drapeau : kiribati|drapeau
+🇰🇲	drapeau : comores|drapeau
+🇰🇳	drapeau : saint-christophe-et-niévès|drapeau
+🇰🇵	drapeau : corée du nord|drapeau
+🇰🇾	drapeau : îles caïmans|drapeau
+🇱🇦	drapeau : laos|drapeau
+🇱🇨	drapeau : sainte-lucie|drapeau
+🇱🇮	drapeau : liechtenstein|drapeau
+🇱🇷	drapeau : liberia|drapeau
+🇱🇸	drapeau : lesotho|drapeau
+🇱🇹	drapeau : lituanie|drapeau
+🇱🇺	drapeau : luxembourg|drapeau
+🇱🇻	drapeau : lettonie|drapeau
+🇲🇨	drapeau : monaco|drapeau
+🇲🇩	drapeau : moldavie|drapeau
+🇲🇪	drapeau : monténégro|drapeau
+🇲🇫	drapeau : saint-martin|drapeau
+🇲🇬	drapeau : madagascar|drapeau
+🇲🇭	drapeau : îles marshall|drapeau
+🇲🇰	drapeau : macédoine du nord|drapeau
+🇲🇱	drapeau : mali|drapeau
+🇲🇲	drapeau : myanmar (birmanie)|drapeau
+🇲🇳	drapeau : mongolie|drapeau
+🇲🇴	drapeau : r.a.s. chinoise de macao|drapeau
+🇲🇵	drapeau : îles mariannes du nord|drapeau
+🇲🇶	drapeau : martinique|drapeau
+🇲🇸	drapeau : montserrat|drapeau
+🇲🇹	drapeau : malte|drapeau
+🇲🇺	drapeau : maurice|drapeau
+🇲🇻	drapeau : maldives|drapeau
+🇲🇼	drapeau : malawi|drapeau
+🇲🇿	drapeau : mozambique|drapeau
+🇳🇦	drapeau : namibie|drapeau
+🇳🇨	drapeau : nouvelle-calédonie|drapeau
+🇳🇪	drapeau : niger|drapeau
+🇳🇫	drapeau : île norfolk|drapeau
+🇳🇮	drapeau : nicaragua|drapeau
+🇳🇷	drapeau : nauru|drapeau
+🇳🇺	drapeau : niue|drapeau
+🇵🇦	drapeau : panama|drapeau
+🇵🇫	drapeau : polynésie française|drapeau
+🇵🇬	drapeau : papouasie-nouvelle-guinée|drapeau
+🇵🇲	drapeau : saint-pierre-et-miquelon|drapeau
+🇵🇳	drapeau : îles pitcairn|drapeau
+🇵🇷	drapeau : porto rico|drapeau
+🇵🇼	drapeau : palaos|drapeau
+🇵🇾	drapeau : paraguay|drapeau
+🇷🇪	drapeau : la réunion|drapeau
+🇷🇸	drapeau : serbie|drapeau
+🇷🇼	drapeau : rwanda|drapeau
+🇸🇧	drapeau : îles salomon|drapeau
+🇸🇨	drapeau : seychelles|drapeau
+🇸🇭	drapeau : sainte-hélène|drapeau
+🇸🇮	drapeau : slovénie|drapeau
+🇸🇯	drapeau : svalbard et jan mayen|drapeau
+🇸🇰	drapeau : slovaquie|drapeau
+🇸🇱	drapeau : sierra leone|drapeau
+🇸🇲	drapeau : saint-marin|drapeau
+🇸🇷	drapeau : suriname|drapeau
+🇸🇸	drapeau : soudan du sud|drapeau
+🇸🇹	drapeau : sao tomé-et-principe|drapeau
+🇸🇻	drapeau : salvador|drapeau
+🇸🇽	drapeau : saint-martin (partie néerlandaise)|drapeau
+🇸🇿	drapeau : eswatini|drapeau
+🇹🇦	drapeau : tristan da cunha|drapeau
+🇹🇨	drapeau : îles turques-et-caïques|drapeau
+🇹🇩	drapeau : tchad|drapeau
+🇹🇫	drapeau : terres australes françaises|drapeau
+🇹🇬	drapeau : togo|drapeau
+🇹🇯	drapeau : tadjikistan|drapeau
+🇹🇰	drapeau : tokelau|drapeau
+🇹🇱	drapeau : timor oriental|drapeau
+🇹🇲	drapeau : turkménistan|drapeau
+🇹🇴	drapeau : tonga|drapeau
+🇹🇹	drapeau : trinité-et-tobago|drapeau
+🇹🇻	drapeau : tuvalu|drapeau
+🇹🇼	drapeau : taïwan|drapeau
+🇺🇲	drapeau : îles mineures éloignées des états-unis|drapeau
+🇺🇾	drapeau : uruguay|drapeau
+🇻🇦	drapeau : état de la cité du vatican|drapeau
+🇻🇨	drapeau : saint-vincent-et-les grenadines|drapeau
+🇻🇬	drapeau : îles vierges britanniques|drapeau
+🇻🇮	drapeau : îles vierges des états-unis|drapeau
+🇻🇺	drapeau : vanuatu|drapeau
+🇼🇫	drapeau : wallis-et-futuna|drapeau
+🇼🇸	drapeau : samoa|drapeau
+🇽🇰	drapeau : kosovo|drapeau
+🇾🇹	drapeau : mayotte|drapeau
+🇿🇲	drapeau : zambie|drapeau
+🏴󠁧󠁢󠁥󠁮󠁧󠁿	drapeau : angleterre|drapeau
+🏴󠁧󠁢󠁳󠁣󠁴󠁿	drapeau : écosse|drapeau
+🏴󠁧󠁢󠁷󠁬󠁳󠁿	drapeau : pays de galles|drapeau

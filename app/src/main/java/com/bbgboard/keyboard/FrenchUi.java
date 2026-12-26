@@ -22,12 +22,13 @@ final class FrenchUi {
         TEXT.put("Pin", "Épingler");
         TEXT.put("Expand", "Développer");
         TEXT.put("Collapse", "Réduire");
-        TEXT.put("Powered by KLIPY", "Propulsé par KLIPY");
         TEXT.put("Search KLIPY...", "Rechercher sur KLIPY...");
         TEXT.put("Search emoji...", "Rechercher un emoji...");
         TEXT.put("No emoji found", "Aucun emoji trouvé");
         TEXT.put("Undo", "Annuler");
         TEXT.put("No recent emojis yet", "Aucun emoji récent pour l’instant");
+        TEXT.put("No recent GIFs yet", "Aucun GIF récent pour l’instant");
+        TEXT.put("No recent kaomoji yet", "Aucun kaomoji récent pour l’instant");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  Appuyez longuement sur un emoji pour le supprimer");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  Appuyez longuement sur un GIF pour le supprimer");
         TEXT.put("Loading...", "Chargement...");
@@ -39,6 +40,7 @@ final class FrenchUi {
         TEXT.put("This app doesn't allow sending GIFs here", "Cette application ne permet pas d’envoyer des GIF ici");
         TEXT.put("This app doesn't allow sending screenshots here", "Cette application ne permet pas d’envoyer des captures d’écran ici");
         TEXT.put("Couldn't load GIF", "Impossible de charger le GIF");
+        TEXT.put("Couldn't load the sticker", "Impossible de charger le sticker");
         TEXT.put("Microphone permission is needed", "L'autorisation du micro est nécessaire");
         TEXT.put("No internet connection for voice typing", "Pas de connexion Internet pour la saisie vocale");
         TEXT.put("Voice typing failed", "La saisie vocale a échoué");
@@ -53,7 +55,7 @@ final class FrenchUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  Appuyez longuement sur votre autocollant pour le supprimer");
         TEXT.put("New sticker", "Nouvel autocollant");
         TEXT.put("Type your sticker's words...", "Tapez les mots de l'autocollant...");
-        TEXT.put("Tap the sticker to change its color", "Touchez l'autocollant pour changer sa couleur");
+        TEXT.put("Tap to change color", "Touchez pour changer la couleur");
         TEXT.put("My sticker", "Mon autocollant");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  Appuyez longuement sur un autocollant pour le supprimer");
         TEXT.put("All stickers", "Tous les autocollants");

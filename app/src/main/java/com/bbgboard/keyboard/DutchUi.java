@@ -21,12 +21,13 @@ final class DutchUi {
         TEXT.put("Pin", "Vastzetten");
         TEXT.put("Expand", "Uitvouwen");
         TEXT.put("Collapse", "Samenvouwen");
-        TEXT.put("Powered by KLIPY", "Mogelijk gemaakt door KLIPY");
         TEXT.put("Search KLIPY...", "Zoeken in KLIPY...");
         TEXT.put("Search emoji...", "Emoji zoeken...");
         TEXT.put("No emoji found", "Geen emoji gevonden");
         TEXT.put("Undo", "Ongedaan maken");
         TEXT.put("No recent emojis yet", "Nog geen recent gebruikte emoji");
+        TEXT.put("No recent GIFs yet", "Nog geen recent gebruikte GIF's");
+        TEXT.put("No recent kaomoji yet", "Nog geen recent gebruikte kaomoji");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  Houd een emoji ingedrukt om hem te verwijderen");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  Houd een GIF ingedrukt om hem te verwijderen");
         TEXT.put("Loading...", "Laden...");
@@ -38,6 +39,7 @@ final class DutchUi {
         TEXT.put("This app doesn't allow sending GIFs here", "Deze app staat het versturen van GIF's hier niet toe");
         TEXT.put("This app doesn't allow sending screenshots here", "Deze app staat het versturen van schermafbeeldingen hier niet toe");
         TEXT.put("Couldn't load GIF", "Kan GIF niet laden");
+        TEXT.put("Couldn't load the sticker", "Kan sticker niet laden");
         TEXT.put("Microphone permission is needed", "Toestemming voor de microfoon is nodig");
         TEXT.put("No internet connection for voice typing", "Geen internetverbinding voor spraakinvoer");
         TEXT.put("Voice typing failed", "Spraakinvoer is mislukt");
@@ -52,7 +54,7 @@ final class DutchUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  Houd je sticker ingedrukt om hem te verwijderen");
         TEXT.put("New sticker", "Nieuwe sticker");
         TEXT.put("Type your sticker's words...", "Typ de woorden van je sticker...");
-        TEXT.put("Tap the sticker to change its color", "Tik op de sticker om de kleur te wijzigen");
+        TEXT.put("Tap to change color", "Tik om de kleur te wijzigen");
         TEXT.put("My sticker", "Mijn sticker");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  Houd een sticker ingedrukt om hem te verwijderen");
         TEXT.put("All stickers", "Alle stickers");

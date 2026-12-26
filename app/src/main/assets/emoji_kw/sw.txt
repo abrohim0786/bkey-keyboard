@@ -38,6 +38,7 @@
 😔	uso uliozama katika mawazo|huzunishwa|uso|wenye mawazo
 😟	uso ulio na wasiwasi|kosafuraha|uso|wasiwasi
 😕	uso uliochanganyikiwa|kuchanganyikiwa|uso
+🫤	uso wenye mdomo uliopinda|kuchanganyikiwa|kushuku|kusikitika|kutokuwa na uhakika|kutovutiwa|mdomo|sikitika|uso
 🙁	uso ulionuna kiasi|kununa|uso
 ☹️	uso ulionuna|kununa|nuna|uso
 😣	uso unaovumilia|kuvumilia|uso|vumilia
@@ -45,9 +46,14 @@
 😫	uso uliochoka|kuchoka|kuhisi|uchovu|uso
 😩	uso unaoonyesha uchovu|kuchoka|uchovu|uso
 🥺	uso unaosihi|hisi|kuhuzunika|kuomba|kwanini|macho makumbwa|macho yanayosihi|onea huruma|sihi|tafadhali
+🥹	uso unaolengwalengwa na machozi|aibu|huzuni|kasirika|kiburi|lia|macho|machozi|zuia
 😢	uso unaolia|chozi|huzuni|lia|mtu anaye lia|uso
 😭	uso unaolia kwa sauti|chozi|huzuni|kulia|lia|machozi|uso
 😮‍💨	uso unaopumua|binja|farijika|kite|kuchoka|kukamata|kupuliza|moshi|nong’ona|puliza|pumua|shusha pumzi|tabasamu
+🤥	uso unaodanganya|kudanganya|pinocchio|uwongo
+🫨	uso unaotikisika|Tabasamu na Hisia|ajabu|butwaa|hofu|jamani!|kutikisika|mshituko|mtetemeko|shangaza|shindo|tetema|tetemeka|tetemeko la ardhi|uso|uuwii|wow
+🙂‍↔️	kutikisa kichwa kimlalo|hapana, tikisa
+🙂‍↕️	kutikisa kichwa juu chini|kuitika, ndiyo
 😤	uso wenye mvuke unaotoka puani|hakuna furaha|hasira|hisia|kuzira|shinda|ushindi|uso
 😠	uso uliojaa hasira|hasira|kasirika|kujaa hasira|uso
 😡	uso uliobibidua midomo|bibidua midomo|chukiza|ghadhabu|hasira|kasirika|nyekundu|uso
@@ -64,10 +70,13 @@
 🤗	uso unaokumbatia|kukumbatia|kumbatia|uso
 🤔	uso unaotafakari|kufikiri|kushangaa|uso
 🤭	uso uliofunika mdomo kwa mkono|kugundua kwa ghafla|lo!|mshangao|mshtuko|siri
+🫢	uso wenye macho wazi na mkono kwenye mdomo|aibu|kushangaa|kustaajabu|kutoamini|mshangao|uso|woga
+🫣	uso wenye macho yanayochungulia|aibu|chungulia|ficha|jicho|jifiche|kodolea|uso|vutiwa
 🤫	uso unaonyamazisha|kimya|nyamaza|shh
 🫡	uso unaopiga saluti|jeshi|kila la heri|ndiyo|safi|saluti|sawa|uchangamfu
 🫠	uso unaoyeyuka|aibu|didimia|fifia|toweka|uso|yeyuka
 😶	uso bila mdomo|kimya|kunyamaza|mdomo|uso
+🫥	uso uliochorwa kwa vitone|kujificha|kutoonekana|kutoweka|mfadhaiko|mndani|poa tu
 😶‍🌫️	uso kwenye mawingu|fikra za mbali|kichwa katika mawingu|uso katika mawingu|uso kwa ukungu
 😐	uso uliotulia|bila hisia|kutulia|sikufurahishwa|uso
 😑	uso uliojikausha|usioeleza chochote|usioonyesha hisia|uso|wenye kujikausha
@@ -120,12 +129,15 @@
 🙉	nyani aliyefunika masikio kwa mikono|kusikia|marufuku|nyani|sikiliza|uovu|usisikie maovu|uso
 🙊	nyani aliyefunika mdomo kwa mikono|kuzungumza|marufuku|nyani|uovu|uso
 ❤️	moyo mwekundu|hisia|moyo|upendo
+🩷	moyo wa waridi|143|husudu|maalum|mlimbwende|moyo|mzuri|nakupenda|penda|rembo|tabasamu na hisia|upendo|waridi
 🧡	moyo wa rangi ya chungwa|chungwa|moyo
 💛	moyo wa manjano|143|hisia|manjano|moyo|upendo
 💚	moyo wa kijani|kijani|moyo|upendo mbichi
 💙	moyo ya samawati|moyo|moyo wa bluu|samawati|upendo
+🩵	moyo wa buluu hafifu|143|bluu bahari|bluu kijani|buluu|hafifu|hisia|maalum|mawingu ya bluu|moyo|nakupenda|penda|rembo|upendo
 💜	moyo wa zambarau|moyo|zambarau
 🖤	umbo nyeusi la moyo|chuki|mbaya|moyo|moyo mweusi|nyeusi|uovu
+🩶	moyo wa kijivu|143|fedha|hisia|kijivu|maalum|moyo|nakupenda|tabasamu na hisia|upendo
 🤍	moyo mweupe|moyo|moyo safi|nyeupe
 🤎	moyo wa hudhurungi|hudhurungi|kahawia|moyo|moyo wa kahawia
 ❤️‍🔥	moyo unaochomeka|chomeka|moyo|moyo mtakatifu|penda|tamaa
@@ -160,17 +172,22 @@
 🤳	selfi|kamera|selfie|simu
 💪	misuli iliyotunishwa|kibonzo|misuli za mikono|musuli|mwili|tunisha
 🦾	mkono bandia|mkono wa roboti|ufikivu
+🦿	mguu bandia|mguu wa roboti|ufikivu
 🦵	mguu|goti|kiungo|mguu ulio jikunja|teke
 🦶	wayo|kanyaga|piga teke|unyayo
 👂	sikio|mwili
 🦻	sikio lenye kifaa cha kusikia|tatizo la kutosikia vizuri|ufikivu
 👃	pua|harufu|mwili
 🧠	ubongo|akili|mwerevu
+🫀	moyo|kadiolojia|katikati|mapigo|mapigo ya moyo|mdundo|pigo la moyo|roho|sehemu ya mwili
+🫁	mapafu|kupumua|kutoa pumzi|kuvuta pumzi|pafu|pumzi|sehemu ya mwili
 🦷	jino|daktari wa meno|jino jeupe|meno
+🦴	mfupa|gofu|mbwa|mifupa
 👀	macho|angalia|jicho|kuona|mwili|ona|uso
 👁️	jicho|jicho moja|mwili
 👅	ulimi|lamba|mwili
 👄	mdomo|busu|midomo|mwili
+🫦	kuuma mdomo|hofu|kuchezea|kufadhaika|kuogopa|mdomo|wasi wasi|wasiwasi|woga
 👌	mkono wa kuonyesha mambo yako shwari|ishara ya kukubali|kiganja|mkono|mwili|poa|sawa|sawa kabisa|vizuri
 🤌	mkono wenye vidole vinavyobana|ishara ya mkono|kejeli|kidogo|kubanwa|kuuliza|mkono|subiri kidogo|vidole
 🤏	vidole vinavyobana|kiasi fulani|kiasi kidogo|kidogo|kidunchu
@@ -186,18 +203,29 @@
 🖕	kidole cha kati|kidole|mkono|mwili
 👇	kidole cha kwanza kinachoelekeza chini kwa nyuma|cha shahada|elekeza|kidole|kidole cha shahada kinachoelekeza chini kwa nyuma|mkono|nyuma ya mkono
 ☝️	kidole cha shahada kinachoelekeza juu|cha shahada|elekeza|juu|kidole|mkono
+🫵	kidole cha shahada kinachomwelekea mtazamaji|kidole|kuelekezea kidole|wewe
 👋	mkono unaopunga|aga|kupunga|kwaheri|mkono|mwili|punga|salamu|upo?
 🤚	kuinua mkono|kiganja|mkono juu
 🖐️	mkono ulioinuliwa wenye vidole vilivyotanuliwa|kidole|mkono|mwili|tanuliwa
 ✋	mkono ulioinuliwa|mkono
 🖖	ishara ya vulkani|kidole|mkono|mwili|spoku|vulkani
+🫱	mkono unaoelekea kulia|kuelekea|kulia|mkono
+🫲	mkono unaoelekea kushoto|kuelekea kushoto|kushoto|mkono
+🫳	mkono wenye kiganja kinachoelekea chini|angusha|dondosha|fukuza|mkono|puuza
+🫴	mkono wenye kiganja kinachoelekea juu|ita|mkono|nipe|njoo|patia|shika
+🫷	mkono unaosukuma kushoto|kataa|kushoto|mkono|ngoja kwanza|nipe tano|salamu|simama|simamisha|sitisha|subiri|sukuma|zuia
+🫸	mkono unaosukuma kulia|kataa|kulia|mkono|ngoja kwanza|nipe tano|salamu|simama|simamisha|sitisha|subiri|sukuma
 💯	pointi mia moja|100|alama|hakika|kamili|mia moja
+💢	alama ya hasira|ghadhabu|hasira|kasirika|kibonzo
 💥	mgongano|bomu|kibonzo|lipua|mlio
 💫	kizunguzungu|kibonzo|nyota
 💦	matone ya jasho|jasho|kibonzo|kuchoka|maji|matone
 💨	kuharakisha|dashi|kibonzo|kukimbia
 🕳️	shimo
 💬	kitufe cha usemi|ishara|kibonzo|mazungumzo|povu|puto|usemi
+👁️‍🗨️	jicho ndani ya puto la usemi unaoelekea kulia|kushuhudia|mazungumzo|shuhudia|usemi
+🗨️	kitufe cha usemi cha kushoto|mazungumzo|usemi
+🗯️	kitufe cha usemi wa hasira cha kulia|ghadhabu|hasira|ishara|puto
 💭	kitufe cha mawazo|ishara|kibonzo|puto|wazo
 💤	usingizi|kibonzo|kulala|lala|sinzia
 👶	mtoto|kijana|mchanga|mimba
@@ -205,29 +233,127 @@
 👦	mvulana|kijana
 👧	msichana|bikira|kijana|mashuke|mwali|zodiaki
 🧑	mtu mzima|asiyejitambulisha na jinsia yoyote|jinsia
+👱	mtu mwenye nywele za shaba|mtu: nywele ya shaba|nywele|nywele za shaba|rangi ya shaba
 👨	mwanamume|mtu|mtu mzima|mvulana|rafiki
 👩	mwanamke|msichana|ukataji nywele
+🧑‍🦰	mtu mzima: nywele nyekundu|asiyejitambulisha na jinsia yoyote|jinsia|mtu mzima|nywele nyekundu
+🧑‍🦱	mtu mzima: nywele yenye mawimbi|asiyejitambulisha na jinsia yoyote|jinsia|mtu mzima|nywele yenye mawimbi
+🧑‍🦳	mtu mzima: nywele nyeupe|asiyejitambulisha na jinsia yoyote|jinsia|mtu mzima|nywele nyeupe
+🧑‍🦲	mtu mzima: upara|asiyejitambulisha na jinsia yoyote|jinsia|mtu mzima|upara
 🧓	mzee|asiyejitambulisha na jinsia yoyote|mtu mzee
 👴	babu|mtu mzee|mwanamume|mzee
 👵	bibi|busura|kunyolewa vibaya|mwanamke|mzee
+🙍	mtu anayekunja kipaji cha uso|chukizwa|ishara|kasirika|kukosa matumaini|mtu aliye chukizwa
+🙎	mtu aliyebibidua midomo|bibidua midomo|ishara|kukosa matumaini|kununa
+🙅	mtu anayeonyesha ishara ya kukataa|hapana|ishara|ishara ya kukataa|katazwa|marufuku|mkono|siyo
+🙆	mtu anayeonyesha ishara ya kukubali|ishara|ishara ya kukubali|mkono|sawa
+💁	mhudumu anayetoa maelezo|anayejiamini|maelezo|mkono|umbea|usaidizi
+🙋	mtu mwenye furaha aliyeinua mkono|furaha|inua mkono|inuliwa|ishara|mimi|mkono|naelewa|najua|swali
+🧏	kiziwi|kiziwi mwanamke|kusikia|mtu kiziwi|sikio|ufikivu
+🙇	mtu aliyeinama|hali ya kujutia|inama|ishara|msamaha|samahani
+🤦	ishara ya kutoamini|hali ya kushangaa
+🤷	ishara ya kutojali|sielewi|sijali
+🧑‍⚕️	mhudumu wa afya|daktari|huduma ya afya|muuguzi|tabibu
+🧑‍🎓	mwanafunzi|mahafali
+🧑‍🏫	mwalimu|mkufunzi|profesa
+🧑‍⚖️	hakimu|haki
+🧑‍🌾	mkulima|mkulima wa mifugo|mkulima wa mimea
+🧑‍🍳	mpishi|mpishi mkuu
+🧑‍🔧	makanika|fundi bomba|fundi umeme|mfanyabiashara
+🧑‍🏭	mfanyakazi wa kiwanda|kiwanda|kusanyiko|mfanyakazi
+🧑‍💼	mfanyakazi wa ofisi|biashara|kazi ya ofisi|meneja|msanifu majengo
+🧑‍🔬	mwanasayansi|mhandisi|mwanabiolojia|mwanafizikia|mwanakemia
+🧑‍💻	mwanateknolojia|msanidi programu|mvumbuzi|tarakilishi|tehama
+🧑‍🎤	mwimbaji|mtu mashuhuri|mwanaburudani|mwigizaji|mziki wa rock
+🧑‍🎨	mchoraji|rangi
+🧑‍✈️	rubani|ndege
+🧑‍🚀	mwanaanga|roketi
+🧑‍🚒	mzimamoto|gari la zimamoto
+👮	askari polisi|afisa|afisa wa polisi|askari polisi wa kiume|mtu mume|polisi
+🕵️	mpelelezi|jasusi|mtu mpelelezi
+💂	mlinzi|askari mlinda gati
 👨‍👩‍👧‍👦	familia: mwanamume, mwanamke, msichana na mvulana|baba|familia|mama|msichana|mtoto|mvulana|mwanamke|mwanamume
+🗣️	kichwa kinachozugumza|alama ya kuzungumza|kichwa|kivuli|kuzungumza|sema|uso|zungumza
+👤	kivuli cha kichwa na mabega ya mtu|kivuli|sanamu ya kichwa na mabega ya mtu
+👥	vivuli vya vichwa na mabega ya watu|kivuli|marafiki|rafiki|sanamu ya kichwa na mabega ya mtu|sanamu za kichwa na mabega ya mtu katika kivuli
+🫂	watu wanaokumbatiana|asante|hujambo|kumbatia|kwaheri|mapenzi|pambaja|urafiki
+👣	nyayo|alama|mavazi|miguu tupu|mwili|tembea
 🧔	mtu mwenye ndevu|mtu|mtu: ndevu|mwanamume mwenye ndevu|ndevu|ndevu za mwanamumu
 👳	mwanaume aliyefunga kilemba|kilemba|mwanamume|mwanamume aliyefunga kkilemba
+👲	mwanamume aliyevaa kofia ya kichina|gua pi mao|kofia|mwanamume
 🧕	mwanamke aliyejifunga kitambaa kichwani|hijab|kitambaa|kitambaa cha kichwani|neti ya kichwani
+🤵	mtu aliyevaa tuxedo|Mtu wa kiume|bwana harusi|mwanamume mwenye tuxedo|tuxedo
+👰	mtu aliyevaa shela|bi harusi|bi harusi aliyevaa shela|bibi harusi|harusi|shela
+🤰	mwanamke mjamzito|mjamzito|mwanamke
+🫃	mwanamume mwenye kitambi|kitambi|kuvimba|mimba|mtu|tumbo lililojaa|utambi
+🫄	mtu mwenye mimba|kitambi|kuvimba|kuvimbiwa|mimba|mjamzito|tumbo lililojaa
+🤱	kunyonyesha mtoto|kunyonyesha|mtoto|titi
+🧑‍🍼	mtu anamyelisha mtoto|baba|kulisha|kutunza|mama|mke|mtoto|mtu|mtu anayemlisha mtoto|mume|yaya
+👼	mtoto malaika|kanisa|kichimbakazi|malaika|mtoto|njozi|uso
+🎅	baba krismasi|baba|kichimbakazi|krismasi|njozi|santa|sherehe
+🤶	mkongwe|Krismasi|bibi|mama|nyanya|sherehe
+🧑‍🎄	kichimbakazi yeyote|baba krismasi|kichimbakazi|kofia|krismasi|mtu|sikukuu
 🥷	ninja|askari|chinichini|jeshi|kachinja|mpiganaji|muuaji|shushushu|siri|vita
+👷	mfanyakazi wa ujenzi|kofia|kofia ngumu|mfanyakazi|ujenzi
+🫅	kichwa chenye taji|hadhi|kifalme|lodi|malkia|mfalme|mtu
 🤴	mwana wa mfalme
 👸	binti mfalme|kichimbakazi|malkia|njozi|taji
 🦸	shujaa|mshindi|mzuri|nguvu zisizo za kawaida|shujaa wa kike
 🦹	jambazi sugu|jambazi|mhalifu|mtu mbaya|mwovu|nguvu zisizo za kawaida|uovu
 🧙	mlozi|mchawi|mchawi wa kike|mlozi mwanamke|mwanga
+🧚	kichimbakazi|jini|kichimbakazi malkia|kichimbakazi mfalme
+🧛	mnyonya damu|Dracula|zimwi
+🧜	nguva mtu|nguva|nguva dume|nguva jike|nguva kike
+🧝	kibwengo|mazingaombwe
 🧞	jini|pepo jini
+🧟	dubwana|mazimwi|zimwi
+🧌	jitu|hekaya|mtu|njozi|zimwi
+💆	kukanda uso|kukanda|kusinga|mahali panapotoa huduma zinazohusiana na mitindo|saluni ya kike
+💇	kukata nywele|kinyozi|ukumbi|urembo
 🚶	mtu anayetembea|kutembea|kutembea umbali mrefu|matembezi|natoka|tembea
+🧍	mtu aliyesimama|kusimama|simama
+🧎	mtu aliyepiga magoti|kupiga magoti|magoti|mtu magotini|piga magoti
+🧑‍🦯	mtu anayetembea kwa mkongojo|kipofu|ufikivu
+🧑‍🦼	mtu aliyeketia kiti cha magurudumu|kiti cha magurudumu|ufikivu
+🧑‍🦽	mtu anayejiendesha kwa kiti cha magurudumu|kiti cha magurudumu|ufikivu
 🏃	mkimbiaji|kukimbia|marathoni|mbio za masafa marefu
 💃	mwanamke anayecheza|cheza|densi|furahia|mwanamke anayecheza dansi|ngoma
 🕺	kusakata rumba|kucheza|sakata|sakati rumba
+🕴️	mwanaume aliyevaa suti anayeelea hewani|biashara|mwanamume|suti
+👯	watu wanaosherehekea|mapacha|mcheza dansi|msichana|mwanamke|sikio|sungura|wacheza dansi|washereheshaji|wasichana washereheshaji
+🧖	mtu katika bafu la mvuke|chumba cha mvuke|kujifukiza|sauna
+🧗	mtu anayekwea|mkwezi
+🤺	mtu aliyeshika upanga|spoti|upanga
+🏇	mbio za farasi|farasi|farasi ya mashindano|mashindano|mwendesha farasi
+⛷️	mtu anayecheza mchezo wa kuskii|ski|theluji
+🏂	mtu anayeteleza kwenye theluji|mchezo|ski|theluji|ubao wa kuteleza kwenye theluji
+🏌️	mcheza gofu|gofu|mpira|mwanamume anayecheza gofu
+🏄	mtu anayeteleza kwenye mawimbi|bahari|kuteleza kwenye mawimbi|mchezo|ufukweni
+🚣	ngalawa|boti|gari|kupiga makasia|mashua|mpiga kasia|ziwa
+🏊	mwogeleaji|kuogelea|mchezo|mtu akiogelea
+⛹️	mtu na mpira|mchezaji wa mpira wa kikapu|mpira|mpira wa vikapu
+🏋️	mbeba vyuma vizito|mazoezi ya mwili|mbeba vyuma|uzito
+🚴	mwendesha baisikeli|baisikeli|mwendesha baiskeli
+🚵	mtu anayeendesha baisikeli mlimani|baisikeli|kuendesha baiskeli|mlima|mwendesha baisikeli
+🤸	sarakasi|mchezaji|mwanasarakasi|shauku
+🤼	wanandondi|bondia|miereka|ndondi|spoti|wanamiereka
+🤽	michezo kwenye bwawa la kuogelea|bwawa la kuogelea|maji|spoti
+🤾	mpira wa mikono|mchezaji wa mpira wa mikono|mpira|spoti
+🤹	shughuli nyingi|kurusha mipira mingi kwa mikono
+🧘	mtu anayetaamali|mwanamke anayefanya yoga|tafakuri|yoga
+🛀	mtu anayeoga|bafu|hodhi
+🛌	mtu aliyelala kitandani|hoteli|kitanda|kulala|lala
+🧑‍🤝‍🧑	watu walioshikana mikono|kushikana mikono|mikono|mkono|mtu|nyuso mbili|shika|shikana mikono|watu|watu wawili wanaohusiana
+👭	wanawake walioshikana mikono|Dada|jinsia moja|kushikana mikono|marafiki wa kike|mashoga|mkono|wagaji|wanawake|wanawake wawili
+👫	mwanamke na mwanamume walioshikana mikono|kushikana mikono|mkono|mume na mke|mwanamke|mwanamume|shikilia
+👬	wanaume walioshikana mikono|Gemini|kushikana mikono|mapacha|mashoga|mwanamume|wanaume|wanaume wawili|zodiaki
+💏	busu|mahaba|mapenzi|moyo|mume na mke
+💑	mume na mke na ishara ya moyo|mapenzi|moyo|mume na mke|upendo
 🌙	mwezi unaoandama mwezi mpya|anga|hali ya hewa|mwandamo wa mwezi|mwezi|mwezi mwandamo
+🌚	uso wa mwezi mpya|anga|hali ya hewa|mwezi|uso
 🌛	mwezi wa robo ya kwanza wenye uso|anga|hali ya hewa|mwezi|robo|uso
 🌜	mwezi wa robo ya mwisho wenye uso|anga|hali ya hewa|mwezi|robo|uso
+🌡️	pima joto|hali ya hewa
 🌝	uso unaokaa mwezi|anga|hali ya hewa|kamili|kung’aa|uso
 🌞	uso unaokaa jua|anga|hali ya hewa|jua|kua lenye uso|kung’aa|usi
 🌕	mwezi kamili|anga|hali ya hewa|kamili|mwezi
@@ -256,29 +382,67 @@
 ❄️	chembe ya theluji|baridi|chembe chembe za theluji|hali ya hewa|theluji
 ☃️	sanamu ya mtu ya theluji|baridi|hali ya hewa|mtu wa theluji|theluji
 ⛄	sanamu ya mtu ya theluji bila theluji|baridi|hali ya hewa|theluji
+☄️	nyotamkia|anga|kimondo
 🌬️	uso unaopuliza upepo|hali ya hewa|puliza|upepo|uso|wingu
+🌀	tufani|hali ya hewa|kimbunga|kizunguzungu
 🌪️	kimbunga|hali ya hewa|wingu
 🌫️	ukungu|hali ya hewa|wingu
 🌈	upinde wa mvua|hali ya hewa|jinsiambili|mvua|shoga
 ☔	mwavuli na matone ya mvua|hali ya hewa|mavazi|mvua|mwavuli|tone
+⛱️	mwavuli ulio kwenye ardhi|hali ya hewa|jua|mvua|mwavuli
 ☂️	mwavuli|hali ya hewa|mavazi|mvua
 💧	tone|hali ya hewa|jasho|jembamba|kibonzo
 🌊	wimbi la maji|bahari|maji|wimbi’ hali ya hewa
 🌍	tufe linaloonyesha ulaya-afrika|afrika|dunia|tufe|tufe linaloonyesha ulaya na afrika|ulaya|ulimwengu
 🌎	tufe linaloonyesha amerika|dunia|marekani|tufe|ulimwengu
 🌏	tufe linaloonyesha asia-australia|Asia|asia|australia|dunia|tufe|ulimwengu
+🌐	tufe lenye meridiani|dunia|meridiani|tufe|ulimwengu
 🪐	sayari yenye duara|Dunia|baridi|sayari|zohali
 🌠	kimwondo|anga|kaunguka|kimondo|nyota|nyota iangukayo
 🌌	kilimia|anga|hali ya jewa|hali ya jwa
 🕌	msikiti|dini|muislamu|uislamu
+🛕	hekalu la kihindi|hekalu|kihindi|mhindu
+🕍	hekalu la kiyahudi|dini|hekalu|myahudi|uyahudi
+⛩️	madhabahu ya shinto|dini|madhabahu|shinto
 🕋	kaaba|dini|muislamu|uislamu
+⛲	mlizamu|mahali pa kunjwa maji
+⛺	hema|kupiga kambi
+🌁	mandhari yenye ukungu|hali ya hewa
+🌃	usiku wenye nyota|hali ya hewa|nyota|usiku
+🏙️	mwonekano wa jiji|jengo|jiji|majengo
+🌄	macheo kwenye milima|asubuhi|hali yahewa|jua|macheo|mlima
+🌅	macheo|asubuhi|hali ya hewa|jua|machweo
+🌆	mwonekano wa jiji usiku|jiji|jioni|machweo|mandhari|usiku
+🌇	machweo|giza|hali ya hewa|jengo|jua
+🌉	daraja usiku|daraja|hali ya hewa|usiku
+♨️	chemichemi za maji ya moto|cheche|cheche za maji ya moto|chemchemi|chemcheni za maji moto|moto|mvuke
+🎠	farasi inayozunguka|farasi|kuzunguka
+🛝	mtelezo wa watoto|bustani|bustani ya burudani|kucheza|kuteleza|mchezo
+🎡	gurudumu linalozunguka|ferris|gurudumu|sehemu za burudani
+🎢	rola kosta|gurudumu|sehemu za burudani|viti vinavyozunguka
+💈	nguzo ya kinyozi|kinyozi|kunyolewa|nguzo
+🎪	hema ya sarakasi|hema|sarakasi
+🚂	garimoshi|gari|ingini ya garimoshi|injini|mvuke|reli|treni
+🚃	gari la moshi|basi la tramu|gari|reli|tramu|treni|umeme
+🚄	treni yenye kasi|gari|kasi|reli|shinkansen|trani ya mwendo kasi|treni
+🚅	treni yenye kasi yenye umbo la risasi|gari|kasi|reli|risasi|shinkansen|treni|treni ya mwendo kasi
 📿	shanga za maombi|dini|maombi|mavazi|mkufu|ombi|shanga
 🕯️	mshumaa|angaza|mwanga
 🪔	taa ya diya|diya|mafuta|taa
 🎉	mapambo ya sherehe|kusherehekea|puto|sherehe|tada
 🎊	mpira wa mapambo|kusherehekea|mapambo|mpira
+🎋	mti wa tanabata|bango|kijapani|kusherehekea|mti
+🎍	mapambo ya msonobari|kijapani|kusherehekea|mmea|msonobari|mwanzi
+🎎	wanaserere wa kijapani|kijapani|kusherehekea|mwanaserere|mwanasesera|sherehe
+🎏	bendera ya kambare mamba|bendera|kambare|kusherehekea
+🎐	kengele ya upepo|kengele|kulia|kusherehekea|upepo
+🎑	sherehe ya mwezi|kusherehekea|mwezi|sherehe
+🧧	bahasha nyekundu|hongbao|kila la heri|lai see|pesa|zawadi
 🎈	puto|sherehe|sherehekea|siku ya kuzaliwa
 🎁	zawadi iliyofungwa|chrismasi|iliyofungwa|kusherehekea|sanduku|zawadi
+🎗️	utepe wa ukumbusho|kusherehekea|ukumbusho|utepe
+🎟️	tiketi za kuingia|kiingilio|tiketi
+🎫	tiketi|kuingia
 🎂	keki ya kusherehekea siku ya kuzaliwa|keki|kitindamlo|kusherehekea|sherehe|siku ya kuzaliwa|tamu|vitobosha
 🎀	utepe|kusherehekea
 🎄	mti wa krismasi|krismasi|mti|sherehe
@@ -305,24 +469,43 @@
 🍁	jani la mshira|jani|kuanguka|mmea|mshira|msimu wa kipupwe
 🍂	jani lililoanguka|kipupwe|kuanguka|majani|mmea
 🍃	jani linalopepea kwenye upepo|mmea|pepea|puliza|tawi|upepo
+🪹	kiota tupu|kiota|nyumba|tawi
+🪺	kiota chenye mayai|kiota|kiota kilicho na mayai|mayai|ndege|yai
+🍄	uyoga|mmea
 🌱	mche|mmea|mmea mchanga
 🌲	mmea wenye majani mwaka mzima|mmea|mti|mti wa krismasi
 🌳	mti unaopukutika majani yake|kupuputika|mmea|mti|puputika majani
 🪴	mmea ndani ya mkebe|bila faida|chungu|kutunza|mea|mmea|mtungi|nyumba|pambo|uchoshi
 🌸	ua la mcheri|chanua|cheri|mmea|ua|uzuri
+💮	ua jeupe|ua
+🪷	yungiyungi|India|Kihindu|Ubudha|Vietinamu|ua|usafi|yungi
+🏵️	waridi|mmea
 🌹	ua la waridi|mmea|nyekundu|ua
 🥀	ua lililonyauka|ua|ua la waridi linalo nyauka
 🌺	haibiskasi|mmea|ua
 🌻	alizeti|jua|mmea|ua
 🌼	maua mengi|mmea|ua
 🌷	tulipu|mmea|ua
+🪻	hyacinthi|chanua|chipuka|kichaka|maua|maua ya samawati|maua ya zambarau|mmea|mrujuani|rangi maridadi|ua|zambarau
 💐	shada la maua|mapenzi|mmea|ua
 🏜️	jangwa|jangwani
 🏝️	kisiwa cha jangwa|jangwa|kisiwa
+🏞️	mbuga ya taifa ya wanyama|mbuga|mbuga ya kitaifa ya wanyama
+🏟️	uwanja wa michezo|uga|uwanja wa mpira
+🏛️	jengo la zamani|jengo|zamani
+🏗️	ujenzi wa jengo|jengo|kreni ya ujenzi|ujenzi
+🧱	tofali|matofali|udongo|ukuta|zege
+🪨	mwamba|jabali|jiwe|ngumu|nzito|thabiti
+🪵	kuni|gogo|kisiki|makorokoro|mbao
+🛖	kibanda cha mviringo|kibanda|nyumba|nyumba ya mviringo|nyumbani
+🏘️	majengo ya nyumba|jengo|nyumba
+🏚️	jengo la nyumba lililochakaa|chakaa|jengo|nyumba
 🏔️	mlima wenye theluji|baridi|mlima|theluji
 ⛰️	mlima
 🌋	volkano|hali ya hewa|kulipuka|mlima
+🗻	mlima fuji|fuji|mazingira ya asili|mlima
 🏕️	kupiga kambi|hema|tenti
+🏖️	ufuo na mwavuli|mwavuli|ufuo
 🐶	uso wa mbwa|mbwa|mnyama|mnyama kipenzi|uso
 🐱	uso wa paka|mnyama kipenzi|paka|uso
 🐭	uso wa panya|panya|uso
@@ -340,20 +523,27 @@
 🐽	pua la nguruwe|nguruwe|pua|uso
 🐸	uso wa chura|chura|uso
 🐵	uso wa tumbili|tumbili|uso
+🐒	tumbili|mnyama|ndizi
 🐔	kuku|ndege
 🐧	pengwini|ngwini
 🐦	ndege
 🐤	kifaranga|mtoto|ndege
+🐥	kifaranga kinachotazama mbele|kifaranga|mtoto
 🦆	bata|ndege
 🦅	tai (ndege)|ndege|tai
 🦉	bundi|busara|mnyama|ndege
+🦤	dodo|Morisi|kubwa|kutoweka|mnyama|ndege
+🪶	unyoya|kuruka|manyoya|ndege|nyepesi
 🦇	popo|mnyama|ndege
 🐺	mbwa mwitu|mnyama|uso
 🐗	uso wa nguruwe dume|nguruwe
 🐴	uso wa farasi|farasi|myama|uso
+🫎	kongoni|kulungu|mamalia|mnyama|pembe za kulungu
+🫏	punda|kaidi|mamalia|mnyama|nyumbu|sumbufu
 🦄	uso wa farasi mwenye pembe moja|farasi|uso
 🐝	nyuki|asali|mandhari|mdudu
 🪱	mnyoo|anelidi|jongoo|mdudu|mnyama|nyungunyungu
+🦠	bakteria|amoeba|sayansi|virusi
 🐛	mdudu|duduwasha
 🦋	kipepeo|maridadi|mdudu
 🐌	konokono|asilia|shamba
@@ -363,7 +553,9 @@
 🪲	mende|dudu|kijidudu|kiumbe|mdudu
 🦟	mbu|homa|malaria|mdudu|ugojwa|ugonjwa|uma|virusi
 🦗	nyenje|kriketi|mdudu|panzi
+🪳	kombamwiko|dudu|kijidudu|kiumbe|mdudu|mende
 🕷️	buibui|mdudu
+🕸️	tandabui|buibui|utandu
 🦂	ng’e|zodiaki
 🐢	mzee kobe|kobe
 🐍	nyoka|dubu|joka|opichasi|zodiaki
@@ -371,7 +563,11 @@
 🦖	T-Rex|Tyrannosaria Rex|dinosaura
 🦕	sauropodi|brachiosaurusi|brontosaurusi|diplodocusi
 🐙	pweza|bahari
+🐚	kombe la mzunguko|ganda la baharini|ganda la ufukoni|kombe|mzunguko|ufuko
+🪸	matumbawe|bahari|mabadiliko ya tabianchi|tabianchi
+🪼	kiwavi wa baharini|bahari|baharini|bila uti wa mgongo|choma|jeli|kuuma|maisha ya baharini|mnyama|samaki wa kufugwa|uchungu|umiza
 🦑	ngisi|chakula|samaki
+🦪	chaza|kupiga mbizi|lulu
 🦐	uduvi|chakula|kamba|shrimpu
 🦞	kambamti|gando|supu|vyakula vya baharini
 🦀	kaa|zodiaki
@@ -379,6 +575,7 @@
 🐠	samaki wa tropiki|samaki|tropikali
 🐟	samaki|chakula|zodiaki
 🐬	pomboo|kikono|papa|samaki
+🦭	sili|bahari|mnyama|sili mkubwa
 🐳	nyangumi anayerusha maji|kurusha|nyangumi|uso
 🐋	nyangumi|bahari
 🦈	papa|pweza|samaki
@@ -387,7 +584,9 @@
 🐆	chui|mnyama
 🦓	punda milia|milia
 🦍	sokwe|mnyama
+🦧	orangutanu (sokwe)|myama|nyani|nyani dume|sokwe
 🐘	ndovu|tembo
+🦣	tembo wa kale|kubwa|kutoweka|manyoya|mnyama|ndovu|pembe
 🦛	kiboko|mnyama
 🦏	kifaru|mnyama
 🐪	ngamia|ngamia mwenye nundu moja|nundu
@@ -404,14 +603,22 @@
 🦙	ilama|alpaca|guanaco|mnyama|sufi|sufu|vicuna
 🐐	mbuzi|zodiaki
 🦌	kulungu|mnyama
+🦬	baisani|kundi|mnyama|nyati
 🐕	mbwa|mnyama kipenzi
+🦮	mbwa wa kuongoza|kiongozi|kipofu|mbwa kiongozi|sehemu ya wasio ona|ufikivu
+🐕‍🦺	mbwa msaidizi|huduma|mbwa|ufikivu|usaidizi
 🐩	kijibwa|mbwa
 🐈	paka|mnyama kipenzi
 🐈‍⬛	paka mweusi|bahati mbaya|mnyama|mweusi|nyau|paka
 🐓	jogoo|jimbi
+🐣	kifaranga kinachoanguliwa|kifaranga|kuanguliwa|mtoto|ndege|yai
 🦃	bata mzinga|ndege
 🦚	tausi|kiburi|majivuno|ndege
 🦜	kasuku|kuzungumza|maharamia|ndege|ongea
+🪽	bawa|angani|kupaa|kuruka|malaika|mbinguni|mithiolojia|ndege|paa|safari za ndege|visasili
+🐦‍⬛	ndege mweusi|kunguru|kunguru mabaka|mdomo wa ndege|mnyama|mweusi|ndege
+🪿	bata bukini|bata|honi|jinga|kundi|kundi la ndege|mjinga|mnyama|mpuuzi|ndege|puuzi
+🐦‍🔥	finiksi|njozi, ndege aliyejichoma, kufufuka, kuzaliwa upya|ufufuo
 🦢	bata maji|bata|mtoto wa bata|ndege
 🦩	Flamingo|flamingo|kwenye joto|madaha|tropiki
 🕊️	njiwa|amani|huwa|ndege|paa|ruka
@@ -430,15 +637,22 @@
 🐉	dragoni|kichimbakazi
 🐲	uso wa dragoni|dragoni|kichimbakazi|uso
 ☕	kinywaji moto|chai|kahawa|kinywaji|moto
+🫖	birika la chai|birika|buli|chai|chakula|kinywaji
 🍵	kikombe kisicho na kishikio|chai|kikombe|kikombe cha chai|kinywaji
 🧃	chupa ya kinywaji|juisi|katoni ya juisi|katoni ya kinywaji|kinywaji|sanduku|sanduku la juisi|tamu
+🧉	kinywaji cha mate|kinywaji|pombe|pombe ya kienyeji
 🥤	kikombe chenye mrija|juisi|kijwaji|maji|maji ya machungwa|soda
 🧋	chai ya maziwa ya boba|chai|chakula|lulu|maziwa|taiwan|viputo
 🍶	mvinyo wa kijapani unaotokana na mchele|baa|chupa|kikombe|kinywaji|sake
+🍾	chupa yenye kifuniko kilichofunguliwa|baa|chupa|kifuniko|kinywaji|kufungua
 🍺	kikombe cha bia|baa|bia|kikombe|kinywaji|kukombe
 🍻	vikombe vya bia vilivyogonganishwa|baa|bia|gonganisha|kikombe|kinywaji|pombe|vikombe vya bia vinavyogonganishwa
 🥂	kugonga glasi|glasi mbili|kunywa|sherehe
+🥃	glasi|mvinyo|pombe
+🫗	kinywaji kinachomiminika|bilauri|glasi|kinywaji|kumwagika|maji|tupu
 🍷	glasi ya divai|baa|divai|glasi|kinywaji|mvinyo
+🍸	glasi ya kokteli|baa|glasi|kinywaji|kokteli|pombe
+🍹	kinywaji cha tropiki|baa|juisi mchanganyiko|kinywaji|tropikali
 🥛	glasi yenye maziwa|glasi|kinywaji|maziwa
 🍼	chupa ya maziwa ya mtoto|chupa|kinywaji|maziwa|mtoto
 🍯	chungu cha asali|asali|chakula|jungu|tamu
@@ -448,6 +662,7 @@
 🍐	pea|mmea|tunda
 🍊	chenza|chungwa|mmea|tunda|vitamini c
 🍋	limau|mmea|tunda
+🍋‍🟩	ndimu|limau|ndimu, tunda, kitropiki|tunda la jamii ya mchugwa|tunda lenye asili ya mchungwa
 🍌	ndizi|mmea|potassium|tunda
 🍉	tikitimaji|mmea|tunda
 🍇	zabibu|mmea|tunda
@@ -461,6 +676,7 @@
 🥥	nazi|mnazi|pina kolada|tui
 🥝	tunda la kiwi|chakula|matunda
 🍅	nyanya|mboga|mbogamboga|mmea|mnyama
+🫒	zeituni|chakula
 🍆	biringanya|mboga|mbogamboga|mmea
 🥑	parachichi|chakula|matunda|tunda
 🥦	brokoli|kabichi ya msitu
@@ -474,15 +690,19 @@
 🧅	kitunguu|kiungo|ladha
 🥔	viazi|chakula|kiazi|mboga
 🍠	kiazi kitamu kilichochomwa|kiazi|kuchoma|tamu
+🍢	odeni|chakula cha majini|kebabu|kibaniko|kijiti
 🥐	mahamri|chakula|maandazi|mkate|vitumbua
 🥯	mkate wa kuoka|kifungua kinywa|kuoka|mkate|siagi
 🍞	mkate|resteuranti
 🥖	mkate wa kifaransa|chakula|mkate
+🫓	chapati ya maji|arepa|chakula|chapati|mkate|naan|pita
 🥨	pretzel|iliyosokotwa
 🧀	kipande cha jibini|jibini
 🥚	yai|chakula
 🍳	kupika|kaanga yai|kukaang’a|sufuria|yai|yai jicho ngombe
 🧈	siagi|bidhaa ya maziwa
+🧂	chumvi|chukiza|kidau|kiungo|pilipili
+🥫	chakula kilicho koponi|chakula cha kopo|kopo
 🥞	chapati|chakula
 🧇	mkate wa sega la nyuki|chakula cha asubuhi|chuma|kutoweza kufanya uamuzi
 🥓	nyama|chakula|nyama ya nguruwe
@@ -498,9 +718,11 @@
 🧆	felafeli|kababu|njegere kubwa|nyama kababu|nyama ya mviringo
 🌮	chapati iliyojazwa vyakula mbalimbali|Meksiko|meksiko
 🌯	mkate wa kimeksiko uliowekwa nyama au maharage ndani|kunja|meksiko
+🫔	tamale|chakula|meksiko|mkate uliofungwa wa kimeksiko
 🥗	kachumbari|chakula|kijani|saladi
 🥘	kikaango|chakula|chapati|karai|kikaangio|paella|sufuria
 🍲	chungu cha chakula|chungu|mchuzi
+🫕	jibini iliyoyeyushwa|chakula|chokoleti|jibini|kuyeyushwa|sufuria|uswisi
 🍝	tambi|chakula|supaget
 🍜	bakuli yenye tambi|bakuli|bakuli lenye tambi|kupika kwa mvuke|tambi|tambi za kijapani
 🍛	wali ulio na mchuzi wa viungo|mchele|mchele ulio pokwa|mchuzi wa viungo|wali
@@ -508,10 +730,14 @@
 🍙	mchele uliotengenezwa kwa mtindo wa tufe|kijapani|mchele|mpira
 🍘	biskuti za mchele|chakula kilichotengenezwa kutoka kwa mchele|mchele
 🍥	keki ya samaki iliyozingwa|keki|samaki|vitobosha|zinga
+🥮	mkate wa sinia|keki|mapukutiko|sherehe|yuebing
+🍡	dango|ijiti|kibaniko|kijapani|kitafunio|kitindamlo|tamu
 🍣	sushi|chakula
 🍤	uduvi iliyokaangwa|ilikaangwa|karangwa|kukaanga|tempura|uduvi|ushimba
 🍱	boksi ya kuweka chakula|bento|boksi
 🥟	pudini ya kinyunya|empanada|gyoza|jiaozi|pierogi|potsticker|pudini
+🥠	biskuti ya bahati|ubashiri
+🥡	kisanduku cha chakula|katoni ya chakula|wakilisha chakula
 🍦	aisikrimu laini|aisikrimu|barafu|kitandamlo|krimu|laini|tamu
 🍧	barafu iliyochongwa|aisikrimu|barafu|kitindamlo|tamu
 🍨	aisikrimu|barafu|kitindamlo|krimu|tamu
@@ -526,12 +752,19 @@
 🍮	faluda|disati|kitindamlo|pudini|tamu
 🍿	bisi|popkoni
 🥜	njugu|chakula|karanga
+🫘	maharagwe|chakula|kunde|maharage|ndogo
 🌰	aina ya njugu|mbegu ya mlozi|mmea
+🫚	tangawizi|afya|asili|bia|kiungo|miti shamba|mzizi|pombe|tiba asili
+🫛	ganda la njegere|ganda|kunde|maharage|mboga|njegere
+🍄‍🟫	uyoga kahawia|chakula, ukungu, mboga, asili|uyoga
 🥣	bakuli lenye kijiko|kiamsha kinywa|nafaka|uji
 🍴	uma na kisu|chakula|kifungua kinywa|kisu|kupika|uma|vyombo
 🥄	kijiko|kula|vyombo vya kulia
 🔪	kisu kinachotumika jikoni|hocho|kisu|kupika|silaha|zana
+🫙	chupa kubwa|chombo|chupa|kiungo|kuhifadhi|rojo|tupu
+🏺	jungu|birika|kunywa|kupika|ndoo|silaha|zana|zodiaki
 🥢	vijiti vya kutumia kula|hashi|vijiti vya kulia
+🍽️	uma na kisu na sahani|kisu|kupika|sahani|uma
 🚗	gari|kuendesha|motokaa
 🚕	teksi|gari
 🚙	gari la burudani|gari|gari la huduma|la burudani|rv
@@ -548,108 +781,238 @@
 🚜	trekta|gari
 🏍️	pikipiki|mashindano
 🛵	pikipiki (skuta)|pikipiki|skuta
+🦽	kiti cha magurudumu kisicho na mota|sehemu ya walemavu|ufikivu
+🦼	kiti cha magurudumu chenye mota|mapito ya walemavu|ufikivu
+🛺	riksho|tuk tuk
 🚲	baisikeli|gari
 🛴	skuta|skuta ya umeme
+🛹	ubao mtelezo|ubao
+🛼	rolasketi|mchezo|michezo|rola|teleza
+🚏	kituo cha basi|gari|kituo
+🛣️	barabara kuu|barabara
+🛤️	njia ya reli|reli|treni
+🛢️	pipa la mafuta|mafuta|ngoma|oili
 🚨	taa ya gari la polisi|gari|kuzunguka|mwanga|polisi|taa
+🚥	taa mlalo ya trafiki|ishara|taa|trafiki
 🚔	gari la polisi linalokuja|gari|linalokuja|polisi
 🚍	basi linalokuja|basi|gari|linalokuja
 🚘	gari linalokuja|gari|linalokuja|motokaa
 🚖	teksi inayokuja|gari|linalokuja|teksi
 🚆	treni|gari|reli
 🚇	metro|gari|reli ya chini ya ardhi|safari|treni ya mjini
+🚈	reli nyepesi|gari|reli
 🚊	tramu|basi la tramu|mwendokasi
+🚝	reli moja|gari
+🚞	reli ya milimani|gari|mlima|reli|safari
+🚋	gari la tramu|basi la tramu|gari|tramu
 🚉	kituo|gari|kituo cha treni|reli|teni|treni
 ✈️	eropleni|gari|ndege|ruka
+🛩️	ndege ndogo|gari|ndege
 🛫	ndege inayoondoka|gari|kuingia|kuondoka|ndege
 🛬	ndege inayowasili|gari|inaasili|kutua|kuwasili|ndege|uwanja wa ndege
+🪂	parachuti|mrukaji kwa mwavuli|mwavuli wa kurukia|ruka kutoka angani|ruka kwa nyiririko|ruka kwa parachuti
+💺	kikalio|kiti
 🚀	roketi|anga|gari|roketi ya angani
 🛸	kisahani kinachopaa|chombo kisichotambulika kinachopaa
+🛎️	kengele ya mwandazi|hoteli|kengele|mwandazi
+🧳	mzigo|funganya virago|safiri|sanduku
 🚁	helikopta|gari
+🚟	reli inayoelea angani|elea|gari|reli
+🚠	gari linalosafiri milimani kwa kamba|gari|gari linalosafiri kwenye kamba zilizoning’ing’izwa|gari linalosafiri kwenye kamba zilizoning’ing’izwa hewani|kebo
+🚡	tramu inayosafiri angani kwa kamba|gari|gari linalosafiri kwenye kamba zilizoning’ing’izwa hewani|gari linalosafiri kwenye kamba zilizoning’inizwa hewani|hewani|kebo|njia ya kamba|njia ya tramu
+🛰️	setilaiti|anga|angani|gari
 ⛵	mashua|bahari|boti|gari|mahali pa kutembelea watalii|mashura
+🛶	mtumbwi|mashua|ngalawa
 🚤	mashua ya kasi|boti|gari
+🛳️	meli ya abiria|abiria|meli
+⛴️	kivuko|boti|feri
 🛥️	motaboti|boti|gari
 🚢	meli|abiria|mashua|titanic
 ⚓	nanga|kifaa|meli|zana
+🛟	boya okozi|boya|kihifadhi maisha|kiokoa maisha|kivukoni|kuogelea|kuokoa|msaada|okoa|usalama
 ⛽	pampu ya mafuta|kituo|kituo cha mafuta|mafuta|pampu
+🛞	gurudumu|gari|mviringo|mzunguko|tairi
 🚦	taa wima ya trafiki|ishara|taa|taa ya trafiki|trafiki
+🛑	taa ya kusimama|alama ya kusimama|alama ya kusimama ya pembe nane|somama|trafiki
+🚧	ujenzi|kizuizi
 🏠	jengo la nyumba|jengo|nyumba|nyumbani
 🏡	nyumba yenye ua|bustani|jengo|nyumba|nyumbani
 🏢	jengo la ofisi|jengo
 🏣	posta ya japani|jengo|kijapani|posta
+🏤	posta|jengo|ulaya
 🏥	hospitali|daktari|dawa|jengo
 🏦	benki|jengo
 🏨	hoteli|jengo
+🏩	hoteli ya mapenzi|hoteli|jengo|upendo
 🏪	duka la karibu|duka|jengo
 🏫	shule|jengo
+🏬	duka kuu|duka|jengo
 🏭	kiwanda|jengo
+🏯	kasri la kijapani|jengo|kasri|kijapani
 🏰	kasri|jengo|jengo la kifalme|ulaya
+💒	harusi|kanisa|mapenzi
 🗼	mnara wa tokyo|mnara|tokyo
 🗽	sanamu ya uhuru|new york|sanamu|uhuru
+⛪	kanisa|dini|jengo|msalaba|ukristo
 🗺️	ramani ya dunia|dunia|ramani
+🗾	ramani ya japani|japani|ramani
 🧭	dira|kuelekeza|maelekezo|smaku|usafiri
 📱	simu ya mkononi|mawasiliano|simu|ya mkononi
+📲	simu ya mkononi yenye kishale|mshale|piga simu|pokea|simu|simu ya mkononi|ya mkononi
 📞	mkono wa simu|mawasiliano|simu
+📟	peja|mawasiliano
+📠	mashine ya faksi|faksi
 ☎️	simu|simu ya mezani
 💻	kompyuta ndogo|binafsi|kompyuta|pc
 🖥️	kompyuta ya mezani|kompyuta
 ⌨️	kibodi|kompyuta
 🖨️	printa|kichapishi|kompyuta
 🖱️	kipanya cha kompyuta|3|kipanya|kitufe|kompyuta|tatu
+🖲️	kitufe cha kompyuta kinachoendesha kishale|kompyuta
+💽	diski ndogo|diski|kompyuta|ya macho
+💾	diski laini|diski|kompyuta
+💿	diski|blu-ray|cd|dvd|kompyuta|mwangaza|ya macho
+📀	diski dijitali|blu-ray|cd|diski|kompyuta|mwangaza|ya macho
+🧮	abaki|kokotoa
 🔋	betri
+🪫	betri iliyopungua chaji|betri|chaji|elektroniki|stima|umeme
 🔌	plagi ya umeme|nguvu za umeme|plagi|umeme
 💡	taa|balbu|kibonzo|mwanga|umeme|wazo
 🔦	kurunzi|mwanga|tochi|umeme|zana
+🏮	taa nyekundu ya karatasi|baa|kijapani|mwanga|nyekundu|taa
 ⌚	saa|muda
 ⏰	kipima muda|saa
+⏱️	saa ya michezo|saa
+⏲️	saa ya kupima muda|kipima muda|saa
+🕰️	saa ya mezani|majira|mda|saa|wakati
 ⏳	shisha inayotiririsha mchanga|kipima muda|mchanga|shisha
 ⌛	shisha|kipima muda|mchanga
 📡	antena ya setilaiti|antena|dishi|setilaiti|ungo
 📷	kamera|instagram|video
 📸	kamera yenye mmweko|kamera|mmweko|video
 📹	kamera ya kurekodi video|kamera|video
+📼	kaseti ya video|kanda|kaseti ya zamani|vhs|video
+🔍	kioo cha ukuzaji kinachoelekeza kushoto|glasi|kikuzi|kukuza|tafuta|zana
+🔎	kioo cha ukuzaji kinachoelekeza kulia|glasi|kukuza|tafuta|zana
 🎥	kamera ya kurekodi filamu|filamu|kamera|sinema
+🎞️	fremu za utepe wa filamu|filamu|fremu|sinema
+📽️	projekta ya filamu|filamu|projekta|sinema|video
+🎬	ubao wa kuanzisha matukio wakati wa kutengeneza filamu|filamu
 📺	runinga|tv|video
 📻	redio|video
+🎷	saksafoni|ala|muziki|zeze
+🎺	tarumbeta|ala|muziki
+🪗	kodiani|ala|harimuni|konsertina|muziki
+🎸	gita|ala|muziki
+🎹	kinanda|ala|muziki|piano
+🎻	fidla|ala|muziki
+🪕	gambusi|muziki|nyuzi|zeze
+🥁	ngoma|muziki|piga ngoma
+🪘	ngoma refu|ala|mapigo|mdundo|ngoma
+🪇	maraka|chacharisha|cheza|dansi|gonganisha|muziki|tikisa|tingisha|zana
+🪈	zumari|bendi|bendi ya kumachi|bomba|filimbi|filimbi ya mti|kifaa cha muziki|muziki|zeze
 🎙️	maikrofoni ya studio|kinakili sauti|maikrofoni|muziki|studio
+🎚️	kitelezi cha kurekebisha sauti|kitelezi|kiwango|muziki
+🎛️	vitufe vya kudhibiti|muziki|vidhibiti|vitufe
 🎧	spika za masikioni|kifaa cha sauti cha masikioni|sauti
 🎤	maikrofoni|imba|karaoke|kinasa sauti|muziki|sauti
 🎮	mchezo wa video|kidhibiti|mchezo
 🕹️	usukani|mchezo|mchezo wa video
+🎰	mashine ya kamari|mchezo
 🎯	kulenga shabaha|gonga|jicho la dume|kigumba|lengo|lengo kuu|mchezo
+🪀	kigurudumu cha uzi|badilika badilika|kidude cha kuchezea|kupanda na kushuka
+🪁	kishada|paa|ruka|tiara
+🔫	bastola ya maji|bastola|bunduki|maji|silaha|zana
 🎲	dadu|burudani|mchezo
 🧩	mchezofumbo|dokezo|fumbo|fungamana|kipande|kipande cha mchezo wa mafumbo
+🧸	mwanaserere wa dubu|dubu|kidude cha kuchezea|kikorokoro|mwanaserere
+🪅	pinata|dhifa|karamu|sherehe|tamu
+🪩	tufe la vioo|dansi|densi|disko|karamu|kimeto|kioo
+🪆	mwanaserere wa kirusi|babushka|doli za uzazi|kutunza|mwanaserere|urusi
+♠️	shupaza|jembe|kadi|karata|karata ya jembe|mchezo
+♥️	kopa|kadi|karata|karata ya moyo|mchezo
+♦️	kisu|almasi|kadi|karata|mchezo|visu
+♣️	maua|kadi|kadi ua la karanga|karata|mchezo|ua
+♟️	kipande cha saratanji|danganya|saratanji|toa mhanga
+🃏	jokari|kadi|kucheza|mchezo
+🀄	dragoni jekundu la mahjong|mahjong|mchezo|nyekundu
+🎴	kadi za karata za maua|kadi|kijapani|kucheza|maua|mchezo|ua
+🎭	sanaa|barakoa|kuigiza|kusherehesha|ukumbi wa maigizo
+🖼️	fremu yenye picha|fremu|kuchora|makumbusho|picha|sanaa
+🎨	paleti ya msanii|kuchora|makumbusho|mchoraji|msanii|paleti|sanaa
+🧵	uzi|kigurudumu cha uzi|kushona|sindano
+🪡	sindano ya kushona|kushona|mishono|mshono|shona|sindano|taraza|ushonaji|uzi
+🧶	uzi uliosokotwa|kroshia|shona|uzi
+🪢	fundo|funga|kamba|msokotano|sokota|songa
 ⚽	mpira wa miguu|mchezo|mpira|soka
 🏀	mpira wa kikapu|kikapu|mchezo|mpira
 🏈	mpira wa marekani|marekani|mchezo wa mpira wa kimarekani|mpira|mpira wa miguu
 ⚾	mpira wa besibali|mpira
+🥎	besibali|bega|glavu|michezo|mpira
 🎾	mpira wa tenisi|mpira|raketi
+🥏	kurusha kisahani|mbali sana|sahani
+🎳	mchezo wa kuvingirisha matufe chini|mchezo|mpira
+🏏	kriketi|gongo|mchezo|mpira
+🏑	mpira wa magongo|kijiti|kiwanja|mchezo|mpira
+🏒	kigoe cha hoki ya barafuni|barafu|kijiti|kitufe cha kucheza|mchezo|mpira wa magongo
+🥍	mchezo wa lakrosi|bao|goli|kijiti|mpira
 🏐	mpira wa wavu|mchezo|mpira
 🏉	mpira wa raga|mpira|mpira wa miguu|raga
 🎱	biliadi|8|mchezo|mpira|nane
+🔮	tufe la kioo|bahati|kichimbakazi|kioo|mpira|njozi|zana
+🪄	kifimbo cha mazingaombwe|kiini macho|mazingaombwe|mganga|mlozi wa kike|mlozi wa kiume|muujiza
 🏓	tenisi ya mezani|gongo|mchezo|mpira|ubao
 🏸	mpira wa vinyoya|mchezo|mpigo mmoja|raketi
 🥊	glavu za ndondi|glavu|ndondi|spoti
 🥋	vazi la karate|judo|karate|spoti|taekwondo
+🥅	wavu|funga bao|goli|spoti
 ⛳	bendera katika shimo|gofu|shimo
+⛸️	viatu vya kuteleza kwenye theluji|barafu|kucheza barafuni|kuteleza|theluji
 🏹	upinde na mshale|mpiga mishale|mshale|silaha|upinde|zana|zodiaki
+🛡️	ngao|kinga|silaha
+🪚	msumeno|kata|mbao|seremala|zana
 🎣	ndoano ya uvuvi|mchezo wa kuvua|ndoana|ndoano|samaki
+🤿	barakoa ya kupiga mbizi|barakoa la kupiga mbizi|kupiga mbizi|kuzamia majini|skuba|vifaa vya kupiga mbizi
+🎽	shati la kukimbia|kukimbia|mshipi|shati|shati ya kukimbia
+🎿	skii|relitheluji|ski|theluji
+🛷	sleji|sleji ya kuteleza thelujini
+🥌	mpira wa kutelezesha|jiwe|mchezo|mwamba
 🔑	ufunguo|fungua|kufuli|nenosiri
 🗝️	ufunguo wa zamani|dalili|funga|kufuli|nzee|ufunguo
 🔒	kufuli|binafsi|fungwa
 🔓	kufuli iliyofunguliwa|funga|fungua|funguliwa
+🔏	kufuli na kalamu|faragha|kalamu|kufuli|nibu|wino
 🔐	kufuli iliyofungwa na ufunguo|fungwa|kufuli|salama|ufunguo
 📌	pini|bandika|kibandiko|unga
 📍	pini yenye kichwa cha mduara|bandika|kibandiko|pini
 📎	kishikizo|kishikizo cha karatasi
 🖇️	klipu za karatasi zilizounganishwa|klipu ya karatasi|unganisha
+📏	rula|ukingo ulionyooka
+📐	rula ya pembe|pembe|rula|seti
+✂️	makasi|zana
+🗃️	sanduku la faili|faili|kadi|sanduku
+🗄️	kabati la hati|faili|kabati|karatasi|uhifadhi wa faili
+🗑️	ndoo la taka|kikapu cha taka|taka
 ✏️	penseli
 ✒️	nibu nyeusi|kalamu|nibu
 🖊️	kalamu
+🖌️	brashi ya kupaka rangi|chora|kuchora
+🖍️	penseli laini|krayoni
 🖋️	kalamu ya wino|kalamu
 📝	hati|mawasiliano|media|muhtasari|mwandiko|penseli|ujumbe
+💼	mkoba|mkoba wa ofisini
 📚	vitabu|elimu|kitabu|kusoma|librari|shule|soma
 📖	kitabu kilichofunguliwa|kitabu|kufunguliwa
 📒	leja|daftari
+📃	ukurasa uliokunjwa|hati|kukunja|ukurasa
+📜	hati ya kukunja kwa kuviringisha|karatasi
+📄	ukurasa unaotazama juu|hati|ukurasa
+📰	gazeti|habari|karatasi
+🗞️	gazeti lililokunjwa|gazeti|habari|karatasi|kukunjwa
+📑	vichupo vya alamisho|alama|alamisho|vichupo|weka alama
+🔖	alamisho|weka alama
+🏷️	lebo
+🪙	sarafu|chuma|dhahabu|hazina|hela|pesa|shaba|shilingi
 📓	daftari
 📔	daftari lenye jalada lililopambwa|daftari|elimu|jalada|kitabu|kuandika|lililopambwa|shule
 📕	kitabu kilichofungwa|kitabu|kufungwa
@@ -657,80 +1020,215 @@
 📘	kitabu cha samawati|kitabu|maktaba|samawati
 📙	kitabu cha njano|kitabu|maktaba|manjano
 📂	folda ya faili iliyofunguliwa|faili|folda|funguliwa
+🗂️	vigawanishi vya kadi|farahasa|kadi|vigawanishi
 📁	folda ya faili|faili|folda
 📅	kalenda|tarehe
 📆	kalenda unayoweza kuchana kurasa|kalenda
+🗒️	daftari lililobanwa kwa waya wa mzunguko|daftari|dokezo|mzunguko
+🗓️	kalenda iliyofungwa kwa waya wa mzunguko|daftari|kalenda|mzunguko
+📇	farahasa ya kadi|farahasa|kadi|mwongozo
 📈	chati inayopanda|chati|grafu|juu|kukua|uelekeo
 📉	chati inayoshuka|chati|chini|grafu|uelekeo
 📊	chati ya miraba|chati|grafu|mraba
+📋	ubao wa kunakili
 💰	mfuko wa pesa|benki|dola|kulipa|mfuko|pesa
 💵	noti ya dola|benki|dola|noti|pesa|sarafu
 💴	noti ya yeni|benki|noti|pesa|sarafu|yeni
 💶	noti ya yuro|benki|noti|pesa|sarafu|yuro
 💷	noti ya pauni|benki|noti|noti ya paundi|paundi|pauni|pesa|sarafu
+💸	pesa za noti zenye mabawa|benki|dola|mabawa|noti|pepea|pesa
 💳	kadi ya mkopo|benki|kadi|mkopo|pesa
 🧾	risiti|rekodi|thibitisho|uhasibu|ushahidi
+💹	chati inayopanda yenye yeni|benki|chati|chayi inayopanda yenye yeni|grafu|kupanda|ongezeka|pesa|sarafu|soko|yeni
+✉️	bahasha|barua pepe
+📧	barua pepe|barua
+📨	bahasha inayoingia|bahasha|barua|barua pepe|inayoingia|pokea
+📩	bahasha na kishale|bahasha|barua|barua pepe|inayotoka|mshale
+📤	trei ya majalada ya kutoka|barua|imetumwa|sanduku|sanduku la kutuma|trei|trei ya kutoa
+📥	trei ya majalada ya kuingia|barua|pokea|sanduku|sanduku la kupokea|trei|trei ya kupokea
+📦	kifurushi|mawasiliano|sanduku
+📫	sanduku la barua lililofungwa lenye bendera iliyoinuliwa|barua|fungwa|sanduku la barua|sanduku la posta|sanduku la posta lenye barua ndani
+📪	sanduku la barua lililofungwa lenye bendera iliyoshushwa|fungwa|kushushwa|sanduku|sanduku la barua|sanduku la barua lisilo na barua ya kuchukuliwa|sanduku la posta
+📬	sanduku la barua lililofunguliwa lenye bendera iliyoinuliwa|barua|funguliwa|sanduku la barua|sanduku la posta
+📭	sanduku la barua lililofunguliwa lenye bendera iliyoshushwa|barua|funguliwa|kushushwa|sanduku la barua|sanduku la posta
+📮	sanduku la barua|barua
+🗳️	sanduku la kupiga kura na kura|kura|sanduku
 🛠️	nyundo na spana|nyundo|spana|zana
+🗡️	sime|kisu|silaha
+⚔️	panga zilizopishanishwa|kupishanishwa|silaha|sime
 🔧	spana|kifaa|nyumbani|uboreshaji
+🪛	bisibisi|bisbisi|parafujo|zana
+🔩	nati na bolti|bolti|nati|zana
 🔨	nyundo|zana
+🪓	shoka|kishoka|kukata|kukatika|kuni|pasua
+⛏️	sululu|kuchimba mgodi|nyundo|zana
+⚒️	nyundo na sululu|nyundo|sululu|zana
 ⚙️	gia|zana
+🗜️	kubana|jiliwa ya seremala|zana
+⚖️	mzani|haki|mizani|pima|uzito|zana|zodiaki
+🦯	mkongojo wa vipofu|alama ya kipofu|kipofu|ufikivu
+🔗	pete ya mnyororo|pete
+⛓️‍💥	myororo uliokatika|kata, katika, myororo, pingu, uhuru|mnyororo uliokatika
+⛓️	minyororo|mnyororo
+🪝	ndoano|bakora|kishawishi cha mauzo|ndoana|pinda|shika|tega
 🧰	kisanduku cha vifaa|kisanduku|kisanduku cha zana|kisanduku chekundu|makanika|zana
 🧲	sumaku|kiatu cha farasi|mvuto
+🪜	ngazi|daraja|kidato|panda
+⚗️	alembiki|kemia|zana
 💣	bomu|kibonzo
+🪃	bumerangi|australia|bumarengi|kurudi|matokeo|silaha|wananchi wa asili
 🧪	neli ya majaribio|kemia|maabara|majaribio|mwanakemia|sayansi
+🧫	chombo cha kupondea|bakteria|biolojia|maabara|mwanabiolojia
 💊	kidonge|dakitari|daktari|dawa|mgonjwa|punje|vitamini
+🩹	bendeji inayonata|bandeji|bandeji inatayo|bendeji
+🩼	gongo|jeraha|kifaa cha kutembea|mkongojo|mkwaju|ulemavu
 💉	bomba la sindano|daktari|dawa|kuchoma sindano|mgonjwa|sindano|sindano ya mafua|zana
+🩸	tone la damu|changia damu|dawa|hedhi|jeraha|kuchangia damu|kuumia|tokwa na damu|vuja damu
 🩺	stetoskopu|daktari|dawa|moyo
+🩻	eksirei|daktari|kiunzi cha mifupa|mfupa|mifupa|tiba|x ray
 🧬	dna|biologist|jenetiki|jeni|mageuko|mageuzi|maisha|mwanabiolojia
 🔬	hadubini|zana
 🔭	darubini|zana
 🛒	mkokoteni|kigari cha kununulia bidhaa|toroli|ununuzi
+🚬	sigara iliyowashwa|kuvuta sigara|sigara
+⚰️	jeneza|kifo
+🪦	jiwe la kaburi|kaburi|kufa|kumbukumbu|makaburini|mavani|pumzika kwa amani
+⚱️	chombo cha kutia majivu ya maiti aliyechomwa|chombo cha kutia majivu ya maiti|kifo|msiba
+🧿	hirizi|jicho baya|kago|pepo|shanga|talasimu
+🪬	ishara ya hamsa|Fatima|Mary|Miriam|hamsa|hirizi|jicho|mkono|ulinzi
+🗿	kinyago|moyai|uso
+🪧	bango|ilani|ishara|kadi|kuandamana|kupinga|maandamano
+🪪	kitambulisho|hati|huduma|leseni|usalama|uthibitisho
 🛍️	mifuko ya kubebea bidhaa|hoteli|mifuko ya kubeba bidhaa baada ya kununua|mkoba|ununuzi
 🎒	mfuko wa shuleni|begi|mkoba|shule
+🩴	ndara|kandambili|malapa|sapatu|zori
+👞	kiatu cha wanaume|kiatu|mavazi|mwanamume
 👜	mfuko|begi la mkononi|kununua|mavazi|nguo|pochi|pochi ya mwanamke
+👝	kipochi|begi|mavazi|mkoba|nguo
 👛	kibeti|mavazi|sarafu
 👓	miwani|jicho|maiwani|mavazi|miwani ya macho
 🕶️	miwani ya jua|jicho|miwani|miwani ya macho|nyeusi
+🥽	miwani ya kuogelea|kilinda macho|kufua vyuma|kuogelea|linda macho|piga mbizi
+🥼	koti jeupe|daktari|koti la maabara|maabara|mwanasayansi|nguo|sayansi
+🦺	jaketi la usalama|dharura|jaketi|usalama
+👔	tai|mavazi|shati
 👕	fulana|mavazi|shati
 👖	suruali ya jinzi|mavazi|suruali
+🧣	shali|shingo
+🧤	glavu|mkono
+🧥	koti|baridi|jaketi
+🧦	soksi|soksi ndefu
 👗	rinda|mavazi|nguo|vazi la kike
+👘	kimono|mavazi|vazi
+🥻	sari|mavazi|nguo|vazi
+🩱	nguo ya kuogelea|suti ya kuogelea|vazi la kuogelea
+🩲	chupi|nguo|nguo ya kuogelea|suti ya kuogelea|vazi la kuogelea
+🩳	kaptura|chupi|nguo|suruali|vazi la kuogea|vazi la kuogelea
+👙	bikini|chupi na brazia|kuogelea|mavazi
+👚	nguo za wanawake|mavazi|mwanamke|shati
+🪭	feni ya kujipepeta|baridi|dansi|feni|feni ya kijipepea|joto|kujipoza|kupoa|kupunga upepo|moto|pepea|soni
 👟	kiatu cha kukimbia|kiatu|kiatu cha kukimbilia|mavazi|mbio|michezo|raba ya kukimbia
+🥾	kiatu cha kutembea mbali|begi ya mgongoni|buti|kiatu cha kahawia|kupiga kambi|kutembea
+🥿	kiatu kisicho na kisigino|ingiza mguu|kandambili|ndara|viatu vya bale
 👠	kiatu chenye kisigino kirefu|kiatu|kisigino|mavazi|mwanamke
+👡	ndara ya mwanamke|kiatu|kiatu cha mwanamke|mavazi|mwanamke|ndara
+🩰	viatu vya bale|bale|dansi|dansi ya maigizo|densi|viatu vya dansi
+👢	buti la mwanamke|buti|buti ya mwanamke|kiatu|mavazi|mwanamke
+🪮	kitana|Afro|chana nywele|chanio|kuchana|kuza nywele|nywele|nywele za afro
 🧢	chepeo|kibandiko cha baba|kofia|kofia iliyochorwa emoji|kofia ya besiboli
+🪖	kofia ya wanajeshi|askari|askari wa vita|jeshi|kofia|mwanajeshi|vita|wanajeshi
+⛑️	helmeti iliyo na msalaba mweupe|helmeti|kofia|msaada|msalaba|uso
+💄	rangi ya midomo|urembo|vipodozi
 👒	kofia ya mwanamke|kofia|mavazi|mwanamke
+🎩	kofia ya mwanamume|juu|kofia|mavazi
+🎓	kofia ya mahafali|hitimu|kofia|kofia inayovaliwa kwenye sherehe za kuhitimu masomo|kofia ya afali|kusherehekea|mavazi
 💍	pete|almasi|mapenzi|pete ya almasi
+🔇	spika imezimwa|kimya|sauti|spika|zima
+🔈	spika|sauti|sauti ya chini ya spika
+🔉	spika imewashwa|chini|sauti|spika|spika imewashwa sauti ya kati|wingu
+🔊	spika yenye sauti ya juu|juu|sauti|spika
+📢	kipaza sauti|sauti
+📣	megafoni|kushangilia
+📯	honi ya posta|honi|posta
+🔕	kengele yenye alama ya mkato|hapana|katazwa|kengele|kimya|marufuku|zima
+🎼	karatasi ya muziki|muziki|mziki
 🌂	mwavuli uliokunjwa|hali ya hewa|mavazi|mvua|mwavuli
 🧹	ufagio|kufagia|kusafisha|mchawi|mfyagio
 🧺	kikapu|kufua nguo|kulima|mandari
+🧻	karatasi|karatasi ya kuchambia|taulo ya mikono
+🪣	ndoo|pipa|pipa kubwa
 🛏️	kitanda|hoteli|lala
+🛋️	kochi na taa|hoteli|kochi|taa
 🚪	mlango
+🛗	kambarau|kuinua|lifti|ufikivu
+🪞	kioo|kiakisi|kuakisi|vipodozi
+🪟	dirisha|angavu|fremu|hewa safi|kuona|mwanya
 🪑	kiti|kaa|keti
+🚽	choo|maliwato
+🪠	kizibuo|choo|fundi bomba|kifyonzaji|kinyesi|ufyonzaji
 🚿	bafu ya manyunyu|maji
 🛁	bafu|hamamu
+🪤	mtego wa panya|chambo|jibini|kitanzi|mtego
+🪒	wembe|kali|kunyoa|nyoa
+🧴	chupa ya losheni|kisitiri jua|losheni|mafuta|shampuu
+🧷	kikwasi|nepi|pini ya usalama
 🧼	sabuni|kipande|kisahani cha sabuni|kuoga|kupaka|kusafisha|safisha
+🫧	viputo|chini ya maji|kibofu|sabuni|safi|teuka
 🪥	mswaki|bafu|meno|safi|sugua|usafi
+🧽	sifongo|fyonza|kufyonza|kunyonya|kusafisha
+🧯	kizima moto|moto|zima
 ✅	alama nyeupe ya tiki|alama hakikishi|hakikishi|kitufe|tia tiki|tiki nyeupe|✓
 ❌	alama ya X|alama|alama ya kuzidisha|ghairi|kuzidisha|x|zidisha|×
 ❎	kitufe cha alama ya kuzidisha|alama|mraba|x|zidisha|×
+➰	kitanzi kilichopinda|kitanzi|pinda
+➿	kitanzi kilichopinda mara mbili|kitanzi|mara mbili|pinda
+〽️	alama ya mbadala ya sehemu|alama|sehemu
+✳️	kinyota chenye ncha nane|*|kinyota
+✴️	nyota yenye ncha nane|*|nyota
+❇️	metameta|*|ngara
 ❓	alama nyekundu ya kuuliza|?|alama|alama ya kuuliza|swali|uakifishaji
 ❔	alama nyeupe ya kuuliza|?|alama|iliyobainishwa|swali|uakifishaji
 ❗	alama nyekundu ya mshangao|!|alama|alama ya mshangao|mshangao|uakifishaji
+〰️	dashi iliyopinda|dashi|kupinda|uakifishaji
+💱	sarafu mbalimbali|benki|pesa|sarafu|ubadilishaji wa pesa
 ❕	alama nyeupe ya mshangao|!|alama|iliyobainishwa|mshangao|uakifishaji
 ‼️	alama mbili za mshangao|!|!!|alama|mlio mkubwa|mshangao|uakifishaji
 ⁉️	alama ya mshangao na kuuliza|!|!?|?|mshangao|swali|uakifishaji
+🏧	alama ya atm|atm|benki|mwenye kuhesabu|otomatiki|pesa
+🚮	weka taka kwenye pipa|pipa la taka|taka|takataka
+🚰	maji safi ya kunywa|kunywa|maji|safi kwa kunywa
+♿	ishara ya kiti cha magurudumu|alama ya kiti cha magurudumu|kiti cha magurudumu|ufikiaji
+🚹	maliwato ya wanaume|choo|maliwato|mwanamume
+🚺	maliwato ya wanawake|maliwato|mwanamke
+🚻	maliwato|choo
+🚼	alama ya mtoto|kubadilisha nguo|mtoto
+🚾	msala|choo|maji|maliwato
+🛂	udhibiti wa pasipoti|pasipoti|udhibiti
+🛃	forodha|eneo la kuegesha|eneo la kuingia
+🛄	madai ya mzigo|dai|mzigo|safari|sanduku|sehemu ya mizigo|tayari
+🛅	mahali pa kuhifadhi mizigo|hifadhi|mzigo
 ⚠️	onyo|uwe makini
+🚸	watoto wanavuka barabara|kuvuka|mtembea kwa miguu|mtoto|trafiki
 ⛔	hakuna kuingia|hapana|katazwa|kuingia|marufuku|siyo|trafiki|usipite
 🚫	imepigwa marufuku|hapana|katazwa|kuingia|siyo
+🚳	baisikeli haziruhusiwi|baisikeli|gari|hapana|katazwa|marufuku|siyo
 🚭	hakuna kuvuta sigara|hapana|katazwa|kuvuta sigara|marufuku|siyo
+🚯	hakuna kutupa taka|hapana|katazwa|kutupa taka|marufuku|siyo
+🚱	maji hayafai kwa matumizi ya kunywa|isiyo bebeka|kavu|maji|si ya kunywa|yamezuiwa
+🚷	watembea kwa miguu hawaruhusiwi|hapana|katazwa|marufuku|mtembea kwa miguu|siyo
 🔞	walio chini ya miaka kumi na nane hawaruhusiwi|18|chini ya miaka inayoruhusiwa|kikwazo cha umri|kufika na nane marufuku|kumi na nane|marufuku
+☢️	mnururisho|alama ya mnururisho|ishara|miyonzo mibaya
+☣️	tahadhari ya kibayalojia|alam ya tahadhari|tahadhari ya kibayolojia|tahadhari ya kibiolojia
 📵	simu za mkononi haziruhusiwi|hapana|katazwa|marufuku|simu|simu ya mkononi|siyo|somu ya mkononi|ya mkononi
 ♻️	alama ya kutumia tena|tumia tena
 ✔️	alama ya tiki|tia tiki|tiki nyeusi|tiki ya kijani|✓
 ➕	kuongeza|+|alama|alama ya kuongeza|hisabati
 ➖	kutoa|-|alama|alama ya kutoa|hisabati|−
 ➗	gawanya|alama|alama ya kugawanya|hisabati|kugawanya|÷
+🟰	ishara ya usawa|hisabati|jibu|sawa na|usawa
 ✖️	zidisha|alama|alama ya kuzidisha|ghairi|×
 💲	alama ya dola|alama nzito ya dola|dola|pesa|sarafu
+⚕️	ishara ya taaluma ya matibabu|dawa|ishara|tiba
 ™️	chapa ya biashara|alama|alama ya biashara
 ©️	hakimiliki|c|hatimiliki
 ®️	iliyosajiliwa|imesajiliwa|r|sajili
@@ -742,9 +1240,17 @@
 🟣	mduara wa zambarau|duara|mduara|zambarau
 ⚫	mduara mweusi|jiometri|mduara
 ⚪	mduara mweupe|jiometri|mduara
+🟥	mraba mwekundu|mraba|nyekundu
+🟧	mraba wa chungwa|chungwa|mraba|rangi ya chungwa
+🟨	mraba wa manjano|manjano|mraba
+🟩	mraba wa kijani|kijani|mraba
+🟦	mraba wa samawati|bluu|mraba|mraba wa bluu|samawati
+🟪	mraba wa zambarau|Mraba wa zambarawe|mraba|zambarau
+🟫	mraba wa hudhurungi|hudhurungi|kahawia|mraba
 🟤	mduara wa hudhurungi|duara|hudhurungi|kahawia|mduara
 🔺	pembetatu inayoelekeza juu|jiometri|nyekundu|pembetatu
 🔻	pembetatu inayoelekeza chini|chini|jiometri|nyekundu
+💠	almasi yenye kitone|almasi|jiometri|kibonzo|ndani
 🔸	almasi ndogo ya njano|almasi|jiometri|manjano|rangi ya chungwa
 🔹	almasi ndogo ya samawati|almasi|jiometri|samawati
 🔶	almasi kubwa ya njano|almasi|jiometri|manjano
@@ -753,12 +1259,33 @@
 ⬜	mraba mkubwa mweupe|jiometri|mraba
 ◼️	mraba wa wastani mweusi|jiometri|mraba|mraba mweusi|nyeusi
 ◻️	mraba wa wastani mweupe|jiometri|mraba
+◾	mraba wastani mdogo mweusi|jiometri|mraba|mraba mdogo mweusi wa wastani
+◽	mraba wastani mdogo mweupe|jiometri|mraba
+▪️	mraba mdogo mweusi|jiometri|mraba
+▫️	mraba mdogo mweupe|jiometri|mraba
 ▶️	kitufe cha kucheza|cheza|kulia|mshale|pembetatu
 ⏸️	kitufe cha kusitisha|mbili|sitisha|upau|wima
 ⏹️	kitufe cha kusimamisha|kitufe cha kuzuia|mraba|sitisha
 ⏺️	kitufe cha kurekodi|mduara|rekodi
+⏏️	kitufe cha kutoa|ondoa
+🎦	filamu|flamu|kamera|mshine ya filamu|sinema
+🔅	kitufe cha kufifiza mwanga|chini|fifia|kung’aa|mwanga mdogo
+🔆	kitufe cha kuongeza mwanga|kung’aa|mng’ao|mwanga
+📶	pau za antena|antena|ishara|mawasiliano|pau|simu|simu ya mkononi|ya mkononi
+🛜	pasiwaya|hotspot|intaneti|kompyuta|mtandao|muunganisho|simu janja|simu mahiri|wifi
+📳	hali ya mtetemo|hali|mtetemo|simu|simu ina tetemeka|simu ya mkononi|ya mkononi
+📴	zima simu za mkononi|imezimwa|simu|simu ya mkononi|ya mkononi|zima simu ya mkononi
+♀️	ishara ya jinsia ya kike|mwanamke
+♂️	ishara ya jinsia ya kiume|mwanamume
+⚧️	ishara ya wabadili jinsia|wabadili jinsia
 ⏭️	kitufe cha kwenda kwenye wimbo unaofuata|ijayo|mbele|mbele hadi mwisho|mshale|pembetatu|tukio linalofuata|wimbo unaofuata
+⏯️	kitufe cha kucheza au kusitisha|cheza|kulia|mshale|nenda mwisho haraka|pembetatu|sitisha
+◀️	kitufe cha kurudisha nyuma|kurudi nyuma|kushoto|mshale|nyuma|pembetatu|rudi
 ⏮️	kitufe cha kurudia wimbo uliopita|mshale|pembetatu|rudi nyuma|rudi nyuma hadi mwisho|tukio lililotangulia|wimbo uliotangulia
+🔼	kitufe cha juu|kitufe|mshale|nyekundu
+⏫	kitufe cha juu kwa kasi|mbili|mshale
+🔽	kitufe cha chini|chini|kitufe|mshale|nyekundu
+⏬	kitufe cha chini kwa kasi|chini|chini haraka|mbili|mshale
 ⏩	kitufe cha kupeleka mbele kwa kasi|kasi|kitufe cha haraka mbele|mbele|mbili|mshale
 ⏪	kitufe cha kurudisha nyuma kwa kasi|kurudisha nyuma|mbili|mshale|nyuma haraka
 🔀	kitufe cha kuchanganya|kupishana|kupishanishwa|mshale
@@ -778,27 +1305,42 @@
 ↔️	mshale unaoeleza kushoto na kulia|mshale|pande zote
 ↩️	mshale wa kulia unaopinda kushoto|mshale|mshale wa kulia unaoelekeza kushoto
 ↪️	mshale wa kushoto unaopinda kulia|elekea kulia|geukia kulia|mshale
+⤴️	mshale wa kulia unaopinda juu|mshale
+⤵️	mshale wa kulia unaopinda chini|chini|elekea kulia|kata kulia|mshale
 🔙	mshale wa nyuma|mshale|nyuma
 🔚	mshale wa mwisho|mshale|mshale kuelekeza mwisho|mwisho
 🔛	mshale wa hewani!|WASHA|alama|hewani|mshale
 🔜	mshale unaoashiria hivi karibuni|hivi karibuni|mshale
 🔝	mshale unaoangalia juu|juu|mshale|mshale unaoelekea juu
+🛐	mahali pa kuabudu|abudu|dini
+⚛️	alama ya atomu|asiyemwamini Mungu|atomu
+🕉️	omu|dini|kihindi|kihindu
 ☑️	sanduku la kuteua lenye tiki|alama hakikishi|kamilika|kubali|sanduku|tia tiki|✓
 🔘	kitufe|jiometri
 🔳	kitufe cheupe cha mraba|iliyobainishwa|jiometri|kitufe|mraba
 🔲	kitufe cheusi cha mraba|jiometri|kitufe|mraba
 ℹ️	kitufe cha maelezo|i|maelezo
+🆔	herufi id kwenye mraba|id|kitambulisho|utambulisho
 Ⓜ️	herufi M kwenye mduara|m|mduara
 🆗	kitufe chenye neno ‘OK’|sawa
+🅿️	kitufe cha p|egesho|maegesho
 🆒	kitufe chenye neno ‘COOL’|baridi
 🆕	kitufe chenye neno ‘NEW’|mpya
+🆖	kitufe chenye herufi ng|ng
+🅾️	kitufe cha o|damu|o
 🆓	kitufe cheney neno ‘FREE’|huru|kitufe chenye neno ‘FREE’
 🆙	kitufe cha UP!|alama|juu|kitufe cha JUU!
+🆚	kitufe cha vs|dhidi ya|kitufe|vs
 🆘	kitufe chenye neno ‘SOS’|sos|usaidizi
 🔤	weka herufi za kilatini|abc|alfabeti|herufi|latini|weka
+🅰️	kitufe chenye herufi a|a|aina ya damu|damu|kitufe
+🆎	kitufe chenye herufi ab|ab|aina ya damu|damu
+🅱️	kitufe chenye herufi b|aina ya damu|b|damu|kitufe
+🆑	kitufe chenye herufi cl|cl
 🔠	weka herufi kubwa za kilatini|ABCD|herufi|herufi kubwa|latini|weka
 🔡	weka hefuri ndogo za kilatini|abcd|herufi|herufi ndogo|latini|weka
 🔢	weka nambari|1234|namba|nambari|weka
+🔣	weka alama|weka
 #️⃣	kitufe: #|kitufe
 *️⃣	kitufe: *|kitufe
 0️⃣	kitufe: 0|0|kitufe|sifuri
@@ -814,11 +1356,32 @@
 🔟	kitufe: 10|kitufe
 ☪️	nyota na mwezi mwandamo|dini|muislamu|ramadhani|uislamu
 ✡️	nyota ya daudi|daudi|dini|myahudi|nyota|uyahudi
+☸️	gurudumu la dharma|dharma|dini|gurudumu|mfuasi wa budha
 ☮️	alama ya amani|amani
+🕎	menorah|dini|kinara cha mishumaa|kinara cha mishumaa mingi|mshumaa|uyahudi
+🔯	nyota yenye pembe sita na kitone katikati|bahati|nyota
+🪯	khanda|dini|ibada|imani|kalasinga
+♈	nyota ya kondoo|zodiaki
+♉	fahali|dume|zodiaki
+♊	mapacha|zodiaki
+♋	nyota ya kaa|zodiaki
+♌	nyota ya simba|simba|zodiaki
+♍	mashuke|bikira|mwali|zodiaki
+♎	mizani|haki|pima|zodiaki
+♏	nyota ya ng’e|nge|zodiaki
+♐	mshale|mpiga mishale|zodiaki
+♑	nyota ya mbuzi|mbuzi|zodiaki
+♒	nyota ya ndoo|hamali|maji|ndoo|zodiaki
+♓	nyota ya samaki|zodiaki
+⛎	opichasi|hamali|joka|nyoka|zodiaki
 ✝️	msalaba wa kilatini|dini|mkristo|msalaba
+☦️	msalaba|dini|mkristo|msalaba wa Orthodox
 ☯️	yin yang|dini|maisha|mfuasi wa tao|tao|vigumu|yang|yin
 ♾️	milele|bila kikomo|kote
 🔱	nembo ya ncha tatu|manga ya meli|meli|mkuki wa vyembe vitatu|nanga|nembo|nembo ya chusa chenye ncha tatu|zana
+📛	beji ya jina|beji|jina
+🔰	alama ya kijapani ya anayeanza|anayeanza|kifaa|kijapani|tawi|tepe ya V
+⭕	mduara mwekundu wenye shimo|mduara|mkubwa|mwekundu|o
 ⚜️	ua la yungi|yungiyungi
 🏁	bendera yenye mirabaraba|bendera ya kuonyesha michezo|maliza|mashindano ya mbio|michezo|mirabamiraba
 🚩	bendera yenye pembe|mlingoti
@@ -826,6 +1389,8 @@
 🏴	kupeperusha bendera nyeusi|kupeperusha
 🏳️	kupeperusha bendera nyeupe|bendera nyeupe|kupeperusha
 🏳️‍🌈	bendera ya upinde wa mvua|badili|jinsia|kiburi|msagaji|shoga|upinde wa mvua
+🏳️‍⚧️	bendera ya wageuza jinsia|bendera|buluu isiyokolea|nyeupe|wageuza jinsia|waridi
+🏴‍☠️	bendera ya maharamia|Jolly Roger|hazina|maharamia|pora
 🇸🇦	bendera: Saudia|bendera
 🇦🇪	bendera: Falme za Kiarabu|bendera
 🇰🇼	bendera: Kuwait|bendera
@@ -914,3 +1479,176 @@
 🇻🇪	bendera: Venezuela|bendera
 🇨🇺	bendera: Kuba|bendera
 🇳🇿	bendera: Nyuzilandi|bendera
+🇦🇨	bendera: kisiwa cha ascension|bendera
+🇦🇩	bendera: andorra|bendera
+🇦🇬	bendera: antigua na barbuda|bendera
+🇦🇮	bendera: anguilla|bendera
+🇦🇱	bendera: albania|bendera
+🇦🇴	bendera: angola|bendera
+🇦🇶	bendera: antaktiki|bendera
+🇦🇸	bendera: samoa ya marekani|bendera
+🇦🇼	bendera: aruba|bendera
+🇦🇽	bendera: visiwa vya aland|bendera
+🇧🇦	bendera: bosnia na hezegovina|bendera
+🇧🇧	bendera: babadosi|bendera
+🇧🇫	bendera: bukinafaso|bendera
+🇧🇬	bendera: bulgaria|bendera
+🇧🇮	bendera: burundi|bendera
+🇧🇯	bendera: benini|bendera
+🇧🇱	bendera: st. barthelemy|bendera
+🇧🇲	bendera: bermuda|bendera
+🇧🇳	bendera: brunei|bendera
+🇧🇴	bendera: bolivia|bendera
+🇧🇶	bendera: uholanzi ya karibiani|bendera
+🇧🇸	bendera: bahama|bendera
+🇧🇹	bendera: bhutan|bendera
+🇧🇻	bendera: kisiwa cha bouvet|bendera
+🇧🇼	bendera: botswana|bendera
+🇧🇾	bendera: belarusi|bendera
+🇧🇿	bendera: belize|bendera
+🇨🇨	bendera: visiwa vya cocos (keeling)|bendera
+🇨🇩	bendera: kongo - kinshasa|bendera
+🇨🇫	bendera: jamhuri ya afrika ya kati|bendera
+🇨🇬	bendera: kongo - brazzaville|bendera
+🇨🇰	bendera: visiwa vya cook|bendera
+🇨🇵	bendera: kisiwa cha clipperton|bendera
+🇨🇷	bendera: kostarika|bendera
+🇨🇻	bendera: cape verde|bendera
+🇨🇼	bendera: curacao|bendera
+🇨🇽	bendera: kisiwa cha krismasi|bendera
+🇨🇾	bendera: saiprasi|bendera
+🇩🇬	bendera: diego garcia|bendera
+🇩🇯	bendera: jibuti|bendera
+🇩🇲	bendera: dominika|bendera
+🇩🇴	bendera: jamhuri ya dominika|bendera
+🇪🇦	bendera: ceuta na melilla|bendera
+🇪🇨	bendera: ekwado|bendera
+🇪🇪	bendera: estonia|bendera
+🇪🇭	bendera: sahara magharibi|bendera
+🇪🇷	bendera: eritrea|bendera
+🇪🇺	bendera: umoja wa ulaya|bendera
+🇫🇯	bendera: fiji|bendera
+🇫🇰	bendera: visiwa vya falkland|bendera
+🇫🇲	bendera: mikronesia|bendera
+🇫🇴	bendera: visiwa vya faroe|bendera
+🇬🇦	bendera: goboni|bendera
+🇬🇩	bendera: grenada|bendera
+🇬🇫	bendera: guiana ya ufaransa|bendera
+🇬🇬	bendera: guernsey|bendera
+🇬🇮	bendera: gibraltar|bendera
+🇬🇱	bendera: greenland|bendera
+🇬🇲	bendera: gambia|bendera
+🇬🇳	bendera: gine|bendera
+🇬🇵	bendera: guadeloupe|bendera
+🇬🇶	bendera: guinea ya ikweta|bendera
+🇬🇸	bendera: visiwa vya georgia kusini na sandwich kusini|bendera
+🇬🇹	bendera: guatemala|bendera
+🇬🇺	bendera: guam|bendera
+🇬🇼	bendera: ginebisau|bendera
+🇬🇾	bendera: guyana|bendera
+🇭🇰	bendera: hong kong sar china|bendera
+🇭🇲	bendera: kisiwa cha heard na visiwa vya mcdonald|bendera
+🇭🇳	bendera: honduras|bendera
+🇭🇷	bendera: croatia|bendera
+🇭🇹	bendera: haiti|bendera
+🇮🇨	bendera: visiwa vya kanari|bendera
+🇮🇱	bendera: israeli|bendera
+🇮🇲	bendera: kisiwa cha man|bendera
+🇮🇴	bendera: eneo la uingereza katika bahari hindi|bendera
+🇮🇸	bendera: aisilandi|bendera
+🇯🇪	bendera: jersey|bendera
+🇯🇲	bendera: jamaika|bendera
+🇰🇬	bendera: kirigizistani|bendera
+🇰🇭	bendera: kambodia|bendera
+🇰🇮	bendera: kiribati|bendera
+🇰🇲	bendera: komoro|bendera
+🇰🇳	bendera: st. kitts na nevis|bendera
+🇰🇵	bendera: korea kaskazini|bendera
+🇰🇾	bendera: visiwa vya cayman|bendera
+🇱🇦	bendera: laos|bendera
+🇱🇨	bendera: st. lucia|bendera
+🇱🇮	bendera: liechtenstein|bendera
+🇱🇷	bendera: liberia|bendera
+🇱🇸	bendera: lesoto|bendera
+🇱🇹	bendera: lithuania|bendera
+🇱🇺	bendera: lasembagi|bendera
+🇱🇻	bendera: latvia|bendera
+🇲🇨	bendera: monako|bendera
+🇲🇩	bendera: moldova|bendera
+🇲🇪	bendera: montenegro|bendera
+🇲🇫	bendera: st. martin|bendera
+🇲🇬	bendera: madagaska|bendera
+🇲🇭	bendera: visiwa vya marshall|bendera
+🇲🇰	bendera: masedonia ya kaskazini|bendera
+🇲🇱	bendera: mali|bendera
+🇲🇲	bendera: myanmar (burma)|bendera
+🇲🇳	bendera: mongolia|bendera
+🇲🇴	bendera: makau sar china|bendera
+🇲🇵	bendera: visiwa vya mariana vya kaskazini|bendera
+🇲🇶	bendera: martinique|bendera
+🇲🇸	bendera: montserrat|bendera
+🇲🇹	bendera: malta|bendera
+🇲🇺	bendera: morisi|bendera
+🇲🇻	bendera: maldivi|bendera
+🇲🇼	bendera: malawi|bendera
+🇲🇿	bendera: msumbiji|bendera
+🇳🇦	bendera: namibia|bendera
+🇳🇨	bendera: new caledonia|bendera
+🇳🇪	bendera: niger|bendera
+🇳🇫	bendera: kisiwa cha norfolk|bendera
+🇳🇮	bendera: nikaragwa|bendera
+🇳🇷	bendera: nauru|bendera
+🇳🇺	bendera: niue|bendera
+🇵🇦	bendera: panama|bendera
+🇵🇫	bendera: polynesia ya ufaransa|bendera
+🇵🇬	bendera: papua new guinea|bendera
+🇵🇲	bendera: santapierre na miquelon|bendera
+🇵🇳	bendera: visiwa vya pitcairn|bendera
+🇵🇷	bendera: puerto rico|bendera
+🇵🇼	bendera: palau|bendera
+🇵🇾	bendera: paragwai|bendera
+🇷🇪	bendera: reunion|bendera
+🇷🇸	bendera: serbia|bendera
+🇷🇼	bendera: rwanda|bendera
+🇸🇧	bendera: visiwa vya solomon|bendera
+🇸🇨	bendera: ushelisheli|bendera
+🇸🇭	bendera: st. helena|bendera
+🇸🇮	bendera: slovenia|bendera
+🇸🇯	bendera: svalbard na jan mayen|bendera
+🇸🇰	bendera: slovakia|bendera
+🇸🇱	bendera: siera leoni|bendera
+🇸🇲	bendera: san marino|bendera
+🇸🇷	bendera: suriname|bendera
+🇸🇸	bendera: sudan kusini|bendera
+🇸🇹	bendera: sao tome na principe|bendera
+🇸🇻	bendera: el salvador|bendera
+🇸🇽	bendera: sint maarten|bendera
+🇸🇿	bendera: eswatini|bendera
+🇹🇦	bendera: tristan da cunha|bendera
+🇹🇨	bendera: visiwa vya turks na caicos|bendera
+🇹🇩	bendera: chadi|bendera
+🇹🇫	bendera: himaya za kusini za kifaranza|bendera
+🇹🇬	bendera: togo|bendera
+🇹🇯	bendera: tajikistani|bendera
+🇹🇰	bendera: tokelau|bendera
+🇹🇱	bendera: timor-leste|bendera
+🇹🇲	bendera: turkmenistan|bendera
+🇹🇴	bendera: tonga|bendera
+🇹🇹	bendera: trinidad na tobago|bendera
+🇹🇻	bendera: tuvalu|bendera
+🇹🇼	bendera: taiwan|bendera
+🇺🇲	bendera: visiwa vidogo vya nje vya marekani|bendera
+🇺🇾	bendera: urugwai|bendera
+🇻🇦	bendera: mji wa vatican|bendera
+🇻🇨	bendera: st. vincent na grenadines|bendera
+🇻🇬	bendera: visiwa vya virgin, uingereza|bendera
+🇻🇮	bendera: visiwa vya virgin, marekani|bendera
+🇻🇺	bendera: vanuatu|bendera
+🇼🇫	bendera: wallis na futuna|bendera
+🇼🇸	bendera: samoa|bendera
+🇽🇰	bendera: kosovo|bendera
+🇾🇹	bendera: mayotte|bendera
+🇿🇲	bendera: zambia|bendera
+🏴󠁧󠁢󠁥󠁮󠁧󠁿	bendera: uingereza|bendera
+🏴󠁧󠁢󠁳󠁣󠁴󠁿	bendera: uskoti|bendera
+🏴󠁧󠁢󠁷󠁬󠁳󠁿	bendera: welisi|bendera

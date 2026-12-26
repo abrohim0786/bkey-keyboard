@@ -73,7 +73,7 @@ final class SetupHeroView extends View {
             bgW = (int) w;
             bgH = (int) h;
             bg = new LinearGradient(0, 0, w, h,
-                    new int[]{0xFF1D4ED8, 0xFF4F46E5, 0xFF7C3AED}, null, Shader.TileMode.CLAMP);
+                    new int[]{0xFF1D4ED8, 0xFF2563EB, 0xFF3B82F6}, null, Shader.TileMode.CLAMP);
         }
         // A paint with a shader still takes its alpha from its colour: keep it opaque, or the
         // card fades whenever the last thing drawn in the previous frame was see-through.
@@ -84,7 +84,7 @@ final class SetupHeroView extends View {
 
         // Drifting soft lights.
         drawGlow(c, w * (0.18f + 0.06f * (float) Math.sin(t * 0.7f)), h * (0.22f + 0.05f * (float) Math.cos(t * 0.9f)), w * 0.42f, 0x40FFFFFF);
-        drawGlow(c, w * (0.86f + 0.05f * (float) Math.cos(t * 0.6f)), h * (0.70f + 0.06f * (float) Math.sin(t * 0.8f)), w * 0.50f, 0x33F0ABFC);
+        drawGlow(c, w * (0.86f + 0.05f * (float) Math.cos(t * 0.6f)), h * (0.70f + 0.06f * (float) Math.sin(t * 0.8f)), w * 0.50f, 0x3393C5FD);
         drawGlow(c, w * (0.55f + 0.08f * (float) Math.sin(t * 0.5f)), h * 1.05f, w * 0.45f, 0x2693C5FD);
 
         drawKeyboard(c, w, h, t);
@@ -155,7 +155,7 @@ final class SetupHeroView extends View {
         fill.setColor(Color.WHITE);
         r.set(left + 14f * d, cy - 15f * d, left + 44f * d, cy + 15f * d);
         c.drawRoundRect(r, 9f * d, 9f * d, fill);
-        text.setColor(0xFF4F46E5);
+        text.setColor(0xFF1D4ED8);
         text.setTextSize(15f * d);
         text.setTextAlign(Paint.Align.CENTER);
         c.drawText("b", r.centerX(), cy + 5.5f * d, text);

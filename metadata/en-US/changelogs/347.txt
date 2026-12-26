@@ -1,0 +1,8 @@
+- New language: Vietnamese, with Telex typing
+- Better next-word suggestions in every language
+- Resize the keyboard and see it change live
+- Optional empty space below the keyboard
+- More than 700 new emoji and flags
+- More words for Filipino, Malay and Bangla
+- Key vibration now starts at 25 ms; change it in settings
+- Fixed: the keyboard no longer changes height when the clipboard menu opens

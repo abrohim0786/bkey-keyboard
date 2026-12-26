@@ -22,12 +22,13 @@ final class TurkishUi {
         TEXT.put("Pin", "Sabitle");
         TEXT.put("Expand", "Genişlet");
         TEXT.put("Collapse", "Daralt");
-        TEXT.put("Powered by KLIPY", "KLIPY tarafından desteklenmektedir");
         TEXT.put("Search KLIPY...", "KLIPY'de ara...");
         TEXT.put("Search emoji...", "Emoji ara...");
         TEXT.put("No emoji found", "Emoji bulunamadı");
         TEXT.put("Undo", "Geri al");
         TEXT.put("No recent emojis yet", "Henüz son kullanılan emoji yok");
+        TEXT.put("No recent GIFs yet", "Henüz son kullanılan GIF yok");
+        TEXT.put("No recent kaomoji yet", "Henüz son kullanılan kaomoji yok");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  Silmek için bir emojiye uzun basın");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  Silmek için bir GIF'e uzun basın");
         TEXT.put("Loading...", "Yükleniyor...");
@@ -39,6 +40,7 @@ final class TurkishUi {
         TEXT.put("This app doesn't allow sending GIFs here", "Bu uygulama buradan GIF gönderilmesine izin vermiyor");
         TEXT.put("This app doesn't allow sending screenshots here", "Bu uygulama buradan ekran görüntüsü gönderilmesine izin vermiyor");
         TEXT.put("Couldn't load GIF", "GIF yüklenemedi");
+        TEXT.put("Couldn't load the sticker", "Çıkartma yüklenemedi");
         TEXT.put("Microphone permission is needed", "Mikrofon izni gerekiyor");
         TEXT.put("No internet connection for voice typing", "Sesle yazma için internet bağlantısı yok");
         TEXT.put("Voice typing failed", "Sesle yazma başarısız oldu");
@@ -53,7 +55,7 @@ final class TurkishUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  Silmek için çıkartmanıza uzun basın");
         TEXT.put("New sticker", "Yeni çıkartma");
         TEXT.put("Type your sticker's words...", "Çıkartmanın sözlerini yazın...");
-        TEXT.put("Tap the sticker to change its color", "Rengini değiştirmek için çıkartmaya dokunun");
+        TEXT.put("Tap to change color", "Rengi değiştirmek için dokunun");
         TEXT.put("My sticker", "Çıkartmam");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  Silmek için bir çıkartmaya uzun basın");
         TEXT.put("All stickers", "Tüm çıkartmalar");

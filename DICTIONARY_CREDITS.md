@@ -55,7 +55,11 @@ word the rules were unsure about was dropped:
    https://github.com/4troDev/profanity.csv (MIT) as a starting point.
 These lists were used only as filters and are not included. Words are stored with য়, ড় and ঢ়
 written as two characters, the way the phonetic keyboard types them. As with Hindi and Urdu, Bangla
-is not auto-corrected: its words show as suggestions.
+is not auto-corrected: its words show as suggestions. 10,490 more words were added below these, up to
+25,000: the most frequent Bengali words of wordfreq (data CC-BY-SA-4.0) that also appear in the
+Leipzig-based Bengali list described under "Extra common words", are accepted by the same Hunspell
+dictionary, and are found, alone or with a common ending, in the same Bengali word lists and in their
+English-Bengali dictionaries. Names of people and offensive words were dropped.
 EnglishTypos.java (English auto-correct fixes) is derived from Wikipedia's "Lists of common
 misspellings/For machines" (https://en.wikipedia.org/wiki/Wikipedia:Lists_of_common_misspellings/For_machines),
 licensed CC-BY-SA-4.0. Only entries with a single lowercase correction were kept, and only when the
@@ -177,8 +181,11 @@ Scannell, GPL, from jmalonzo/tl-wordlist), written there in small letters (names
 there and were left out). The list then had vulgar and offensive words and their forms removed,
 English words that are more common in English than in Filipino removed, and Spanish words that are
 not used in Filipino or first names dropped. Any word the rules were unsure about was dropped, so
-the list is about 11,800 words. A few country and place names are kept with their capital
-(Pilipinas, Maynila, Cebu). Both lists were used only as filters and are not included. Filipino is
+the first part of the list is about 11,800 words. About 6,000 more were added below them, under the same safety rules: words
+of the tl-wordlist also found in the word list of https://github.com/raymelon/tagalog-dictionary-scraper
+(GPL-3.0), words of that second list also seen in wordfreq, and forms in the tl-wordlist whose root is in
+either list. A few country and place names are kept with their capital
+(Pilipinas, Maynila, Cebu). These lists were used only as filters and are not included. Filipino is
 never silently auto-corrected: spellings vary a lot ("kasi/kase"), and English words are mixed in.
 dict_it.txt (Italian) comes from the Italian list of the same FrequencyWords project (CC-BY-SA-4.0),
 limited to the 25,000 most common words, and cleaned with the same three rules as Indonesian; any
@@ -202,7 +209,7 @@ by reading each pair. Words typed without their accent show the accented word as
 The Italian next-word pairs in PredictionEngine.java are everyday phrases.
 dict_ms.txt (Malay) comes from the Malay list of the same FrequencyWords project (CC-BY-SA-4.0),
 cleaned with the same three rules as Indonesian; any word the rules were unsure about was dropped,
-so the list keeps about 12,700 words:
+so the first part of the list keeps about 12,700 words:
 1. Form: plain Latin letters, 2 to 20 letters, seen at least 5 times, no letter three times in a row.
 2. Validity: accepted by the MyEja Malay Hunspell dictionary (https://github.com/xanda/MyEja,
    GPL) and also found in the Malay frequencies of wordfreq (by Robyn Speer, data CC-BY-SA-4.0).
@@ -212,6 +219,8 @@ so the list keeps about 12,700 words:
    same lists as Indonesian plus Malay-only words; words that only contain such a stem by chance
    ("ganjaran", "keizinan") were kept. English words that are more common in English than in Malay
    were dropped. Country names and a few others are kept with their capital (Malaysia, Allah, Islam).
+About 4,500 more words were added below these, all accepted by the same Hunspell dictionary and either found
+in the Malay frequencies of wordfreq or seen at least 5 times in the Malay subtitle list, with the same safety rules.
 These lists were used only as filters and are not included. Malay is not auto-corrected silently and
 has no typo list; words still show as suggestions. The Malay next-word pairs in PredictionEngine.java
 are everyday phrases.
@@ -374,14 +383,40 @@ form without the tonos is rejected by the Greek Hunspell dictionary even with a 
 of the Greek list, and the list holds no other word with the same letters (so "αλλα", which could be
 αλλά or άλλα, is never changed). Other words are not auto-corrected silently and show as suggestions.
 The Greek next-word pairs in PredictionEngine.java are everyday phrases.
+dict_vi.txt (Vietnamese) holds 20,000 words in frequency order: about 5,200 single syllables and 14,800 words
+of two to four syllables written apart ("cảm ơn", "gia đình"). They were counted in the Vietnamese subtitles of
+OpenSubtitles v2018 (http://www.opensubtitles.org/, from OPUS, https://opus.nlpl.eu/), the source of the
+FrequencyWords lists, and kept only when they passed three rules; any word the rules were unsure about was dropped:
+1. Form: every syllable is a possible Vietnamese syllable (consonants, vowels, ending and tone), seen at least 5
+   times. The tone is written in one place only (hòa, thúy).
+2. Validity: a syllable is accepted by the Vietnamese Hunspell dictionary of LibreOffice (vi_VN,
+   by Ivan Garcia and Nguyễn Xuân Minh, GPL-2.0) or is in two dictionaries; a longer word is in at least two of three dictionaries: the word list of
+   Hồ Ngọc Đức (https://github.com/duyet/vietnamese-wordlist, GPL), tudientv and the Vietnamese Wiktionary
+   (both as listed in https://github.com/undertheseanlp/dictionary).
+3. Safety: vulgar, sexual and offensive words and the words built on them were dropped by hand, and so were names,
+   except checked countries, cities and holidays, which keep their capital (Việt Nam, Hà Nội).
+These lists were used only as filters and are not included. The words of several syllables also give
+next-word suggestions, after those of pairs_vi.txt (see "Next-word pairs"). VietnameseTypos.java fixes ươ written uơ ("nguời" -> "người") and syllables ending in c, ch, p
+or t without the tone they must have ("viêc" -> "việc"), only when one word has those letters and Hunspell rejects the wrong
+form. Words typed without any mark are never changed silently and show the marked words as suggestions.
 keytypos_xx.txt (German, Portuguese, Brazilian Portuguese, Indonesian, Turkish, Italian, Malay,
-Polish, Dutch, Ukrainian, Romanian, Czech, Catalan, Swedish, Swahili, Greek, Filipino, Russian, Persian) are slips onto a neighbouring key in the 100 most common everyday words
+Polish, Dutch, Ukrainian, Romanian, Czech, Catalan, Swedish, Swahili, Greek, Filipino, Russian, Persian, Vietnamese) are slips onto a neighbouring key in the 100 most common everyday words
 (5 letters or more) of each language's own list, made from the keyboard's own key positions. A slip
 is kept only when it is not a word in any of the keyboard's dictionaries, is rejected by the
 language's Hunspell dictionary (the Tagalog word list for Filipino, OpenTaal for Dutch; Ukrainian slips are also rejected by the
 Russian one) even with a capital letter, is
 never seen as a word in wordfreq (in the language or in English; for Swahili, in its two Leipzig corpora), is not one letter away from any
 other word of the language, and comes from one word only. The first letter is never changed.
+
+## Next-word pairs
+
+app/src/main/assets/pairs_xx.txt hold words that often follow each other: 500 pairs for each language and 5,000 for
+Vietnamese, whose words are written as separate syllables. They were counted in the subtitles of OpenSubtitles
+(http://www.opensubtitles.org/, v2024 from OPUS, https://opus.nlpl.eu/; v2018 for Vietnamese) and, so that a pair has to be
+common outside films too, in the sentences of Tatoeba (https://tatoeba.org, CC-BY 2.0 FR) and the TED talks of TED2020
+(from OPUS); for Swahili, Filipino, Urdu, Malay and Hindi also in the web sentences of CCMatrix (from OPUS), because many of
+their subtitles are machine translations. Only the most frequent pairs were kept, at most three for each word (six for
+Vietnamese), both words are in the language's own list above, and offensive or violent pairs were dropped by hand.
 
 ## Extra common words (CC-BY-4.0)
 

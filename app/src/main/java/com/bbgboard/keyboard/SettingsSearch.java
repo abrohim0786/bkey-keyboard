@@ -20,7 +20,7 @@ final class SettingsSearch {
 
     /** Which builds show an option: all, bkey Plus only, the Google Play build only, or every
      *  build but Google Play. */
-    static final int ALL = 0, PLUS = 1, PLAY = 2, NOT_PLAY = 3;
+    static final int ALL = 0, PLUS = 1, PLAY = 2, NOT_PLAY = 3, WITH_GIF = 4;
 
     interface Tr { String tr(String ar, String en); }
 
@@ -77,7 +77,7 @@ final class SettingsSearch {
         page(ABOUT, "حول التطبيق والنسخ الاحتياطي", "About & backup", ALL);
         page(SUPPORT, "ادعم bkey", "Support bkey", PLAY);
 
-        opt(LANGUAGE, "إضافة لغة", "Add keyboard");
+        opt(LANGUAGE, "إضافة لغة", "Add language");
         opt(LANGUAGE, "التبديل بسحب زر المسافة", "Switch by swiping the space bar");
 
         opt(THEME, "خط الحروف", "Letter font");
@@ -86,6 +86,7 @@ final class SettingsSearch {
         opt(THEME, "لون زر الإدخال", "Enter key color");
         opt(THEME, "حجم الحروف داخل المربعات", "Key letter size");
         opt(THEME, "ارتفاع الكيبورد العام", "Overall keyboard height");
+        opt(THEME, "مساحة تحت الكيبورد", "Space below keyboard");
         opt(THEME, "ارتفاع صف الاقتراحات العلوي", "Suggestion bar height");
         opt(THEME, "حجم خط الاقتراحات", "Suggestion text size");
 
@@ -140,7 +141,8 @@ final class SettingsSearch {
 
         opt(EMOJI, "حجم الإيموجي في القائمة", "Emoji size in the list");
         opt(EMOJI, "مسح قسم «مستخدم حديثاً»", "Clear \"Recently used\" section");
-        opt(EMOJI, "إظهار تبويب GIF في نافذة الإيموجي", "Show the GIF tab in the emoji panel", PLUS);
+        opt(EMOJI, "إظهار تبويب GIF في نافذة الإيموجي", "Show the GIF tab in the emoji panel", WITH_GIF);
+        opt(EMOJI, "إظهار تبويب الملصقات في نافذة الإيموجي", "Show the stickers tab in the emoji panel");
 
         opt(CLIPBOARD, "حفظ آخر لقطة شاشة في الحافظة", "Save last screenshot to clipboard", PLUS);
         opt(CLIPBOARD, "إظهار آخر نص منسوخ في الاقتراحات", "Show last copied text in suggestions");
@@ -207,6 +209,7 @@ final class SettingsSearch {
             if (e.build == PLUS && !plus) continue;
             if (e.build == PLAY && !play) continue;
             if (e.build == NOT_PLAY && play) continue;
+            if (e.build == WITH_GIF && !plus && !play) continue;
             String title = norm(shownTitle(t.tr(e.ar, e.en)));
             boolean all = true;
             for (String w : words) {

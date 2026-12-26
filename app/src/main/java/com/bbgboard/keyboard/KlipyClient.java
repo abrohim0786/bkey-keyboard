@@ -2,8 +2,10 @@ package com.bbgboard.keyboard;
 
 import android.os.Handler;
 import android.os.Looper;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
+
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -21,19 +23,21 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Fetches animated GIFs with zero user API key required.
+ * Fetches animated GIFs (with automatic zero-key Wikimedia Commons fallback) and KLIPY stickers.
  *
  * 1. Primary (when {@link BuildConfig#KLIPY_API_KEY} is embedded by CI): uses KLIPY seamlessly.
- * 2. Automatic 100% free no-key fallback (when built without a KLIPY secret or if KLIPY fails):
+ * 2. Automatic 100% free no-key fallback for GIFs (when built without a KLIPY secret or if KLIPY fails):
  *    queries Wikimedia Commons' public MediaWiki API with zero API key and zero cost.
  */
 final class KlipyClient {
-
     private KlipyClient() {}
 
     static final String[] TRENDING_QUERIES = {
             "cat funny", "thumbs up", "dance", "applause", "heart"
     };
+    static final String RATING = "g";
+    /** KLIPY's most items in one page; further items come page by page (page starts at 1). */
+    static final int PER_PAGE = 50;
 
     private static volatile boolean lastProviderKlipy = hasBuiltInKey();
 
@@ -62,14 +66,43 @@ final class KlipyClient {
     static final class GifResult {
         final String previewUrl;
         final String fullUrl;
+        final int width;
+        final int height;
         GifResult(String previewUrl, String fullUrl) {
+            this(previewUrl, fullUrl, 0, 0);
+        }
+        GifResult(String previewUrl, String fullUrl, int width, int height) {
             this.previewUrl = previewUrl;
             this.fullUrl = fullUrl;
+            this.width = width;
+            this.height = height;
+        }
+    }
+
+    /** A KLIPY sticker: an animated preview for the grid, and the files it can be sent as. */
+    static final class StickerResult {
+        final String previewUrl;
+        final String webpUrl;
+        final String pngUrl;
+        final String gifUrl;
+        StickerResult(String previewUrl, String webpUrl, String pngUrl, String gifUrl) {
+            this.previewUrl = previewUrl;
+            this.webpUrl = webpUrl;
+            this.pngUrl = pngUrl;
+            this.gifUrl = gifUrl;
+        }
+        /** The same sticker, whatever file is used to send it. */
+        String key() {
+            return previewUrl;
         }
     }
 
     interface Callback {
         void onResult(List<GifResult> results, String error);
+    }
+
+    interface StickerCallback {
+        void onResult(List<StickerResult> results, String error);
     }
 
     static boolean hasBuiltInKey() {
@@ -104,11 +137,21 @@ final class KlipyClient {
                 + gsr + "&gsrlimit=24&prop=imageinfo&iiprop=url|mime|thumburl&iiurlwidth=240&format=json";
     }
 
+    private static String klipyStickersUrl(String apiKey, String path) {
+        return "https://api.klipy.com/api/v1/" + enc(apiKey) + "/stickers/" + path;
+    }
+
     static void trending(Callback cb) {
+        trending(1, cb);
+    }
+
+    static void trending(int page, Callback cb) {
         EXECUTOR.execute(() -> {
             String key = resolveBuiltInKey();
             if (!key.isEmpty()) {
-                HttpResult klipyRes = httpGet(buildTrendingUrl(key));
+                String url = "https://api.klipy.com/api/v1/" + enc(key)
+                        + "/gifs/trending?per_page=" + PER_PAGE + "&page=" + page + "&rating=" + RATING;
+                HttpResult klipyRes = httpGet(url);
                 if (klipyRes.body != null) {
                     List<GifResult> parsed = parseKlipy(klipyRes.body);
                     if (!parsed.isEmpty()) {
@@ -118,20 +161,30 @@ final class KlipyClient {
                     }
                 }
             }
-            fetchWikimediaTrending(cb);
+            if (page > 1) {
+                postSuccess(cb, new ArrayList<>());
+            } else {
+                fetchWikimediaTrending(cb);
+            }
         });
     }
 
     static void search(String query, Callback cb) {
+        search(query, 1, cb);
+    }
+
+    static void search(String query, int page, Callback cb) {
         final String cleanQuery = query == null ? "" : query.trim();
         if (cleanQuery.isEmpty()) {
-            trending(cb);
+            trending(page, cb);
             return;
         }
         EXECUTOR.execute(() -> {
             String key = resolveBuiltInKey();
             if (!key.isEmpty()) {
-                HttpResult klipyRes = httpGet(buildSearchUrl(key, cleanQuery));
+                String url = "https://api.klipy.com/api/v1/" + enc(key)
+                        + "/gifs/search?per_page=" + PER_PAGE + "&page=" + page + "&rating=" + RATING + "&q=" + enc(cleanQuery);
+                HttpResult klipyRes = httpGet(url);
                 if (klipyRes.body != null) {
                     List<GifResult> parsed = parseKlipy(klipyRes.body);
                     if (!parsed.isEmpty()) {
@@ -141,8 +194,32 @@ final class KlipyClient {
                     }
                 }
             }
-            fetchWikimediaSearch(cleanQuery, cb);
+            if (page > 1) {
+                postSuccess(cb, new ArrayList<>());
+            } else {
+                fetchWikimediaSearch(cleanQuery, cb);
+            }
         });
+    }
+
+    static void trendingStickers(int page, StickerCallback cb) {
+        String key = resolveBuiltInKey();
+        if (key.isEmpty()) {
+            mainHandler().post(() -> cb.onResult(new ArrayList<>(), null));
+            return;
+        }
+        fetchJson(klipyStickersUrl(key, "trending?per_page=" + PER_PAGE + "&page=" + page + "&rating=" + RATING),
+                KlipyClient::parseStickers, cb::onResult);
+    }
+
+    static void searchStickers(String query, int page, StickerCallback cb) {
+        String key = resolveBuiltInKey();
+        if (key.isEmpty()) {
+            mainHandler().post(() -> cb.onResult(new ArrayList<>(), null));
+            return;
+        }
+        fetchJson(klipyStickersUrl(key, "search?per_page=" + PER_PAGE + "&page=" + page + "&rating=" + RATING + "&q=" + enc(query)),
+                KlipyClient::parseStickers, cb::onResult);
     }
 
     private static void fetchWikimediaTrending(Callback cb) {
@@ -190,11 +267,31 @@ final class KlipyClient {
         }
     }
 
+    private interface Parser<T> {
+        List<T> parse(String json);
+    }
+
+    private interface Done<T> {
+        void onResult(List<T> results, String error);
+    }
+
+    private static <T> void fetchJson(String urlStr, Parser<T> parser, Done<T> cb) {
+        EXECUTOR.execute(() -> {
+            HttpResult res = httpGet(urlStr);
+            if (res.body == null) {
+                postError(cb, res.error != null ? res.error : "network error");
+                return;
+            }
+            List<T> out = parser.parse(res.body);
+            mainHandler().post(() -> cb.onResult(out, null));
+        });
+    }
+
     private static String enc(String s) {
         try {
             return URLEncoder.encode(s == null ? "" : s, "UTF-8");
         } catch (Exception e) {
-            return "";
+            return s == null ? "" : s;
         }
     }
 
@@ -243,9 +340,10 @@ final class KlipyClient {
         mainHandler().post(() -> cb.onResult(new ArrayList<>(), msg));
     }
 
-    // KLIPY's response shape: {"result":true,"data":{"data":[{"id":..,"file":{
-    //   "xs":{"gif":{"url":..}}, "sm":{...}, "md":{...}, "hd":{...}
-    // }}, ...]}}
+    private static <T> void postError(Done<T> cb, String msg) {
+        mainHandler().post(() -> cb.onResult(new ArrayList<>(), msg));
+    }
+
     static List<GifResult> parseKlipy(String json) {
         List<GifResult> list = new ArrayList<>();
         try {
@@ -260,12 +358,20 @@ final class KlipyClient {
                 JSONObject file = item.optJSONObject("file");
                 if (file == null) continue;
                 String previewUrl = gifUrl(file, "sm");
+                String previewSize = "sm";
                 String fullUrl = gifUrl(file, "md");
                 if (fullUrl == null) fullUrl = gifUrl(file, "hd");
-                if (previewUrl == null) previewUrl = fullUrl;
+                if (previewUrl == null) {
+                    previewUrl = fullUrl;
+                    previewSize = gifUrl(file, "md") != null ? "md" : "hd";
+                }
                 if (fullUrl == null) fullUrl = previewUrl;
                 if (previewUrl != null && fullUrl != null) {
-                    list.add(new GifResult(previewUrl, fullUrl));
+                    JSONObject tier = file.optJSONObject(previewSize);
+                    JSONObject g = tier != null ? tier.optJSONObject("gif") : null;
+                    int w = g != null ? g.optInt("width", 0) : 0;
+                    int h = g != null ? g.optInt("height", 0) : 0;
+                    list.add(new GifResult(previewUrl, fullUrl, w, h));
                 }
             }
         } catch (Exception e) {
@@ -274,8 +380,6 @@ final class KlipyClient {
         return list;
     }
 
-    // Wikimedia Commons MediaWiki API response shape:
-    // {"query":{"pages":{"123":{"imageinfo":[{"url":"...","thumburl":"...","mime":"image/gif"}]}}}}
     static List<GifResult> parseWikimedia(String json) {
         List<GifResult> list = new ArrayList<>();
         try {
@@ -310,9 +414,52 @@ final class KlipyClient {
     }
 
     private static String gifUrl(JSONObject file, String size) {
+        return formatUrl(file, size, "gif");
+    }
+
+    private static String formatUrl(JSONObject file, String size, String format) {
         JSONObject tier = file.optJSONObject(size);
         if (tier == null) return null;
-        JSONObject gif = tier.optJSONObject("gif");
-        return gif != null ? gif.optString("url", null) : null;
+        JSONObject f = tier.optJSONObject(format);
+        String url = f != null ? f.optString("url", "") : "";
+        return url.isEmpty() ? null : url;
+    }
+
+    /** The first of these sizes that has the format, or null. */
+    private static String firstUrl(JSONObject file, String format, String... sizes) {
+        for (String size : sizes) {
+            String url = formatUrl(file, size, format);
+            if (url != null) return url;
+        }
+        return null;
+    }
+
+    // Stickers come in the same shape as GIFs, with transparent files.
+    static List<StickerResult> parseStickers(String json) {
+        List<StickerResult> list = new ArrayList<>();
+        try {
+            JSONObject root = new JSONObject(json);
+            if (!root.optBoolean("result", false)) return list;
+            JSONObject dataWrap = root.optJSONObject("data");
+            JSONArray data = dataWrap != null ? dataWrap.optJSONArray("data") : null;
+            if (data == null) return list;
+            for (int i = 0; i < data.length(); i++) {
+                JSONObject item = data.optJSONObject(i);
+                JSONObject file = item != null ? item.optJSONObject("file") : null;
+                if (file == null) continue;
+                String gif = firstUrl(file, "gif", "md", "hd", "sm");
+                String webp = firstUrl(file, "webp", "md", "hd", "sm");
+                String png = firstUrl(file, "png", "md", "hd", "sm");
+                String preview = firstUrl(file, "gif", "sm", "xs", "md", "hd");
+                if (preview == null) preview = firstUrl(file, "webp", "sm", "xs", "md", "hd");
+                if (preview == null) preview = png;
+                if (preview != null && (gif != null || webp != null || png != null)) {
+                    list.add(new StickerResult(preview, webp, png, gif));
+                }
+            }
+        } catch (Exception e) {
+            AppLogger.log("KlipyClient", "parseStickers()", e);
+        }
+        return list;
     }
 }

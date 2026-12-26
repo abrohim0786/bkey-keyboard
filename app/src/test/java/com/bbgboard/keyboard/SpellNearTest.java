@@ -48,6 +48,17 @@ public class SpellNearTest {
     }
 
     @Test
+    public void severalChoicesBestFirst() {
+        // "tean": "tea" (a letter added) first; "team" (n next to m) before the more common
+        // "than" (h far from e); "mean" is a fourth and left out.
+        Map<String, Integer> r = rank("tea", "than", "team", "mean");
+        java.util.List<String> c = SpellNear.nearWords("tean", r, SpellNear.alphabetOf(r.keySet()), true, 3);
+        assertEquals(java.util.Arrays.asList("tea", "team", "than"), c);
+        assertEquals("tea", SpellNear.nearWordOnKeys("tean", r, SpellNear.alphabetOf(r.keySet())));
+        assertEquals(0, SpellNear.nearWords("ab", r, "ab", true, 3).size());
+    }
+
+    @Test
     public void twoCommonWordsWithoutTheSpace() {
         Map<String, Integer> r = rank("the", "is", "this", "a", "lot", "thesis");
         assertArrayEquals(new String[]{"this", "is"}, SpellNear.missingSpace("thisis", r, 2000, true));

@@ -142,6 +142,7 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         s.add(KeyboardPreferences.LANG_RU, RussianTypos.all());
         s.add(KeyboardPreferences.LANG_UK, UkrainianTypos.all());
         s.add(KeyboardPreferences.LANG_EL, GreekTypos.all());
+        s.add(KeyboardPreferences.LANG_VI, VietnameseTypos.all());
         s.add(KeyboardPreferences.LANG_FA, FarsiTypos.all());
         s.add(KeyboardPreferences.LANG_BN, BanglaTypos.all());
         // The keyboard's own certain fixes (the ones it auto-corrects with).
@@ -263,26 +264,31 @@ public class BkeySpellCheckerService extends SpellCheckerService {
     private static final int NEAR_MAX_RANK = 20000;
     /** Each word of a split must be among a language's 2000 most common words. */
     private static final int SPLIT_MAX_RANK = 2000;
+    /** Choices offered for a marked word, as LatinIME's spell checker offers up to three. */
+    private static final int MAX_CHOICES = 3;
 
     /**
      * A word that no turned-on language knows, one letter away from a common word of one of
-     * them: that word; or two common words typed without the space: both. Null for a known word, a word the user taught, a capitalised word (a
-     * name or on purpose), or a word with digits or symbols (links, emails).
+     * them: that word first, then other close words (up to max); or two common words typed
+     * without the space: both, first. Empty for a known word, a word the user taught, a capitalised
+     * word (a name or on purpose), or a word with digits or symbols (links, emails).
      */
     @SuppressWarnings("unchecked")
-    private String nearNonWord(String typed, List<String> langs) {
+    private List<String> nearNonWord(String typed, List<String> langs, int max) {
+        List<String> none = java.util.Collections.emptyList();
         try {
-            if (langs == null || typed.length() < 3 || typed.length() >= 25 || !SureMisspellings.isPlainWord(typed)) return null;
-            if (!typed.equals(typed.toLowerCase(java.util.Locale.ROOT))) return null;
-            if (userWords.contains(typed) || learned.contains(typed)) return null;
-            String best = null, split = null;
+            if (langs == null || typed.length() < 3 || typed.length() >= 25 || !SureMisspellings.isPlainWord(typed)) return none;
+            if (!typed.equals(typed.toLowerCase(java.util.Locale.ROOT))) return none;
+            if (userWords.contains(typed) || learned.contains(typed)) return none;
+            String split = null;
+            List<String> best = null, others = new ArrayList<>();
             int bestRank = NEAR_MAX_RANK;
             for (String lang : langs) {
                 Object[] d = foldedDict(getApplicationContext(), lang);
                 Map<String, Integer> rank = (Map<String, Integer>) d[0];
                 if (rank.isEmpty()) continue;
                 String t = spellFold(typed, lang);
-                if (rank.containsKey(t) || knownWithClitic(t, rank)) return null;   // a real word of a language that is on
+                if (rank.containsKey(t) || knownWithClitic(t, rank)) return none;   // a real word of a language that is on
                 if (!FULL_DICTS.contains(lang)) continue;
                 // Two common words without the space between them ("thisis"): the two words,
                 // once no turned-on language knows the letters as one word.
@@ -296,14 +302,37 @@ public class BkeySpellCheckerService extends SpellCheckerService {
                 }
                 // English and Spanish are typed on QWERTY: a slip onto a neighbouring key wins.
                 boolean qwerty = KeyboardPreferences.LANG_EN.equals(lang) || KeyboardPreferences.LANG_ES.equals(lang);
-                String near = qwerty ? SpellNear.nearWordOnKeys(t, rank, (String) d[1])
-                        : SpellNear.nearWord(t, null, rank, (String) d[1]);
-                Integer r = near == null ? null : rank.get(near);
-                if (r != null && r < bestRank) { bestRank = r; best = ((Map<String, String>) d[2]).get(near); }
+                // The close words of this language, best first, each among its common words.
+                List<String> words = new ArrayList<>();
+                int firstRank = Integer.MAX_VALUE;
+                for (String w : SpellNear.nearWords(t, rank, (String) d[1], qwerty, max)) {
+                    Integer r = rank.get(w);
+                    String form = ((Map<String, String>) d[2]).get(w);
+                    boolean ok = r != null && r < NEAR_MAX_RANK && form != null;
+                    // Whether a word is marked is decided by the closest word alone, as before.
+                    if (words.isEmpty() && firstRank == Integer.MAX_VALUE && !ok) break;
+                    if (!ok) continue;
+                    if (words.isEmpty()) firstRank = r;
+                    words.add(form);
+                }
+                if (words.isEmpty()) continue;
+                if (firstRank < bestRank) {
+                    if (best != null) others.addAll(best);
+                    best = words;
+                    bestRank = firstRank;
+                } else {
+                    others.addAll(words);
+                }
             }
-            return split != null ? split : best;
+            // The split or the best language's closest word first (the word marked as before),
+            // then the other close words, up to max.
+            List<String> out = new ArrayList<>();
+            if (split != null) out.add(split);
+            if (best != null) for (String w : best) if (w != null && !out.contains(w)) out.add(w);
+            for (String w : others) if (w != null && !out.contains(w)) out.add(w);
+            return out.size() > max ? out.subList(0, max) : out;
         } catch (Exception e) {
-            return null;
+            return none;
         }
     }
 
@@ -403,10 +432,11 @@ public class BkeySpellCheckerService extends SpellCheckerService {
             if (fix == null) {
                 // As LatinIME does: a word in none of the dictionaries, one letter away from a
                 // common word, is marked with that word.
-                String near = s == null || text == null ? null : nearNonWord(text.trim(), enabled);
-                if (near != null) {
+                List<String> near = s == null || text == null ? java.util.Collections.emptyList()
+                        : nearNonWord(text.trim(), enabled, Math.max(1, Math.min(MAX_CHOICES, suggestionsLimit)));
+                if (!near.isEmpty()) {
                     return new SuggestionsInfo(SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO
-                            | SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS, new String[]{near});
+                            | SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS, near.toArray(new String[0]));
                 }
                 return new SuggestionsInfo(SuggestionsInfo.RESULT_ATTR_IN_THE_DICTIONARY, new String[0]);
             }

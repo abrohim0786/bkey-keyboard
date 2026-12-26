@@ -21,12 +21,13 @@ final class MalayUi {
         TEXT.put("Pin", "Semat");
         TEXT.put("Expand", "Kembangkan");
         TEXT.put("Collapse", "Runtuhkan");
-        TEXT.put("Powered by KLIPY", "Dikuasakan oleh KLIPY");
         TEXT.put("Search KLIPY...", "Cari KLIPY...");
         TEXT.put("Search emoji...", "Cari emoji...");
         TEXT.put("No emoji found", "Tiada emoji ditemui");
         TEXT.put("Undo", "Buat asal");
         TEXT.put("No recent emojis yet", "Belum ada emoji terbaharu");
+        TEXT.put("No recent GIFs yet", "Belum ada GIF terbaharu");
+        TEXT.put("No recent kaomoji yet", "Belum ada kaomoji terbaharu");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  Tekan lama mana-mana emoji untuk memadamnya");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  Tekan lama mana-mana GIF untuk memadamnya");
         TEXT.put("Loading...", "Memuatkan...");
@@ -38,6 +39,7 @@ final class MalayUi {
         TEXT.put("This app doesn't allow sending GIFs here", "Apl ini tidak membenarkan GIF dihantar di sini");
         TEXT.put("This app doesn't allow sending screenshots here", "Apl ini tidak membenarkan tangkapan skrin dihantar di sini");
         TEXT.put("Couldn't load GIF", "Tidak dapat memuatkan GIF");
+        TEXT.put("Couldn't load the sticker", "Tidak dapat memuatkan pelekat");
         TEXT.put("Microphone permission is needed", "Kebenaran mikrofon diperlukan");
         TEXT.put("No internet connection for voice typing", "Tiada sambungan Internet untuk taipan suara");
         TEXT.put("Voice typing failed", "Taipan suara gagal");
@@ -52,7 +54,7 @@ final class MalayUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  Tekan lama pelekat anda untuk memadamnya");
         TEXT.put("New sticker", "Pelekat baharu");
         TEXT.put("Type your sticker's words...", "Taip perkataan pelekat...");
-        TEXT.put("Tap the sticker to change its color", "Ketik pelekat untuk menukar warnanya");
+        TEXT.put("Tap to change color", "Ketik untuk tukar warna");
         TEXT.put("My sticker", "Pelekat saya");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  Tekan lama mana-mana pelekat untuk memadamnya");
         TEXT.put("All stickers", "Semua pelekat");

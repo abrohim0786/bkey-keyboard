@@ -38,6 +38,7 @@
 😔	cara desanimada|abatuda|avorrida|avorrit|cara|decebuda|decebut|desanimada|desanimat|pensatiu|pensativa|perduda|perdut|que malament|trist|trista
 😟	cara de preocupació|cara|estrès|nerviosa|nervis|nerviós|preocupació|preocupada|preocupat|sorpresa|sorprès
 😕	cara de confusió|arrufada|cara|confosa|confusió|confós|ho sento|m’és igual|ni idea|no ho sé|trist|trista|um um
+🫤	cara amb la boca en diagonal|cara de decepció|cara d’escepticisme|cara d’inseguretat|confusió|confós|decebut|dubte|dubtós|escèptic|frustració|frustrat|insegur|meh|m’és igual
 🙁	cara una mica arrufada|cara|emmurriada|emmurriat|empipada|empipat|trist|trista
 ☹️	cara arrufada|cara|emmurriada|emmurriat|empipada|empipat|enfadada|enfadat|trist|trista
 😣	cara de perseverança|cara|centrar-se|concentració|concentrar-se|mal de cap|perseverança|perseverar
@@ -45,9 +46,14 @@
 😫	cara de cansament|becaina|cansada|cansament|cansat|cara|sentiments|trist|trista
 😩	cara d’esgotament|afamada|afamat|cansada|cansat|cara|esgotada|esgotament|esgotat|fracàs|infeliç|no|plorant|sentiments|somnolent|somnolenta|trist|trista
 🥺	cara de súplica|cara|compassió|per què no|pietat|si us plau|sispli|suplicar|súplica|trist|trista|ulls de cadell|ulls grans
+🥹	cara que s’aguanta les llàgrimes|admiració|agraït|avergonyit|dolor|emoció|enuig|gratitud|llàgrimes d’alegria|oh|orgull|resistir|sentiments|si us plau
 😢	cara que plora|cara|infeliç|llàgrimes|plorant|plorar|sentiments|terrible|trist|trista|trobar a faltar
 😭	cara que plora desconsoladament|bramar|cara|infeliç|llàgrima|llàgrimes de desconsol|plorant|plorar|sanglot
 😮‍💨	cara que exhala|alleujament|exhalar|exhaust|xiulet|xiuxiueig
+🤥	cara de mentider|Pinotxo|cara|mentider|nas
+🫨	cara que tremola|cara|caram|pànic|sorpresa|terratrèmol|tremolar|tremolor|vibració|vibrar|xoc
+🙂‍↔️	cap que tremola horitzontalment|negació|no|tremolar|tremolor
+🙂‍↕️	cap que tremola verticalment|afirmació|sí|tremolar|tremolor
 😤	cara que treu fum del nas|cara|enfadada|enfadat|enrabiada|enrabiat|fum|furiosa|furiós|fúria|infeliç|ira|nas|sentiments
 😠	cara enfadada|cara|culpa|empipada|empipat|enfadada|enfadat|frustrada|frustrat|furiosa|furiós|infeliç|ira
 😡	cara enutjada|cara|cara vermella|enutjada|enutjat|furiosa|furiós|ira|irritant|ràbia|sentiments|vermell
@@ -64,10 +70,13 @@
 🤗	cara amb abraçada|abraçada|abraçant|cara|mans
 🤔	cara pensativa|barbeta|cara|considerar|curiosa|curiós|mentó|mmm|pensant|pensatiu|pensativa|reflexionant|reflexionar
 🤭	cara amb la mà sobre la boca|adonar-se sobtadament|ai!|riure ximplet|secret|sorpresa|tapant-se la boca|tenir el riure ximplet|ups|xoc
+🫢	cara amb ulls oberts i mà sobre la boca|al·lucinar|callar|cara amb els ulls oberts i la mà sobre la boca|estupefacció|incredulitat|increïble|por|sorpresa|vergonya
+🫣	cara tapada que espia amb un ull|amagar-se|espiar|fascinació|mirada|mirar|por|timidesa|vergonya
 🤫	cara que demana silenci|callar|psit|pst|silenci
 🫡	cara que saluda|bona sort|exèrcit|ordre|respecte|salutació|sí|sí, senyor|sí, senyora|val
 🫠	cara que es desfà|acalorada|acalorat|calor|desaparèixer|desfer-se|dissoldre’s|fondre’s|haha|líquid|sarcasme|vergonya
 😶	cara sense boca|callada|callat|cara|en blanc|inexpressiu|inexpressiva|secret|sense boca|sense paraules|silenci|silenciosa|silenciós
+🫥	cara amb línia de punts|amagar-se|depressió|desaparèixer|introversió|invisible|m’és igual
 😶‍🌫️	cara entre núvols|cap als núvols|distracció|distret
 😐	cara neutra|bé|cara|cara seriosa|en blanc|gelosa|gelós|inexpressiu|inexpressiva|infeliç|neutral|no impressiona|no és divertit|no és per riure
 😑	cara inexpressiva|Déu meu|bàsic|bàsica|cara|cara de pòquer|dolent|dolenta|gelosa|gelós|incòmoda|incòmode|inexpressiu|inexpressiva|inexpressió|infeliç|mort|morta|no|oh!|què coi
@@ -120,12 +129,15 @@
 🙉	mona que no escolta|animal|escoltar|gest|massa informació|mona|no|orelles|orelles tapades|prohibit|pst|secret
 🙊	mona que no parla|animal|boca tapada|gest|mona|no|parlar|prohibit|secret|sigil|silenci|ui!
 ❤️	cor vermell|amor|cor|emoció
+🩷	cor rosa|adorable|agradar|amor|bonic|cor|especial|rosa
 🧡	cor taronja|taronja
 💛	cor groc|amor|cardíac|cardíaca|cor|emoció|groc|t’estimo
 💚	cor verd|amor|cor|emoció|romàntic|romàntica|t’estimo|verd
 💙	cor blau|amor|aventura amorosa|cor|emoció|t’estimo
+🩵	cor blau cel|amor|blau cel|bonic|cian|cor|turquesa
 💜	cor lila|amor|cor|el millor|emoció|la millor|t’estimo
 🖤	cor negre|cor|dolent|dolenta|malvada|malvat|negre
+🩶	cor gris|amor|bonic|cor|gris|plata|platejat
 🤍	cor blanc|blanc|cor
 🤎	cor marró|cor|marró
 ❤️‍🔥	cor en flames|amor|cor|cor sagrat|foc|luxúria
@@ -160,17 +172,22 @@
 🤳	autofoto|càmera|foto|mòbil|selfie
 💪	bíceps tensat|aixecament de peses|braç|bíceps|cos|culturista|còmic|flexió de bíceps|fort|forta|forçuda|forçut|musculada|musculat|múscul
 🦾	pròtesi de braç|accessibilitat|braç mecànic|pròtesi
+🦿	pròtesi de cama|accessibilitat|cama mecànica|cama ortopèdica|pròtesi
 🦵	cama|cama doblegada|cama flexionada|extremitat|genoll|peu|puntada de peu
 🦶	peu|peus|puntada de peu|trepitjada|turmell
 👂	orella|cos|escoltar|orelles|oïda|sentir|so
 🦻	orella amb audiòfon|accessibilitat|problema d’audició
 👃	nas|cos|nassos|olor|olors|pudor|tafaner|tafanera
 🧠	cervell|coneixement|intel·ligent|llest|saviesa
+🫀	cor|anatomia|batec|cardiologia|cor real|pols|vermell|òrgan
+🫁	pulmons|exhalació|inhalació|pulmó|respiració|respirar|òrgan
 🦷	dent|blanc|dentista|dents|perlina|perlí
+🦴	os|esquelet|gos|os de la sort|ossos
 👀	ulls|Déu meu|cara|cos|mirant|mirar|ull|ullada|veure|vista
 👁️	ull|cos
 👅	llengua|cos|llepada|llepar|xarrupada|xarrupar
 👄	boca|bellesa|cos|fer un petó|llavis|petó|pintallavis
+🫦	boca que es mossega el llavi|flirteig|incomoditat|llavi|mossegada|nervis|petó|pintallavis|por|preocupació|preocupat|sexy
 👌	senyal d’aprovació amb la mà|acceptació|d’acord|entesos|genial|impressionant|mà|mà d’acceptació|ok|perfecte|senyal d’aprovació
 🤌	dits junts|dits|gest de la mà|interrogació|italià|paciència|què dius|relaxació|sarcàstic
 🤏	mà que pessiga|dits|petit|quantitat petita|una mica
@@ -186,18 +203,29 @@
 🖕	dit del cor|dit|dit cor|dit del mig|dit mitger|fer la figa|mà
 👇	dit índex que apunta cap avall|avall|índex
 ☝️	índex que apunta cap amunt|això|amunt|assenyalar|dit|mà|índex
+🫵	índex que assenyala l’espectador|apuntar|assenyalar|dit|mà|tocar|tu
 👋	mà que saluda|adeu|ei|ens veiem|fins aviat|fins després|he de marxar|hola|me’n vaig|mà|que hi ets?|saludant|saludar|salutació
 🤚	revers de la mà|alçada|mà|revers
 🖐️	mà oberta|alto|dits|dits oberts|mà|mà aixecada amb els dits oberts|mà amb els dits oberts
 ✋	mà aixecada|alto|cinc|mà|xoca-la
 🖖	salutació vulcaniana|Spock|Star Trek|dit|mans|mà|vulcanià
+🫱	mà cap a la dreta|a la dreta|agafar|dreta|encaixada de mans|encaixar|mà
+🫲	mà cap a l’esquerra|a l’esquerra|agafar|encaixada de mans|encaixar|esquerra|mà
+🫳	mà amb el palmell cap avall|abaixa|agafar|deixar anar|descarta|mà|no|rebutja|recollir
+🫴	mà amb el palmell cap amunt|acosta’t|aixeca|digue’m|dona’m|mà|no ho sé|ofereix|vine
+🫷	mà que empeny cap a l’esquerra|aturar|bloquejar|empènyer|esperar|esquerra|prou|rebutjar|xoca|xocar
+🫸	mà que empeny cap a la dreta|aturar|bloqueja|bloquejar|dreta|empènyer|esperar|prou|rebutjar
 💯	100 punts|100|cent punts|cert|clarament|estic d’acord|punts|puntuació|puntuació perfecta|sens dubte|sí|veritat
+💢	símbol d’enuig|còmic|enfadada|enfadat|enuig|furiosa|furiós|malhumorada|malhumorat|símbol d’ira
 💥	col·lisió|bomba|bum|col·lidir|còmic|esclat|explotar
 💫	mareig|brillant|còmic|estel fugaç|estrella|estrelles|marejada|marejat
 💦	gotes de suor|aigua|còmic|entrenament|entrenar-se|esquitxada|gota|gotes|suor
 💨	sortir corrent|còmic|córrer|he de marxar|núvol|pet|pressa|ràpid
 🕳️	forat
 💬	bafarada de parlar|bafarada|conversa|còmic|discurs|diàleg|escrivint|missatge|parla|parlar|sms|text
+👁️‍🗨️	ull dins d’una bafarada|bafarada|testimoni|ull|vist
+🗨️	bafarada de parlar cap a l’esquerra|bafarada|diàleg|esquerra|parla|parlar
+🗯️	bafarada d’enuig cap a la dreta|bafarada|dreta|empipada|empipat|enfadada|enfadat|furiosa|furiós|parlar
 💭	bafarada de pensar|adonar-se|bafarada|còmic|decisions|dibuix animat|idea|il·lusió|invenció|invent|pensament|pensaments|pensant|pensar|preguntar-se|somni|somnis
 💤	zzz|adormida|adormit|bona nit|cansada|cansat|còmic|dormir|son|zz
 👶	nadó|bebè|bebès|embarassada|jove|nounat
@@ -205,29 +233,127 @@
 👦	noi|jove|nen
 👧	noia|filla|jove|nena|trenes|ulls brillants
 🧑	persona|adult|gènere neutre
+👱	persona: cabells rossos|cabells|cabells curts rossos|cabells rossos|cara|home|persona|persona amb cabells curts i rossos|persona amb cabells rossos|persona amb els cabells rossos|persona rossa|ros
 👨	home|amic|masculí|noi|xicot
 👩	dona|adulta|castanya|femení|senyora|tall de cabells
+🧑‍🦰	persona: cabells vermells|adult|cabells vermells|gènere neutre|persona
+🧑‍🦱	persona: cabells arrissats|adult|cabells arrissats|gènere neutre|persona
+🧑‍🦳	persona: cabells blancs|adult|cabells blancs|gènere neutre|persona
+🧑‍🦲	persona: calvície|adult|calvície|gènere neutre|persona
 🧓	persona gran|adult|gran|gènere neutre|persona|persona anciana
 👴	home gran|ancià|avi|calb|gran|home|iaio|perdent cabell|savi|vell
 👵	dona gran|anciana|cabell gris|dona|gran|iaia|monyo|sàvia|vella|àvia
+🙍	persona emmurriada|afectada|cara trista|disgustada|dona emmurriada|emmurriament|gest|molesta|persona|persona arrufada|trista
+🙎	persona enutjada|arrufar les celles|cara d’enfadada|dona|dona empipada|enfadada|enuig|ganyota|gest|morros|persona
+🙅	gest de negació|barrar el pas|braços|dona|dona fent el gest de negació|gest|mà|negació|no|persona|persona fent el gest de negació|prohibit
+🙆	gest d’aprovació|aprovació|braços amunt|cara|d’acord|exercici|mans al cap|persona|persona amb els braços amunt|persona amb les mans amunt|persona fent el gest d’aprovació
+💁	persona amb mà inclinada cap amunt|ajuda|flexió|informació|moviment dels cabells|mà|persona|persona amb la mà inclinada cap amunt|sarcasme|sarcàstica|xafarderia|és igual
+🙋	persona amb la mà aixecada|dona que aixeca la mà|gest|ho sé|jo|mà|mà aixecada|noia que aixeca la mà|persona|persona contenta que aixeca la mà|persona que aixeca la mà|pregunta|somriure
+🧏	persona sorda|accessibilitat|oïda|sentir|sord|sorda
+🙇	persona capcota|capbaix|capcot|demanar perdó|disculpa|gest|inclinació|meditació|meditar|perdó|persona|persona capbaixa|persona fent una reverència|persona inclinant-se|reverència
+🤦	persona amb la mà a la cara|cara|exasperació|frustració|incredulitat|mà a la cara|persona|vergonya
+🤷	persona que arronsa les espatlles|arronsar|desconeixement|dubte|espatlles|ignorància|indiferència|ni idea|no ho sé|persona|persona arronsant les espatlles|persona dubtant|persona que dubta
+🧑‍⚕️	professional de la salut|doctor|infermer|salut|terapeuta
+🧑‍🎓	estudiant|graduat
+🧑‍🏫	professor|instructor|mestre
+🧑‍⚖️	jutge|balança
+🧑‍🌾	agricultor|granger|jardiner|llaurador|pagès|ramader|rural
+🧑‍🍳	cuiner|xef
+🧑‍🔧	mecànic|electricista|lampista
+🧑‍🏭	operari|fàbrica|industrial|treballador
+🧑‍💼	treballador d’oficina|arquitecte|negoci|oficina
+🧑‍🔬	científic|biòleg|enginyer|físic|químic
+🧑‍💻	tecnòleg|desenvolupador|inventor|programador
+🧑‍🎤	cantant|actor|estrella|presentador
+🧑‍🎨	artista|paleta
+🧑‍✈️	pilot|avió
+🧑‍🚀	astronauta|coet
+🧑‍🚒	bomber|bombera|camió de bombers
+👮	agent de policia|agent|detenir|gorra de policia|home|persona|poli|policia|seguretat
+🕵️	detectiu|espia|home|investigador
+💂	guarda|Londres|barret|palau de Buckingham
 👨‍👩‍👧‍👦	família: home, dona, noia i noi|criatura|dona|família|fill|filla|home|mare|nen|nena|noi|noia|pare
+🗣️	persona que parla|cap|cap que parla|parlant|parlar|persona|silueta|silueta que parla
+👤	silueta d’un bust|bust|misteriosa|misteriós|ombra|silueta
+👥	silueta de bustos|amic|amics|bustos|persones|siluetes|tothom
+🫂	persones que s’abracen|abraçada|adeu|amistat|amor|gràcies|hola
+👣	petjades|caminar|cos|descalç|descalça|empremta|petja|roba|vestit
 🧔	persona: barba|barba|barbut|bigoti|bigotut|persona|persona amb barba
 👳	persona amb turbant|home|home amb turbant|persona|turbant
+👲	home amb barret xinès|barret|gorra|guapimao|home|xinès
 🧕	dona amb el cap cobert|cap cobert|dona amb mocador de cap|hijab|mantellina|mocador de cap
+🤵	persona amb esmòquing|elegant|esmòquing|formal|home|nuvi|persona
+👰	persona amb vel|casament|núvia|núvia amb vel|persona|vel
+🤰	dona embarassada|dona|embarassada|embaràs|prenyada
+🫃	home embarassat|embarassat|embaràs|menjar massa|panxa|prenyat
+🫄	persona embarassada|embarassada|embarassat|embaràs|menjar massa|panxa|prenyada|prenyat
+🤱	dona que alleta|alletar|lactant|lactància|nadó|pit
+🧑‍🍼	persona que alleta un bebè|alimentar|alletar|bebè|biberó|dona|home|persona
+👼	angelet|ales|bebè|conte de fades|església|fantasia|àngel
+🎅	pare noel|Nadal|Noel|Santa Claus|celebració|conte de fades|fantasia|pare
+🤶	mare noel|Nadal|Noel|còfia|mare|senyora|àvia
+🧑‍🎄	noel|Nadal|festes|persona|santa claus
 🥷	ninja|assassí|guerrer|lluitador|ocult|persona|sigil·lós
+👷	treballador de la construcció|casc|casc de protecció|casc de seguretat|construcció|feina|home|obra|paleta|persona|treballador
+🫅	persona amb corona|monarca|noble|noblesa|rei|reial|reialesa|reina
 🤴	príncep|reial|reialesa
 👸	princesa|conte|conte de fades|corona|fades|fantasia|reial|reialesa|reina
 🦸	superheroi|bo|bé|heroi|heroïna|persona|persona amb superpoders|superheroïna|superman|superpoder|superpoders
 🦹	superdolent|criminal|dolent|malvat|persona|persona dolenta|persona malvada|superpoder|superpoders
 🧙	mag|barret de punta|bruixa|bruixot|conjur|encantament|fantasia|fetiller|fetillera|personatge|personatge fantàstic|sortilegi
+🧚	fada|Oberó|Puck|Titània|ales|conte|conte de fades|fantasia|follet|mitologia|personatge|personatge fantàstic
+🧛	vampir|Dràcula|dents|disfressa|esgarrifós|fantasia|halloween|mort vivent|morta vivent|personatge|personatge fantàstic|sang|supernatural|ullals|xuclar la sang
+🧜	persona sirena|cant de sirena|conte de fades|criatura|criatura del mar|fantasia|folklore|mitologia|personatge|personatge fantàstic|sirena|trident|tritó
+🧝	elf|el senyor dels anells|encantament|fantasia|folklore|mitologia|màgic|orelles de punta|personatge|personatge fantàstic
 🧞	geni|desitjos|fantasia|fregar la llàntia|geni blau|geni de la llàntia|personatge|personatge fantàstic
+🧟	zombi|esgarrifós|halloween|horror|mort|mort vivent|por|terror|terrorífic|walking dead
+🧌	trol|conte|fades|fantasia|monstre
+💆	persona que rep un massatge al cap|bellesa|calmar|cara|mal de cap|massatge|massatge de cap|massatge facial|persona|persona que rep un massatge facial|relax|relaxació|relaxant|saló|spa|tensió
+💇	persona que es talla els cabells|bellesa|cabells|cara|perruqueria|persona|persona a la perruqueria|tallada de cabells|tallar els cabells|tallat de cabells
 🚶	persona que camina|caminada|caminar|home|home que camina|noi|passeig|passejada|passejar|passejar xino-xano|persona|persona caminant|vianant
+🧍	persona dreta|dempeus|dret|dreta
+🧎	persona agenollada|agenollada|agenollat|de genolls|genoll|genolls
+🧑‍🦯	persona amb un bastó per a invidents|accessibilitat|invident
+🧑‍🦼	persona amb una cadira de rodes elèctrica|accessibilitat|cadira de rodes amb motor|cadira de rodes elèctrica|persona amb una cadira de rodes amb motor
+🧑‍🦽	persona amb una cadira de rodes manual|accessibilitat|cadira de rodes manual
 🏃	persona que corre|corredor|corredora|corrent|cursa|esport|marató|persona|pressa|ràpid|ràpida|velocitat
 💃	dona que balla|ballant|ballarina|dansa|dona|elegant|festiva|flamenc|flamenca|ritme|salsa|talent|tango
 🕺	home que balla|ball|ballant|ballem|dansa|disco|elegant|flamenc|home|música|ritme|salsa|talent|tango
+🕴️	home de negocis que levita|home|home amb vestit de negocis que levita|levitar|negocis|vestit
+👯	persones que ballen disfressades|amigues|ballarines|bessones|conillet|conilletes|dansaires|dobles|dones|dones idèntiques|dues dones|dues noies|festa|germanes|noies idèntiques|orelles de conill|orelletes de conill|parella|persones
+🧖	persona a la sauna|bany de vapor|persona|persona en un bany de vapor|persona en una sauna|relaxació|sauna|spa|vapor
+🧗	persona que escala|escalada|escalador|escaladora|escalar|esport|muntanya|persona|persona escalant
+🤺	persona que fa esgrima|esgrima|esgrimidor|esgrimidora|espasa|floret|sabre|tirador|tiradora
+🏇	curses de cavalls|cavall|cavall de cursa|cavalls|curses|equitació|genet|joquei|triple corona
+⛷️	esquiador|esquiadora|esquiar|neu
+🏂	surfista de neu|esport|esquiar|esquí|neu|surf de neu|surfista
+🏌️	golfista|birdie|bola|esport|golf|green|home que juga al golf|pal|persona que juga al golf|pilota|putt
+🏄	persona que fa surf|esport|mar|onada|persona fent surf|platja|surf|surfista|taula
+🚣	persona que rema en una barca|aigua|barca de rems|bot|canoa|esport|llac|navegar|persona remant en una barca|pesca|remar|rems|riu
+🏊	persona que neda|crol|esport|natació|nedador|nedar|persona nedant|triatló
+⛹️	persona amb una pilota|basquetbol|bàsquet|esport|esportista|home|home amb una pilota|home fent botar una pilota|jugador de basquetbol|jugador de bàsquet|persona|persona fent botar una pilota|pilota|tir lliure
+🏋️	persona que aixeca pesos|aixecador|culturista|entrenament|esport|exercici|halter|halterofília|home que aixeca pesos|persona|persona que practica halterofília|pes
+🚴	ciclista|bici|bicicleta|ciclisme|esport|persona|persona amb bicicleta|persona en bicicleta|persona pedalejant
+🚵	ciclista de muntanya|anar amb bicicleta|bicicleta|ciclisme|ciclisme de muntanya|ciclista|esport|muntanya|pedalejar|persona amb bicicleta de muntanya
+🤸	persona que fa la roda|esport|exercici|gimnasta|gimnàstica|persona|persona fent la roda|roda
+🤼	persones que lluiten|combat|enfrontament|esport|lluita grecoromana|lluita lliure|lluitadores|lluitadors|lluitar|persones|persones lluitant|quadrilàter
+🤽	persona que juga a waterpolo|aigua|esport|esport aquàtic|esportista|persona|persona jugant a waterpolo|waterpolista|waterpolo
+🤾	persona que juga a handbol|esport|esportista|handbol|persona|persona jugant a handbol|pilota
+🤹	persona que fa malabars|circ|home|home fent malabars|home que fa malabars|joc malabar|malabarisme|malabarista|malabars|multitasca|persona|persona fent malabars
+🧘	persona en la posició de lotus|amb les cames creuades|cames creuades|ioga|iogui|lotus|meditació|pau|persona|persona en posició de lotus|persona meditant|relax|zen
+🛀	persona a la banyera|bany|banyera|persona
+🛌	persona al llit|becaina|bona nit|cansada|cansat|dormir|hotel|llit|nit|persona|zz|zzz
+🧑‍🤝‍🧑	persones que s’agafen de la mà|agafar|agafar-se de la mà|mans agafades|mà|parella|persona
+👭	dones que s’agafen de la mà|agafar-se de la mà|amigues|amistat|cita|dones|gai|germana|germanes|lesbiana|lgbt|lgbtq|lgbtqia|mans agafades|millor amiga|millors amigues|noies|parella|parella de dones|queer
+👫	home i dona que s’agafen de la mà|agafar-se de la mà|amics|amigues|cita|dona|enamorats|flirteig|home|mans agafades|parella|tothom
+👬	homes que s’agafen de la mà|Gèmini|agafar-se de la mà|amic|amics|bessons|cita|els millors amics|enamorats|gai|home|lgbt|lgbtq|lgbtqia|mans agafades|mà|nois|parella|queer
+💏	petó|amor|aniversari|aventura|cita|cor|parella|romàntic
+💑	parella amb un cor|amor|aniversari|aventura amorosa|cor|parella|petó|romàntic
 🌙	lluna creixent|creixent|espai|lluna|ramadà
+🌚	cara de lluna nova|cara|espai|lluna|lluna nova
 🌛	lluna en el primer quart amb cara|cara|creixent|espai|lluna|quart
 🌜	lluna en l’últim quart amb cara|cara|fase lunar|lluna|lluna en quart minvant amb cara|lluna minvant amb cara|minvant|quart|somnis
+🌡️	termòmetre|temperatura|temps
 🌝	lluna plena amb cara|brillant|cara|lluna|plena
 🌞	sol amb cara|assolellat|calor|cara|clar|dia|llum del sol|sol|temps
 🌕	lluna plena|espai|lluna|plena
@@ -256,29 +382,67 @@
 ❄️	floc de neu|floc|fred|neu|temps|volva de neu
 ☃️	ninot de neu|fred|neu|nevada|ninot
 ⛄	ninot de neu sense neu|fred|neu|ninot
+☄️	cometa|espai
 🌬️	vent|bufar|cara|cara de vent|núvol
+🌀	cicló|mareig|marejada|marejat|remolí|temps|tifó|tornado
 🌪️	tornado|núvol|remolí|remolí de vent|temps
 🌫️	boira|núvol|temps
 🌈	arc de Sant Martí|Sant Martí|arc|bisexual|gai|gènere no-binari|lgbt|lgbtia|lgbtq|natura|orgull|pluja|queer|temps|transgènere|transsexual
 ☔	paraigua amb gotes de pluja|gota|gotes|meteorologia|paraigua|pluja|temps
+⛱️	para-sol a la sorra|para-sol|pluja|sol|sorra
 ☂️	paraigua|pluja
 💧	gota|aigua|còmic|fred|llàgrima|natura|suor|temps|trist|trista
 🌊	onada|aigua|mar|natura|oceà|ona|surf|surfista
 🌍	globus terraqüi amb Europa i Àfrica|Europa|bola del món|món|terra|Àfrica
 🌎	globus terraqüi amb Amèrica|Amèrica|bola del món|globus terraqüi|món|terra
 🌏	globus terraqüi amb Àsia i Austràlia|Austràlia|bola del món|món|terra|Àsia
+🌐	globus terraqüi amb meridians|bola del món|meridians|món|terra|xarxa d’abast mundial
 🪐	planeta amb anell|planeta amb anells|saturn|saturniana|saturnià|saturní
 🌠	estel fugaç|cel|espai|estel|estrella|fugaç|pluja d’estels
 🌌	Via Làctia|espai|temps
 🕌	mesquita|islam|musulmana|musulmà|religió
+🛕	temple hindú|hinduisme|hindú|temple
+🕍	sinagoga|judaisme|jueu|jueva|religió|temple
+⛩️	santuari xintoista|religió|santuari|temple|xintoista
 🕋	Ka’ba|islam|musulmà|religió
+⛲	font
+⛺	tenda|acampada|campament|càmping|tenda de campanya
+🌁	paisatge emboirat|boira|bromosa|bromós|paisatge
+🌃	nit estrellada|estel|estrella|estrelles|nit|nit estelada
+🏙️	paisatge urbà|ciutat|paisatge|urbà
+🌄	alba sobre les muntanyes|matí|muntanya|muntanyes|sol|sortida del sol
+🌅	alba|matí|sol|sortida del sol|temps
+🌆	paisatge urbà al vespre|ciutat|crepuscle|edifici|ocàs|paisatge urbà|posta de sol|vespre
+🌇	posta de sol|ciutat|crepuscle|edifici|ocàs|sol
+🌉	pont de nit|nit|pont
+♨️	fonts termals|aigües termals|brolladors|calor|complex turístic|fumejant|vapor
+🎠	cavallets|atraccions|cavall|entreteniment
+🛝	tobogan|divertit|jugar|lliscar|parc
+🎡	roda de fira|fira|parc d’atraccions|roda
+🎢	muntanya russa|atraccions|parc d’atraccions
+💈	barberia|afaitada|barber|pal|pal de barberia|tallada de cabells
+🎪	carpa de circ|carpa|circ
+🚂	locomotora|ferrocarril|motor|tren|trens|vagó de cua|vapor|vehicle|viatge
+🚃	vagó de tren elèctric|elèctric|ferrocarril|tramvia|transport|tren elèctric|troleibús|vagó|viatge
+🚄	tren d’alta velocitat|Shinkansen|alta velocitat|ferrocarril|tren|velocitat|via del tren
+🚅	tren bala|alta velocitat|bala|ferrocarril|shinkansen|tren|velocitat|via del tren|viatge
 📿	rosari|collaret|granadura|oració|religió
 🕯️	espelma|cera|flama|llum
 🪔	llum d’oli|ble|bricolatge|llum|llàntia|llàntia d’oli|làmpada|làmpada d’oli|oli
 🎉	tub de confeti|celebració|confeti|emocionada|emocionat|festa|genial|hurra!|tatxam|tub|visca!
 🎊	bola de confeti|bola|celebració|celebrar|confeti|festa
+🎋	arbre dels desitjos de tanabata|Tanabata|arbre|arbre dels desitjos|celebració|desitjos|japonès|pancarta
+🎍	decoració de pi|bambú|celebració|decoració|japonès|pi
+🎎	nines japoneses|celebració|festival|nines
+🎏	banderins de carpes|banderins|carpa|carpes|celebració
+🎐	campaneta de vent|campaneta|celebració|vent
+🎑	cerimònia de la lluna|celebració|cerimònia|lluna
+🧧	sobre vermell|bona sort|diners|hóngbāo|lai see|regal
 🎈	globus|aniversari|celebració|celebrar
 🎁	regal embolicat|Nadal|aniversari|caixa|celebració|embolicat|llaç|regal|sorpresa
+🎗️	llaç commemoratiu|celebració|cinta|commemorar
+🎟️	bitllet d’entrada|accés|admissió|bitllet|bitllets d’entrada|entrada
+🎫	tiquet|admissió|entrada|resguard
 🎂	pastís d’aniversari|aniversari|celebració|dolç|pastís|per molts anys|postres
 🎀	llaç|celebració|cinta
 🎄	arbre de Nadal|Nadal|arbre|celebració
@@ -305,24 +469,43 @@
 🍁	fulla d’auró|auró|caient|fulla
 🍂	fulla seca|fulla|fulla que cau|seca|tardor
 🍃	fulla que vola amb el vent|fulla|sortir volant|vent|voletejar
+🪹	niu buit|branca|covar|llar|niu
+🪺	niu amb ous|covar|niu|ocell|ou|ous
+🍄	bolet|Mario|bolet verinós|fong|planta
 🌱	brot|jove|nou|planta|plançó
 🌲	arbre de fulla perenne|arbre|arbre de Nadal|avet|bosc|fulla perenne|perenne|pi
 🌳	arbre de fulla caduca|arbre|bosc|caduc|caiguda de fulles|hàbitat|verd
 🪴	planta amb test|casa|créixer|decoració|planta|test
 🌸	flor de cirerer|cirerer|flor|florir|planta|primavera
+💮	flor blanca|blanca|flor
+🪷	lotus|bellesa|budisme|calma|flor|hinduisme|pau|puresa|serenitat|Índia
+🏵️	roseta|planta
 🌹	rosa|Sant Valentí|bellesa|elegant|flor|planta|rosa d’amor|vermella
 🥀	rosa pansida|flor|marcida|mústia|pansida|rosa
 🌺	hibisc|flor|planta
 🌻	gira-sol|aire lliure|flor|planta|sol
 🌼	flor|dent de lleó|floració|margarida|planta|ranuncle
 🌷	tulipa|cultiu|flor|floració|planta
+🪻	jacint|antirrínum|flor|lavanda|lilà|lupinus|planta|violeta
 💐	ram de flors|amor|aniversari|aventura|cita|flor|planta|ram
 🏜️	desert|desèrtic
 🏝️	illa deserta|desert|deserta|illa
+🏞️	parc nacional|nacional|parc
+🏟️	estadi
+🏛️	edifici clàssic|clàssic|edifici
+🏗️	construcció d’edificis|construcció|edificis|grua|obra
+🧱	totxo|fang|maó|morter|mur|paret|totxana|totxanes|totxos
+🪨	roca|còdol|dur|dura|pedra|penyal|pesada|pesat|roc|sòlid
+🪵	llenya|fusta|tronc
+🛖	cabana|casa|casa rodona|iurta|refugi
+🏘️	cases|casa|edifici
+🏚️	casa abandonada|abandonada|casa|casa en ruïnes|ruïnes
 🏔️	muntanya amb neu al cim|fred|muntanya|muntanya nevada|neu
 ⛰️	muntanya
 🌋	volcà|erupció|muntanya|natura
+🗻	mont fuji|Fuji|mont|muntanya|natura
 🏕️	acampada|campament|càmping
+🏖️	platja amb para-sol|para-sol|platja
 🐶	cara de gos|animal|cadell|cadells|cara|gos|mascota
 🐱	cara de gat|animal|cara|gat|gatet|mascota
 🐭	cara de ratolí|animal|cara|ratolí
@@ -340,20 +523,27 @@
 🐽	nas de porc|animal|cara|granja|morro|nas|porc
 🐸	granota|animal|cara|cara de granota
 🐵	cara de mona|animal|cara|curiosa|mona
+🐒	mico|animal|mona
 🐔	pollastre|animal|au|gallina|ornitologia
 🐧	pingüí|Antàrtida|au|ornitologia
 🐦	ocell|animal|au|ornitologia
 🐤	pollet de perfil|au|bebè|cria|ornitologia|petit|pollet
+🐥	pollet de cara|au|bebè|cria|nadó|ornitologia|petit|pollet
 🦆	ànec|animal|au|ocell
 🦅	àliga|animal|au|ocell|àguila
 🦉	mussol|animal|au|ocell|ornitologia|savi
+🦤	dodo|Maurici|animal|au|extinció|gran|ornitologia
+🪶	ploma|au|lleuger|plomatge|volar
 🦇	ratapinyada|animal|muricec|ratapenada|ratpenat|vampir|voliac
 🐺	llop|animal|cara|cara de llop
 🐗	senglar|animal|porc
 🐴	cara de cavall|animal|cara|cavall|cavalls|domatge|equina|equí|granja
+🫎	ant|animal|banyes|mamífer|uapití
+🫏	ase|animal|mamífer|mula|ruc|somer|tossut
 🦄	unicorn|cara|cara d’unicorn
 🐝	abella|abellot|insecte|mel|natura|primavera
 🪱	cuc|animal|anèl·lid|cuc de terra|paràsit
+🦠	microbi|ameba|bacteri|ciència|virus
 🐛	eruga|animal|bestiola|insecte|jardí
 🦋	papallona|animal|bonica|insecte
 🐌	cargol|animal|caragol|jardí|llimac|natura
@@ -363,7 +553,9 @@
 🪲	escarabat|animal|cuca|insecte
 🦟	mosquit|febre|fiblada|insecte|malaltia|malària|picada|picar|virus
 🦗	grill|bestiola|insecte|llagosta|ortòpter|saltamartí
+🪳	panerola|animal|ballarola|cuca molla|cuca panissera|escarabat|escarabat de cuina|insecte|panderola|plaga|repugnant
 🕷️	aranya|insecte
+🕸️	teranyina|aranya
 🦂	escorpí|Escorpió|animal|zodíac
 🐢	tortuga|animal|tortuga aquàtica|tortugues
 🐍	serp|Ofiüc|portador|rèptil|serpentari|zodíac
@@ -371,7 +563,11 @@
 🦖	tiranosaure|Tyrannosaurus Rex|dinosaure
 🦕	sauròpode|braquiosaure|brontosaure|dinosaure|diplodocus
 🐙	pop|animal|criatura|mar|oceà
+🐚	cargol de mar|animal|caragol|caragol de mar|cargol|closca|conquilla|espiral|mar|platja
+🪸	corall|canvi climàtic|escull|escullera|mar|oceà
+🪼	medusa|animal|aquari|coïssor|cremada|dolor|invertebrat|marí|oceà|picada|plàncton|tentacles
 🦑	calamar|animal|menjar|mol·lusc
+🦪	ostra|busseig|perla
 🦐	gamba|crustaci|llagostí|marisc|menjar
 🦞	llagosta|animal|bisque|llagosta vermella|marisc|pinces|sopa de marisc
 🦀	cranc|Cranc|Càncer|horòscop|zodíac
@@ -379,6 +575,7 @@
 🐠	peix tropical|animal|peix|peixos|tropical
 🐟	peix|Peixos|animal|pesca|sopar|zodíac
 🐬	dofí|aleta|animal|oceà|platja
+🦭	foca|animal|lleó marí|oceà
 🐳	balena que treu aigua|aigua|animal|balena|cara|oceà|platja|sortir a raig
 🐋	balena|animal|oceà|platja
 🦈	tauró|animal|peix
@@ -387,7 +584,9 @@
 🐆	lleopard|animal|depredador|gran felí|pantera|zoo
 🦓	zebra|ratlla
 🦍	goril·la|animal|simi
+🦧	orangutan|animal|mico|mona|simi
 🐘	elefant|animal
+🦣	mamut|animal|extinció|gran|llanut|ullal
 🦛	hipopòtam|animal
 🦏	rinoceront|animal
 🐪	dromedari|animal|desert|gepa|una gepa
@@ -404,14 +603,22 @@
 🦙	llama|alpaca|animal|guanac|llana|vicunya
 🐐	cabra|Capricorn|animal|animals|granja|llet|zodíac
 🦌	cérvol|animal
+🦬	bisó|animal|bisó europeu|búfal|ramat
 🐕	gos|animal|animals|gossos|mascota
+🦮	gos pigall|accessibilitat|cec|cega|gos guia|guia|invident
+🐕‍🦺	gos de servei|accessibilitat|assistència|gos|servei
 🐩	caniche|gos|peluda|pelut|púdel
 🐈	gat|animal|animals|gatet|gats|mascota
 🐈‍⬛	gat negre|animal|felí|gat|mala sort|marrameu|negre
 🐓	gall|animal|animals|au|aus|ornitologia
+🐣	pollet que surt de l’ou|animal|au|cria|desclosa|eclosió|ou|pollet|sortida de l’ou
 🦃	gall dindi|au|dia d’acció de gràcies|engolir|indiot
 🦚	paó|animal|bonic|colors vius|cua|ocell|orgull|ornitologia|ostentosa|ostentós|paona
 🦜	lloro|animal|au|ocell|ornitologia|parlar|pirata
+🪽	ala|angelical|aviació|mitologia|ocell|volar
+🐦‍⬛	ocell negre|animal|au|corb|còrvids|grall|merla|negre|ocell|ornitologia
+🪿	oca|animal|au|clacar|ocell|ànec
+🐦‍🔥	fènix|au|cendres|fantasia|flama|foc|mitologia|ocell|reencarnació|reencarnar-se|renaixement|renéixer|resiliència|ressorgir|transformació|transformar-se
 🦢	cigne|aneguet lleig|animal|au|ocell|ornitologia
 🦩	flamenc|animal|au|cridaner|llampant|ocell|ornitologia|tropical
 🕊️	colom|au|ocell|ornitologia|pacifista|pau|volar
@@ -430,15 +637,22 @@
 🐉	drac|animal|cavallers|conte|conte de fades|fades|fantasia|xinès
 🐲	cara de drac|animal|cara|conte de fades|drac
 ☕	beguda calenta|beguda|cafeïna|cafè|calenta|fumejant|matí|te|xocolata calenta
+🫖	tetera|beguda|menjar|te
 🍵	tassa de te|beguda|beure|oolong|tassa|tassa de te amb nansa|te
 🧃	bric|beguda|bric de suc|dolç|palla|suc
+🧉	mate|beguda|beure
 🥤	got amb canya|aigua|beguda|canya|got|refresc|suc
 🧋	te amb bombolles|bombolla|llet|menjar|perla|taiwan|te
 🍶	sake|ampolla|bar|beguda|got|restaurant
+🍾	ampolla de cava|ampolla|ampolla amb tap de suro destapat|bar|beguda|cava|destapar|suro|tap
 🍺	gerra de cervesa|Oktoberfest|alcohol|alemanya|bar|cervesa|cervesa d’estiu|gerra|pinta|tanc de cervesa
 🍻	brindis amb gerra de cervesa|alcohol|bar|beguda|begudes|brindar|brindis|cervesa|gerra|salut
 🥂	brindis|beguda|beure|cava|celebrar|copes|tritlleig|xampany|xin-xin
+🥃	got de licor|beguda|copeta|got|licor|whisky|whisky escocès
+🫗	got que aboca un líquid|abocar|accident|aigua|beguda|buit|got|rajar|vaja|vessar
 🍷	copa de vi|alcohol|bar|beguda|begudes|copa|restaurant|vi
+🍸	copa de còctel|alcohol|bar|beguda|begudes|beure|club|copa|còctel|martini
+🍹	beguda tropical|alcohol|bar|beguda|begut|club|copa|còctel|festa|mai tai|tropical|tròpic
 🥛	got de llet|beguda|beure|got|llet
 🍼	biberó|bebè|bebès|beguda|beure|llet|nadons|nadó|naixement|nascuda|nascut
 🍯	pot de mel|mel|menjar|os|pot
@@ -448,6 +662,7 @@
 🍐	pera|fruita|planta
 🍊	mandarina|cítric|fruita|nectarina|planta|taronja|vitamina C
 🍋	llimona|cítric|fruita|planta|àcid|àcida
+🍋‍🟩	llima|aliment|cítric|fruita|menjar|planta|refrescant|tropical|verd|àcid
 🍌	plàtan|fruita|potassi
 🍉	síndria|fruita|meló de moro|meló d’Alger|meló d’aigua|planta
 🍇	raïm|Dionisi|Dionís|fruita|planta
@@ -461,6 +676,7 @@
 🥥	coco|cocoter|palmera|pinya colada
 🥝	kiwi|fruita|menjar
 🍅	tomàquet|hortalissa|planta|tomata|verdura
+🫒	oliva|menjar|oliver|olivera
 🍆	albergínia|hortalissa|planta|verdura
 🥑	alvocat|fruita|menjar
 🥦	bròcoli|bròquil|col|col silvestre
@@ -474,15 +690,19 @@
 🧅	ceba|aromatitzant|condiment
 🥔	patata|hortalissa|menjar|tubercle
 🍠	moniato rostit|dolç|menjar|moniato|rostit
+🍢	broqueta de marisc|broqueta|kebab|marisc|menjar|oden|pal|restaurant
 🥐	croissant|brioixeria|francès|menjar|pa
 🥯	bagel|esmorzar|fleca|forn|pa|panet
 🍞	pa|blat|gra|llesca|menjar|restaurant|torrada
 🥖	baguet|barra|menjar|pa
+🫓	pa de coca|arepa|coca|lavash|naan|pita
 🥨	brètzel|brioixeria|cargolat|menjar
 🧀	tall de formatge|formatge|porció de formatge|tall|tros de formatge
 🥚	ou|menjar
 🍳	ou ferrat|cuina|esmorzar|fregir|fàcil|ou|paella|restaurant
 🧈	mantega|producte lacti
+🧂	sal|condiment|disgustada|disgustat|fada|fat|gust|sabor|salat|saler
+🥫	llauna de conserva|aliments enllaunats|conserva|llauna|menjar
 🥞	creps americanes|americanes|crep|creps|menjar|pancake
 🧇	gofra|esmorzar|gofrera|indecisa|indecís
 🥓	bacó|cansalada|carn|menjar|porc|viada
@@ -498,9 +718,11 @@
 🧆	falàfel|cigró|croqueta|mandonguilla|pilota
 🌮	taco|mexicà
 🌯	burrito|enrotllat|mexicà|rotlle|tortilla
+🫔	tamal|enrotllat|menjar|mexicà|pamonha
 🥗	amanida|bol|enciam|menjar|verd
 🥘	paella|arròs|cassola|menjar|poc fonda|valenciana
 🍲	cassola de menjar|cassola|estofat|guisat|menjar|olla|sopa
+🫕	fondue|Suïssa|cassola|desfet|esquí|formatge|menjar|suís|suïssa|xocolata
 🍝	espaguetis|italià|mandonguilles|menjar|pasta|restaurant
 🍜	bol fumejant|bastonets|bol|fideus|fum|fumejant|menjar|palets|pho|plat|ramen|sopa
 🍛	arròs al curri|arròs|curri|menjar
@@ -508,10 +730,14 @@
 🍙	bola d’arròs|arròs|bola|japonès|menjar|onigiri
 🍘	galeta d’arròs|arròs|galeta|galeta salada|menjar
 🍥	pastís de peix amb remolí|menjar|pastís|peix|remolí|restaurant
+🥮	pastisset de lluna|festival|pastís de lluna|tardor|yuèbǐng
+🍡	broqueta dolça japonesa|broqueta|dango|dolç|japonès|postres
 🍣	sushi|cru|menjar|peix
 🍤	gamba fregida|fregida|gamba|tempura
 🍱	caixa de bento|bento|caixa|menjar
 🥟	cresta xinesa|cresta|cresta japonesa|empanada|gyōza|jiaozi|pierogui
+🥠	galeta de la sort|fortuna|futur|galeta|profecia|sort
+🥡	menjar per emportar|bastonets|emportar|envàs|menjar a domicili|menjar xinès|paper
 🍦	gelat de màquina|dolç|gelat|menjar|màquina|postres|restaurant
 🍧	granissat|dolç|gel|gelat|picat|postres
 🍨	gelat|crema|dolç|gel|menjar|postres|restaurant
@@ -526,12 +752,19 @@
 🍮	flam|crema|dolç|postres|púding
 🍿	crispetes|blat de moro|pel·lícula
 🥜	cacauets|cacauet|fruit|fruita seca|llegum|menjar|sec
+🫘	fesols|llegum|menjar|monget|mongeta|petit|ronyó
 🌰	castanya|fruita seca|planta|tardor
+🫚	arrel de gingebre|arrel|beguda|espècia|gingebre|gínger|herba|natural|salut
+🫛	beina de pèsol|beina|edamame|fesol|llegum|mongeta|pèsol|soja|verdura
+🍄‍🟫	bolet marró|aliment|bolet|fong|menjar|natura|vegetal|vegetarià|xampinyó
 🥣	bol amb cullera|arròs congee|cereals|esmorzar|farina de civada|farinetes
 🍴	forquilla i ganivet|afamada|afamat|alimentar-se|cobert|deliciós|dinar|esmorzar|forquilla|ganivet|menjar|restaurant|sopar
 🥄	cullera|cobert|menjar
 🔪	ganivet de cuina|arma|cuina|eina|ganivet|ganivet japonès|xef
+🫙	pot|buit|condiment|contenidor|emmagatzemar|res|salsa|vidre
+🏺	àmfora|aquari|beguda|cuina|eina|gerra|zodíac
 🥢	bastonets xinesos|bastonet|bastonets|oriental|xinès
+🍽️	forquilla, ganivet i plat|cuina|forquilla|ganivet|ganivet i plat|menjar|plat|sopar
 🚗	automòbil|conducció|cotxe|vehicle
 🚕	taxi|conduir|taxi groc|transport|vehicle
 🚙	vehicle tot camí|conduir|cotxe|recreatiu|tot camí|totterreny|vehicle|vehicle tot terreny
@@ -548,108 +781,238 @@
 🚜	tractor|agricultura|vehicle
 🏍️	motocicleta|curses|moto
 🛵	escúter|moto|motocicleta|transport
+🦽	cadira de rodes manual|accessibilitat
+🦼	cadira de rodes elèctrica|accessibilitat|cadira de rodes motoritzada
+🛺	bicitaxi amb motor|bicitaxi|rickshaw
 🚲	bicicleta|anar amb bicicleta|bici|ciclisme|ciclisme de sala|ciclista|vehicle
 🛴	patinet|transport
+🛹	monopatí|patinador|patinadora|patí|rodes
+🛼	patí de rodes|esport|patí|rodes
+🚏	parada d’autobús|autobús|bus|parada|parada de bus
+🛣️	autopista|autovia|carretera|via ràpida
+🛤️	via de tren|ferrocarril|tren|via
+🛢️	bidó de petroli|barril|barril de petroli|bidó|petroli
 🚨	llum de cotxe de policia|alarma|alerta|cotxe|emergència|girant|llum|policia|sirena
+🚥	semàfor horitzontal|horitzontal|intersecció|semàfor|senyal|trànsit
 🚔	cotxe de policia que arriba|arribant|cotxe|cotxe de policia de cara|policia|proper
 🚍	autobús que arriba|autobús|autobús de cara|bus|bus de cara|proper
 🚘	automòbil que arriba|arribant|automòbil|automòbil de cara|cotxe|cotxes|proper
 🚖	taxi que arriba|aturar un taxi|cotxes|proper|taxi|taxi de cara|taxi groc
 🚆	tren|arribada|arribat|ferrocarril|vehicle|via del tren|xuc-xuc
 🚇	metro|transport|túnel|vehicle|viatge
+🚈	tren lleuger|arribada|arribat|ferrocarril|ferrocarril lleuger|metro lleuger|monorail|tren|vehicle
 🚊	tramvia|transport|troleibús|tròlei|vehicle
+🚝	monocarril|monorail|vehicle
+🚞	ferrocarril de muntanya|ferrocarril|muntanya|vagó|viatge
+🚋	vagó de tramvia|autobús|tramvia|troleibús|vagó
 🚉	estació|ferrocarril|tren|vehicle|vies
 ✈️	avió|aeroplà|jet|vehicle|viatge|vol|volant|volar
+🛩️	avioneta|aeroplà|avió|vehicle|vol
 🛫	enlairament d’avió|avió|enlairament|facturació|sortida|sortida d’avió|sortides|vehicle
 🛬	aterratge d’avió|arribada|arribada d’avió|arribades|arribant|aterratge|avió|vehicle
+🪂	paracaigudes|ala delta|fer paracaigudisme|paracaigudisme|paracaigudista|parapent
+💺	seient|cadira
 🚀	coet|coets|espacial|espai|llançament|llançar|vehicle|viatge
 🛸	plat volador|UFO|extraterrestre|extraterrestres|objecte volador no identificat|ovni
+🛎️	timbre del grum|grum|hotel|recepció|timbre
+🧳	maleta|bossa de viatge amb rodes|equipatge|fer la maleta|maleta amb rodes|viatge|viatjar
 🚁	helicòpter|vehicle|viatge
+🚟	ferrocarril de suspensió|ferrocarril|suspensió|tramvia elevat|vehicle
+🚠	telefèric de muntanya|muntanya|telecabina|telecadira|telefèric
+🚡	telefèric|aeri|cabina|telecabina|tramvia|vehicle
+🛰️	satèl·lit|espacial|espai|vehicle
 ⛵	veler|iot|mar|vaixell|vehicle|vela
+🛶	canoa|barca|caiac|kayak|nau
 🚤	llanxa ràpida|barca|estiu|llac|llanxa|luxe|milionari|milionària|ràpida|viatge
+🛳️	vaixell de passatgers|passatgers|vaixell
+⛴️	ferri|passatger|vaixell|vaixell de passatgers
 🛥️	llanxa de motor|llanxa|motor|vaixell
 🚢	vaixell|Titànic|mar|passatger|passatgers|riu|vehicle|viatge
 ⚓	àncora|eina|vaixell
+🛟	salvavides|boia|cèrcol|flotador|nedar|rescat|salvament|seguretat
 ⛽	assortidor de gasolina|assortidor|benzina|benzinera|combustible|gasolina
+🛞	roda|cercle|cotxe|girar|pneumàtic|rodar|vehicle
 🚦	semàfor vertical|conducció|intersecció|semàfor|senyal|trànsit|vertical
+🛑	senyal d’estop|detenció|estop|octogonal|senyal|senyal de detenció obligatòria|stop
+🚧	obres|barrera|construcció|tanca
 🏠	casa|afores|casa de camp|casa senzilla|edifici|instal·lar-se|llar|on és el cor|ranxo|suburbana|suburbà
 🏡	casa amb jardí|afores|casa|casa de camp|casa senzilla|edifici|jardí|on és el cor|suburbana|suburbà
 🏢	edifici d’oficines|ciutat|cúbic|edifici|feina
 🏣	oficina de correus japonesa|correus|edifici|japonès|oficina
+🏤	oficina de correus europea|correus|europea|oficina|oficina de correus
 🏥	hospital|clínica|doctor|doctora|edifici|medicina|metge|metgessa|salut
 🏦	banc|edifici
 🏨	hotel|edifici
+🏩	hotel de cites|cites|edifici|hotel
 🏪	botiga a l’abast|24|24 hores|botiga|botiga de conveniència|edifici
 🏫	escola|edifici
+🏬	centre comercial|botiga|edifici|magatzem
 🏭	fàbrica|edifici
+🏯	castell japonès|castell|edifici|japonès
 🏰	castell|construcció|edifici|europeu
+💒	casament|amor|capella|noces
 🗼	torre de Tòquio|Tòquio|torre
 🗽	estàtua de la Llibertat|NY|Nova York|estàtua|llibertat
+⛪	església|benedicció|beneir|capella|creu|cristià|edifici|religió
 🗺️	mapa del món|mapa|món
+🗾	mapa del japó|Japó|mapa
 🧭	brúixola|direcció|magnètic|magnètica|navegació|orientació
 📱	telèfon mòbil|comunicació|mòbil|telèfon
+📲	telèfon mòbil amb fletxa|comunicació|fletxa|mòbil|rebre|telèfon mòbil|trucar
 📞	auricular de telèfon|VoIP|auricular|comunicació|telèfon
+📟	buscapersones|cercapersones|comunicació
+📠	fax|comunicació
 ☎️	telèfon
 💻	ordinador portàtil|PC|equip|oficina|personal|portàtil
 🖥️	ordinador d’escriptori|PC|equip|escriptori|monitor|ordinador de sobretaula
 ⌨️	teclat|PC|ordinador
 🖨️	impressora|ordinador
 🖱️	ratolí d’ordinador|ordinador|ratolí
+🖲️	ratolí de bola|PC|ordinador
+💽	minidisc|PC|disc|disc de PC|equip|òptic
+💾	disquet|PC|desar|disc|equip|ordinador
+💿	disc òptic|PC|cd|disc|dvd|equip|ordinador|òptic
+📀	dvd|Blu-ray|PC|cd|disc|equip|ordinador|òptic
+🧮	àbac|calculadora|càlcul
 🔋	bateria|càrrega
+🪫	bateria baixa|bateria|electrònica|esgotada|poca bateria
 🔌	endoll|connexió|electricitat|elèctric
 💡	bombeta|còmic|electricitat|idea|llum
 🔦	llanterna|eina|electricitat|elèctric|elèctrica|llum
+🏮	fanal de paper vermell|bar|fanal|fanalet|japonès|llum|paper|restaurant|vermell
 ⌚	rellotge|hora
 ⏰	despertador|alarma|espera|h|hora|hores|rellotge|retard|tard
+⏱️	cronòmetre|hora|rellotge
+⏲️	temporitzador|rellotge
+🕰️	rellotge de taula|hora|rellotge|rellotge de sobretaula|taula
 ⏳	rellotge amb sorra que cau|ampolleta|hores|només es viu una vegada|rellotge|rellotge de sorra|rellotge d’arena|rellotge d’arena que cau|sorra|temporitzador
 ⌛	rellotge de sorra|rellotge|rellotge d’arena|sorra|temporitzador
 📡	antena de satèl·lit|antena|ciència|contacte|extraterrestres|plat|satèl·lit
 📷	càmera|autofoto|foto|instagram|instantània|viatge|vídeo
 📸	càmera amb flaix|càmera|flaix|vídeo
 📹	càmera de vídeo|càmera|videocàmera|vídeo
+📼	videocasset|antiga|cinta|vhs|vídeo
+🔍	lupa cap a l’esquerra|augment|buscar|ciència|eina|esquerra|laboratori|lent|lent d’augment cap a l’esquerra|lupa|recerca
+🔎	lupa cap a la dreta|augment|buscar|ciència|contacte|dreta|eina|laboratori|lent d’augment cap a la dreta|lupa
 🎥	càmera cinematogràfica|Bollywood|Hollywood|cinema|càmera|enregistrar|pel·lícula
+🎞️	fotograma de pel·lícula|cinema|fotograma|fotogrames|pel·lícula
+📽️	projector cinematogràfic|cinema|pel·lícula|projector|vídeo
+🎬	claqueta|acció|cinema|pel·lícula
 📺	televisió|televisor|tv|vídeo
 📻	ràdio|entreteniment
+🎷	saxofon|instrument|música|saxo|saxòfon
+🎺	trompeta|instrument|música|vent
+🪗	acordió|concertina|instrument|música
+🎸	guitarra|Stratocaster|corda|instrument|música|rock
+🎹	teclat musical|instrument|música|piano|teclat
+🎻	violí|corda|instrument|música
+🪕	banjo|corda|de corda|música
+🥁	tambor|baquetes|música|timbal
+🪘	conga|instrument|percussió|ritme|timbal
+🪇	maraques|ball|diversió|festa|instrument|música|percussió|ritme|sacsejar|sonall
+🪈	flauta|flauta dolça|flautista|instrument|instrument de vent de fusta|música|orquestra|vent
 🎙️	micròfon d’estudi|estudi|micròfon|música
+🎚️	control lliscant de nivell|control lliscant|música|nivell
+🎛️	botons de control|botons|control|música
 🎧	auricular|auriculars|so
 🎤	micròfon|cantar|karaoke|música|so
 🎮	videojoc|comandament|consola|entreteniment|joc|videoconsola
 🕹️	palanca de control|control|joystick|palanca|videojoc
+🎰	màquina escurabutxaques|apostar|apostes|atzar|casino|escurabutxaques|joc
 🎯	dards|dard|diana|entreteniment|joc|punteria
+🪀	io-io|fluctuar|joguina
+🪁	estel|enlairar|enlairar-se|fer volar|grua|volar
+🔫	pistola d’aigua|arma|arma de foc|eina|pistola|revòlver
 🎲	daus|dau|entreteniment|joc|joc de daus
 🧩	peces de trencaclosques|encaixar|peça|pista|puzle|trencaclosques
+🧸	os de peluix|joc|joguina|os|pelfa|peluix
+🪅	pinyata|caramels|celebració|festa|mexicà
+🪩	bola de miralls|ballar|brillant|discoteca|festa
+🪆	nines russes|matrioixca|nina|russa
+♠️	pal de piques|carta|cartes|coll de piques|joc|pal|partida|piques
+♥️	pal de cors|cartes|coll de cors|cors|emoció|joc|pal|partida
+♦️	pal de diamants|cartes|coll de diamants|diamants|joc|pal|partida
+♣️	pal de trèvols|carta|coll de trèvols|joc|pal|partida|trèvols
+♟️	peó d’escacs|escacs|peó|prescindible|sacrificable
+🃏	comodí|carta|cartes|joc|partida
+🀄	drac vermell de mahjong|drac|joc|mahjong|vermell
+🎴	cartes de les flors|cartes|cartes de flors|flors|hanafuda|japonès|joc
+🎭	arts interpretatives|Shakespeare|actor|actor dramàtic|actriu|actriu dramàtica|arts|entreteniment|interpretació|màscara|teatre
+🖼️	quadre emmarcat|art|marc|marc amb quadre|museu|pintura|quadre
+🎨	paleta d’artista|art|artista|artístic|artística|creatiu|creativa|entreteniment|museu|paleta|pintor|pintora|pintura
+🧵	fil|bobina|cordill|cosir|enfilar|rodet
+🪡	agulla de cosir|agulla|brodat|cosir|costura|fil|modista|puntada|sutura
+🧶	llana|bola|cabdell|ganxet|mitja
+🪢	nus|bramant|corda
 ⚽	pilota de futbol|esport|futbol|pilota
 🏀	pilota de bàsquet|bàsquet|cistella|esport|pilota
 🏈	pilota de futbol americà|americà|esport|futbol americà|pilota|super bowl
 ⚾	pilota de beisbol|beisbol|esport|pilota
+🥎	pilota de softbol|esports|guant|mà baixa|pilota|softbol
 🎾	tennis|pilota|raqueta|raqueta i pilota de tennis|tenis
+🥏	disc volador|disc|esport|frisbee|plat a gol|plat volador|ultimate
+🎳	bitlles|bola|esport|joc|joc de bitlles|ple
+🏏	criquet|bat|bola|joc|partit
+🏑	hoquei sobre herba|estic|herba|hoquei|joc|pilota
+🏒	hoquei sobre gel|disc|estic|gel|hoquei|joc
+🥍	lacrosse|esports|estic|gol|pilota
 🏐	pilota de voleibol|bola|joc|partit|pilota|voleibol
 🏉	pilota de rugbi|esport|pilota|rugbi
 🎱	bola de billar|8|billar|bola|bola 8 de billar|bola negra de billar|joc|vuit
+🔮	bola de vidre|bola|conte de fades|fantasia|fortuna|futur|màgia|sort|vidre
+🪄	vareta màgica|bruixa|bruixot|màgia
 🏓	tennis de taula|joc|ping-pong|raqueta|tenis de taula
 🏸	bàdminton|joc|partit|raqueta|volant
 🥊	guant de boxa|boxa|esport|guant
 🥋	quimono d’arts marcials|arts marcials|judo|karate|quimono|taekwondo|uniforme
+🥅	porteria|esport|gol|xarxa
 ⛳	banderí al forat|banderí|esport|forat|golf
+⛸️	patinatge sobre gel|gel|patinar|patinar sobre gel|patinatge|patins|patí
 🏹	arc i fletxa|Sagitari|arc|arquer|arquera|eina|fletxa|tir amb arc|zodíac
+🛡️	escut|arma
+🪚	xerrac|eina|fuster|llenyataire|serra|tallar
 🎣	canya de pescar|canya|entreteniment|esport|peix|pescar
+🤿	ulleres de busseig|busseig|immersió lleugera|submarinisme|submarinisme amb tub
+🎽	samarreta per córrer|atletisme|banda|córrer|samarreta|samarreta de tirants
+🎿	esquís|esport|esquiar|neu
+🛷	trineu|lliscar|neu
+🥌	pedra de cúrling|esport|gel|joc|pedra
 🔑	clau|bloqueig|bloquejar|clau important|claus|contrasenya|desbloqueig|desbloquejar
 🗝️	clau antiga|antiga|clau|pany|tancar
 🔒	cadenat tancat|cadenat|privat|tancar|tancat
 🔓	cadenat obert|cadenat|obert|obrir|tancar
+🔏	cadenat amb ploma|cadenat tancat|ploma|privacitat|privadesa|tinta
 🔐	cadenat tancat amb clau|bloqueig|cadenat|clau|segur|tancat
 📌	xinxeta|agulla|collage
 📍	xinxeta rodona|mapa|rodona|ubicació|xinxeta
 📎	clip
 🖇️	clips enganxats|clip|clips|enganxats
+📏	regle|angle|matemàtiques|recte|regle de vora recta
+📐	esquadra|angle|cartabó|matemàtiques|regle|regle de càlcul|triangle
+✂️	tisores|eina|paper|retall|tall|tallar
+🗃️	arxivador de targetes|arxiu|caixa|dossier|targeta
+🗄️	arxivador|armari|dossier|moble
+🗑️	paperera|cubell
 ✏️	llapis
 ✒️	ploma negra|bolígraf|negra|ploma
 🖊️	bolígraf
+🖌️	pinzell|brotxa|pintar|pintura
+🖍️	llapis de color|color|llapis
 🖋️	ploma estilogràfica|estilogràfica|ploma
 📝	nota|comunicació|llapis|mitjà|notes
+💼	maletí|oficina
 📚	llibres|biblioteca|coneixement|educació|escola|estudi|fantasia|lectura|llibre|novel·les
 📖	llibre obert|biblioteca|coneixement|educació|fantasia|lectura|llibre|novel·les|obert
 📒	llibre de comptabilitat|comptabilitat|llibre
+📃	pàgina que es cargola|cargolada|document|pàgina
+📜	pergamí|escriptura|paper|pell
+📄	pàgina|amunt|document|pàgina cap amunt
+📰	diari|comunicació|notícies
+🗞️	diari enrotllat|diari|enrotllat|notícies
+📑	marcadors|fitxa|marca|marcador|punt|punt de llibre|punts de llibre
+🔖	punt de llibre|marcador|punt
+🏷️	etiqueta
+🪙	moneda|diners|dòlar|euro|metall|or|plata|ric|tresor
 📓	llibreta|quadern
 📔	quadern amb coberta decorativa|coberta|coberta decorativa|educació|escola|escriptura|llibre|llibreta|quadern
 📕	llibre tancat|educació|llibre|tancat
@@ -657,80 +1020,215 @@
 📘	llibre blau|biblioteca|blau|educació|fantasia|lectura|llibre
 📙	llibre taronja|biblioteca|educació|fantasia|lectura|llibre|taronja
 📂	carpeta de fitxers oberta|arxiu|arxius|carpeta|carpeta d’arxius oberta|fitxer|fitxers|oberta
+🗂️	separadors per a organitzador de targetes|organitzador|separadors|targeta|targetes
 📁	carpeta de fitxers|arxius|carpeta|carpeta d’arxius|fitxers
 📅	calendari|data
 📆	calendari de bloc|bloc|calendari
+🗒️	bloc de notes d’espiral|bloc|espiral|notes
+🗓️	calendari d’espiral|bloc|calendari|espiral
+📇	organitzador de targetes|fitxer rotatiu|organitzador|targetes|vella escola
 📈	gràfic d’augment|a l’alça|amunt i cap a la dreta|augment|cap amunt|creixement|dades|gràfic|tendència
 📉	gràfic de disminució|a la baixa|cap avall|dades|descendent|disminució|gràfic|negatiu|tendència
 📊	gràfic de barres|barres|dades|gràfic
+📋	portanotes|clip|llista de tasques pendents|notes|petjapapers|porta-retalls
 💰	bossa de diners|banc|bossa|cost|diners|dòlar|efectiu|ric|rica
 💵	bitllets de dòlar|banc|bitllet|bitllet de dòlar|bitllets|divisa|dòlar|moneda|signe
 💴	bitllets de ien|banc|bitllets|diners|divisa|ien|moneda|signe
 💶	bitllets d’euro|bitllets|euro|signe
 💷	bitllets de lliura|banc|bitllets|diners|divisa|efectiu|lliura|lliures|milions|moneda|signe
+💸	diners amb ales|ales|banc|bilió|bitllet|diners|efectiu|milió|pagar|volar
 💳	targeta de crèdit|banc|cobrar|crèdit|càrrec|diners|efectiu|pagar|targeta
 🧾	rebut|comptabilitat|factura|llibres|prova|tiquet
+💹	gràfic d’augment amb el signe del ien|augment|cap amunt|creixement|gràfic|ien|mercat|moneda|signe|tendència
+✉️	sobre|carta|correu|correu electrònic|mail
+📧	correu electrònic|carta|correu|electrònic|mail
+📨	sobre que arriba|carta|correu electrònic|entrada|enviant|enviat|rebre|recepció|sobre
+📩	sobre amb fletxa|avall|comunicació|correu|correu electrònic|enviar|enviat|fletxa|sobre|sortint
+📤	safata de sortida|bústia|carta|correu|correu electrònic|enviats|safata|sortida
+📥	safata d’entrada|bústia|carta|correu|correu electrònic|entrada|rebre|safata|safata d’entrada a zero
+📦	paquet|caixa|comunicació|enviament|lliurament|repartiment
+📫	bústia tancada amb la bandera aixecada|bandera aixecada|bústia|comunicació|correu|tancada
+📪	bústia tancada amb la bandera abaixada|abaixada|bandera abaixada|bústia|correu|tancada
+📬	bústia plena amb la bandera aixecada|bandera aixecada|bústia|bústia oberta amb la bandera aixecada|correu|oberta
+📭	bústia oberta amb la bandera abaixada|abaixada|bandera abaixada|bústia|correu|oberta
+📮	bústia|carta|correu
+🗳️	urna amb vot|papereta|urna|urna amb papereta|vot|votació
 🛠️	martell i clau anglesa|clau anglesa|eina|martell
+🗡️	daga|arma|ganivet
+⚔️	espases creuades|arma|creuades|espases
 🔧	clau anglesa|clau|eina|fixa|reforma de la llar
+🪛	tornavís|eina|punta plana|vis|útil
+🔩	cargol i femella|cargol|eina|femella|reforma de la llar
 🔨	martell|eina|reforma de la llar|reparacions
+🪓	destral|clivellar|cop de destral|llenya|tallar
+⛏️	pic|eina|martell|mineria
+⚒️	martell i pic|eina|martell|pic
 ⚙️	engranatge|eina|marxa
+🗜️	serjant|cargol de banc|cargol d’aplacar|cargol d’estrènyer|compressió|eina
+⚖️	balança (aparell)|Balança|aparell|balances|eina|justícia|pes|zodíac
+🦯	bastó per a invidents|accessibilitat|cec|cega|invident
+🔗	enllaç|anella|anelles|baula|cadena|enllaçar
+⛓️‍💥	cadena trencada|baula|cadena|llibertat|malbé|manilla|trencar
+⛓️	cadenes|cadena
+🪝	ham|atrapar|corba|ganxo|pescar|punt de venda
 🧰	caixa d’eines|caixa|caixa vermella|eines|mecànic
 🧲	imant|atracció|ferradura|forma d’U|magnètic|positiu negatiu
+🪜	escala de mà|escala|esglaó|graó|pujar
+⚗️	alambí|eina|instrument|química
 💣	bomba|bum|calent|calenta|còmic|explosió|perillosa|perillós
+🪃	bumerang|Austràlia|aborigen|arma|rebot|repercussió
 🧪	tub d’assaig|ciència|experiment|laboratori|químic|química
+🧫	placa de petri|bacteri|biologia|biòleg|biòloga|cultiu|laboratori|placa de cultiu
 💊	píndola|malalt|malalta|medicada|medicaments|medicat|medicina|metge|pastilla|píndoles|vitamina
+🩹	tireta|bena|bena adhesiva
+🩼	crossa|ajuda|ajuda a la mobilitat|bastó|discapacitat|lesió
 💉	xeringa|agulla|doctor|doctora|injecció|injecció contra la grip|instrument mèdic|malalt|malalta|medicina|metge|vacuna|vacunació
+🩸	gota de sang|donació de sang|ferida|lesió|medicina|menstruació|sagnar
 🩺	estetoscopi|cor|doctor|medicina
+🩻	radiografia|diagnòstic|esquelet|medicina|ossos
 🧬	adn|biòleg|biòloga|evolució|gen|genètica|vida
 🔬	microscopi|augment|ciència|eina|laboratori
 🔭	telescopi|augment|ciència|contacte|eina|extraterrestre|instrument
 🛒	carretó|compra
+🚬	cigarreta|fumar
+⚰️	taüt|mort|vampir
+🪦	làpida|cementiri|rip|tomba
+⚱️	urna funerària|cendres|funeral|incineració|incinerar|mort|urna
+🧿	nazar|amulet|blau|pedra del mal d’ull|talismà
+🪬	mà de fàtima|amulet|fortuna|guia|hamsa|mà|mà de Míriam|palmell|protecció
+🗿	moai|cara|cara de pedra|estàtua|viatge
+🪧	pancarta|cartell|manifestació|placa|protesta|senyal|targeta
+🪪	targeta d’identificació|ID|carnet|credencials|document|identificació|seguretat|targeta
 🛍️	bosses de compres|bossa|bosses|compra|equipatge|hotel
 🎒	motxilla d’escola|bossa|educació|escola|motxilla
+🩴	xancleta de dit|xancleta|xancleta de platja
+👞	sabata d’home|calçat|compres|home|marró|peu|peus|roba|sabata|sabates
 👜	bossa de mà|accessori|bossa|compres|roba|senyora
+👝	bossa|accessori|bossa de mà|roba|vestimenta
 👛	moneder|accessori|bossa|bossa de mà|compres|luxe|moneda|roba|vestimenta
 👓	ulleres|complements|roba|ull|vestuari
 🕶️	ulleres de sol|fosques|sol|ull|ulleres
+🥽	ulleres de piscina|busseig|natació|protecció|protecció dels ulls|protecció ocular|soldadura|submarinisme
+🥼	bata de laboratori|Dr.|bata blanca|científic|doctor|experiment|roba
+🦺	armilla salvavides|armilla|armilla de seguretat|emergència|seguretat
+👔	corbata|camisa|empleat|roba|seriós
 👕	samarreta|camiseta|cap de setmana|coll|compres|informal|roba|verd|vestit
 👖	texans|cap de setmana|compres|informal|pantalons|pantaló|roba|roba texana
+🧣	bufanda|abrigar-se|coll|fred
+🧤	guants|mà
+🧥	abric|abrigar-se|brrr|fred|jaqueta
+🧦	mitjons|mitges|mitja|mitjó
 👗	vestit|compres|elegant|roba|vestida
+👘	quimono|còmoda|còmode|japonès|roba|vestit
+🥻	sari|peça de roba|roba|vestit
+🩱	banyador|vestit de bany|vestit de bany d’una peça
+🩲	eslip|banyador|roba interior|una peça|vestit de bany
+🩳	pantalons curts|banyador|pantaló|roba interior|vestit de bany
+👙	biquini|banyador|nedar|piscina|platja|roba|vestit de bany
+👚	roba de dona|brusa|camisa|coll|compres|dona|roba|senyora|vestimenta
+🪭	ventall|aire|calor|dansa|vano|vent|ventar|vergonya
 👟	sabatilla de córrer|bambes|calçat|calçat esportiu|compres|córrer|ràpid|sabatilla|sabatilles
+🥾	bota de muntanya|a l’aire lliure|acampada|bota|càmping|excursionisme|sabata|sabata marró|senderisme|trekking|tresc|viatjar amb motxilla
+🥿	sabata plana|ballarina|calçat|còmode|sabatilla|xinel·la
 👠	sabata de taló|calçat|compres|dona|moda|sabata|sabates|sabates de talons alts|sabates de taló|sabates de taló d’agulla|taló|vestit
+👡	sandàlia de dona|calçat|dona|sandàlia
+🩰	sabatilles de ballet|ballet|dansa
+👢	bota de dona|bota|botina|botina amb taló|calçat|compres|dona|roba|sabata|sabates|vestimenta
+🪮	pinta|afro|cabell|pinça|recollir
 🧢	gorra|beisbol|gorra amb la visera corbada|gorra amb visera|gorra de beisbol|visera
+🪖	casc militar|casc|exèrcit|guerrer|militar|soldat
+⛑️	casc amb creu blanca|ajuda|cara|casc|casc de rescatador|casc de rescatadora|creu|creu blanca|emergència|urgència
+💄	pintallavis|cita|cosmètics|maquillatge
 👒	barret de dona|accessori|barret|barrets|dona|festa al jardí|roba
+🎩	barret de copa|barret|copa|formal|luxe|màgia|roba|sofisticat
+🎓	barret de graduació|acadèmic|acadèmica|barret|birret|celebració|educació|graduació
 💍	anell|brillant|casada|casament|casat|compromís|diamant|promesa|promès
+🔇	altaveu desactivat|altaveu|silenci|silenciar|silenciat|so
+🔈	altaveu amb el volum baix|baix|so|volum suau
+🔉	altaveu amb el volum mitjà|mitjà|so|volum mitjà
+🔊	altaveu amb el volum alt|alt|fort|música|so|volum fort
+📢	altaveu de megafonia|alt|altaveu|comunicació|megafonia|so
+📣	megàfon|animació|animar|aplaudiments|so
+📯	corn de posta|corn|corn de postilló|corneta de posta|corneta de postilló|correus|posta|símbol|símbol de correus|trompa
+🔕	campana silenciada|campana|campana ratllada|no|prohibit|silenci|so
+🎼	pentagrama|música|nota|partitura
 🌂	paraigua tancat|paraigua|pluja|tancat
 🧹	escombra|bruixa|escombrar|neteja|netejar
 🧺	cistella|bugada|cultiu|granja|pícnic
+🧻	rotlle de paper|paper de vàter|paper higiènic|tovalloleta de paper|tovalloletes de paper
+🪣	cubell|galleda
 🛏️	llit|dormir|hotel
+🛋️	sofà i làmpada|hotel|llum|làmpada|sofà|sofà i llum
 🚪	porta|armari|porta del darrere|porta principal
+🛗	ascensor|accessibilitat|muntacàrregues
+🪞	mirall|espill|maquillatge|reflector|reflex
+🪟	finestra|aire fresc|marc|obertura|transparent|vista
 🪑	cadira|seient|seure
+🚽	lavabo|bany|inodor|tassa|vàter
+🪠	desembossador|embós|lampista|lavabo|succió
 🚿	dutxa|aigua
 🛁	banyera|bany
+🪤	ratera|atreure|formatge|parany|rata|ratolí|trampa
+🪒	maquineta d’afaitar|afaitada|afaitar-se|afilada|esmolada|navalla d’afaitar
+🧴	ampolla de crema|crema hidratant|loció|protecció solar|suavitzant|xampú
+🧷	imperdible|punk|punk rock
 🧼	sabó|bany|bombolles|ensabonar-se|higiene|net|neta|neteja|netejar|pastilla|sabonera
+🫧	bombolles|bombolla|flotant|net|perla|sabó|subaquàtic|submarí
 🪥	raspall de dents|dental|dents|higiene|lavabo|raspall|rentar
+🧽	esponja|absorbent|absorbir|amarar|neteja|netejar|porosa
+🧯	extintor|apagar|extingir|foc
 ✅	botó de marca de verificació|arreglat|botó|completat|fet|marca|marca de verificació|marcat|selecció|verificació|✓
 ❌	marca de creu|cancel·lar|creu|marca|multiplicació|multiplicar|x|×
 ❎	botó de creu|marca|multiplicació|multiplicar|quadrat|x|×
+➰	llaç arrissat|bucle|llaç
+➿	bucle doble|bucle|doble|enrotllat|llaç
+〽️	signe d’alternança|alternança|marca d’alternança de la part|part|signe
+✳️	asterisc de vuit radis|*|asterisc
+✴️	estrella de vuit puntes|*|estrella
+❇️	espurna|*
 ❓	signe d’interrogació vermell|?|interrogació|puntuació|signe|signe d’interrogació
 ❔	signe d’interrogació blanc|?|blanc|interrogació|perfilat|puntuació|signe|signe d’interrogació
 ❗	signe d’exclamació vermell|!|exclamació|puntuació|signe|signe d’exclamació
+〰️	guió ondulat|guió|ondulat|puntuació
+💱	canvi de divisa|banc|canvi|diners|divisa|moneda
 ❕	signe d’exclamació blanc|!|blanc|exclamació|perfilat|puntuació|signe
 ‼️	signe d’exclamació doble|!|!!|doble exclamació|exclamació|puntuació
 ⁉️	signe d’exclamació i d’interrogació|!|!?|?|exclamació|interrogació|pregunta amb exclamació|puntuació|signe
+🏧	signe de caixer automàtic|atm|automàtic|banc|caixer|diners|efectiu|signe
+🚮	signe de paperera|brossa|escombraries|llençar|paperera|senyal|signe
+🚰	aigua potable|aigua|aixeta|got|potable|vas
+♿	símbol de cadira de rodes|accessible|accés|cadira|discapacitat|rodes|símbol
+🚹	lavabo d’homes|homes|lavabo|servei|wc
+🚺	lavabo de dones|dones|lavabo|servei|wc
+🚻	lavabos|lavabo|servei|tocador|wc
+🚼	símbol de nadó|bebè|canviador per a nadons|canviar|nadó|símbol de bebè
+🚾	vàter|bany|lavabo|servei|wc
+🛂	control de passaports|control|passaport
+🛃	duana|equipatge
+🛄	recollida d’equipatges|arribada|avió|bosses|equipatge|equipatges|facturat|maleta|recollida|trajecte|viatge|viatjar
+🛅	consigna|armari|equipatge|maleta|maletes|servei de consigna
 ⚠️	advertència|advertiment|alerta|avís|cautela|precaució
+🚸	nens que creuen|creuant|nens|trànsit|vianant
 ⛔	prohibit entrar|direcció prohibida|entrada|no|no passeu|prohibició|prohibit|trànsit
 🚫	prohibit|accés|entrada|fumar|no|no passeu|prohibició
+🚳	bicicletes prohibides|bici|bicicletes|bicis|bicis prohibides|prohibició
 🚭	prohibit fumar|fumar|no|prohibició
+🚯	prohibit llençar brossa|brossa|llençar|no|prohibició
+🚱	aigua no potable|aigua|no potable|prohibit
+🚷	prohibit el pas als vianants|no|prohibició|prohibit|vianants
 🔞	prohibit a menors d’edat|18|divuit|menors d’edat|ningú menor de divuit anys|no|prohibició|prohibit|prohibit a menors de 18 anys|prohibit a menors de divuit anys|restricció d’edat
+☢️	radioactiu|radioactiva|senyal
+☣️	risc biològic|perill|risc|senyal
 📵	prohibits els telèfons mòbils|mòbil|no|prohibició|prohibit|prohibit l’ús de telèfons mòbils|telèfon|telèfons mòbils
 ♻️	símbol de reciclatge|reciclar|reciclatge|símbol
 ✔️	marca de verificació|fet|marca|marca de vistiplau|marca de vistiplau gruixuda|marcar|marcat|selecció|verificació|✓
 ➕	signe de sumar|+|matemàtiques|més|signe|signe de sumar gruixut
 ➖	signe de restar|-|matemàtiques|menys|signe|signe de restar gruixut|−
 ➗	signe de dividir|divisió|matemàtiques|signe|signe de dividir gruixut|÷
+🟰	signe d’igual gran|igualtat|matemàtiques|resposta|signe d’igual gruixut|és igual a
 ✖️	signe de multiplicar|cancel·lar|multiplicació|multiplicar|signe|x|×
 💲	signe de dòlar gran|bilió|cobrar|càrrec|diners|divisa|dòlar|efectiu|gran|mil milions|miliard|milió|moneda|pagar|signe
+⚕️	símbol mèdic|Asclepi|Esculapi|medicina|personal|serp
 ™️	marca comercial|TM|comercial|marca|marca registrada|símbol de marca comercial
 ©️	drets d’autor|copyright
 ®️	marca registrada|marca|registrada
@@ -742,9 +1240,17 @@
 🟣	cercle lila|cercle|circumferència|circumferència morada|geometria|morat
 ⚫	cercle negre|cercle|circumferència|circumferència negra|geometria|negre
 ⚪	cercle blanc|blanc|cercle|circumferència|circumferència blanca|geometria
+🟥	quadrat vermell|quadrat|roig|targeta|targeta vermella|vermell
+🟧	quadrat taronja|quadrat|taronja
+🟨	quadrat groc|groc|quadrat|targeta|targeta groga
+🟩	quadrat verd|quadrat|verd
+🟦	quadrat blau|blau|quadrat
+🟪	quadrat lila|lila|morat|quadrat|violeta
+🟫	quadrat marró|marró|quadrat
 🟤	cercle marró|cercle|circumferència|geometria|marró
 🔺	triangle vermell cap amunt|amunt|geometria|triangle|vermell|vermell cap amunt
 🔻	triangle vermell cap avall|avall|geometria|triangle|vermell
+💠	rombe amb punt|flor|geometria|interior|pètals|rombe
 🔸	rombe petit taronja|geometria|petit|rombe|taronja
 🔹	rombe petit blau|blau|geometria|petit|rombe
 🔶	rombe gran taronja|geometria|gran|rombe|taronja
@@ -753,12 +1259,33 @@
 ⬜	quadrat gran blanc|blanc|geometria|gran|quadrat
 ◼️	quadrat mitjà negre|geometria|mitjà|negre|quadrat
 ◻️	quadrat mitjà blanc|blanc|geometria|mitjà|quadrat
+◾	quadrat negre petit-mitjà|geometria|negre|petit-mitjà|quadrat
+◽	quadrat blanc petit-mitjà|blanc|geometria|petit-mitjà|quadrat
+▪️	quadrat negre petit|geometria|negre|petit|quadrat
+▫️	quadrat blanc petit|blanc|geometria|petit|quadrat
 ▶️	botó de reproducció|botó|dreta|fletxa|fletxa cap a la dreta|reproducció|reproduir|triangle
 ⏸️	botó de pausa|botó|doble|dues barres|pausa|posar en pausa|vertical
 ⏹️	botó d’aturada|aturada|aturar|botó|quadrat
 ⏺️	botó d’enregistrar|botó|cercle|enregistrar
+⏏️	botó d’expulsar|botó|expulsar
+🎦	cinema|càmera|film|pel·lícula
+🔅	botó d’atenuar la brillantor|abaixar|atenuar|botó|brillantor
+🔆	botó d’augmentar la brillantor|apujar|augmentar|botó|brillant|brillantor|clar|llum
+📶	barres de cobertura|barres|cobertura|comunicació|mòbil|senyal|telèfon
+🛜	sense fil|Wi-Fi|banda ampla|connectivitat|internet|ordinador|telèfon intel·ligent|xarxa
+📳	mode de vibració|comunicació|mode|mòbil|telèfon|vibració
+📴	telèfon mòbil desactivat|apagat|desactivat|desconnectat|mòbil|telèfon
+♀️	símbol femení|dona|femella|femení
+♂️	símbol masculí|home|mascle|masculí
+⚧️	símbol transgènere|trans|transgènere
 ⏭️	botó de pista següent|botó|escena següent|fletxa|pista|següent|triangle
+⏯️	botó de pausa o de reproducció|botó|dreta|fletxa|pausa|posar en pausa|reproducció|reproduir|triangle
+◀️	botó de retrocedir|botó|esquerra|fletxa|fletxa cap a l’esquerra|retrocedir
 ⏮️	botó de pista anterior|anterior|botó|botó d’última pista|escena anterior|fletxa|pista|triangle
+🔼	botó d’anar amunt|amunt|botó|botó d’apujar|fletxa|vermell
+⏫	botó d’anar amunt ràpidament|amunt|botó|botó d’apujar ràpidament|doble|dues fletxes|fletxa|ràpidament
+🔽	botó d’anar avall|abaixar|avall|botó|fletxa|vermell
+⏬	botó d’anar avall ràpidament|avall|botó|botó d’abaixar ràpidament|doble|dues fletxes|fletxa|ràpidament
 ⏩	botó d’avançar ràpidament|avançar|botó|doble|dues fletxes|fletxa|ràpidament
 ⏪	botó de retrocedir ràpidament|botó|doble|dues fletxes|fletxa|retrocedir|ràpidament
 🔀	botó de reproducció aleatòria|aleatòria|botó|creuada|fletxa|reproducció
@@ -778,27 +1305,42 @@
 ↔️	fletxa cap a l’esquerra i cap a la dreta|dreta|esquerra|fletxa
 ↩️	fletxa dreta que gira cap a l’esquerra|dreta|esquerra|fletxa|gir
 ↪️	fletxa esquerra que gira cap a la dreta|dreta|esquerra|fletxa|gir
+⤴️	fletxa dreta que gira cap amunt|amunt|dreta|fletxa|gir
+⤵️	fletxa dreta que gira cap avall|avall|dreta|fletxa|gir
 🔙	fletxa amb la paraula Back|Back|fletxa|paraula
 🔚	fletxa amb la paraula End|End|fletxa|paraula
 🔛	fletxa amb la paraula ON!|ON!|fletxa|paraula
 🔜	fletxa amb la paraula Soon|Soon|aviat|de camí|fletxa|paraula|torno aviat
 🔝	fletxa amb la paraula Top|Top|fletxa|paraula
+🛐	lloc de culte|culte|lloc|oració|religió
+⚛️	símbol d’àtom|atea|ateisme|ateu|símbol|àtom
+🕉️	símbol d’om|hinduisme|hindú|om|religió
 ☑️	casella amb marca de verificació|casella|fet|marca|marcat|quadre|selecció|verificació|votació|✓
 🔘	botó d’opció|botó|geometria|opció
 🔳	botó de quadrat blanc|blanc|botó|geometria|perfilat|quadrat
 🔲	botó de quadrat negre|botó|geometria|negre|quadrat
 ℹ️	informació|i|punt d’informació
+🆔	botó id|ID|identificació|identitat|símbol d’identificació
 Ⓜ️	lletra M en cercle|M|M encerclada|cercle|lletra
 🆗	botó OK|OK|d’acord|paraula
+🅿️	botó p|P|aparcament|lletra P|pàrquing
 🆒	botó COOL|Cool|paraula|quadre
 🆕	botó NEW|New|nou|paraula|quadre
+🆖	botó ng|NG|paraula|quadre
+🅾️	botó o (grup sanguini)|O|botó|grup sanguini
 🆓	botó FREE|Free|paraula|quadre
 🆙	botó amb la paraula Up!|Up!|botó|paraula
+🆚	botó vs|VS|contra|versus|vs.
 🆘	botó SOS|SOS|ajuda|auxili|emergència|socors
 🔤	botó de lletres llatines|abc|alfabet|entrada|lletres|lletres llatines
+🅰️	botó a (grup sanguini)|A|botó|grup sanguini
+🆎	botó ab (grup sanguini)|AB|botó|grup sanguini
+🅱️	botó b (grup sanguini)|B|botó|grup sanguini
+🆑	botó cl|CL|botó esborrar|esborrar|quadre
 🔠	botó de lletres llatines en majúscules|ABCD|llatines|lletres|majúscules
 🔡	botó de lletres llatines en minúscules|abcd|entrada|llatines|lletres|minúscules
 🔢	botó de números|1234|dígits|entrada|números|números per introduir|xifres
+🔣	botó de símbols|entrada|símbols|símbols per introduir|〒♪&%
 #️⃣	tecla: #|tecla
 *️⃣	tecla: *|tecla
 0️⃣	tecla: 0|0|tecla|zero
@@ -814,11 +1356,32 @@
 🔟	tecla: 10|tecla
 ☪️	creixent lunar i estel|creixent lunar i estrella|islam|islamisme|lluna creixent i estel|lluna creixent i estrella|musulmà|ramadà|religió
 ✡️	estrella de David|David|estrella|judaisme|jueu|jueva|religió
+☸️	roda del dharma|budisme|budista|dharma|religió|roda
 ☮️	símbol de la pau|curació|curatiu|curativa|pacifisme|pacifista|pacífic|pacífica|pau|símbol
+🕎	canelobre de set braços|canelobre|judaisme|jueu|jueva|menorà|religió|set braços
+🔯	estrella de sis puntes amb punt|estrella|fortuna|judaisme|jueu|jueva|punt|sis puntes
+🪯	khanda|fe|religió|sikh|sikhisme
+♈	àries|be|horòscop|marrà|zodíac
+♉	taure|bou|brau|horòscop|toro|zodíac
+♊	bessons|Gèmini|horòscop|zodíac
+♋	càncer|Cranc|horòscop|zodíac
+♌	lleó|horòscop|zodíac
+♍	verge|Virgo|horòscop|zodíac
+♎	balança|bàscula|horòscop|justícia|zodíac
+♏	escorpió|Escorpí|horòscop|zodíac
+♐	sagitari|arquer|horòscop|zodíac
+♑	capricorn|cabra|horòscop|zodíac
+♒	aquari|aigua|horòscop|portador|zodíac
+♓	peixos|horòscop|peix|zodíac
+⛎	ofiüc|Serpentari|portador|serp|zodíac
 ✝️	creu llatina|Crist|creu|cristiana|cristianisme|cristià|religió
+☦️	creu ortodoxa|creu|cristiana|cristianes|cristians|cristià|ortodoxa|religió
 ☯️	yin-yang|daoisme|daoista|difícil|religió|tao|taoisme|taoista|total|vides|yin i yang
 ♾️	infinit|il·limitat|per sempre|universal
 🔱	marca de trident|Posidó|eina|emblema|marca|trident|vaixell|àncora
+📛	etiqueta identificadora|etiqueta|identificació|nom
+🔰	símbol japonès de principiant|eina|full|galó|groc|japonès|principiant|símbol|verd
+⭕	cercle buit vermell|cercle|cercle gran gruixut|gran|o|vermell
 ⚜️	flor de lis|cavallers|flor|lis
 🏁	bandera de quadres|automobilisme|bandera|banderes|cursa|curses|curses de cotxes|de quadres|esport|joc|meta|motor|nascar|victòria
 🚩	bandera triangular|bandera|banderí|construcció|golf|pal
@@ -826,6 +1389,8 @@
 🏴	bandera negra|bandera|oneig|onejant
 🏳️	bandera blanca|bandera|oneig
 🏳️‍🌈	bandera de l’arc de Sant Martí|arc de Sant Martí|bandera|bisexual|gai|gènere no binari|lesbiana|lgbt|lgbtq|lgbtqia|orgull|queer|trans|transgènere
+🏳️‍⚧️	bandera transgènere|bandera|blanc|blau cel|rosa|trans|transgènere
+🏴‍☠️	bandera pirata|Jolly Roger|botí|pirata|tresor
 🇸🇦	bandera: Aràbia Saudí|bandera
 🇦🇪	bandera: Emirats Àrabs Units|bandera
 🇰🇼	bandera: Kuwait|bandera
@@ -914,3 +1479,176 @@
 🇻🇪	bandera: Veneçuela|bandera
 🇨🇺	bandera: Cuba|bandera
 🇳🇿	bandera: Nova Zelanda|bandera
+🇦🇨	bandera: illa de l’ascensió|bandera
+🇦🇩	bandera: andorra|bandera
+🇦🇬	bandera: antigua i barbuda|bandera
+🇦🇮	bandera: anguilla|bandera
+🇦🇱	bandera: albània|bandera
+🇦🇴	bandera: angola|bandera
+🇦🇶	bandera: antàrtida|bandera
+🇦🇸	bandera: samoa americana|bandera
+🇦🇼	bandera: aruba|bandera
+🇦🇽	bandera: illes åland|bandera
+🇧🇦	bandera: bòsnia i hercegovina|bandera
+🇧🇧	bandera: barbados|bandera
+🇧🇫	bandera: burkina faso|bandera
+🇧🇬	bandera: bulgària|bandera
+🇧🇮	bandera: burundi|bandera
+🇧🇯	bandera: benín|bandera
+🇧🇱	bandera: saint-barthélemy|bandera
+🇧🇲	bandera: bermudes|bandera
+🇧🇳	bandera: brunei|bandera
+🇧🇴	bandera: bolívia|bandera
+🇧🇶	bandera: carib neerlandès|bandera
+🇧🇸	bandera: bahames|bandera
+🇧🇹	bandera: bhutan|bandera
+🇧🇻	bandera: illa bouvet|bandera
+🇧🇼	bandera: botswana|bandera
+🇧🇾	bandera: belarús|bandera
+🇧🇿	bandera: belize|bandera
+🇨🇨	bandera: illes cocos (keeling)|bandera
+🇨🇩	bandera: congo - kinshasa|bandera
+🇨🇫	bandera: república centreafricana|bandera
+🇨🇬	bandera: congo - brazzaville|bandera
+🇨🇰	bandera: illes cook|bandera
+🇨🇵	bandera: illa clipperton|bandera
+🇨🇷	bandera: costa rica|bandera
+🇨🇻	bandera: cap verd|bandera
+🇨🇼	bandera: curaçao|bandera
+🇨🇽	bandera: illa christmas|bandera
+🇨🇾	bandera: xipre|bandera
+🇩🇬	bandera: diego garcia|bandera
+🇩🇯	bandera: djibouti|bandera
+🇩🇲	bandera: dominica|bandera
+🇩🇴	bandera: república dominicana|bandera
+🇪🇦	bandera: ceuta i melilla|bandera
+🇪🇨	bandera: equador|bandera
+🇪🇪	bandera: estònia|bandera
+🇪🇭	bandera: sàhara occidental|bandera
+🇪🇷	bandera: eritrea|bandera
+🇪🇺	bandera: unió europea|bandera
+🇫🇯	bandera: fiji|bandera
+🇫🇰	bandera: illes falkland|bandera
+🇫🇲	bandera: micronèsia|bandera
+🇫🇴	bandera: illes fèroe|bandera
+🇬🇦	bandera: gabon|bandera
+🇬🇩	bandera: grenada|bandera
+🇬🇫	bandera: guaiana francesa|bandera
+🇬🇬	bandera: guernsey|bandera
+🇬🇮	bandera: gibraltar|bandera
+🇬🇱	bandera: groenlàndia|bandera
+🇬🇲	bandera: gàmbia|bandera
+🇬🇳	bandera: guinea|bandera
+🇬🇵	bandera: guadalupe|bandera
+🇬🇶	bandera: guinea equatorial|bandera
+🇬🇸	bandera: illes geòrgia del sud i sandwich del sud|bandera
+🇬🇹	bandera: guatemala|bandera
+🇬🇺	bandera: guam|bandera
+🇬🇼	bandera: guinea bissau|bandera
+🇬🇾	bandera: guyana|bandera
+🇭🇰	bandera: hong kong (rae xina)|bandera
+🇭🇲	bandera: illes heard i mcdonald|bandera
+🇭🇳	bandera: hondures|bandera
+🇭🇷	bandera: croàcia|bandera
+🇭🇹	bandera: haití|bandera
+🇮🇨	bandera: illes canàries|bandera
+🇮🇱	bandera: israel|bandera
+🇮🇲	bandera: illa de man|bandera
+🇮🇴	bandera: territori britànic de l’oceà índic|bandera
+🇮🇸	bandera: islàndia|bandera
+🇯🇪	bandera: jersey|bandera
+🇯🇲	bandera: jamaica|bandera
+🇰🇬	bandera: kirguizstan|bandera
+🇰🇭	bandera: cambodja|bandera
+🇰🇮	bandera: kiribati|bandera
+🇰🇲	bandera: comores|bandera
+🇰🇳	bandera: saint kitts i nevis|bandera
+🇰🇵	bandera: corea del nord|bandera
+🇰🇾	bandera: illes caiman|bandera
+🇱🇦	bandera: lao|bandera
+🇱🇨	bandera: saint lucia|bandera
+🇱🇮	bandera: liechtenstein|bandera
+🇱🇷	bandera: libèria|bandera
+🇱🇸	bandera: lesotho|bandera
+🇱🇹	bandera: lituània|bandera
+🇱🇺	bandera: luxemburg|bandera
+🇱🇻	bandera: letònia|bandera
+🇲🇨	bandera: mònaco|bandera
+🇲🇩	bandera: moldàvia|bandera
+🇲🇪	bandera: montenegro|bandera
+🇲🇫	bandera: saint martin|bandera
+🇲🇬	bandera: madagascar|bandera
+🇲🇭	bandera: illes marshall|bandera
+🇲🇰	bandera: macedònia del nord|bandera
+🇲🇱	bandera: mali|bandera
+🇲🇲	bandera: myanmar (birmània)|bandera
+🇲🇳	bandera: mongòlia|bandera
+🇲🇴	bandera: macau (rae xina)|bandera
+🇲🇵	bandera: illes marianes del nord|bandera
+🇲🇶	bandera: martinica|bandera
+🇲🇸	bandera: montserrat|bandera
+🇲🇹	bandera: malta|bandera
+🇲🇺	bandera: maurici|bandera
+🇲🇻	bandera: maldives|bandera
+🇲🇼	bandera: malawi|bandera
+🇲🇿	bandera: moçambic|bandera
+🇳🇦	bandera: namíbia|bandera
+🇳🇨	bandera: nova caledònia|bandera
+🇳🇪	bandera: níger|bandera
+🇳🇫	bandera: illa norfolk|bandera
+🇳🇮	bandera: nicaragua|bandera
+🇳🇷	bandera: nauru|bandera
+🇳🇺	bandera: niue|bandera
+🇵🇦	bandera: panamà|bandera
+🇵🇫	bandera: polinèsia francesa|bandera
+🇵🇬	bandera: papua nova guinea|bandera
+🇵🇲	bandera: saint-pierre-et-miquelon|bandera
+🇵🇳	bandera: illes pitcairn|bandera
+🇵🇷	bandera: puerto rico|bandera
+🇵🇼	bandera: palau|bandera
+🇵🇾	bandera: paraguai|bandera
+🇷🇪	bandera: reunió|bandera
+🇷🇸	bandera: sèrbia|bandera
+🇷🇼	bandera: ruanda|bandera
+🇸🇧	bandera: illes salomó|bandera
+🇸🇨	bandera: seychelles|bandera
+🇸🇭	bandera: santa helena|bandera
+🇸🇮	bandera: eslovènia|bandera
+🇸🇯	bandera: svalbard i jan mayen|bandera
+🇸🇰	bandera: eslovàquia|bandera
+🇸🇱	bandera: sierra leone|bandera
+🇸🇲	bandera: san marino|bandera
+🇸🇷	bandera: surinam|bandera
+🇸🇸	bandera: sudan del sud|bandera
+🇸🇹	bandera: são tomé i príncipe|bandera
+🇸🇻	bandera: el salvador|bandera
+🇸🇽	bandera: sint maarten|bandera
+🇸🇿	bandera: eswatini|bandera
+🇹🇦	bandera: tristan da cunha|bandera
+🇹🇨	bandera: illes turks i caicos|bandera
+🇹🇩	bandera: txad|bandera
+🇹🇫	bandera: terres australs antàrtiques franceses|bandera
+🇹🇬	bandera: togo|bandera
+🇹🇯	bandera: tadjikistan|bandera
+🇹🇰	bandera: tokelau|bandera
+🇹🇱	bandera: timor-leste|bandera
+🇹🇲	bandera: turkmenistan|bandera
+🇹🇴	bandera: tonga|bandera
+🇹🇹	bandera: trinidad i tobago|bandera
+🇹🇻	bandera: tuvalu|bandera
+🇹🇼	bandera: taiwan|bandera
+🇺🇲	bandera: illes menors allunyades dels estats units|bandera
+🇺🇾	bandera: uruguai|bandera
+🇻🇦	bandera: ciutat del vaticà|bandera
+🇻🇨	bandera: saint vincent i les grenadines|bandera
+🇻🇬	bandera: illes verges britàniques|bandera
+🇻🇮	bandera: illes verges dels estats units|bandera
+🇻🇺	bandera: vanuatu|bandera
+🇼🇫	bandera: wallis i futuna|bandera
+🇼🇸	bandera: samoa|bandera
+🇽🇰	bandera: kosovo|bandera
+🇾🇹	bandera: mayotte|bandera
+🇿🇲	bandera: zàmbia|bandera
+🏴󠁧󠁢󠁥󠁮󠁧󠁿	bandera: anglaterra|bandera
+🏴󠁧󠁢󠁳󠁣󠁴󠁿	bandera: escòcia|bandera
+🏴󠁧󠁢󠁷󠁬󠁳󠁿	bandera: gal·les|bandera

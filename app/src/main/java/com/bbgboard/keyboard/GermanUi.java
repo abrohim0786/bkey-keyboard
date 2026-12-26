@@ -21,12 +21,13 @@ final class GermanUi {
         TEXT.put("Pin", "Anheften");
         TEXT.put("Expand", "Maximieren");
         TEXT.put("Collapse", "Minimieren");
-        TEXT.put("Powered by KLIPY", "Bereitgestellt von KLIPY");
         TEXT.put("Search KLIPY...", "In KLIPY suchen...");
         TEXT.put("Search emoji...", "Emoji suchen...");
         TEXT.put("No emoji found", "Kein Emoji gefunden");
         TEXT.put("Undo", "Rückgängig");
         TEXT.put("No recent emojis yet", "Noch keine zuletzt verwendeten Emojis");
+        TEXT.put("No recent GIFs yet", "Noch keine zuletzt verwendeten GIFs");
+        TEXT.put("No recent kaomoji yet", "Noch keine zuletzt verwendeten Kaomoji");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  Emoji lange drücken, um es zu löschen");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  GIF lange drücken, um es zu löschen");
         TEXT.put("Loading...", "Wird geladen...");
@@ -38,6 +39,7 @@ final class GermanUi {
         TEXT.put("This app doesn't allow sending GIFs here", "Diese App erlaubt hier keine GIFs");
         TEXT.put("This app doesn't allow sending screenshots here", "Diese App erlaubt hier keine Screenshots");
         TEXT.put("Couldn't load GIF", "GIF konnte nicht geladen werden");
+        TEXT.put("Couldn't load the sticker", "Sticker konnte nicht geladen werden");
         TEXT.put("Microphone permission is needed", "Mikrofonberechtigung erforderlich");
         TEXT.put("No internet connection for voice typing", "Keine Internetverbindung für die Spracheingabe");
         TEXT.put("Voice typing failed", "Spracheingabe fehlgeschlagen");
@@ -52,7 +54,7 @@ final class GermanUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  Deinen Sticker lange drücken, um ihn zu löschen");
         TEXT.put("New sticker", "Neuer Sticker");
         TEXT.put("Type your sticker's words...", "Schreib die Worte für deinen Sticker...");
-        TEXT.put("Tap the sticker to change its color", "Tippe auf den Sticker, um die Farbe zu ändern");
+        TEXT.put("Tap to change color", "Tippen, um die Farbe zu ändern");
         TEXT.put("My sticker", "Mein Sticker");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  Sticker lange drücken, um ihn zu löschen");
         TEXT.put("All stickers", "Alle Sticker");

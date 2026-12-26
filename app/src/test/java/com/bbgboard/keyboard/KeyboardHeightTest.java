@@ -62,4 +62,22 @@ public class KeyboardHeightTest {
         float keysAtDefault = (52f * 3 + 50f) * KeyboardPreferences.DEFAULT_KEYBOARD_SCALE;
         assertEquals(keysAtDefault, m[1], 0.5f);
     }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-port")
+    public void bottomSpaceRaisesTheKeysWithoutResizingThem() throws Exception {
+        float[] plain = measure();
+        new KeyboardPreferences(RuntimeEnvironment.getApplication()).setBottomSpaceDp(40);
+        float[] raised = measure();
+        assertEquals(plain[1], raised[1], 0.01f);
+        assertEquals(plain[0] + 40f, raised[0], 0.5f);
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    public void bottomSpaceLeavesAPhoneSidewaysAlone() throws Exception {
+        float[] plain = measure();
+        new KeyboardPreferences(RuntimeEnvironment.getApplication()).setBottomSpaceDp(40);
+        assertEquals(plain[0], measure()[0], 0.01f);
+    }
 }

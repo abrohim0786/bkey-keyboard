@@ -16,8 +16,7 @@ Nothing. bkey Plus has no accounts, no analytics, no ads and no tracking, and th
 
 ## Features that use the internet
 
-- **Translation (MyMemory):** when you open the translate field and agree the first time, the text you type **in that field** is sent to MyMemory (mymemory.translated.net) to translate it. Nothing else you type is sent, and nothing at all while the field is closed. Translation is not available in password fields, number fields or Incognito mode. MyMemory's own privacy policy applies to the text it receives.
-- **GIF search (KLIPY):** opening the GIF panel loads trending GIFs, and the words you type in the GIF search are sent to KLIPY (klipy.com) to find GIFs. The GIFs themselves are loaded from KLIPY. KLIPY's own privacy policy applies.
+- **GIF and sticker search (KLIPY):** opening the GIF panel or KLIPY's stickers loads what is trending, and the words you type in their search are sent to KLIPY (klipy.com) to find GIFs and stickers. The GIFs and stickers themselves are loaded from KLIPY. KLIPY's own privacy policy applies.
 - **Updates (GitHub):** only when you tap "Check for updates", bkey Plus contacts GitHub to check for a new version and download it. The `REQUEST_INSTALL_PACKAGES` permission lets it open Android's installer for that download; nothing is installed without your confirmation.
 
 What you type in the app's own text fields is never sent by any of these features.

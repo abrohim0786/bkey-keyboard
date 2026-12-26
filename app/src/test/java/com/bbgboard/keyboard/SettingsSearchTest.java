@@ -81,6 +81,7 @@ public class SettingsSearchTest {
     public void plusAndPlayOptionsOnlyInTheirBuilds() {
         assertTrue(titles("GIF", EN, false, false).isEmpty());
         assertTrue(titles("GIF", EN, true, false).contains("Show the GIF tab in the emoji panel"));
+        assertTrue(titles("GIF", EN, false, true).contains("Show the GIF tab in the emoji panel"));
         assertTrue(titles("support", EN, false, false).isEmpty());
         assertTrue(titles("support", EN, false, true).contains("Support bkey"));
     }

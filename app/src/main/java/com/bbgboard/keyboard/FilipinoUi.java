@@ -21,12 +21,13 @@ final class FilipinoUi {
         TEXT.put("Pin", "I-pin");
         TEXT.put("Expand", "Palakihin");
         TEXT.put("Collapse", "Paliitin");
-        TEXT.put("Powered by KLIPY", "Pinapagana ng KLIPY");
         TEXT.put("Search KLIPY...", "Maghanap sa KLIPY...");
         TEXT.put("Search emoji...", "Maghanap ng emoji...");
         TEXT.put("No emoji found", "Walang nahanap na emoji");
         TEXT.put("Undo", "I-undo");
         TEXT.put("No recent emojis yet", "Wala pang kamakailang emoji");
+        TEXT.put("No recent GIFs yet", "Wala pang kamakailang GIF");
+        TEXT.put("No recent kaomoji yet", "Wala pang kamakailang kaomoji");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  Pindutin nang matagal ang emoji para burahin");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  Pindutin nang matagal ang GIF para burahin");
         TEXT.put("Loading...", "Naglo-load...");
@@ -38,6 +39,7 @@ final class FilipinoUi {
         TEXT.put("This app doesn't allow sending GIFs here", "Hindi pinapayagan ng app na ito ang pagpapadala ng GIF dito");
         TEXT.put("This app doesn't allow sending screenshots here", "Hindi pinapayagan ng app na ito ang pagpapadala ng screenshot dito");
         TEXT.put("Couldn't load GIF", "Hindi ma-load ang GIF");
+        TEXT.put("Couldn't load the sticker", "Hindi ma-load ang sticker");
         TEXT.put("Microphone permission is needed", "Kailangan ang pahintulot sa mikropono");
         TEXT.put("No internet connection for voice typing", "Walang koneksyon sa internet para sa voice typing");
         TEXT.put("Voice typing failed", "Hindi gumana ang voice typing");
@@ -52,7 +54,7 @@ final class FilipinoUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  Pindutin nang matagal ang sticker mo para burahin");
         TEXT.put("New sticker", "Bagong sticker");
         TEXT.put("Type your sticker's words...", "I-type ang mga salita ng sticker...");
-        TEXT.put("Tap the sticker to change its color", "I-tap ang sticker para palitan ang kulay");
+        TEXT.put("Tap to change color", "I-tap para palitan ang kulay");
         TEXT.put("My sticker", "Sticker ko");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  Pindutin nang matagal ang sticker para burahin");
         TEXT.put("All stickers", "Lahat ng sticker");

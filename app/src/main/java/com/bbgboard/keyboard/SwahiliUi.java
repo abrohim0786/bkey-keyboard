@@ -21,12 +21,13 @@ final class SwahiliUi {
         TEXT.put("Pin", "Weka juu");
         TEXT.put("Expand", "Onyesha zaidi");
         TEXT.put("Collapse", "Onyesha kidogo");
-        TEXT.put("Powered by KLIPY", "Inaendeshwa na KLIPY");
         TEXT.put("Search KLIPY...", "Tafuta KLIPY...");
         TEXT.put("Search emoji...", "Tafuta emoji...");
         TEXT.put("No emoji found", "Hakuna emoji iliyopatikana");
         TEXT.put("Undo", "Tendua");
         TEXT.put("No recent emojis yet", "Bado hakuna emoji za hivi karibuni");
+        TEXT.put("No recent GIFs yet", "Bado hakuna GIF za hivi karibuni");
+        TEXT.put("No recent kaomoji yet", "Bado hakuna kaomoji za hivi karibuni");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  Bonyeza emoji kwa muda kuifuta");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  Bonyeza GIF kwa muda kuifuta");
         TEXT.put("Loading...", "Inapakia...");
@@ -38,6 +39,7 @@ final class SwahiliUi {
         TEXT.put("This app doesn't allow sending GIFs here", "Programu hii hairuhusu kutuma GIF hapa");
         TEXT.put("This app doesn't allow sending screenshots here", "Programu hii hairuhusu kutuma picha za skrini hapa");
         TEXT.put("Couldn't load GIF", "Imeshindwa kupakia GIF");
+        TEXT.put("Couldn't load the sticker", "Imeshindwa kupakia kibandiko");
         TEXT.put("Microphone permission is needed", "Ruhusa ya maikrofoni inahitajika");
         TEXT.put("No internet connection for voice typing", "Hakuna intaneti kwa kuandika kwa sauti");
         TEXT.put("Voice typing failed", "Kuandika kwa sauti kumeshindikana");
@@ -70,7 +72,7 @@ final class SwahiliUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  Bonyeza kibandiko chako kwa muda kukifuta");
         TEXT.put("New sticker", "Kibandiko kipya");
         TEXT.put("Type your sticker's words...", "Andika maneno ya kibandiko...");
-        TEXT.put("Tap the sticker to change its color", "Gusa kibandiko kubadilisha rangi yake");
+        TEXT.put("Tap to change color", "Gusa kubadilisha rangi");
         TEXT.put("My sticker", "Kibandiko changu");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  Bonyeza kibandiko kwa muda kukifuta");
         TEXT.put("All stickers", "Vibandiko vyote");

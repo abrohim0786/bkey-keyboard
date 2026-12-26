@@ -21,12 +21,13 @@ final class SwedishUi {
         TEXT.put("Pin", "Fäst");
         TEXT.put("Expand", "Visa mer");
         TEXT.put("Collapse", "Visa mindre");
-        TEXT.put("Powered by KLIPY", "Drivs av KLIPY");
         TEXT.put("Search KLIPY...", "Sök på KLIPY...");
         TEXT.put("Search emoji...", "Sök emoji...");
         TEXT.put("No emoji found", "Ingen emoji hittades");
         TEXT.put("Undo", "Ångra");
         TEXT.put("No recent emojis yet", "Inga senaste emojier än");
+        TEXT.put("No recent GIFs yet", "Inga senaste GIF:ar än");
+        TEXT.put("No recent kaomoji yet", "Inga senaste kaomoji än");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  Håll ned en emoji för att radera den");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  Håll ned en GIF för att radera den");
         TEXT.put("Loading...", "Läser in...");
@@ -38,6 +39,7 @@ final class SwedishUi {
         TEXT.put("This app doesn't allow sending GIFs here", "Den här appen tillåter inte att GIF:ar skickas här");
         TEXT.put("This app doesn't allow sending screenshots here", "Den här appen tillåter inte att skärmbilder skickas här");
         TEXT.put("Couldn't load GIF", "Kunde inte läsa in GIF:en");
+        TEXT.put("Couldn't load the sticker", "Kunde inte läsa in klistermärket");
         TEXT.put("Microphone permission is needed", "Behörighet till mikrofonen krävs");
         TEXT.put("No internet connection for voice typing", "Ingen internetanslutning för röstinmatning");
         TEXT.put("Voice typing failed", "Röstinmatningen misslyckades");
@@ -52,7 +54,7 @@ final class SwedishUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  Håll ned ditt klistermärke för att radera det");
         TEXT.put("New sticker", "Nytt klistermärke");
         TEXT.put("Type your sticker's words...", "Skriv orden för klistermärket...");
-        TEXT.put("Tap the sticker to change its color", "Tryck på klistermärket för att byta färg");
+        TEXT.put("Tap to change color", "Tryck för att byta färg");
         TEXT.put("My sticker", "Mitt klistermärke");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  Håll ned ett klistermärke för att radera det");
         TEXT.put("All stickers", "Alla klistermärken");

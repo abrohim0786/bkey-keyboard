@@ -38,6 +38,7 @@
 😔	funderande ansikte|ansikte|funderande|funderar|ledsen|sörjer|tänker
 😟	bekymrat ansikte|ansikte|bekymrad|ledsen|nervös|orolig|rädd
 😕	förbryllat ansikte|ansikte|förbryllad|inte|ledsen|vad|vet
+🫤	ansikte med diagonal mun|ansikte|besviken|diagonal|förvirrad|mun|osäker|skeptisk|tveksam
 🙁	ansikte med lite sur mun|ansikte|besviken|mun|sur
 ☹️	ansikte med sur mun|ansikte|besviken|mun|sur
 😣	uthålligt ansikte|ansikte|besviken|huvudvärk|misslyckades|står ut|uthärdar|uthålligt
@@ -45,9 +46,14 @@
 😫	trött ansikte|ansikte|inte|ledsen|less|orkar|trött
 😩	uttröttat ansikte|ansikte|besviken|ledsen|olycklig|slut|uppgiven|uttröttad
 🥺	bönfallande ansikte|ansikte|bönfallande|hundögon|ledsen|nåd|snälla|tigga|varför
+🥹	ansikte som håller tillbaka tårarna|ansikte|glädjetårar|gråter|känslosam|ledsen|stolt|tårar|tårfyllda|ögon
 😢	gråtande ansikte|ansikte|gråter|ledsen|saknar|sorgligt|tårar
 😭	storgråtande ansikte|ansikte|bölar|gråter|ledsen|olycklig|rinner|storgråtande|tårar
 😮‍💨	ansikte andas ut|andas ut|ansikte|ledsen|pustar|suckar
+🤥	ljugande ansikte|ansikte|ljugande|ljuger|lögn|näsa|pinocchio|växer
+🫨	skakande ansikte|ansikte|chock|förvirring|galet|jordbävning|panik|shock|skakande|vibrera|överraskad
+🙂‍↔️	huvud skakar horisontellt|horisontellt|huvud|nej|skakar
+🙂‍↕️	huvud skakar vertikalt|huvud|ja|nickar|skakar|vertikalt
 😤	ansikte med ånga ur näsan|ansikte|arg|näsan|rasande|seger|triumf|vansinnig|ånga
 😠	argt ansikte|ansikte|arg|ilsken|upprörd
 😡	rasande ansikte|ansikte|arg|rasande|röd|sur
@@ -64,10 +70,13 @@
 🤗	ansikte som kramas|ansikte|glad|hej|kram|leende|vinkar
 🤔	ansikte som tänker|ansikte|funderar|fundersamt|tänker|undrar
 🤭	ansikte med handen för munnen|ansikte|fnissar|hand|hoppsan|mun
+🫢	ansikte med stora ögon och hand för mun|ansikte|chockad|förvånad|generad|hand|mun|rädd|stora|åh nej|ögon|överraskad|överväldigad
+🫣	ansikte med kikande öga|ansikte|blyg|fängslad|försiktig|kikar|rädd|tjuvkikar|öga
 🤫	hyssjande ansikte|ansikte|hemlighet|hyssjar|tyst
 🫡	ansikte som gör honnör|ajaj kapten|ansikte|honnör|hälsa|instämma|ja|lycka till|ok|salutera
 🫠	smältande ansikte|ansikte|flytande|försvinner|smälter|upplöses|varmt
 😶	ansikte utan mun|ansikte|hemlighet|mun|stum|tyst|utan|uttryckslös
+🫥	osynligt ansikte|ansikte|deprimerad|försvinner|gömd|introvert|osynlig
 😶‍🌫️	ansikte i moln|ansikte|dimma|disträ|glömsk|moln|tankspridd
 😐	neutralt ansikte|ansikte|ingen|kommentar|neutralt
 😑	uttryckslöst ansikte|ansikte|ingen|kommentar|uttryckslöst
@@ -120,12 +129,15 @@
 🙉	apa hör inget|apa|håller för|hör|inget|öron
 🙊	apa säger inget|apa|hemlighet|håller för|inget|munnen|säger|tyst
 ❤️	rött hjärta|hjärta|känslor|kärlek|rött
+🩷	rosa hjärta|bedårande|gullig|hjärta|kärlek|rosa|sött|älskar
 🧡	hjärta i orange|hjärta|orange
 💛	gult hjärta|gult|hjärta
 💚	grönt hjärta|grönt|hjärta
 💙	blått hjärta|blått|hjärta
+🩵	ljusblått hjärta|cyan|himmelsblå|hjärta|känsla|kärlek|ljusblå
 💜	lila hjärta|hjärta|lila
 🖤	svart hjärta|hjärta|ond|svart
+🩶	grått hjärta|grå|hjärta|känsla|kärlek|silver|skiffer
 🤍	vitt hjärta|hjärta|vitt
 🤎	brunt hjärta|brunt|hjärta
 ❤️‍🔥	brinnande hjärta|brinnande|eld|hjärta|lust
@@ -160,17 +172,22 @@
 🤳	selfie|arm som tar en selfie med telefon|kamera|telefon
 💪	spänd biceps|muskler|stark
 🦾	mekanisk arm|bionisk arm|protes
+🦿	mekaniskt ben|bioniskt ben|protes
 🦵	ben|lem|sparka
 🦶	fot|sparka|stampa
 👂	öra|kropp
 🦻	öra med hörapparat
 👃	näsa|kropp
 🧠	hjärna|klok
+🫀	hjärta|kardiologi|organ|puls
+🫁	lungor|andning|exhalering|inhalering|organ
 🦷	tand|tandläkare
+🦴	benknota|skelett
 👀	ögon|öga
 👁️	öga|kropp
 👅	tunga|kropp
 👄	mun|läppar
+🫦	biter i läppen|flirtar|nervös|obekväm|orolig|rädd|tveksam|ängslig
 👌	OK-tecken|Instämmer|Javisst|OK|Ok|hand|tecken
 🤌	fingerportmonnä|fingrar|förhör|handgest|nypa|sarkastisk
 🤏	nypande hand|liten mängd
@@ -186,18 +203,29 @@
 🖕	långfinger upp|finger|hand
 👇	nedåtpekande finger|finger|peka nedåt|pekfinger
 ☝️	finger upp|finger|förmaning|peka
+🫵	finger som pekar på mig|du|finger som pekar mot tittaren|mig|peka
 👋	vinkande hand|hallå|hand|hej|vinka|vinkning|är du där?
 🤚	höjd handrygg|hand|lyft
 🖐️	hand med utspretade fingrar|finger|hand
 ✋	hand i luften|hand|handflata|uppräckt
 🖖	vulcan-hälsning|Star Trek|hand|spock|vulcan
+🫱	hand som pekar till höger|hand|handslag|hej|hälsa|höger|skaka|till höger
+🫲	hand som pekar till vänster|hand|skaka|till vänster|vänster
+🫳	handflatan nedåt|avvisa|neka|plocka upp|schas|släppa|släppte
+🫴	handflatan uppåt|bjuda in|erbjuda|fånga|kalla på|sträcka ut en hand
+🫷	hand som knuffar åt vänster|hand|high five|neka|stanna|stopp|till vänster|trycka|vänta
+🫸	hand som knuffar åt höger|blockera|hand|high five|neka|pausa|stanna|stopp|till höger|trycka|vänta
 💯	100 poäng|full pott
+💢	symbol för ilska|arg|ilska|symbol
 💥	explosion|kollision|serietidning|smäll
 💫	omtumlad|serietidning|stjärna|stjärnfall|yr
 💦	stänkande svett|droppar|serietidning|stänkande|svettig
 💨	fartsymbol|borta|pust|springa|springer iväg
 🕳️	hål
 💬	pratbubbla|bubbla|dialogbubbla
+👁️‍🗨️	öga i pratbubbla|pratbubbla|vittne|öga
+🗨️	pratbubbla åt vänster|pratbubbla|svart|vänster
+🗯️	arg pratbubbla åt höger|arg|höger|pratbubbla|taggig
 💭	tankebubbla|bubbla|funderar
 💤	snarkningar|snarkar|sover|sömnig|trött|uttråkad|zzz
 👶	bebis|baby|liten|ung
@@ -205,29 +233,127 @@
 👦	pojke|kille|ung
 👧	flicka|jungfru|stjärntecken|tjej|ung
 🧑	person|könsneutral|vuxen
+👱	blond person|blond|blond man|människor
 👨	man|vuxen
 👩	kvinna|vuxen
+🧑‍🦰	person: rödhårig|könsneutral|person|rödhårig|vuxen
+🧑‍🦱	person: lockigt hår|könsneutral|lockigt hår|person|vuxen
+🧑‍🦳	person: vithårig|könsneutral|person|vithårig|vuxen
+🧑‍🦲	person: skallig|könsneutral|person|skallig|vuxen
 🧓	äldre person|gammal|könsneutral|vuxen|äldre
 👴	gammal man|gammal|man|vuxen|äldre man
 👵	gammal kvinna|gammal|kvinna|vuxen|äldre kvinna
+🙍	sur person|missnöjd|person|sur|sur kvinna|sur uppsyn
+🙎	plutande person|kvinna som putar med läpparna|person som plutar|plutar|puta med munnen|putar med läpparna
+🙅	person gestikulerar nej|förbjudet|gest|gest för NEJ|icke|kvinna som gestikulerar NEJ|nej
+🙆	person gestikulerar ok|gest|gest för OK|hand|kvinna som gestikulerar OK|okej
+💁	receptionist|hand|information|kvinna som vinkar med handen|människor|reception|sarkastisk|skvaller
+🙋	person som räcker upp handen|fråga|jag vet|kvinna som räcker upp handen|person|räcker upp handen
+🧏	hörselskadad person|döv|hörsel|tillgänglighet|öra
+🙇	bugande person|be|bön|förlåt|gest|meditation|meditera|person|ursäkt|ångra
+🤦	person som slår sig för pannan|ansikte|frustration|handflata|irritation|slå sig för pannan
+🤷	person som rycker på axlarna|axelryckning|likgiltighet|okunskap|tvivel
+🧑‍⚕️	läkare|sjuksköterska|sjukvård|terapeut|vårdpersonal
+🧑‍🎓	student|studerande
+🧑‍🏫	lärare|instruktör|professor
+🧑‍⚖️	domare|advokat
+🧑‍🌾	bonde|jordbrukare|lantbrukare
+🧑‍🍳	kock|köksmästare
+🧑‍🔧	mekaniker|elektriker|rörmontör
+🧑‍🏭	fabriksarbetare|arbetare|industri|industriarbetare
+🧑‍💼	kontorist|affärsman|arkitekt|tjänsteman|ämbetsman
+🧑‍🔬	forskare|biolog|fysiker|kemist|vetenskapsman
+🧑‍💻	it-tekniker|ingenjör|mjukvarutekniker|uppfinnare|utvecklare
+🧑‍🎤	sångare|artist|rockstjärna|underhållare|vokalist
+🧑‍🎨	konstnär|palett
+🧑‍✈️	pilot|flygkapten
+🧑‍🚀	astronaut|kosmonaut
+🧑‍🚒	brandman|brandbil
+👮	polis|aina|arrestera|bötfälla|farbror blå|gripa|konstapel|lagen|snut
+🕵️	detektiv|spion
+💂	vakt|grenadjär
 👨‍👩‍👧‍👦	familj: man, kvinna, flicka, pojke|barn|familj|flicka|kvinna|mamma|man|människor|pappa|pojke
+🗣️	silhuett som talar|silhuett|talar
+👤	figur i silhuett|figur|människa
+👥	figurer i silhuett|figurer|människor
+🫂	personer kramas|adjö|hej|kram|tack
+👣	fotavtryck|avtryck|fötter
 🧔	man med skägg|person med skägg|skägg
 👳	man med turban|person med turban|turban
+👲	man med kinesisk hatt|hatt|kinesisk hatt|man|man med hatt
 🧕	kvinna i sjal|hijab|sjal|slöja
+🤵	person i smoking|brudgum|bröllop|person|smoking
+👰	person i brudslöja|brud|brud med slöja|brudslöja|bröllop|person
+🤰	gravid kvinna|gravid|kvinna
+🫃	gravid man|gravid|proppmätt|stor mage|uppsvälld
+🫄	gravid person|gravid|stor mage|uppsvälld
+🤱	amning|amma|baby|bröst
+🧑‍🍼	person ammar spädbarn|amma|barnskötare|bebis|förälder|mata|person|person matar spädbarn|spädbarn
+👼	bebisängel|saga|ängel
+🎅	jultomte|högtid|jul|tomten
+🤶	tomtemor|jul|mor|nisse
+🧑‍🎄	könsneutral tomte|jul|jultomte|tomte
 🥷	ninja|gömd|hemlig|lönnmördare
+👷	byggarbetare|arbetare|hatt
+🫅	person med krona|kung|kunglighet|monark|ädling
 🤴	prins
 👸	prinsessa|saga
 🦸	superhjälte|god|hjälte|hjältinna|superkraft|superkrafter
 🦹	superskurk|brottsling|elak|ond|skurk|superkraft|superkrafter
 🧙	magiker|häxa|trollkarl
+🧚	fé|Oberon|Puck|Titania|vingar|älva
+🧛	vampyr|Drakula|blod|huggtänder|vandöd
+🧜	vattenväsen|näcken|sjöjungfru|sjörå
+🧝	alv|magisk|mystisk
 🧞	ande|anden i flaskan|djinn
+🧟	zombie|levande död|odöd|vandöd
+🧌	troll|fantasy|monster|saga|sägen
+💆	person som blir masserad|ansiktsmassage|behandling|kvinna som blir masserad|massage
+💇	person som får håret klippt|frisyr|frisör|hårklippning|kvinna som får håret klippt|skönhet
 🚶	fotgängare|lunka|man som går|promenerar|vandra
+🧍	stående person|person|stående
+🧎	knäsittande person|knäsittande|knästående person|på knäna
+🧑‍🦯	person med vit käpp|hjälpmedel|synskadad
+🧑‍🦼	person i permobil|eldriven rullstol|elektrisk rullstol|tillträde
+🧑‍🦽	person i manuell rullstol|rullstol|tillträde
 🏃	person som springer|löpare|löpning|maraton|person som löper
 💃	dansande kvinna|dans|människor
 🕺	dansande man|dans|man
+🕴️	svävande man i kostym|kostym|människor|svävar
+👯	personer med kaninöron|kaninöron|kvinna|kvinnor med kaninöron|människor|tjej
+🧖	person i ångbastu|bastu|slappna av|spa|ångbastu
+🧗	person som klättrar|bergsklättring|klättra upp|klättrare|person klättrar
+🤺	person som fäktas|fäktare|fäktning|person|sport|svärd
+🏇	hästkapplöpning|häst|jockey|kapplöpning|person som galopperar med en häst
+⛷️	skidåkare|skidor|snö|vinter
+🏂	snowboardåkare|snowboard
+🏌️	person som spelar golf|birdie|golf|golfspelare|putt|sport|tee
+🏄	person som surfar|hav|strand|surfare|surfing|surfning
+🚣	person som ror en båt|båt|roddbåt
+🏊	person som simmar|simma|simmare|simning
+⛹️	person med boll|basket|basketspelare|boll|dribbla|sport
+🏋️	person som lyfter tyngder|kroppsbyggare|sport|tyngdlyftare
+🚴	person som cyklar|cykel|cykla|cyklist
+🚵	person som cyklar på en mountainbike|cykel|cykla|cyklist|mountainbikeåkare
+🤸	person som hjular|gymnastik|hjula|person
+🤼	brottande personer|brottare|brottning|person|sport
+🤽	person som spelar vattenpolo|person|polo|sport|vattenpolo
+🤾	person som spelar handboll|boll|handboll|person|sport
+🤹	person som jonglerar|balans|färdighet|jonglera|jonglering|multitasking
+🧘	person i lotusposition|ben|fokus|frid|korsade|lotusposition|meditation|yoga
+🛀	person som badar|bad|badar|badkar
+🛌	person i en säng|hotell|hotellnatt|ligger i sängen|sova|sova middag|säng|sömn|sömnig|trött
+🧑‍🤝‍🧑	personer som håller hand|håller hand|människor|par
+👭	två kvinnor håller hand|håller hand|människor|par|två kvinnor
+👫	man och kvinna håller hand|håller hand|människor|par
+👬	två män håller hand|håller hand|människor|par|två män
+💏	puss|kyssas|kärlek|människor
+💑	par med hjärta|hjärta|kärlek|människor
 🌙	månskära|måne
+🌚	nymåne med ansikte|ansikte|gubben i månen|månansikte|måne|nymåne
 🌛	tilltagande halvmåne med ansikte|ansikte|gubben i månen|halvmåne|månansikte|måne
 🌜	avtagande halvmåne med ansikte|ansikte|gubben i månen|halvmåne|månansikte|måne
+🌡️	termometer|väder
 🌝	fullmåne med ansikte|ansikte|fullmåne|gubben i månen|månansikte|måne
 🌞	sol med ansikte|ansikte|sol
 🌕	fullmåne|måne
@@ -256,29 +382,67 @@
 ❄️	snöflinga|snö
 ☃️	snögubbe|snö|snöar
 ⛄	snögubbe utan snö|snö|snögubbe
+☄️	komet|rymden
 🌬️	blåser vind|ansikte som blåser luft|blåser|vind|väder
+🌀	cyklon|tromb|tyfon|vind|väder
 🌪️	tornado|virvelvind|väder
 🌫️	dimma|dimmigt|väder
 🌈	regnbåge|regn|väder
 ☔	paraply med regndroppar|accessoar|paraply|regn|väder
+⛱️	parasoll på marken|paraply|parasoll|sol|väder
 ☂️	paraply|accessoar|regn|utfällt paraply|väder
 💧	droppe|kallsvettig|svettdroppe|svettig|vattendroppe
 🌊	våg|havsvåg
 🌍	jordglob Europa–Afrika|Afrika|Europa|Europa-Afrika|jorden|jordglob|visar|världen
 🌎	jordglob nord- och sydamerika|Nordamerika|Sydamerika|jorden|jordglob|nord- och sydamerika|visar|världen
 🌏	jordglob Asien–Australien|Asien|Asien-Australien|Australien|jorden|jordglob|visar|världen
+🌐	jordglob med meridianer|meridianer
 🪐	planet med ringar|saturnine|saturnus
 🌠	stjärnfall|fallande stjärna
 🌌	Vintergatan|galax|rymden|vintergatan
 🕌	moské|islam|muslim|religion
+🛕	hindutempel|hindu|tempel
+🕍	synagoga|judisk|religion|tempel
+⛩️	shintohelgedom|religion|shinto
 🕋	kaba|islam|muslim|religion
+⛲	fontän|springbrunn
+⛺	tält|camping
+🌁	dimmigt|dimma
+🌃	stjärnklar natt|natt|stjärnor
+🏙️	stadsbild|höga hus|skyskrapa|storstad
+🌄	soluppgång över berg|berg|morgonsol|soluppgång|soluppgång vid berg
+🌅	soluppgång|morgonsol
+🌆	stad i skymning|byggnader|kväll|skymning|solnedgång|stadsvy
+🌇	solnedgång|byggnader|skymning|solnedgång över stad
+🌉	bro på natten|bro|natt
+♨️	varma källor|het källa|termalkälla|ångande
+🎠	karusellhäst|häst|karusell
+🛝	rutschbana|leka|lekplats|nöjesfält
+🎡	pariserhjul|karusell|nöjespark
+🎢	berg- och dalbana|karusell|nöjespark
+💈	barberarstolpe|barberare|frisör|stolpe
+🎪	cirkustält|cirkus|tält
+🚂	ånglok|fordon|lok|lokomotiv|tåg
+🚃	tågvagn|fordon|järnväg|tåg
+🚄	snabbtåg|fordon|tåg
+🚅	höghastighetståg|Shinkansen|TGV|fordon|tåg
 📿	radband|bön|halsband|religion
 🕯️	stearinljus|levande ljus|ljus
 🪔	diyalampa|diya|lampa|oljelampa
 🎉	konfettismällare|fest|partypopper|serpentiner
 🎊	konfettiboll|boll|fest|konfetti
+🎋	tanabataträd|fest|japansk festival|pappersremsor|träd|träd med pappersremsor
+🎍	pinjedekoration|bambu|japanskt|nyår
+🎎	japanska dockor|dockor|festival
+🎏	karpvindstrut|fest|japan|karp|vindstrut
+🎐	vindspel|fest|japan
+🎑	månskådning|japan|månfest
+🧧	rött kuvert|hóngbāo|lai see|pengar|present|tur
 🎈	ballong|fest
 🎁	inslagen present|fest|födelsedag|gåva|inslagen|julklapp|paket|present|överraskning
+🎗️	påminnelseband|band|firande
+🎟️	inträdesbiljetter|biljett|inträde
+🎫	biljett|inträde
 🎂	födelsedagstårta|Fest|Grattis|Tårta med ljus på|fest|födelsedag|fördelsedagstårta|tårta
 🎀	rosett|fest
 🎄	julgran|gran|högtid|jul
@@ -305,24 +469,43 @@
 🍁	lönnlöv|höst|löv
 🍂	fallande löv|faller|fallna löv|höst|höstlöv|löv
 🍃	löv i vinden|blåser|fladdrande|höst|löv|vind
+🪹	tomt bo|rede|ruva
+🪺	bo med ägg|fågelbo|rede med ägg|ruva
+🍄	svamp|flugsvamp|växt
 🌱	skott|grodd|växtskott
 🌲	barrträd|gran|träd|vintergrön
 🌳	lövträd|lövfällande|träd
 🪴	krukväxt|inomhus|odla|växt
 🌸	körsbärsblomma|blomma|körsbär
+💮	vit blomma|blomma
+🪷	lotus|blomma|buddhism|frid|hinduism|renhet|stillhet
+🏵️	bandros|blomma
 🌹	ros|blomma
 🥀	vissnad blomma|blomma|torkad|vissen
 🌺	hibiskus|blomma|hibiskusblomma
 🌻	solros|blomma
 🌼	blomma|blomster|växt
 🌷	tulpan|blomma
+🪻	hyacint|blomma|bluebonnet|lavendel|lila|luktärter|lupin|purpur|violblå|violett
 💐	blombukett|blommor|kärlek
 🏜️	öken|torrt|varmt
 🏝️	öde ö|ö|öde
+🏞️	nationalpark|park
+🏟️	stadion
+🏛️	klassisk byggnad|byggnad|sevärdhet
+🏗️	byggarbetsplats|bygge
+🧱	tegelsten|bruk|lera|tegelstenar|tegelstensvägg|vägg
+🪨	sten|berg|bumling|klippa
+🪵	trästockar|stock|stubbe|timmerstock|trä|trästock|ved
+🛖	koja|hydda|kåta
+🏘️	flera hus|byggnader|hus
+🏚️	fallfärdigt hus|förfallet|hus|öde|ödehus
 🏔️	snöklätt berg|berg|kallt|snö|snöklädda berg
 ⛰️	berg
 🌋	vulkan|vulkanutbrott
+🗻	fuji|berg
 🏕️	camping|tält
+🏖️	strand med parasoll|parasoll|strand
 🐶	hundansikte|djur|hund
 🐱	kattansikte|djur|katt
 🐭	musansikte|djur|mus
@@ -340,20 +523,27 @@
 🐽	gristryne|djur|gris|tryne
 🐸	grodansikte|djur|groda
 🐵	apansikte|apa|djur
+🐒	apa|djur
 🐔	höna|fågel
 🐧	pingvin|fågel|pingvinansikte
 🐦	fågel|djur|fågelansikte
 🐤	kyckling|djur|kycklingansikte
+🐥	kyckling framifrån|fågel|kyckling
 🦆	and|fågel
 🦅	örn|fågel
 🦉	uggla|fågel|vis
+🦤	dront|Mauritius|stor|utrotad
+🪶	fågelfjäder|fjäder|fjäderdräkt|fågel|lätt
 🦇	fladdermus|djur|vampyr
 🐺	vargansikte|djur|varg
 🐗	vildsvin|djur|svin
 🐴	hästansikte|djur|häst
+🫎	älg|alces|djur|däggdjur|hjortdjur|horn|älghorn
+🫏	åsna|djur|däggdjur|envis|mula|mulåsna
 🦄	enhörningsansikte|djur|enhörning
 🐝	bi|djur|geting|insekt
 🪱	mask|daggmask|parasit|ringmask
+🦠	mikrob|amöba|bakterie|mikrober|virus
 🐛	tusenfoting|djur|kryp|larv
 🦋	fjäril|insekt|sommar|vacker
 🐌	snigel|djur
@@ -363,7 +553,9 @@
 🪲	skalbagge|insekt|småkryp
 🦟	mygga|insekt|malaria|sjukdom|virus
 🦗	syrsa|gräshoppa
+🪳	kackerlacka|insekt|skadedjur
 🕷️	spindel|djur|insekt
+🕸️	spindelnät|nät|spindel
 🦂	skorpion|skorpionen|stjärntecken
 🐢	sköldpadda|havssköldpadda|padda
 🐍	orm|djur
@@ -371,7 +563,11 @@
 🦖	T-rex|Tyrannosaurus Rex
 🦕	sauropod|brachiosaurus|brontosaurus|diplodocus
 🐙	bläckfisk|djur
+🐚	snäcka|djur|snäckskal
+🪸	korall|klimatförändring|ocean|rev
+🪼	manet|bränner|brännmanet|hav|nässeldjur|ocean|svida|svider|tentakler
 🦑	mindre bläckfisk|bläck|bläckfisk|mat|skaldjur
+🦪	ostron|dyka|pärlor
 🦐	räka|liten|mat|skaldjur
 🦞	hummer|fisksoppa|klor|skaldjur
 🦀	krabba|kräfta|skaldjur|stjärntecken
@@ -379,6 +575,7 @@
 🐠	tropisk fisk|djur|fisk|tropisk
 🐟	fisk|fiskarna|stjärntecken
 🐬	delfin|djur
+🦭	säl|sjölejon
 🐳	val som sprutar vatten|djur|val|vatten
 🐋	val|djur
 🦈	haj|fisk
@@ -387,7 +584,9 @@
 🐆	leopard|djur
 🦓	zebra|ränder
 🦍	gorilla|djur
+🦧	orangutang|apa
 🐘	elefant|djur
+🦣	mammut|betar|stor|utrotad
 🦛	flodhäst|hovdjur
 🦏	noshörning|djur|horn|näsa
 🐪	dromedar|puckel
@@ -404,14 +603,22 @@
 🦙	lama|alpaca|guanaco|ull|vicuña
 🐐	get|stenbock|stjärntecken
 🦌	hjort|djur
+🦬	bisonoxe|buffalo|hjord|visent
 🐕	hund|djur|valp
+🦮	ledarhund|blindhund|hjälp|hund|service
+🐕‍🦺	servicehund|hjälp|hund|service|tillgång
 🐩	pudel|djur|hund
 🐈	katt|djur
 🐈‍⬛	svart katt|djur|halloween|katt|mjau|otur|skrock|svart
 🐓	tupp|fågel
+🐣	nykläckt kyckling|fågel|kläckt|kyckling
 🦃	kalkon|fågel
 🦚	påfågel|fågel|praktfull|stolt
 🦜	papegoja|fågel|pirat|prata
+🪽	vinge|flyga|flyger|fågel|himmelsk|mytologi|stiga|änglalik
+🐦‍⬛	koltrast|djur|fågel|korp|kraxa|kråka|näbb|råka|svart
+🪿	gås|and|anka|dum|flock|fä|fågel|fånig|kackel|rolig
+🐦‍🔥	fenix|eldfågel|fantasy|förnyelse|pånyttfödelse|reinkarnation
 🦢	svan|den fula ankungen|fågel
 🦩	flamingo|flambojant|tropisk
 🕊️	duva|fred|fredsduva|fågel
@@ -430,15 +637,22 @@
 🐉	drake|djur
 🐲	drakansikte|djur|drake
 ☕	varm dryck|dryck|kaffe|te|varm|ångande
+🫖	tekanna|dryck|kanna|te
 🍵	tekopp|te|varm dryck
 🧃	dryckeskartong|dryckesförpackning
+🧉	mate-te|dryck
 🥤	mugg med sugrör|juice|läskedryck
 🧋	bubbelte|mjölk|pärlor|tapiokapärlor|te
 🍶	sake|dryck|flaska|flaska och kopp med saké|kopp
+🍾	champagne|bubbel|fest|nyår
 🍺	ölstop|glas|stop|öl|ölglas
 🍻	skålande ölstop|glas|skål|skålande ölglas|öl
 🥂	skålande glas|dryck|fira|glas|skål
+🥃	whiskyglas|brännvin|glas|shot|sprit|whisky
+🫗	hälla vätska|dryck|glas|hälla|oj då!|spilla|tomt
 🍷	vinglas|dryck|glas|rödvinsglas|vin
+🍸	cocktailglas|cocktail|drink
+🍹	tropisk drink|alkohol|bar|cocktail|drink|drinkar|festa|full|mai tai|nattklubb|party|supa|tropisk
 🥛	mjölkglas|dryck|glas|mjölk
 🍼	nappflaska|dryck|flaska|mjölk
 🍯	honungsburk|burk|honung
@@ -448,6 +662,7 @@
 🍐	päron|frukt
 🍊	mandarin|citrusfrukt|frukt
 🍋	citron|citrusfrukt|frukt
+🍋‍🟩	lime|citrusfrukt|frukt|tropisk
 🍌	banan|frukt
 🍉	vattenmelon|frukt|melon|vattenmelonskiva
 🍇	vindruvor|frukt
@@ -461,6 +676,7 @@
 🥥	kokosnöt|halv kokosnöt|palm|piña colada
 🥝	kiwifrukt|frukt|kiwi|mat
 🍅	tomat|grönsak
+🫒	oliv|mat
 🍆	aubergine|grönsak|äggplanta
 🥑	avokado|frukt|mat
 🥦	broccoli|kål
@@ -474,15 +690,19 @@
 🧅	lök|gul lök|smaksättning
 🥔	potatis|grönsak|mat
 🍠	rostad sötpotatis|mat|rostad|sötpotatis
+🍢	skaldjursspett|skaldjur|spett
 🥐	croissant|bröd|fransk|mat
 🥯	bagel|bakverk|bröd
 🍞	bröd|limpa
 🥖	baguette|bröd|fransk|mat
+🫓	tunnbröd|naanbröd|pitabröd
 🥨	pretzel|snurrad
 🧀	ostbit|ost
 🥚	ägg|mat
 🍳	matlagning|laga mat|steka ägg
 🧈	smör|mjölkprodukt
+🧂	salt|krydda|saltkar|saltströare
+🥫	konserv|burk|konservburk
 🥞	pannkakor|crêpes|mat|pannkaka
 🧇	våffla|våffeldagen|våffeljärn
 🥓	bacon|kött|mat
@@ -498,9 +718,11 @@
 🧆	falafel|kikärter|köttbulle
 🌮	taco|fredagsmys|mat|mexikanskt
 🌯	burrito|fredagsmys|mat|mexikanskt
+🫔	tamale|mexikanskt|wrap
 🥗	grönsallad|grön|mat|sallad
 🥘	paella|mat|stekpanna
 🍲	gryta|mat|varm gryta
+🫕	fondue|choklad|gryta|ost|schweiziskt|smältande
 🍝	spagetti|mat|pasta
 🍜	skål nudelsoppa|nudelsoppa|nudlar|rykande|skål|soppa
 🍛	curry och ris|curry|ris
@@ -508,10 +730,14 @@
 🍙	risboll|ris|risportion
 🍘	riskaka|kex|ris
 🍥	fiskkaka|fisk|snurrad fiskkaka
+🥮	månkaka|festival|höst|månfest
+🍡	dango|efterrätt|japan
 🍣	sushi
 🍤	friterad räka|friterad|räka|tempura
 🍱	bentolåda|bento|låda
 🥟	dumpling|degknyte|empanada|gyōza|jiaozi|pirog
+🥠	lyckokaka|profetia
+🥡	hämtmatkartong|takeout box
 🍦	mjukglass|efterrätt|glass
 🍧	kakigōri|dessert|efterrätt|is
 🍨	glass|efterrätt
@@ -526,12 +752,19 @@
 🍮	brylépudding|efterrätt
 🍿	popcorn|bio|snacks
 🥜	jordnötter|grönsak|jordnöt|mat|nöt
+🫘	bönor|kidneybönor|mat|små
 🌰	kastanj|växt
+🫚	ingefära|hälsa|krydda|kryddväxt|rot|öl|ört
+🫛	ärtskida|bönor|bönstjälk|edamame|grönsaker|sojaböna|ärta
+🍄‍🟫	brun svamp|brun flugsvamp|brunsvamp|grönsaker|mat|natur|sopp|svamp|tryffel|trädgårdschampinjon
 🥣	skål och sked|flingor|frukost
 🍴	kniv och gaffel|bestick|gaffel|gaffel och kniv|hungrig|kniv|mat|matdags|middag|äta
 🥄	sked|bestick
 🔪	kökskniv|kniv
+🫙	burk|behållare|förvaring|krydda|sås|tom
+🏺	amfora|kruka|krus
 🥢	ätpinnar
+🍽️	tallrik, kniv och gaffel|bestick|dukning|kniv och gaffel|tallrik|äta
 🚗	bil|fordon
 🚕	taxi|fordon
 🚙	SUV|bil|fordon
@@ -548,108 +781,238 @@
 🚜	traktor|fordon
 🏍️	motorcykel|racing
 🛵	skoter|motor
+🦽	manuell rullstol|tillgänglighet
+🦼	eldriven rullstol|tillgänglighet
+🛺	automatisk riksha|motordriven|rickshaw|riksha|tuk-tuk
 🚲	cykel|fordon
 🛴	sparkcykel|cykel|sparka
+🛹	skateboard|bräda
+🛼	rullskridsko
+🚏	busshållplats|buss|hållplats
+🛣️	motorväg|väg
+🛤️	räls|järnväg|tåg|tågräls
+🛢️	oljefat|olja
 🚨	polisbilslampa|lampa|polisbil|saftblandare
+🚥	vågräta trafikljus|trafikljus
 🚔	mötande polisbil|fordon|polis|polisbil
 🚍	mötande buss|buss|fordon|mötande
 🚘	mötande bil|bil|bilar|fordon|körde|mötande
 🚖	mötande taxi|fordon|taxi|taxi framifrån
 🚆	tåg|fordon|järnväg
 🚇	tunnelbana|fordon|metro
+🚈	snabbspårväg|anlänt|balkbana|enskensbana|lättbana|monorail|spårvagn|spårväg
 🚊	spårvagn|fordon
+🚝	monorail|balkbana|fordon|tåg
+🚞	bergbana|bergsbana|bergståg|järnväg
+🚋	spårvagnsvagn|fordon|spårvagn
 🚉	tågstation|station|tåg
 ✈️	flygplan|fordon
+🛩️	litet flygplan|flygplan|fordon
 🛫	avgång med flyg|avgång|flyg|flyg som avgår|resa
 🛬	ankomst med flyg|ankomst|flyg|flyg som landar|resa
+🪂	fallskärm|fallskärmshopp|hängflygning|parasegling
+💺	flygstol|stol
 🚀	raket|fordon|rymdraket
 🛸	flygande tefat|UFO
+🛎️	receptionsklocka|hotell|klocka|piccolo|plingklocka
+🧳	bagage|packning|resa|resväska
 🚁	helikopter|fordon
+🚟	hängbana|fordon
+🚠	linbana|gondolbana|kabinbana|skidlift
+🚡	kabinbana|funifor|gondolbana|linbana
+🛰️	satellit|fordon|rymden
 ⛵	segelbåt|båt|segling
+🛶	kanot|båt
 🚤	racerbåt|båt|fordon
+🛳️	passagerarfartyg|fartyg|fordon|passagerare
+⛴️	färja|båt|passagerare
 🛥️	motorbåt|båt|fordon
 🚢	fartyg|båt|fordon
 ⚓	ankare|hopp
+🛟	livboj|flytetyg|frälsarkrans|livräddning|räddning|säkerhet
 ⛽	bränslepump|bensin|bensinpump|bensinstation|bränsle
+🛞	hjul|cirkel|däck|rulla
 🚦	lodräta trafikljus|trafikljus
+🛑	stoppskylt|skylt|stopp|åttakantig
+🚧	skylt för byggområde|bygge
 🏠	hus|byggnad
 🏡	hus med trädgård|hus|trädgård
 🏢	kontorsbyggnad|byggnad|kontor
 🏣	japanskt postkontor|byggnad|postkontor
+🏤	postkontor|byggnad|europeiskt postkontor
 🏥	sjukhus|byggnad
 🏦	bank|byggnad
 🏨	hotell|byggnad
+🏩	kärlekshotell|byggnad|hotell|hotell med hjärta|kärlek
 🏪	jourbutik|affär|butik|butik som har öppet dygnet runt|byggnad
 🏫	skola|byggnad|skolbyggnad
+🏬	varuhus|butik
 🏭	fabrik|byggnad
+🏯	japanskt slott|slott
 🏰	slott|europeiskt slott
+💒	bröllop|bröllopskapell|kyrka|kärlek
 🗼	Tokyo Tower|Tokyo|torn|torn i Tokyo
 🗽	Frihetsgudinnan|frihet|frihetsgudinnan|new york|ny|nyc|staty
+⛪	kyrka|byggnad|kristen
 🗺️	världskarta|karta|världen
+🗾	karta över japan|Japan|karta
 🧭	kompass|magnetisk|navigation|orientering
 📱	mobiltelefon|mobil|telefon
+📲	mobiltelefon med pil|mobil|ringa|telefon
 📞	telefonlur|kommunikation|telefon
+📟	personsökare|kommunikation
+📠	fax|kommunikation
 ☎️	telefon
 💻	bärbar dator|bärbar|dator|kontor|laptop|pc
 🖥️	stationär dator|dator|pc
 ⌨️	tangentbord|dator
 🖨️	skrivare|dator
 🖱️	datormus|dator|mus
+🖲️	styrkula|dator|mus
+💽	datordiskett|dator|optisk|skiva
+💾	diskett|dator
+💿	optisk skiva|bluray-skiva|cd-skiva|dvd-skiva
+📀	dvd-skiva|bluray-skiva
+🧮	kulram|beräkning
 🔋	batteri
+🪫	låg batterinivå|elektronik|låg energinivå
 🔌	elkontakt|kontakt
 💡	glödlampa|elektrisk|fått en idé|lampa
 🔦	ficklampa|lampa
+🏮	röd papperslykta|lykta|restaurang|röd lykta
 ⌚	armbandsur|klocka
 ⏰	väckarklocka|klocka
+⏱️	tidtagarur|klocka|stoppur
+⏲️	timer|klocka|tid|tidtagarklocka
+🕰️	mantelklocka|klocka
 ⏳	timglas med rinnande sand|sand|tid|timglas
 ⌛	utrunnet timglas|sand|timglas
 📡	tv-satellit|antenn|kommunikation|satellit|tv-satellitantenn
 📷	kamera|video
 📸	kamera med blixt|blixt|kamera
 📹	videokamera|kamera|video
+📼	videokassett|VHS|video|videoband
+🔍	förstoringsglas som lutar åt vänster|förstoringsglas|förstoringsglas vänster|vänsterpekande
+🔎	förstoringsglas som lutar åt höger|förstoringsglas|förstoringsglas höger|högerpekande
 🎥	filmkamera|film|spela in film
+🎞️	filmnegativ|film|negativ
+📽️	filmprojektor|film|projektor
+🎬	filmklappa|film|klappa
 📺	tv|television|video
 📻	radio|video
+🎷	saxofon|musik|musikinstrument
+🎺	trumpet|musik|musikinstrument
+🪗	dragspel|ackordeon|dragharmonika
+🎸	gitarr|elgitarr|musik|musikinstrument
+🎹	klaviatur|musik|musikinstrument|piano
+🎻	fiol|fiol med stråke|musik|musikinstrument|violin
+🪕	banjo|musik|sträng
+🥁	trumma|musik|trumma med trumpinnar|trumpinnar
+🪘	congatrumma|djembe|rytm|takt|trumma
+🪇	maracas|instrument|musik|skaka|slaginstrument|slagverk
+🪈	flöjt|band|blockflöjt|flöjtist|instrument|musik|orkester|panflöjt|pickolaflöjt|träblås
 🎙️	studiomikrofon|mikrofon|sjunga
+🎚️	nivåreglage|reglage
+🎛️	reglagevred|musik|reglage
 🎧	hörlur|musik
 🎤	mikrofon|karaoke|sjunga
 🎮	tv-spel|kontroll|spel|tv-spelskontroll
 🕹️	joystick|spak|spel|styrspak
+🎰	enarmad bandit|spel|spelautomat|spelmaskin
 🎯	mitt i prick|bullseye|fullträff|pilkastning|piltavla med pil mitt i prick|rakt på mål
+🪀	jojo|jojare|snöre|trissa
+🪁	flygande drake|flyga|sväva
+🔫	vattenpistol|leksakspistol|pistol|revolver|vapen
 🎲	speltärning|spel|tärning
 🧩	pusselbit|bit|ledtråd|pussel|pusselbitar|sammanfoga
+🧸	nallebjörn|gosedjur|leksak|mjukdjur
+🪅	piñata|fest|kalas
+🪩	discokula|dansa|disco|fest|glitter
+🪆	ryska dockor|babuschkadocka|matrjosjka|rysk docka
+♠️	spader|färg|kort|svart spader
+♥️	hjärter|färg|kort|rött hjärter
+♦️	ruter|färg|kort|röd ruter
+♣️	klöver|färg|kort|svart klöver
+♟️	schackbonde|schack|utbytbar
+🃏	joker|Joker-kort|spelkort|spelkort med joker
+🀄	mahjong-bricka|drake|röd drake|spelbricka
+🎴	spelkort med blomma|blomma|japanskt spelkort med blomma|kort|kortspel|spelkort
+🎭	dans och teater|ansiktsmasker|masker|teater
+🖼️	tavla|bild i ram|konst|museum
+🎨	färgpalett|färger|konst|palett
+🧵	tråd|nål|spole|trådrulle
+🪡	synål|broderi|nål|skräddarsy|stygn
+🧶	garn|garnnystan|sticka|virka
+🪢	knut|knop|rep|tågvirke
 ⚽	fotboll|boll|sport
 🏀	basketboll|basket|boll
 🏈	amerikansk fotboll|boll|sport
 ⚾	baseboll|sport
+🥎	softboll|boll|handske|underarm
 🎾	tennis|boll|tennisboll|tennisrack och boll|tennisracket och boll
+🥏	frisbee|ultimate
+🎳	bowling|bowlingklot|bowlingklot och käglor|klot
+🏏	cricket|cricketslagträ och boll|sport
+🏑	landhockey|landhockeyklubba|landhockeyklubba och boll|sport
+🏒	ishockey|ishockeyklubba och puck|klubba|puck|sport
+🥍	lacrosse|boll|klubba|mål
 🏐	volleyboll|sport
 🏉	rugbyboll|boll|rugby|sport
 🎱	biljardboll|biljard|biljardboll med nummer 8|åttan
+🔮	kristallkula|framtiden|spåkula
+🪄	trollspö|häxa|magi|trollkarl|trollkonst|trollstav
 🏓	bordtennis|bordtennisracket med pingisboll|pingis|pingpong|sport
 🏸	badminton|badmintonracket och badmintonboll|sport
 🥊	boxningshandske|boxning|handske|sport
 🥋	kampsportdräkt|judo|kampsport|karate|självförsvar|sport|taekwondo
+🥅	målnät|mål|nät|sport
 ⛳	flagga i hål|golf|golfflagga|hål
+⛸️	skridsko|is|sport
 🏹	pil och båge|båge|bågskytt|pilbåge|vapen
+🛡️	sköld|vapen
+🪚	fogsvans|snickare|såg|trä|verktyg
 🎣	fiskespö|fisk|fiska|fiskespö och fisk|spö
+🤿	dykmask|dyka|snorkelmask|snorkla
+🎽	löparlinne|löpartröja|löpning|träningskläder
+🎿	skidor|skidor och pjäxa|skidor och stavar
+🛷	kälke|släde
+🥌	curlingsten|spel|sten
 🔑	nyckel|lösenord
 🗝️	gammal nyckel|nyckel
 🔒	låst lås|lås|stängt lås
 🔓	öppet lås|lås|olåst
+🔏	lås med bläckpenna|bläckpenna|lås
 🔐	lås med nyckel|lås|stängt
 📌	kartnål|stift
 📍	knappnål|nål|stift
 📎	gem
 🖇️	länkade gem|gem|ihopsatta gem
+📏	linjal|rak
+📐	rätvinklig linjal|linjal|triangel
+✂️	sax|klippa
+🗃️	kartotek|låda
+🗄️	dokumentskåp|dokument|skåp
+🗑️	papperskorg|skräp|sopor|soptunna
 ✏️	blyertspenna
 ✒️	stiftpenna|penna|reservoarpenna|stift
 🖊️	kulspetspenna
+🖌️	målarpensel|pensel
+🖍️	krita
 🖋️	reservoarpenna|penna
 📝	kom ihåg-block|anteckningar
+💼	portfölj|väska
 📚	böcker|bok
 📖	öppen bok|bok
 📒	liggare|skrivbok
+📃	upprullad sida|dokument
+📜	bokrulle|pergament|rulle
+📄	sida med text uppåt|dokument|sida|text uppåt
+📰	tidning|nyheter
+🗞️	ihoprullad tidning|ihoprullad|nyheter|tidning
+📑	bokmärkesflikar|bokmärken|flikar|markörer
+🔖	bokmärke|märke
+🏷️	etikett
+🪙	mynt|guld|pengar|silver|skatt
 📓	anteckningsbok|skrivbok
 📔	anteckningsbok med dekorativt omslag|anteckningsbok med snyggt omslag|skrivbok
 📕	stängd bok|bok
@@ -657,80 +1020,215 @@
 📘	blå bok|bok
 📙	orange bok|bok
 📂	öppen mapp|mapp|öppet arkiv
+🗂️	indexflikar|flikar|index|kort|pärmflikar
 📁	arkivmapp|arkiv|mapp
 📅	kalender|datum
 📆	avdragbar kalender|datum|kalender
+🗒️	anteckningsblock|anteckningar|block|spiralblock
+🗓️	spiralbunden kalender|kalender|månadskalender
+📇	kortregister|register
 📈	uppåtgående trend|diagram|graf
 📉	nedåtgående trend|diagram|graf
 📊	stapeldiagram|diagram|staplar
+📋	skrivplatta|clipboard|urklipp
 💰	pengapåse|pengar|säck
 💵	dollarsedel|dollar|pengar|sedel
 💴	yensedel|pengar|sedel|yen
 💶	eurosedel|euro|pengar|sedel
 💷	pundsedel|pengar|pund|sedel
+💸	pengar med vingar|flygande sedlar|pengar
 💳	kreditkort|betalkort|kort
 🧾	kvitto|belägg|bevis|bokföring|redovisning
+💹	stigande diagram med yen|diagram|diagram stigande marknad|stigande marknad|uppåtpekande
+✉️	kuvert|brev|e-post|e-postmeddelande|mail|mejl
+📧	e-post|brev|e-postsymbol|kommunikation|mail|mejl
+📨	inkommande brev|e-post|kommunikation|kuvert|mottaget brev
+📩	kuvert med pil|e-post|kuvert|mejl|pil|skickat|utgående
+📤	utkorg|kommunikation|skickat
+📥	inkorg|kommunikation|mottaget
+📦	paket|låda
+📫	stängd brevlåda med hissad flagga|post
+📪	stängd brevlåda med sänkt flagga|post
+📬	öppen brevlåda med hissad flagga|post
+📭	öppen brevlåda med sänkt flagga|post
+📮	postlåda|brevlåda
+🗳️	valurna med röstsedel|rösta|val
 🛠️	hammare och skiftnyckel|hammare|skiftnyckel|verktyg
+🗡️	dolk|kniv|vapen
+⚔️	korslagda svärd|korsade|svärd|vapen
 🔧	skiftnyckel|verktyg
+🪛	skruvmejsel|verktyg
+🔩	skruv och mutter|mutter|skruv
 🔨	hammare|verktyg
+🪓	yxa|hacka|hugga|klyva|ved
+⛏️	hacka|verktyg
+⚒️	hammare och hacka|hacka|hammare|verktyg
 ⚙️	kugghjul|kugge
+🗜️	skruvtving|tving|verktyg
+⚖️	balansvåg|rättvisa|våg|vågen
+🦯	blindkäpp|blind|tillgänglighet
+🔗	länk|länkar|länksymbol|två ringar
+⛓️‍💥	bruten länk|boja|bryta|frihet|kedja
+⛓️	kedjor|kedja
+🪝	krok|hake|klo|snärja
 🧰	verktygslåda|låda|mekaniker|verktyg
 🧲	magnet|hästsko|magnetisk
+🪜	stege|klätterstege|klättra|steg
+⚗️	retort|kemi
 💣	bomb|serietidning
+🪃	boomerang|australien|bumerang|flyga tillbaka
 🧪	provrör|experiment|kemi|kemist|labb|vetenskap
+🧫	petriskål|bakterie|biolog|biologi|labb
 💊	piller|medicin|tablett
+🩹	plåster|bandage
+🩼	krycka|funktionsnedsättning|handikapp|käpp|mobilitetshjälpmedel|skadad
 💉	spruta|nål|sjukvård
+🩸	blodsdroppe|bloddroppe|ge blod|medicin|menstruation
 🩺	stetoskop|doktor|hjärta|medicin
+🩻	röntgen|ben|läkare|medicin|skelett|undersökning
 🧬	DNA|biolog|evolution|gen|genetik|liv
 🔬	mikroskop|vetenskap
 🔭	teleskop|kikare|stjärnkikare
 🛒	shoppingvagn|handla|inköp|shopping|vagn
+🚬	cigarett|rykande cigarett|rökning|rökning tillåtet|symbol
+⚰️	kista|begravning
+🪦	gravsten|begravningsplats|grav|gravplats|minneslund
+⚱️	begravningsurna|aska|begravning|urna
+🧿	onda ögat-sten|amulett|nazar|onda ögat
+🪬	hamsa|Fatima|Maria|Miriam|amulett|hand|lycka|skydd
+🗿	staty|påskön
+🪧	plakat|demonstration|protest|skylt
+🪪	id-kort|ID|legitimation|personuppgifter|säkerhet
 🛍️	shoppingpåsar|påsar|shopping
 🎒	ryggsäck|skolväska|väska
+🩴	flip-flops|remsko|sandaler
+👞	herrsko|sko|skor
 👜	handväska|accessoar|väska
+👝	kuvertväska|accessoar|clutch
 👛	portmonnä|accessoar
 👓	glasögon|accessoarer|brillor|ögon
 🕶️	solglasögon|glasögon
+🥽	simglasögon|simma|svetsning|ögonskydd
+🥼	labbrock|doktor|experiment|vetenskapsman
+🦺	varselväst|nöd|säkerhet|varningsväst|väst
+👔	skjorta med slips|kläder|skjorta|slips
 👕	t-shirt|kläder|tröja
 👖	jeans|byxor|kläder
+🧣	halsduk|hals|scarf
+🧤	handske|hand
+🧥	jacka|kavaj
+🧦	sockor|strumpa
 👗	klänning|kläder
+👘	kimono|kläder|klänning
+🥻	sari|kläder|klänning
+🩱	baddräkt|simdräkt
+🩲	badbyxor|badkläder|badshorts|simutrustning
+🩳	shorts|badbyxor|badkläder|badshorts|underkläder
+👙	bikini|badkläder|kläder
+👚	blus|damkläder|kläder
+🪭	solfjäder|blyg|dans|fläkt|fläktar|flört|hett|svalka
 👟	gympasko|sko|sneaker
+🥾	vandringskänga|camping|pjäxor|vandring
+🥿	ballerinasko|lågklackad|toffla
 👠	högklackad sko|klack|pumps|sko
+👡	damsandal|högklackad damsandal|sandal|sko
+🩰	ballettskor|balett|dans
+👢	damstövel|sko|stövel
+🪮	afrokam|afro|hår|kam
 🧢	skärmmössa|basebollkeps|keps
+🪖	militärhjälm|armé|hjälm|krigare|militär|soldat
+⛑️	räddningsarbetarhjälm|hjälm|hjälm med vitt kors|hjälp|räddningsarbetare|utryckningspersonal
+💄	läppstift|makeup|smink
 👒	damhatt|hatt
+🎩	hög hatt|hatt
+🎓	examenshatt|examen|hatt|högtid
 💍	ring|diamant|diamantring|kärlek|romantik
+🔇	avstängd högtalare|tyst
+🔈	högtalare|högtalare med låg volym|låg volym
+🔉	högtalare med medium volym|högtalare|volym
+🔊	högtalare med hög volym|högtalare|volym
+📢	handhögtalare|kommunikation
+📣	megafon|kommunikation
+📯	postsymbol|posthorn
+🔕	överstruken ringklocka|inget ljud|ljudlös|ringklocka
+🎼	g-klav|musik|noter
 🌂	hopfällt paraply|paraply
 🧹	kvast|häxa|sopa|städa
 🧺	korg|jordbruk|picknick|tvätt
+🧻	toarulle|pappershanddukar|toalettpapper
+🪣	spann|hink|kärl|ämbar
 🛏️	säng|hotell|sömn
+🛋️	soffa och lampa|hotell|lampa|soffa
 🚪	dörr
+🛗	hiss|lift|tillgång|vinsch
+🪞	spegel|reflektor|spegelglas
+🪟	fönster|genomskinlig|ram|utsikt|öppning
 🪑	stol|sitta|säte
+🚽	toalett|toalettstol
+🪠	vaskrensare|rörmokare|sugkopp|toalett
 🚿	dusch|vatten
 🛁	badkar|bad
+🪤	musfälla|bete|fälla|snara
+🪒	rakhyvel|raka|vass
+🧴	lotionflaska|kräm|lotion|shampoo|solkräm
+🧷	säkerhetsnål|blöja|punkrock
 🧼	tvål|bada|duscha|lödder|skål|tvålbit
+🫧	bubblor|lödder|rap|rent|såpbubblor|tvål|under vatten
 🪥	tandborste|borste|ren|tandhygien|tvätta|tänder
+🧽	tvättsvamp|mjuk|rengörande
+🧯	brandsläckare|eld|kväva|släcka
 ✅	vit bockmarkering|bock|vit fet bockmarkering
 ❌	rött kryss|X|kryss
 ❎	vitt kryss i ruta|X i ruta|kryss
+➰	ögla|kurva|slinga
+➿	dubbel ögla|öglor
+〽️	japansk kommatering|japansk|kommatering
+✳️	åttauddig spetsig stjärna|asterisk|spetsig|stjärna|åttauddig
+✴️	åttauddig stjärna|stjärna|åttauddig
+❇️	glittra|gnistra
 ❓	rött frågetecken|?|fråga|frågetecken|interpunktion|tecken
 ❔	vitt frågetecken|fråga|frågetecken
 ❗	rött utropstecken|kommatering|rött|utropstecken
+〰️	vågigt tankstreck|tankstreck|vågig
+💱	valutaväxling|pengar|valuta|växelkurs
 ❕	vitt utropstecken|kommatering|utropstecken|vitt
 ‼️	dubbla utropstecken|två|utropstecken
 ⁉️	utropstecken och frågetecken|frågetecken|utropstecken
+🏧	bankomat|bankomatskylt|pengar|uttagsautomat
+🚮	soptunna|slänga skräp|symbol
+🚰	dricksvatten|drickbart vatten|symbol
+♿	rullstolssymbol|rullstol|symbol|tillgänglighet
+🚹	herrtoalett|män|symbol för män|toalett
+🚺	damtoalett|kvinnor|symbol för kvinnor|toalett
+🚻	wc-skylt|toalett|wc
+🚼	bebissymbol|bebis|skötrum
+🚾	wc|toalett|uthus
+🛂	passkontroll|kontroll|pass
+🛃	tull|tullkontroll
+🛄	bagagehämtning|bagage
+🛅	kvarlämnat bagage|bagage|bagageservice
 ⚠️	varning|fara|se upp|skylt|utropstecken|varningstecken
+🚸	passerande barn|barn|passerar|symbol
 ⛔	förbud mot infart med fordon|infart förbjuden
 🚫	förbjudet|förbudsmarkering
+🚳	förbud mot trafik med cykel|cyklar förbjudna|fordon|inte tillåtet att cykla
 🚭	rökning förbjuden|rökning|rökning förbjudet|symbol
+🚯	skräpa inte ner|inget skräp|släng inte skräp här|symbol
+🚱	ej dricksvatten|odrickbart vatten|symbol
+🚷	förbud mot gångtrafik|inga fotgängare|inte tillåtet att gå|symbol
 🔞	ej för minderåriga|barnförbjuden|förbjudet|minderåriga|åldersgräns
+☢️	varning för strålrisk|fara|joniserande strålning|radioaktiv|radioaktiva ämnen|strålning|varning
+☣️	biologisk fara|biologisk|fara|skylt|varning
 📵	mobil förbjuden|inga mobiler|inga samtal
 ♻️	återvinningssymbol|symbol|återvinning
 ✔️	bockmarkering|avbockad|bock
 ➕	addera|+|matte|plus|plustecken|tecken
 ➖	subtrahera|-|matte|minus|minustecken|tecken|−
 ➗	dividera|division|divisionstecken|matte|tecken|÷
+🟰	fetstilt likamedtecken|likhet|matte
 ✖️	multiplicera|avbryt|multiplikation|multiplikationstecken|tecken|x|×
 💲	dollartecken|dollar|pengar
+⚕️	medicinsk symbol|aesculapius|medicin|personal
 ™️	skyddat varumärke|varumärke
 ©️	upphovsrättssymbol|copyright|upphovsrätt
 ®️	registrerat varumärke|registrerat
@@ -742,9 +1240,17 @@
 🟣	lila cirkel|cirkel|lila
 ⚫	svart cirkel|cirkel|geometrisk
 ⚪	vit cirkel|cirkel|geometrisk
+🟥	röd kvadrat|kvadrat|röd
+🟧	orange kvadrat|kvadrat|orange
+🟨	gul kvadrat|gul|kvadrat
+🟩	grön kvadrat|grön|kvadrat
+🟦	blå kvadrat|blå|kvadrat
+🟪	lila kvadrat|kvadrat|lila
+🟫	brun kvadrat|brun|kvadrat
 🟤	brun cirkel|brun|cirkel
 🔺	uppåtpekande röd triangel|röd triangel
 🔻	nedåtpekande röd triangel|röd triangel
+💠	diamantform med en prick|blomblad|diamant|diamantform|känslor
 🔸	liten orange diamantform|diamant|orange
 🔹	liten blå romb|blå|diamant|liten blå diamantform
 🔶	stor orange diamantform|diamant|orange
@@ -753,12 +1259,33 @@
 ⬜	stor vit ruta|geometrisk|ruta
 ◼️	mellanstor svart ruta|geometrisk|ruta|svart
 ◻️	mellanstor vit ruta|geometrisk|ruta|vit
+◾	mellanliten svart ruta|geometrisk|medelstor svart ruta|ruta|svart
+◽	mellanliten vit ruta|geometrisk|medelstor vit ruta|ruta|vit
+▪️	liten svart ruta|ruta|svart
+▫️	liten vit ruta|ruta|vit
 ▶️	uppspelningsknapp|knapp|knapp för spela|play|spela
 ⏸️	pausknapp|knapp|knapp för pausa|paus
 ⏹️	stoppknapp|knapp|knapp för stoppa|stopp
 ⏺️	inspelningsknapp|knapp|knapp för spela in|spela in
+⏏️	utmatningsknapp|knapp|knapp för mata ut|mata ut
+🎦	bio|bioskylt|film
+🔅	låg ljusstyrka|ljusstyrka|låg
+🔆	hög ljusstyrka|hög|ljus|ljusstyrka
+📶	stapel signalstyrka|antenn|kommunikation|mobil|mottagning|signal|signalstyrka|stapel|staplar|telefon|täckning
+🛜	trådlös|Wi‑Fi|bredband|hotspot|internet|internetdelning|nätverk|router|surfpunkt|surfzon|trådlöst|wlan
+📳	vibrationsläge|läge|mobil|telefon
+📴	avstängd mobil|avstängd|mobil av|telefon
+♀️	kvinnosymbol|kvinna|kvinnlig
+♂️	manssymbol|man|manlig
+⚧️	transgendersymbol|transgender
 ⏭️	knapp för nästa spår|knapp|nästa spår
+⏯️	knapp för spela eller pausa|knapp|paus|play|spela
+◀️	bakåtspolningsknapp|knapp|knapp för spola tillbaka|spola tillbaka
 ⏮️	knapp för sista spåret|knapp|sista spåret
+🔼	uppåtknapp|triangel|uppåtpekande liten triangel
+⏫	dubbla uppåtpilar|uppåtpilar
+🔽	nedåtknapp|nedåtpekande liten triangel|triangel
+⏬	dubbla nedåtpilar|nedåtpilar
 ⏩	framåtspolningsknapp|framåt|knapp|knapp för snabbspola framåt|snabbspola
 ⏪	knapp för snabbspola tillbaka|dubbla vänsterpilar|pilar
 🔀	blanda låtar|blanda|korsade|pilar|shuffle
@@ -778,27 +1305,42 @@
 ↔️	pil höger och vänster|höger|pil|vänster
 ↩️	svängd vänsterpil|pil|sväng|vänster
 ↪️	svängd högerpil|höger|pil|sväng
+⤴️	svängd uppåtpil|pil|sväng|uppåt
+⤵️	svängd nedåtpil|nedåt|pil|sväng
 🔙	Back med vänsterpil|TILLBAKA med vänsterpil|bakåt|vänsterpil
 🔚	End med högerpil|Slut med högerpil|framåt|högerpil
 🔛	ON! med pil höger och vänster ovanför|ON!|PÅ!|höger|pil|vänster
 🔜	Soon med högerpil ovanför|SNART|SOON|höger|omw|pil
 🔝	Top med uppåtpil|TOP|TOPP|homie|kompis|pil|upp|uppåtpil
+🛐	plats för tillbedjan|religion|tempel|tillbedjan
+⚛️	symbol för atom|ateist|atom|naturvetenskap
+🕉️	aum-tecken|hinduism|ohm-tecken|religion
 ☑️	kryssruta med bockmarkering|avbockad|bock|kryssruta|kryssruta med bock
 🔘	alternativknapp|knapp|vit rund knapp med svart kant
 🔳	vit fyrkantig knapp|fyrkant|knapp|svart fyrkantig knapp med vit kant
 🔲	svart fyrkantig knapp|fyrkant|knapp|vit fyrkantig knapp med svart kant
 ℹ️	information|i|informationskälla
+🆔	id-knapp|ID|ID-symbol|identitet
 Ⓜ️	m i en cirkel|cirkel
 🆗	OK-knapp|OK
+🅿️	p-knapp|parkering|parkeringsplats
 🆒	COOL-knapp|cool
 🆕	NEW-knapp|NY-knapp|Nyhet|nyhetssymbol|symbol
+🆖	ng-knapp|inte bra|inte bra-symbol|symbol
+🅾️	blodgrupp 0|typ 0
 🆓	FREE-knapp|FRI-knapp|gratis|gratis-symbol|symbol
 🆙	UP!-knapp|UP!|UPP!-knapp
+🆚	vs-knapp|kontra|mot|symbol|vs
 🆘	SOS-knapp|SOS|SOS-symbol|hjälp|symbol
 🔤	bokstäver|ABC|alfabet
+🅰️	blodgrupp a|typ A
+🆎	blodgrupp ab|typ AB
+🅱️	blodgrupp b|typ B
+🆑	rensa-symbol|CL-symbol|redo|renssymbol
 🔠	versaler|ABC|alfabet|stora bokstäver
 🔡	gemener|små bokstäver
 🔢	siffror|nummer
+🔣	specialtecken|symboler
 0️⃣	tangent: 0|0|noll|tangent
 1️⃣	tangent: 1|1|ett|keycap
 2️⃣	tangent: 2|2|keycap|två
@@ -811,11 +1353,32 @@
 9️⃣	tangent: 9|9|keycap|nio
 ☪️	stjärna och halvmåne|halvmåne|islam|muslim|religion
 ✡️	davidsstjärna|jude|judendom|religion|stjärna
+☸️	livets hjul|buddhist|hjul|livshjul|religion
 ☮️	fredssymbol|fred|peace
+🕎	menora|judendom|ljusstake
+🔯	sexuddig stjärna med prick|spådom|stjärna
+🪯	khanda|Khalsa|Sikh|religion|sikhism|tro
+♈	väduren|stjärntecken
+♉	oxen|stjärntecken
+♊	tvillingarna|stjärntecken
+♋	kräftan|stjärntecken
+♌	lejonet|stjärntecken
+♍	jungfrun|stjärntecken
+♎	vågen|balans|rättvisa|stjärntecken
+♏	skorpionen|stjärntecken
+♐	skytten|stjärntecken
+♑	stenbocken|stjärntecken
+♒	vattumannen|stjärntecken
+♓	fiskarna|stjärntecken
+⛎	ormbäraren|stjärnbild
 ✝️	latinskt kors|kors|kristendom|religion
+☦️	ortodoxt kors|kors|kristendom|religion
 ☯️	yin och yang|religion|tao|taoist|yang|yin
 ♾️	oändlighet|evig|obegränsad|universal
 🔱	treudd|hav
+📛	namnskylt|namn|skylt
+🔰	japansk symbol för nybörjare|grönt och gult blad
+⭕	tung stor cirkel|cirkel|o|röd|vit cirkel med röd kant
 ⚜️	fransk lilja|fleur de lys|heraldisk lilja
 🏁	schackrutig flagga|flagga|flaggor|mållinen|racing|schackrutig|sport|vinna
 🚩	trekantig flagga|flagga|trekantig röd flagga
@@ -823,6 +1386,8 @@
 🏴	svart flagga|flagga
 🏳️	vit flagga|flagga
 🏳️‍🌈	regnbågsflagga|flagga|regnbåge
+🏳️‍⚧️	transflagga|flagga|ljusblå|rosa|transgender|vit
+🏴‍☠️	sjörövarflagga|pirater|plundra|skatter
 🇸🇦	flagga: Saudiarabien|flagga
 🇦🇪	flagga: Förenade Arabemiraten|flagga
 🇰🇼	flagga: Kuwait|flagga
@@ -911,3 +1476,176 @@
 🇻🇪	flagga: Venezuela|flagga
 🇨🇺	flagga: Kuba|flagga
 🇳🇿	flagga: Nya Zeeland|flagga
+🇦🇨	flagga: ascension|flagga
+🇦🇩	flagga: andorra|flagga
+🇦🇬	flagga: antigua och barbuda|flagga
+🇦🇮	flagga: anguilla|flagga
+🇦🇱	flagga: albanien|flagga
+🇦🇴	flagga: angola|flagga
+🇦🇶	flagga: antarktis|flagga
+🇦🇸	flagga: amerikanska samoa|flagga
+🇦🇼	flagga: aruba|flagga
+🇦🇽	flagga: åland|flagga
+🇧🇦	flagga: bosnien och hercegovina|flagga
+🇧🇧	flagga: barbados|flagga
+🇧🇫	flagga: burkina faso|flagga
+🇧🇬	flagga: bulgarien|flagga
+🇧🇮	flagga: burundi|flagga
+🇧🇯	flagga: benin|flagga
+🇧🇱	flagga: s:t barthélemy|flagga
+🇧🇲	flagga: bermuda|flagga
+🇧🇳	flagga: brunei|flagga
+🇧🇴	flagga: bolivia|flagga
+🇧🇶	flagga: karibiska nederländerna|flagga
+🇧🇸	flagga: bahamas|flagga
+🇧🇹	flagga: bhutan|flagga
+🇧🇻	flagga: bouvetön|flagga
+🇧🇼	flagga: botswana|flagga
+🇧🇾	flagga: belarus|flagga
+🇧🇿	flagga: belize|flagga
+🇨🇨	flagga: kokosöarna|flagga
+🇨🇩	flagga: kongo-kinshasa|flagga
+🇨🇫	flagga: centralafrikanska republiken|flagga
+🇨🇬	flagga: kongo-brazzaville|flagga
+🇨🇰	flagga: cooköarna|flagga
+🇨🇵	flagga: clippertonön|flagga
+🇨🇷	flagga: costa rica|flagga
+🇨🇻	flagga: kap verde|flagga
+🇨🇼	flagga: curaçao|flagga
+🇨🇽	flagga: julön|flagga
+🇨🇾	flagga: cypern|flagga
+🇩🇬	flagga: diego garcia|flagga
+🇩🇯	flagga: djibouti|flagga
+🇩🇲	flagga: dominica|flagga
+🇩🇴	flagga: dominikanska republiken|flagga
+🇪🇦	flagga: ceuta och melilla|flagga
+🇪🇨	flagga: ecuador|flagga
+🇪🇪	flagga: estland|flagga
+🇪🇭	flagga: västsahara|flagga
+🇪🇷	flagga: eritrea|flagga
+🇪🇺	flagga: europeiska unionen|flagga
+🇫🇯	flagga: fiji|flagga
+🇫🇰	flagga: falklandsöarna|flagga
+🇫🇲	flagga: mikronesien|flagga
+🇫🇴	flagga: färöarna|flagga
+🇬🇦	flagga: gabon|flagga
+🇬🇩	flagga: grenada|flagga
+🇬🇫	flagga: franska guyana|flagga
+🇬🇬	flagga: guernsey|flagga
+🇬🇮	flagga: gibraltar|flagga
+🇬🇱	flagga: grönland|flagga
+🇬🇲	flagga: gambia|flagga
+🇬🇳	flagga: guinea|flagga
+🇬🇵	flagga: guadeloupe|flagga
+🇬🇶	flagga: ekvatorialguinea|flagga
+🇬🇸	flagga: sydgeorgien och sydsandwichöarna|flagga
+🇬🇹	flagga: guatemala|flagga
+🇬🇺	flagga: guam|flagga
+🇬🇼	flagga: guinea-bissau|flagga
+🇬🇾	flagga: guyana|flagga
+🇭🇰	flagga: hongkong sar|flagga
+🇭🇲	flagga: heardön och mcdonaldöarna|flagga
+🇭🇳	flagga: honduras|flagga
+🇭🇷	flagga: kroatien|flagga
+🇭🇹	flagga: haiti|flagga
+🇮🇨	flagga: kanarieöarna|flagga
+🇮🇱	flagga: israel|flagga
+🇮🇲	flagga: isle of man|flagga
+🇮🇴	flagga: brittiska territoriet i indiska oceanen|flagga
+🇮🇸	flagga: island|flagga
+🇯🇪	flagga: jersey|flagga
+🇯🇲	flagga: jamaica|flagga
+🇰🇬	flagga: kirgizistan|flagga
+🇰🇭	flagga: kambodja|flagga
+🇰🇮	flagga: kiribati|flagga
+🇰🇲	flagga: komorerna|flagga
+🇰🇳	flagga: s:t kitts och nevis|flagga
+🇰🇵	flagga: nordkorea|flagga
+🇰🇾	flagga: caymanöarna|flagga
+🇱🇦	flagga: laos|flagga
+🇱🇨	flagga: s:t lucia|flagga
+🇱🇮	flagga: liechtenstein|flagga
+🇱🇷	flagga: liberia|flagga
+🇱🇸	flagga: lesotho|flagga
+🇱🇹	flagga: litauen|flagga
+🇱🇺	flagga: luxemburg|flagga
+🇱🇻	flagga: lettland|flagga
+🇲🇨	flagga: monaco|flagga
+🇲🇩	flagga: moldavien|flagga
+🇲🇪	flagga: montenegro|flagga
+🇲🇫	flagga: saint-martin|flagga
+🇲🇬	flagga: madagaskar|flagga
+🇲🇭	flagga: marshallöarna|flagga
+🇲🇰	flagga: nordmakedonien|flagga
+🇲🇱	flagga: mali|flagga
+🇲🇲	flagga: myanmar (burma)|flagga
+🇲🇳	flagga: mongoliet|flagga
+🇲🇴	flagga: macao sar|flagga
+🇲🇵	flagga: nordmarianerna|flagga
+🇲🇶	flagga: martinique|flagga
+🇲🇸	flagga: montserrat|flagga
+🇲🇹	flagga: malta|flagga
+🇲🇺	flagga: mauritius|flagga
+🇲🇻	flagga: maldiverna|flagga
+🇲🇼	flagga: malawi|flagga
+🇲🇿	flagga: moçambique|flagga
+🇳🇦	flagga: namibia|flagga
+🇳🇨	flagga: nya kaledonien|flagga
+🇳🇪	flagga: niger|flagga
+🇳🇫	flagga: norfolkön|flagga
+🇳🇮	flagga: nicaragua|flagga
+🇳🇷	flagga: nauru|flagga
+🇳🇺	flagga: niue|flagga
+🇵🇦	flagga: panama|flagga
+🇵🇫	flagga: franska polynesien|flagga
+🇵🇬	flagga: papua nya guinea|flagga
+🇵🇲	flagga: s:t pierre och miquelon|flagga
+🇵🇳	flagga: pitcairnöarna|flagga
+🇵🇷	flagga: puerto rico|flagga
+🇵🇼	flagga: palau|flagga
+🇵🇾	flagga: paraguay|flagga
+🇷🇪	flagga: réunion|flagga
+🇷🇸	flagga: serbien|flagga
+🇷🇼	flagga: rwanda|flagga
+🇸🇧	flagga: salomonöarna|flagga
+🇸🇨	flagga: seychellerna|flagga
+🇸🇭	flagga: s:t helena|flagga
+🇸🇮	flagga: slovenien|flagga
+🇸🇯	flagga: svalbard och jan mayen|flagga
+🇸🇰	flagga: slovakien|flagga
+🇸🇱	flagga: sierra leone|flagga
+🇸🇲	flagga: san marino|flagga
+🇸🇷	flagga: surinam|flagga
+🇸🇸	flagga: sydsudan|flagga
+🇸🇹	flagga: são tomé och príncipe|flagga
+🇸🇻	flagga: el salvador|flagga
+🇸🇽	flagga: sint maarten|flagga
+🇸🇿	flagga: eswatini|flagga
+🇹🇦	flagga: tristan da cunha|flagga
+🇹🇨	flagga: turks- och caicosöarna|flagga
+🇹🇩	flagga: tchad|flagga
+🇹🇫	flagga: franska sydterritorierna|flagga
+🇹🇬	flagga: togo|flagga
+🇹🇯	flagga: tadzjikistan|flagga
+🇹🇰	flagga: tokelauöarna|flagga
+🇹🇱	flagga: östtimor|flagga
+🇹🇲	flagga: turkmenistan|flagga
+🇹🇴	flagga: tonga|flagga
+🇹🇹	flagga: trinidad och tobago|flagga
+🇹🇻	flagga: tuvalu|flagga
+🇹🇼	flagga: taiwan|flagga
+🇺🇲	flagga: usa:s yttre öar|flagga
+🇺🇾	flagga: uruguay|flagga
+🇻🇦	flagga: vatikanstaten|flagga
+🇻🇨	flagga: s:t vincent och grenadinerna|flagga
+🇻🇬	flagga: brittiska jungfruöarna|flagga
+🇻🇮	flagga: amerikanska jungfruöarna|flagga
+🇻🇺	flagga: vanuatu|flagga
+🇼🇫	flagga: wallis- och futunaöarna|flagga
+🇼🇸	flagga: samoa|flagga
+🇽🇰	flagga: kosovo|flagga
+🇾🇹	flagga: mayotte|flagga
+🇿🇲	flagga: zambia|flagga
+🏴󠁧󠁢󠁥󠁮󠁧󠁿	flagga: england|flagga
+🏴󠁧󠁢󠁳󠁣󠁴󠁿	flagga: skottland|flagga
+🏴󠁧󠁢󠁷󠁬󠁳󠁿	flagga: wales|flagga

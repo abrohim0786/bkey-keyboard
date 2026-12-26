@@ -57,7 +57,9 @@ final class OtpDetector {
             // Swahili
             "msimbo", "nambari ya siri", "neno la siri", "uthibitisho", "thibitisha",
             // Greek (Greek letters, so no other language changes)
-            "κωδικ", "επιβεβαίωσ", "επαλήθευσ", "μιας χρήσης", "συνθηματικ"
+            "κωδικ", "επιβεβαίωσ", "επαλήθευσ", "μιας χρήσης", "συνθηματικ",
+            // Vietnamese (with its marks, so no other language changes)
+            "mã xác", "mã otp", "mã của bạn", "xác thực", "xác minh", "xác nhận", "mật khẩu"
     };
 
     private static final String[] NOT_CODE_HINTS = {
@@ -110,7 +112,9 @@ final class OtpDetector {
             // Swahili (money messages: "Umepokea Tsh 5,000", "Salio lako ni")
             "salio lako", "akaunti", "malipo", "umepokea", "umetuma",
             // Greek
-            "λογαριασμ", "υπόλοιπ", "ποσό", "κάρτα", "πληρωμ", "ευρώ"
+            "λογαριασμ", "υπόλοιπ", "ποσό", "κάρτα", "πληρωμ", "ευρώ",
+            // Vietnamese
+            "tài khoản", "số dư", "số tiền", "thanh toán", "vnd", "₫"
     };
 
     private static final Pattern DIGIT_RUN = Pattern.compile("\\d+(?:[ \\-]\\d+)*");

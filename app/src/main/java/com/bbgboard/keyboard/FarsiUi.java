@@ -22,12 +22,13 @@ final class FarsiUi {
         TEXT.put("Pin", "سنجاق کردن");
         TEXT.put("Expand", "باز کردن");
         TEXT.put("Collapse", "بستن");
-        TEXT.put("Powered by KLIPY", "ارائه‌شده توسط KLIPY");
         TEXT.put("Search KLIPY...", "جست‌وجو در KLIPY...");
         TEXT.put("Search emoji...", "جست‌وجوی ایموجی...");
         TEXT.put("No emoji found", "ایموجی‌ای پیدا نشد");
         TEXT.put("Undo", "واگرد");
         TEXT.put("No recent emojis yet", "هنوز ایموجی اخیری وجود ندارد");
+        TEXT.put("No recent GIFs yet", "هنوز GIF اخیری وجود ندارد");
+        TEXT.put("No recent kaomoji yet", "هنوز کائوموجی اخیری وجود ندارد");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  برای حذف هر ایموجی، آن را لمس کنید و نگه دارید");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  برای حذف هر GIF، آن را لمس کنید و نگه دارید");
         TEXT.put("Loading...", "در حال بارگذاری...");
@@ -39,6 +40,7 @@ final class FarsiUi {
         TEXT.put("This app doesn't allow sending GIFs here", "این برنامه اجازهٔ ارسال GIF را در اینجا نمی‌دهد");
         TEXT.put("This app doesn't allow sending screenshots here", "این برنامه اجازهٔ ارسال اسکرین‌شات را در اینجا نمی‌دهد");
         TEXT.put("Couldn't load GIF", "GIF بارگذاری نشد");
+        TEXT.put("Couldn't load the sticker", "استیکر بارگذاری نشد");
         TEXT.put("Microphone permission is needed", "اجازهٔ دسترسی به میکروفون لازم است");
         TEXT.put("No internet connection for voice typing", "برای تایپ صوتی اتصال اینترنت وجود ندارد");
         TEXT.put("Voice typing failed", "تایپ صوتی انجام نشد");
@@ -53,7 +55,7 @@ final class FarsiUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  برای حذف استیکر خود، آن را لمس کنید و نگه دارید");
         TEXT.put("New sticker", "استیکر جدید");
         TEXT.put("Type your sticker's words...", "متن استیکر را بنویسید...");
-        TEXT.put("Tap the sticker to change its color", "برای تغییر رنگ، روی استیکر بزنید");
+        TEXT.put("Tap to change color", "برای تغییر رنگ بزنید");
         TEXT.put("My sticker", "استیکر من");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  برای حذف هر استیکر، آن را لمس کنید و نگه دارید");
         TEXT.put("All stickers", "همه استیکرها");

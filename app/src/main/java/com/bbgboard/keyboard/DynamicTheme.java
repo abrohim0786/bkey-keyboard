@@ -33,7 +33,8 @@ final class DynamicTheme {
                 c.getColor(android.R.color.system_neutral1_1000),
                 c.getColor(android.R.color.system_neutral2_500),
         } : new int[]{
-                c.getColor(android.R.color.system_neutral1_50),
+                // Tone 95 one step darker (a fifth of the way to tone 90), so the keys stand out.
+                mix(c.getColor(android.R.color.system_neutral1_50), c.getColor(android.R.color.system_neutral1_100), 0.2f),
                 c.getColor(android.R.color.system_neutral1_10),
                 c.getColor(android.R.color.system_accent2_100),
                 c.getColor(android.R.color.system_accent2_200),
@@ -44,5 +45,13 @@ final class DynamicTheme {
                 c.getColor(android.R.color.system_neutral2_200),
                 c.getColor(android.R.color.system_neutral2_400),
         };
+    }
+
+    /** a moved part of the way (f) toward b, per channel. */
+    private static int mix(int a, int b, float f) {
+        int r = Math.round(((a >> 16) & 0xFF) * (1 - f) + ((b >> 16) & 0xFF) * f);
+        int g = Math.round(((a >> 8) & 0xFF) * (1 - f) + ((b >> 8) & 0xFF) * f);
+        int bl = Math.round((a & 0xFF) * (1 - f) + (b & 0xFF) * f);
+        return 0xFF000000 | (r << 16) | (g << 8) | bl;
     }
 }

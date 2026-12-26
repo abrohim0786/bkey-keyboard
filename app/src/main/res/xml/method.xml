@@ -130,4 +130,9 @@
         android:imeSubtypeLocale="el"
         android:languageTag="el"
         android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="vi"
+        android:languageTag="vi"
+        android:imeSubtypeMode="keyboard" />
 </input-method>

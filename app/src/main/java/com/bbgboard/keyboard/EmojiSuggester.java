@@ -45,6 +45,8 @@ final class EmojiSuggester {
     private static final Map<String, String> SW_MAP = new HashMap<>();
     // Greek, used only on the Greek keyboard.
     private static final Map<String, String> EL_MAP = new HashMap<>();
+    // Vietnamese, used only on its own keyboard and matched with its marks: "ma" and "mã" are different words.
+    private static final Map<String, String> VI_MAP = new HashMap<>();
     // Portuguese (Portugal and Brazil), used only while one of them is active.
     private static final Map<String, String> PT_MAP = new HashMap<>();
     // English (India): Hinglish, Benglish, and Pan-India Roman everyday emoji triggers.
@@ -439,6 +441,12 @@ final class EmojiSuggester {
     }
 
     static {
+        addAllTo(VI_MAP,
+            "yêu|❤️ tim|❤️ thương|🥰 nhớ|🥺 hôn|😘 vui|😊 cười|😂 haha|😂 hihi|😄 buồn|😢 khóc|😭 giận|😠 tức|😠 mệt|😴 ngủ|😴 ốm|🤒 tuyệt|👌 đẹp|😍 tốt|👍 đồng ý|👍 giỏi|👏 sợ|😨 ",
+            "cảm ơn|🙏 xin lỗi|🙏 chào|👋 tạm biệt|👋 chúc mừng|🎉 tiệc|🎉 sinh nhật|🎂 bánh|🍰 quà|🎁 bạn|🤝 gia đình|👨‍👩‍👧 mẹ|👩 bố|👨 bé|👶 cưới|💒 ",
+            "phở|🍜 mì|🍜 bún|🍜 cơm|🍚 đói|🍽️ trứng|🍳 cà phê|☕ trà|🍵 nước|💧 sữa|🥛 cá|🐟 tôm|🦐 gà|🍗 thịt|🥩 kem|🍦 kẹo|🍬 táo|🍎 chuối|🍌 xoài|🥭 dứa|🍍 dừa|🥥 bia|🍺 rượu|🍷 ",
+            "nhà|🏠 trường|🏫 việc|💼 bệnh viện|🏥 bác sĩ|👨‍⚕️ tiền|💰 xe|🚗 tàu|🚆 biển|🌊 núi|⛰️ mưa|🌧️ nắng|☀️ tuyết|❄️ nóng|🥵 lạnh|🥶 sao|⭐ trăng|🌙 hoa|💐 sen|🪷 lửa|🔥 chó|🐶 mèo|🐱 trâu|🐃 heo|🐷 nhạc|🎵 phim|🎬 sách|📚 ảnh|📸 tết|🧧 pháo hoa|🎆 "
+        );
         addAllTo(EL_MAP,
             "αγάπη|❤️ αγαπώ|❤️ καρδιά|❤️ μου λείπεις|🥺 φιλιά|😘 φιλάκια|😘 φιλί|😘 χαρά|😊 χαρούμενος|😊 χαρούμενη|😊 χαμόγελο|😊 χαχα|😂 αστείο|😂 λύπη|😢 κλαίω|😭 θυμός|😠 κουρασμένος|😴 κουρασμένη|😴 ύπνος|😴 άρρωστος|🤒 τέλεια|👌 ωραία|👍 εντάξει|👌 τέλειο|🤩 ",
             "ευχαριστώ|🙏 παρακαλώ|🙏 συγγνώμη|🙏 γεια|👋 καλημέρα|☀️ καληνύχτα|🌙 συγχαρητήρια|🎉 γιορτή|🎉 γενέθλια|🎂 τούρτα|🎂 δώρο|🎁 φίλος|🤝 φίλη|🤝 φίλοι|🤝 οικογένεια|👨‍👩‍👧 μαμά|👩 μπαμπάς|👨 μωρό|👶 γάμος|💒 ",

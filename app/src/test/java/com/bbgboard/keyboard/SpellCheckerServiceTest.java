@@ -60,7 +60,9 @@ public class SpellCheckerServiceTest {
         SpellCheckerService.Session s = session(KeyboardPreferences.LANG_EN);
         SuggestionsInfo si = s.onGetSuggestions(new TextInfo("thisis"), 3);
         assertTrue(marked(si));
-        assertArrayEquals(new String[]{"this is"}, suggestions(si));
+        // The split first, then other close words (at most three choices in all).
+        assertEquals("this is", suggestions(si)[0]);
+        assertTrue(suggestions(si).length <= 3);
     }
 
     @Test
@@ -91,6 +93,7 @@ public class SpellCheckerServiceTest {
         SpellCheckerService.Session s = session(KeyboardPreferences.LANG_AR);
         SuggestionsInfo si = s.onGetSuggestions(new TextInfo("هنلك"), 3);   // هنلك
         assertTrue(marked(si));
-        assertArrayEquals(new String[]{"هناك"}, suggestions(si));          // هناك
+        assertEquals("هناك", suggestions(si)[0]);                           // هناك, then other close words
+        assertTrue(suggestions(si).length <= 3);
     }
 }

@@ -38,6 +38,7 @@
 😔	faccina pensierosa|mai una gioia|male|mi dispiace|morire|no|peccato|pensieroso|perdere|persa|purtroppo|scoraggiato|triste
 😟	faccina preoccupata|ansioso|faccina|nodo allo stomaco|preoccupato|preoccupazione|triste
 😕	faccina confusa|confuso|deluso|faccina|forse|non so|peccato|triste|uffa
+🫤	faccina perplessa|confuso|così così|deluso|dubbioso|mah|meh|perplesso|scettico
 🙁	faccina leggermente imbronciata|corrucciato|faccina|imbronciato|mettere il muso|mi dispiace|triste|un po’ imbronciato
 ☹️	faccina imbronciata|corrucciato|faccina|imbronciato|mettere il muso|molto imbronciato|triste
 😣	faccina perseverante|concentrato|faccina|faccina che pensa|faccina concentrata|pensare|perseverante
@@ -45,9 +46,14 @@
 😫	faccina stanca|disperato|faccina|stanco|triste
 😩	faccina esausta|arrabbiato|disperato|esausto|faccina|faccina che piange|nooo|piangere|sfinito|stanco
 🥺	faccina supplichevole|faccina implorante|faccina sull’orlo delle lacrime|lacrime|occhi da cucciolo|occhioni|per favore|per piacere|supplicare|triste
+🥹	faccina che trattiene le lacrime|ammirazione|faccina con gli occhi umidi|fiero|gioia|gratitudine|grato|imbarazzato|lacrime|orgoglioso|per favore|piangere|resistere|sentimenti|trattenere|triste
 😢	faccina che piange|emozione|faccina|faccina con lacrima|infelice|lacrima|mi dispiace|mi manchi|piangere|triste
 😭	faccina disperata|faccina che piange|infelice|lacrime|no|nooo|piangere|pianto|singhiozzare|triste
 😮‍💨	faccina che espira|ansimare|esausto|espirare|fischiare|fumo|soffio|sollievo|sospiro|stanco|sussurrare|tosse
+🤥	faccina bugiarda|bugia|bugiardo|dire le bugie|faccina|faccina con il naso lungo|mentire|naso lungo|pinocchio
+🫨	faccina tremante|faccina|faccina che trema|faccina scossa|scombussolato|scosso|scossone|shock|terremoto|tremante|tremare|vibrazione
+🙂‍↔️	scuotere la testa in senso orizzontale|no|scuotere
+🙂‍↕️	scuotere la testa in senso verticale|annuire|sì
 😤	faccina che sbuffa|arrabbiarsi|arrabbiato|faccina arrabbiata|faccina con il fumo|faccina frustrata|frustrato|frustrazione|rabbia|sbuffare|scontento|uffa
 😠	faccina arrabbiata|arrabbiato|che odio|faccina|frustrato|furia|infuriato|non mi piace|odio|rabbia
 😡	faccina accigliata|arrabbiato|broncio|faccina|faccina rossa|furioso|imbronciato|male|muso|odio
@@ -64,10 +70,13 @@
 🤗	faccina che abbraccia|abbracciare|abbraccio|ciao|faccina|imbarazzo|mani|mano|saluti|sorriso|ti voglio bene|tvb
 🤔	faccina concentrata|arrovellarsi|concentrarsi|dubbio|faccina|faccina che pensa|mmm|pensare|scervellarsi
 🤭	faccina con mano sulla bocca|faccina che sogghigna|imbarazzato|imbarazzo|mano davanti alla bocca|non ci credo|oddio|oops|ridacchiare|ridere|segreto|sogghignare|sorpresa
+🫢	faccina con occhi aperti e mano sulla bocca|imbarazzo|incredibile|incredulità|meraviglia|non ci credo|non ci posso credere|ops|sconvolto|shock|sorpresa|spavento|stupore
+🫣	faccina che sbircia tra le dita|curiosità|fissare|imbarazzo|incuriosito|nascondo|sbirciare|sbircio|spiare|timida|timido
 🤫	faccina che zittisce|dito|muto|non parlare|segreto|silenzio|silenzioso|zittire|zitto
 🫡	faccina che fa il saluto|agli ordini|d’accordo|faccina che fa il saluto militare|militare|obbedisco|ok|saluto|signorsì|sissignora|sissignore|truppe|va bene
 🫠	faccina che si scioglie|afa|caldo|dissolversi|liquefarsi|liquido|sciogliendo|sciogliersi|sciolto|sparire|squagliando|squagliarsi
 😶	faccina senza bocca|faccina|muto|non parlo|non posso parlare|segreto|senza bocca|senza espressione|senza parole|silenzio|zitto
+🫥	faccina tratteggiata|depresso|introverso|invisibile|nascondersi|scomparire|sparire
 😶‍🌫️	testa tra le nuvole|annebbiato|distratto|sbadato
 😐	faccina neutra|ah|imbarazzato|imbarazzo|impassibile|mmm|neutro|no comment|non fa ridere|non rido|oh|senza espressione|senza parole|uh
 😑	faccina inespressiva|brutto|cattivo|come no|faccina|inespressiva|male|neutro|niente commenti|no comment|strano
@@ -120,12 +129,15 @@
 🙉	non sento|animale|animali|faccina|non sentire|orecchie da mercante|scimmia|scimmietta|scimmietta non sento|segreto|vietato
 🙊	non parlo|animale|animali|faccina|in silenzio|monello|proibito|scimmia|scimmietta non parlo|segreto|vietato
 ❤️	cuore rosso|amore|cuore|cuoricino|emozione|rosso
+🩷	cuore rosa|affetto|amore|cuore|emozione|rosa
 🧡	cuore arancione|amore|arancione|cuore|cuore arancio|emozione
 💛	cuore giallo|amore|cuore|emozione|giallo|innamorato
 💚	cuore verde|amore|cuore|emozione|verde
 💙	cuore blu|amore|azzurro|blu|cuore|emozione
+🩵	cuore azzurro|affetto|amore|azzurro|celeste|cuore|emozione
 💜	cuore viola|amore|cuore|emozione|viola
 🖤	cuore nero|crudele|cuore|dolore|nero|tristezza
+🩶	cuore grigio|amore|ardesia|argento|cuore|emozione|grigio
 🤍	cuore bianco|bianco|cuore|emozione
 🤎	cuore marrone|amore|cuore|cuore di colore marrone|emozione|forma|marrone
 ❤️‍🔥	cuore in fiamme|amore|bruciare|cuore sacro|lussuria|passione
@@ -160,17 +172,22 @@
 🤳	selfie|autoscatto|fare un selfie|foto|fotocamera|fotografare|fotografia|scattare|smartphone|telefono
 💪	bicipite|bodybuilding|braccio piegato|corpo|forte|forza|fumetto|muscolo|palestra|pesi|sollevamento|teso
 🦾	protesi robotica per il braccio|accessibilità|braccio meccanico|protesi
+🦿	protesi robotica per la gamba|accessibilità|gamba meccanica|protesi
 🦵	gamba|arto|calcio|gamba piegata|ginocchio|ginocchio piegato|piede|polpaccio
 🦶	piede|calciare|calcio|calpestare|camminare|camminare con passo pesante|caviglia|piedi
 👂	orecchio|ascoltare|ascolto|corpo|orecchie|sentire|sento|ti ascolto|ti sto ascoltando
 🦻	orecchio con apparecchio acustico|accessibilità|apparecchio acustico|non udente|non udenti|orecchio|protesi acustica|sordità|sordo
 👃	naso|annusare|corpo|faccia|ficcanaso|fiutare|odore|profumo
 🧠	cervello|corpo umano|intelligente|parte del corpo
+🫀	organo del cuore|anatomia|battito|cardiologia|cuore|cuore vero|organo|pulsazione|rosso
+🫁	polmoni|espirazione|inspirazione|organo|respirazione|respiro
 🦷	dente|bianchi|bianco|denti|dentista|perlacei|perlaceo
+🦴	osso|cane|ossa|osso a forchetta|scheletro
 👀	occhi|corpo|faccia|guardare|osservare|vedere
 👁️	occhio|1 occhio|corpo|faccia
 👅	lingua|corpo|faccia|linguaccia|slurp
 👄	bocca|bacio|corpo|faccia|labbra|rossetto|sexy|smack
+🫦	bocca che morde il labbro|ansia|bocca con rossetto|disagio|flirtare|labbra con denti|nervoso|paura|preoccupato|sedurre|seduzione|sexy
 👌	mano che fa ok|bene|capito|d’accordo|dito|gesto di ok|ho capito|indice e pollice|ok con la mano|segno di ok|va bene
 🤌	mano a pigna|che vuoi|cosa vuoi|dita unite|gesto della mano|interrogativo|ma che dici|mano a borsa|mano a carciofo|mano a cuoppo|mano a tulipano|sarcastico
 🤏	mano che fa il gesto del pizzico|dita|gesto|piccola quantità|piccolo|poco|un po’|un pochino
@@ -186,18 +203,29 @@
 🖕	dito medio|dita|dito|insulto|mano|offendere|volgare
 👇	indice abbassato|dito|dito abbassato|dito in giù|dito indice|indicare|indice in giù|mano|qui|sotto
 ☝️	indice verso l’alto|dito|dito verso l’alto|in alto|indicare|io|sopra|tu
+🫵	indice verso l’osservatore|dito puntato|indicare|indice puntato|mano|puntare|tu
 👋	mano che saluta|a dopo|ci sei?|ci vediamo|ciao|ciaone|gesto di saluto|mano|mano aperta|salutare|schiaffo
 🤚	dorso mano alzata|alzata|ciao|ciaone|mano
 🖐️	mano aperta|batti il cinque|cinque|dita|fermo|gesto|high five|mano alzata|palmo della mano|stop|un attimo
 ✋	mano alzata|alzata|carta|cinque|mano|mano aperta
 🖖	saluto vulcaniano|mano|mano aperta|mano di spock|saluto|spock
+🫱	mano rivolta a destra|dare la mano|destra|mano|verso destra
+🫲	mano rivolta a sinistra|dare la mano|mano|mano destra rivolta a sinistra|sinistra|verso sinistra
+🫳	mano con il palmo verso il basso|afferrare|allontanare|cacciare|congedare|imporre|lasciar cadere|mano|porgere la mano|scacciare|sciò
+🫴	mano con il palmo verso l’alto|elemosina|mano|offrire|prendere|raccogliere|richiamare|sollevare|vieni qui
+🫷	mano che spinge a sinistra|alt|aspettare|batti cinque|fermare|indietro|mano che spinge verso sinistra|palmo|rifiutare|sinistra|spingere|spinta|stop
+🫸	mano che spinge a destra|alt|aspettare|batti cinque|destra|fermare|indietro|mano che spinge verso destra|palmo|rifiutare|spingere|spinta|stop
 💯	100 punti|100|cento|d’accordo|massimo|punteggio|punteggio pieno|punti|sicuro|tutto
+💢	rabbia|arrabbiato|emozione|fumetto|simbolo
 💥	collisione|bomba|boom|emozione|esplodere|esplosione|fumetto|simbolo collisione
 💫	stella con scia|fumetto|stella cadente|vertiginoso|vorticoso
 💦	gocce di sudore|acqua|allenamento|fumetto|gocce|gocciolare|schizzo|sudata|sudato|sudore
 💨	nuvola di polvere|andare|correre|emozione|fuga|fumetto|fumo|scappare|soffio|vento
 🕳️	buco|fumetto|nero|tombino
 💬	fumetto|dialogo|mmm|nuvoletta|parlare|puntini|sospensione|sta scrivendo|sto scrivendo|testo
+👁️‍🗨️	occhio nel fumetto|fumetto|nuvoletta|occhio|spiare|testimone
+🗨️	fumetto a sinistra|dialogo|fumetto|nuvoletta|parlare|sinistra
+🗯️	nuvoletta rabbia|arrabbiato|dialogo|fumetto|rabbia|urlare
 💭	nuvoletta|fumetto|idea|inventare|nuvola|pensare|realizzare|riflettere|sognare a occhi aperti
 💤	sonno|dormire|dormita|fumetto|ho sonno|pisolino|russare|sonnellino|stanco|zzz
 👶	neonato|bambino|bebè|faccia|famiglia|figlio|giovane|persone|piccolo
@@ -205,29 +233,127 @@
 👦	bambino|bimbo|giovane|persona|persone|ragazzino|tenero
 👧	bambina|bimba|bionda|codini|contenta|felice|persona|persone|ragazzina|treccine
 🧑	persona|adulta|adulto
+👱	persona bionda|biondo|capelli biondi|persona
 👨	uomo|amico|biondo|fratello|maschio|papà|persona|persone|ragazzo
 👩	donna|bionda|capelli|femmina|persona|persone|ragazza|viso
+🧑‍🦰	persona: capelli rossi|adulta|adulto|capelli rossi|persona
+🧑‍🦱	persona: capelli ricci|adulta|adulto|capelli ricci|persona
+🧑‍🦳	persona: capelli bianchi|adulta|adulto|capelli bianchi|persona
+🧑‍🦲	persona: calvo|adulta|adulto|calvo|persona
 🧓	persona anziana|adulto anziano|anziana|anziano|persona|vecchia|vecchio
 👴	uomo anziano|anziano|capelli|nonnino|nonno|pelato|perdere i capelli|persona|persone|saggio|uomo|vecchietto|vecchio
 👵	donna anziana|anziana|capelli|capelli bianchi|donna|nonna|nonnina|persone|saggezza|saggia|signora|vecchia|vecchietta
+🙍	persona corrucciata|arrabbiata|corrucciata|delusa|faccia|frustrata|gesto|infelice|persona|triste
+🙎	persona imbronciata|arrabbiata|broncio|delusa|gesto|imbronciata|persona|seccata|sguardo arrabbiato
+🙅	persona che fa segno di no|escluso|gesto|no|non bene|persona|rifiuto|stop|vietato
+🙆	persona con gesto ok|OK|braccia alzate|esercizio|fitness|gesto|mani|persona|tutto bene|yoga
+💁	persona con mano capovolta|aiuto|capovolgere la mano|gesto con i capelli|gossip|informazioni|mano|mano all’insù|pettegolezzo|sarcasmo|sfacciataggine|sul serio
+🙋	persona con mano alzata|ciao|eccomi|felice|gesto|mano alzata|persona|salutare|saluto|sono qui
+🧏	persona con problemi di udito|accessibilità|difficoltà uditive|non sentire|orecchio|persona|problemi di udito|sordità|sordo|udito
+🙇	persona che fa un inchino profondo|chiedere perdono|gesto|grazie|inchino|meditare|mi dispiace|perdono|persona|pietà|scusarsi
+🤦	persona esasperata|disperazione|esasperazione|facepalm|incredulità|mano in fronte|oddio|oh no|persona
+🤷	persona che scrolla le spalle|boh|dubbio|forse|indifferenza|non lo so|non saprei|noncuranza|persona che alza le spalle|può darsi|spalle alzate|vabbè
+🧑‍⚕️	persona che lavora nella sanità|infermiera|infermiere|medico|sanità|terapista
+🧑‍🎓	studente|diploma|studentessa
+🧑‍🏫	insegnante|maestra|maestro|professore|professoressa
+🧑‍⚖️	giudice|bilancia|giustizia
+🧑‍🌾	agricoltore|allevatore|contadino|giardiniere
+🧑‍🍳	persona che cucina|chef|cuoco
+🧑‍🔧	meccanico|elettricista|idraulico|tecnico specializzato
+🧑‍🏭	persona che lavora in fabbrica|assemblaggio|fabbrica|industria|operaio
+🧑‍💼	persona che fa un lavoro d’ufficio|architetto|business|impiegato|manager
+🧑‍🔬	persona che lavora in campo scientifico|biologo|chimico|fisico|ingegnere|scienziato
+🧑‍💻	persona esperta di tecnologia|inventore|programmatore|software|sviluppatore|tecnologo
+🧑‍🎤	cantante|attore|intrattenitore|rock|star
+🧑‍🎨	artista|tavolozza
+🧑‍✈️	pilota|aereo
+🧑‍🚀	astronauta|razzo
+🧑‍🚒	pompiere|vigile del fuoco
+👮	agente di polizia|agente|arresto|controllo|fermo|polizia
+🕵️	detective|lavoro|lente|mistero|segugio|spia
+💂	guardia|buckingham palace|guardia reale|lavoro|londra|sentinella|turno di guardia
 👨‍👩‍👧‍👦	famiglia: uomo, donna, bambina e bambino|bambina|bambino|donna|famiglia|mamma|papà|persone|uomo
+🗣️	persona che parla|parlare|persona|profilo|urlare
+👤	profilo di persona|busto|mistero|nascosto|ombra|persona|profilo|sagoma|silhouette
+👥	profilo di due persone|amici|due|due utenti|mistero|ombra|ombre|persona|persone|profili|profilo|silhouette
+🫂	persone che si abbracciano|abbraccio|addio|amicizia|amore|ciao|confortare|consolare|grazie|persone
+👣	impronta di piedi|camminare|corpo|impronta|impronte|passi|passo|piede|piedi|piedi nudi
 🧔	persona con la barba|baffi|barba|barbuto|persona|persona con barba
 👳	persona con turbante|persona|turbante
+👲	uomo con zucchetto cinese|cappello|cinese|uomo|uomo con zucchetto|zucchetto
 🧕	donna con velo|copricapo|donna|donna con foulard|donna con hijab|hijab|islam|velo
+🤵	persona in smoking|abito|elegante|festa|matrimonio|smoking
+👰	persona con velo|abito|bianco|matrimonio|velo
+🤰	donna incinta|donna|gravidanza|incinta|mamma|pancione
+🫃	uomo incinto|gonfio|gravido|incinto|pancia|pieno|troppo cibo|uomo
+🫄	persona incinta|gonfio|gravido|incinta|incinto|pancia|pieno|troppo cibo
+🤱	allattare|allattamento|allattare al seno|bebé|donna|donna che allatta|mamma|mamma che allatta|persona
+🧑‍🍼	persona che allatta|allattamento|babysitter|bebè|mamma|neonato|nutrire|papà|persona
+👼	angioletto|angelo|bambina|bambino|bimba|bimbo|chiesa|faccina|favola|fiaba|persona|santo
+🎅	babbo natale|Natale|Santa Claus|cappello|fest|festa|uomo
+🤶	mamma natale|cappello|donna|fest|natale|santa claus
+🧑‍🎄	santa claus|Babbo Natale|Claus|Natale|buon Natale|cappello di Babbo Natale|persona|vacanze di Natale
 🥷	ninja|abilità|assassino|combattimento|furtivo|guerra|guerriero|invisibile|nascosto|persona
+👷	operaio edile|casco|costruire|costruzioni|edile|ingegnere|lavoratore|muratore|operaio|tuta blu|uomo
+🫅	persona con corona|monarca|nobile|re|reale|regale|regina
 🤴	principe|comandare|corona|fiaba|monarca|re|reale|sovrano|uomo
 👸	principessa|comandare|corona|donna|favola|fiaba|monarca|reale|regina|sovrana
 🦸	supereroe|bene|buono|eroe|eroina|persona|personaggio|supereroina|superman|superpotere|superpoteri
 🦹	supercattivo|cattivo|criminale|malvagio|persona|personaggio|superpotere|superpoteri
 🧙	mago|barba|cappello|incantesimo|maghetto|magia|magico|strega|stregone
+🧚	fata|Oberon|Puck|Titania|ali|creatura|fatina|fiaba|folletto|regina delle fate
+🧛	vampiro|Dracula|costume|creatura|denti|halloween|maschera|morte|morto vivente|paura|sangue|supernaturale
+🧜	sirena|creatura|donna sirena|fiaba|mare|mitologia|oceano|personaggio|pesce|sirenetta
+🧝	elfo|creatura|elfetto|fantasy|fiaba|folclore|magia|magico
 🧞	genio|aladino|creatura|desideri|djinn|fiaba|genietto|jinn|lampada|personaggio
+🧟	zombie|carnevale|halloween|horror|morte|morto vivente|paura|scheletro|spaventoso|urlo
+🧌	troll|fantasia|favola|fiaba|mostro
+💆	persona che riceve un massaggio|centro estetico|estetista|faccia|mal di testa|massaggio|massaggio facciale|relax|spa|testa
+💇	taglio di capelli|acconciatura|bellezza|capelli|parrucchiera|parrucchiere|persona|salone|salone di bellezza|tagliare|taglio
 🚶	pedone|attività|camminare|camminata|giro a piedi|passeggiare|passeggiare lentamente|passeggiata|passo tranquillo|persona
+🧍	persona in piedi|in piedi|persona|stare fermi|stare in piedi
+🧎	persona inginocchiata|in ginocchio|inginocchiarsi|meditare|meditazione|persona
+🧑‍🦯	persona con bastone di orientamento|accessibilità|cecità
+🧑‍🦼	persona su sedia a rotelle motorizzata|accessibilità|sedia a rotelle
+🧑‍🦽	persona su sedia a rotelle manuale|accessibilità|sedia a rotelle
 🏃	persona che corre|correre|corsa|di corsa|gara|jogging|maratona|persona|sport
 💃	donna che balla|ballare|ballerina|ballo|donna|flamenco|lavoro|olé|salsa|tango
 🕺	uomo che balla|ballare|ballo|disco|discoteca|lavoro|uomo
+🕴️	uomo con completo che levita|abbigliamento|abito|business man|cravatta|giacca|lavoro|persona|uomo|uomo elegante che levita|vestito elegante
+👯	persone con orecchie da coniglio|amicizia|anima gemella|ballare|festa|orecchie da coniglio|party|uguali
+🧖	persona in sauna|bagno turco|benessere|hammam|persona|persona nella sauna|relax|sauna|spa
+🧗	persona che scala|arrampicarsi|arrampicata|arrampicatore|arrampicatrice|montagna|persona|persona che arrampica|roccia|scalatore|sport
+🤺	schermidore|fioretto|persona|scherma|spada|sport
+🏇	ippica|cavallo|cavallo da corsa|corse|fantino|galoppare|galoppo|sport|trotto
+⛷️	sciatore|neve|sci|sciare|settimana bianca|sport
+🏂	persona sullo snowboard|inverno|montagna|neve|omino in snowboard|persona|snowboard|sport|tavola|uomo sullo snowboard
+🏌️	persona che gioca a golf|buca|giocatore di golf|golf|green|mazza|pallina|persona|sport|tiro
+🏄	persona che fa surf|mare|onde|persona|spiaggia|sport|surf|surfare|tavola
+🚣	persona in barca a remi|barca|barca a remi|canoa|fiume|lago|persona|persona che rema|pesca|remare|remi|sport
+🏊	persona che nuota|bracciata|gara|nuotare|nuotatore|nuoto|sport|stile libero
+⛹️	persona che fa rimbalzare una palla|basket|campo|giocatore|giocatore di basket|palla|pallacanestro|palleggio|persona|persona con la palla|sport
+🏋️	persona che solleva pesi|allenamento|bilanciere|bodybuilding|culturista|forza|persona|pesi|pesi massimi|sforzo|sollevamento pesi|sport
+🚴	ciclista|bici|bicicletta|ciclismo|due ruote|gara|mountain bike|pedalare|sport|trasporto
+🚵	ciclista di mountain bike|atleta|bicicletta|ciclismo|ciclismo in montagna|ciclista|montagna|mountain bike|pedalare|sport
+🤸	persona che fa la ruota|atleta|attiva|capriola|felice|ginnasta|ginnastica|persona|ruota
+🤼	persone che fanno la lotta|combattimento|lottatori|persone|sport|torneo|wrestler|wrestling
+🤽	persona che gioca a pallanuoto|acqua|giocatrice di pallanuoto|pallanuoto|persona|piscina|sport
+🤾	persona che gioca a pallamano|atleta|lanciare|palla|pallamanista|pallamano|persona|sport|tirare la palla
+🤹	persona che fa giocoleria|abilità|destrezza|equilibrio|giocoliere|palline|persona
+🧘	persona in posizione del loto|gambe incrociate|meditazione|pace|persona|persona che fa yoga|relax|rilassarsi|yoga|zen
+🛀	persona che fa il bagno|bagno|doccia|fare il bagno|lavarsi|relax|vasca da bagno
+🛌	persona a letto|addormentato|arredamento|dormire|hotel|letto|notte|sonno|stanca|stanco|zzz
+🧑‍🤝‍🧑	persone che si tengono per mano|coppia|coppia che si tiene per mano|coppia per mano|insieme|mano nella mano|persona|tenersi per mano|uniti
+👭	due donne che si tengono per mano|amiche|amicizia|bambine|bff|coppia|darsi la mano|legame|migliori amiche|persone|ragazze|sorelle
+👫	uomo e donna che si tengono per mano|amore|coppia|donna e uomo|famiglia|innamorati|per mano|persone|tenersi per mano|uomo e donna per mano
+👬	due uomini che si tengono per mano|bff|compagni|coppia|fidanzati|gemelli|innamorati|oroscopo|persone|tenersi per mano|uomo|zodiaco
+💏	bacio tra coppia|amore|appuntamento|baciarsi|bacio|coppia|coppietta|fidanzati|persone|romanticismo|romantico
+💑	coppia con cuore|amore|anniversario|bacio|coppia|cuore|innamorati|insieme|persone|romanticismo
 🌙	spicchio di luna|calante|cielo|crescente|gobba|luna|natura|notte|spazio|ultimo quarto
+🌚	faccina luna nuova|faccina|luna|luna nera|luna nuova|luna nuova con faccina|natura|notte
 🌛	faccina primo quarto di luna|cielo|faccina|luna|luna con faccina|natura|notte|primo quarto di luna|quarto di luna con faccina
 🌜	faccina ultimo quarto di luna|faccina|faccina della luna|luna|luna con faccina|natura|notte|quarto di luna con faccina|ultimo quarto di luna
+🌡️	termometro|caldo|clima|freddo|meteo|temperatura
 🌝	faccina luna piena|faccina|faccina con la luna|faccina della luna|luna|luna con faccina|luna piena|luna piena con faccina|natura
 🌞	faccina sole|bel tempo|caldo|denari|estate|faccina|giornata|giorno|meteo|sole|soleggiato
 🌕	luna piena|luna|natura|notte|piena|plenilunio
@@ -256,29 +382,67 @@
 ❄️	fiocco di neve|freddo|ghiaccio|inverno|meteo|neve
 ☃️	pupazzo di neve|freddo|inverno|meteo|neve|pupazzo|pupazzo innevato
 ⛄	pupazzo di neve senza neve|inverno|natura|neve|pupazzo|pupazzo di neve
+☄️	cometa|natura|spazio|stella cometa
 🌬️	vento|aria|eolo|sbuffo
+🌀	ciclone|mal di mare|meteo|nausea|spirale|tifone|tornado|vento
 🌪️	tornado|meteo|tromba d’aria|twister|uragano|vento
 🌫️	nebbia|foschia|meteo|nuvole|visibilità ridotta
 🌈	arcobaleno|bisessuale|colori|gay|lesbica|lgbt|meteo|natura|omosessuale|pace|pioggia|transgender
 ☔	ombrello con gocce di pioggia|diluvio|gocce d’acqua|meteo|natura|ombrello|ombrello bagnato|pioggia
+⛱️	ombrellone|estate|mare|meteo|sole|spiaggia|vacanza
 ☂️	ombrello|meteo|pioggia
 💧	goccia|acqua|freddo|fumetto|lacrima|natura|sudore|triste
 🌊	onda|acqua|la grande onda|mare|natura|oceano|onda d’acqua|onda del mare|surf
 🌍	europa e africa|africa|europa|globo|mappamondo|natura|pianeta|terra
 🌎	america|americhe|globo|mappamondo|natura|pianeta|terra
 🌏	asia e australia|asia|australia|globo|mappamondo|natura|pianeta|terra
+🌐	globo con meridiani|globo|meridiani
 🪐	pianeta con anelli|anelli|corpo celeste|pianeta|saturno|spazio
 🌠	stella cadente|cadente|desiderio|fortuna|notte|stella
 🌌	via lattea|lattea|nebulosa|notte|spazio|stelle
 🕌	moschea|islam|islamismo|musulmani|musulmano|pregare|preghiera|religione
+🛕	tempio indù|induismo|tempio induista
+🕍	sinagoga|Ebraismo|ebraismo|religione|tempio ebraico
+⛩️	santuario shintoista|Cina|Jinja|cinese|jinja|religione
 🕋	kaaba|arabia saudita|islam|islamismo|la mecca|musulmana|musulmani|musulmano|religione
+⛲	fontana|acqua|acqua che scorre
+⛺	tenda|accampamento|campeggio
+🌁	nebbioso|clima|meteo|montagna con la nebbia|nebbia
+🌃	notte stellata|cielo|città|città di notte|luna|notte|stelle
+🏙️	paesaggio urbano|città|edifici|finistra|grattacieli|metropoli|paesaggio|vista
+🌄	alba sulle montagne|alba|montagna|montagne|paesaggio|sole|sole che sorge|tramonto
+🌅	alba|finestra|mattino|natura|sole|sole che sorge
+🌆	città al tramonto|città|edifici|paesaggio|tramonto
+🌇	tramonto|città|skyline|sole che tramonta sulla città
+🌉	ponte di notte|Golden Gate|San Francisco|notte|paesaggio|ponte
+♨️	sorgenti termali|acqua sorgente|acqua termale|terme
+🎠	cavallo da giostra|cavallino|cavallo|giostra|infanzia|intrattenimento
+🛝	scivolo|area divertimento|area giochi|giocare|giochi per bambini|parco giochi|scivolata
+🎡	ruota panoramica|intrattenimento|london eye|luna park|panoramica|parco divertimenti|parco giochi|ruota
+🎢	montagne russe|intrattenimento|luna park|montagne|parco divertimenti|russe
+💈	barbiere|insegna
+🎪	circo|festa|fiera|intrattenimento|spettacolo|tenda|tenda da circo|tendone
+🚂	locomotiva|ferrovia|locomotiva a vapore|motore|treno|vapore|veicolo|viaggiare
+🚃	vagone|elettrico|ferrovia|tram|trasporto|treno|veicolo|viaggiare
+🚄	treno alta velocità|alta velocità|ferrovia|freccia|tav|trasporto|treno|veicolo|veloce|viaggiare
+🚅	treno alta velocità punta arrotondata|alta velocità|ferrovia|mezzo|punta arrotondata|trasporti|trasporto|treno|treno alta velocità|veicolo|veloce|viaggiare
 📿	collana da preghiera|grani|perle|pregare|religione
 🕯️	candela|a lume di candela|calore|candela accesa|cera|cero|illuminare|luce
 🪔	diya|deepak|deepam|divaa|lampada a olio|lampada a olio tradizionale
 🎉	spara coriandoli|auguri|compleanno|congratulazioni|coriandoli|evviva|felicità|festa|party|stelle filanti|urrà|yahoo
 🎊	coriandoli|carnevale|congratulazioni|decorazioni|evviva|festa|festeggiare|palla|palla di coriandoli|stelle filanti
+🎋	albero di tanabata|Festa delle stelle|albero|albero decorato|decorazioni|decorazioni di carta|festa|giappone|giapponese|natura
+🎍	bambù decorato|bambù|decorazione kadomatsu|festa|giapponese|pianta|pino
+🎎	bambole giapponesi|Festa delle bambole|Hina-matsuri|Hinamatsuri|bambole|festa|giapponesi|imperatore|imperatore e imperatrice|imperatrice
+🎏	aquilone a forma di carpa|aquilone|carpa|festa|giapponese|pesce
+🎐	campana al vento|campana|campanelle|campanelle a vento|festa|scacciapensieri|vento
+🎑	contemplazione della luna|contemplazione festa|festa|festa della contemplazione della luna|festa della luna|festeggiare|luna
+🧧	busta hongbao|buona fortuna|buono auspicio|busta rossa|busta soldi|denaro|hóngbāo|lai see|regalo|soldi
 🎈	palloncino|auguri|compleanno|festa
 🎁	regalo|dono|festa|fiocco|natale|pacchetto|regalino|sorpresa
+🎗️	nastro|festa|festeggiamenti|fiocchetto|fiocco|fiocco giallo|nastro giallo|nodo
+🎟️	biglietto d’ingresso|biglietto|cinema|entrata|ingresso|spettacolo|ticket
+🎫	biglietto|ammissione|cartellino|ingresso
 🎂	torta di compleanno|auguri di compleanno|buon compleanno|candeline|cibo|compleanno|dolce|festa|festeggiare|pasticceria|tanti auguri|zucchero
 🎀	fiocco|auguri|festa
 🎄	albero di natale|albero|celebrare|festa|festeggiare|festoni|natale|natura|palline|pino
@@ -305,24 +469,43 @@
 🍁	foglia d’acero|autunno|foglia|foglia caduta|natura
 🍂	foglia caduta|autunno|cadute foglia|foglia|foglie|foglie cadute|foglie che cadono|foglie rosse|natura|ramo
 🍃	foglia al vento|foglia|foglie|vento|vento che soffia
+🪹	nido vuoto|nidificazione|nido
+🪺	nido con uova|nidificazione|nido|nido di uccelli|uccelli|uova
+🍄	fungo|amanita|autunno|biancaneve|bosco|favola|fiaba|funghetto|natura|velenoso
 🌱	germoglio|natura|pianta|piantina|primavera
 🌲	albero sempreverde|abete|albero|albero di natale|conifera|foresta|natura|pino|sempreverde
 🌳	albero deciduo|albero|albero rotondo|caduco|deciduo|natura|pianta
 🪴	pianta in vaso|casa|coltivare|curare|decorare|pianta|vaso|verde
 🌸	fiore di ciliegio|ciliegio|fiore|fiorito|natura|pianta|primavera|primula|rosa
+💮	fiore bianco|fiore|fiorellino|simbolo ben fatto
+🪷	loto|India|Vietnam|bellezza|buddhismo|fior di loto|fiore|induismo|purezza|serenità|yoga
+🏵️	rosetta|coccarda|fiore|natura|pianta
 🌹	rosa|amore|bellezza|fiore|giardino|natura|pianta|regalo|rosa rossa|rosso
 🥀	fiore appassito|appassito|fiore|natura|pianta|rosa|rosa appassita|sfiorire|sfiorita
 🌺	ibisco|fiore|natura|pianta|rosso
 🌻	girasole|fiore|giallo|natura|pianta
 🌼	fiore|bocciolo|fiorellino|giallo|margherita|natura|pianta
 🌷	tulipano|fiore|giardino|natura|pianta|rosa
+🪻	giacinto|bocca di leone|fiore|lavanda|lupino|primavera
 💐	mazzo di fiori|anniversario|appuntamento|bouquet|compleanno|fioraio|fiore|fiori|natura|regalo|romanticismo|romantico
 🏜️	deserto|arido|caldo|canyon|sole cocente
 🏝️	isola deserta|isola|mare|naufrago|palma|solitudine|spiaggia|vacanza
+🏞️	parco nazionale|colline|escursione|natura|paesaggio|parco
+🏟️	stadio|calcio|competizione|concerto|derby|domenica|giocare|gioco|partita|quiddich|sfida|sport
+🏛️	edificio classico|Grecia|Partenone|antichità|edificio|palazzo|tempio|tempio greco
+🏗️	edificio in costruzione|cantiere|costruire|edifici|edilizia|gru
+🧱	mattoni|argilla|malta|mattone|muro|muro di mattoni
+🪨	roccia|duro|macigno|masso|pesante|pietra|sasso|solido
+🪵	legna|ceppo|ciocco|legname|legno|tronco
+🛖	capanna|capanno|casa|iurta|rifugio
+🏘️	case|casa|casetta|casette|cittadina|edifici|quartiere|residenziale|via|vicinato|vicini|vicino
+🏚️	casa in rovina|abbandonata|crepa|crepe|decrepita|disabitata|disabitato|fatiscente|in rovina|rovinato|rudere|terremoto
 🏔️	montagna innevata|cima|ghiacciaio|inverno|montagna|paesaggio
 ⛰️	montagna|arrampicata|cima|vetta
 🌋	vulcano|eruzione|etna|lava|natura|vesuvio|vulcano in eruzione
+🗻	monte fuji|Fuji|Giappone|montagna|monte|natura|paesaggio
 🏕️	campeggio|lago|montagna|tenda|vacanza
+🏖️	spiaggia con ombrellone|estate|mare|ombrellone|ombrellone in spiaggia|spiaggia|vacanze
 🐶	muso di cane|animale|cagnolino|cane|cucciolo|domestico|faccina
 🐱	muso di gatto|animale|animali|faccina|gatto
 🐭	muso di topo|animale|faccina|topo|topolino
@@ -340,20 +523,27 @@
 🐽	naso da maiale|animale|animali|faccina|maiale|maialino|naso
 🐸	rana|animale|bosco|fiaba|lago|muso di rana|natura|principe|raganella|ranocchia|ranocchio|rospo|stagno
 🐵	muso di scimmia|animale|faccina|scimmia|scimmietta
+🐒	scimmia|animale|scimmietta|selvatico
 🐔	gallina|animale|animali|fattoria|galletto|gallo|pollo|uccello
 🐧	pinguino|animale|antartico|ornitologia|polo sud|uccello
 🐦	uccello|animale|ornitologia|passerotto|uccellino
 🐤	pulcino|animale|animali|cucciolo|faccina pulcino|gallina
+🐥	pulcino visto di fronte|animale|baby shower|bambino|bebè|bimbo|cucciolo|fattoria|galletto|gallina|neonato|ornitologia|piccolo
 🦆	anatra|animale|ornitologia|papera|uccello
 🦅	aquila|animale|aquila reale|ornitologia|rapace|uccello
 🦉	gufo|animale|animali|bosco|foresta|fortuna|saggezza|selvatico|uccello
+🦤	dodo|Mauritius|animale|estinzione|grande|uccello
+🪶	piuma|leggero|penna|piumaggio|uccello|volo
 🦇	pipistrello|ali|animale|notte|vampiro
 🐺	lupo|animale|bosco|faccina|favola|fiaba|lupo mannaro|muso di lupo|selvatico
 🐗	cinghiale|animale|bosco|maiale selvatico
 🐴	muso di cavallo|animale|campagna|cavallino|cowboy|dressage|equino|faccina|far west|fattoria|rampante
+🫎	alce|animale|corna|mammifero
+🫏	asino|animale|mammifero|mulo|somaro|testardo
 🦄	unicorno|faccina
 🐝	ape|animale|bombo|giardino|insetto|miele|natura|primavera|regina|vespa
 🪱	verme|anellide|animale|lombrico|parassita|strisciare
+🦠	microbo|ameba|batteri|batterio|scienza|virus
 🐛	insetto|animale|bruco|giardino|millepiedi
 🦋	farfalla|ali|animale|colorata|insetto
 🐌	lumaca|animale|giardino|lentezza|lento|lumachina|lumacone|natura
@@ -363,7 +553,9 @@
 🪲	coleottero|animale|cimice|insetto|scarabeo
 🦟	zanzara|febbre|insetto|malaria|malattia|morso|puntura d’insetto|virus
 🦗	grillo|animale|cavalletta|insetto|ortottero
+🪳	scarafaggio|animale|blatta|disgustoso|infestante|insetto
 🕷️	ragno|animale|aracnide|disgusto|insetto|schifo
+🕸️	ragnatela|ragno|tela
 🦂	scorpione|animale|segno zodiacale
 🐢	tartaruga|animale|animali|lenta|lentezza|lento
 🐍	serpente|animale|animali|biscia|bosco|foresta|pericolo|selvatico|serpe|vipera
@@ -371,7 +563,11 @@
 🦖	t-rex|animale|animali|dinosauro|tirannosauro|tirannosauro rex|tyrannosaurus rex
 🦕	sauropode|animale|animali|brachiosauro|brachiosaurus|brontosauro|brontosaurus|dinosauro|diplodoco|diplodocus
 🐙	polpo|animale|animali|mare|oceano|polipo
+🐚	conchiglia|animale|conchiglia a spirale|mare|oceano|spiaggia
+🪸	corallo|barriera|barriera corallina|cambiamento climatico|mare|oceano
+🪼	medusa|animale|bruciatura|dolore|invertebrato|mare|puntura|trasparente|urticante
 🦑	calamaro|animale|animali|cibo|mare|mollusco|oceano|polipo|polpo|totano
+🦪	ostrica|alimento|cibo|mollusco|ostrea|perla
 🦐	gamberetto|animale|animali|cibo|crostaceo|gambero|mare|oceano
 🦞	aragosta|animale|aragosta rossa|astice|chele|crostacei|frutti di mare|zuppa
 🦀	granchio|cancro|crostaceo|mare|oceano|segno zodiacale
@@ -379,6 +575,7 @@
 🐠	pesce tropicale|animale|animali|mare|oceano|pesce
 🐟	pesce|animale|animali|mare|oceano|pesci|segno zodiacale dei pesci
 🐬	delfino|animale|cetaceo|mare|oceano|spiaggia
+🦭	foca|animale|leone marino|mare|oceano|otaria
 🐳	balena che spruzza acqua|animale|animali|balena|balenottera|cetaceo|mare|oceano|spruzzare
 🐋	balena|animale|animali|cetaceo|mare|oceano
 🦈	squalo|aggressività|animale|animali|pericolo|pesce
@@ -387,7 +584,9 @@
 🐆	leopardo|animale|felino|predatore|selvatico
 🦓	zebra|animale|animali|bianco|bianconero|nero|strisce
 🦍	gorilla|animale|foresta|scimmia|selvatico
+🦧	orangotango|animale|gorilla|orango|scimmia|scimmione
 🐘	elefante|animale|savana|selvatico
+🦣	mammut|animale|estinzione|grande|lanoso|zanna
 🦛	ippopotamo|animale|ippo
 🦏	rinoceronte|africa|animale|animali|natura|safari|savana|selvatico
 🐪	dromedario|africa|animale|animali|cammello|deserto|gobba|gobbe|trasporto
@@ -404,14 +603,22 @@
 🦙	lama|alpaca|animale|guanaco|lana|vigogna
 🐐	capra|animale|animali|capricorno|fattoria|latte|segno zodiacale del capricorno
 🦌	cervo|animale|animali|bosco|cerbiatto|corna|primavera|selvatico
+🦬	bisonte|animale|mandria
 🐕	cane|abbaiare|animale|animale domestico|animali|cagnolino|cucciolo
+🦮	cane guida|accessibilità|animale|cane|cane da accompagnamento|cieco|non vedente|non vedenti
+🐕‍🦺	cane da assistenza|accessibilità|animale|cane|cane da salvataggio|cane di servizio|cane d’assistenza|cane guida
 🐩	barboncino|animale|cane|pelo|razza|soffice
 🐈	gatto|animale|cucciolo|domestico|gatta|gattina|gattino|miao|micino|micio
 🐈‍⬛	gatto nero|animale|felino|gatto|halloween|miao|micio|nero|sfiga|sfortuna
 🐓	gallo|alba|animale|animali|domestico|fattoria|galletto|mattino|uccello
+🐣	pulcino che nasce|animale|cucciolo|gallina|nascita|pulcino|schiudere|uccello|uovo|uovo che si schiude
 🦃	tacchino|animale|giorno del ringraziamento|ringraziamento|thanksgiving
 🦚	pavone|animale|appariscente|colorato|esibizionista|orgoglioso|pavoneggiarsi|uccello|vistoso|volatile
 🦜	pappagallo|animale|parlare|pirata|pirati|uccello|uccello parlante
+🪽	ala|angelo|aviazione|mitologia|uccello|volare
+🐦‍⬛	merlo|animale|cornacchia|corvo|nero|uccello
+🪿	oca|animale|papera|pollame|starnazzare|stupidità|uccello
+🐦‍🔥	fenice|fantasia|immortale|mitologia|personaggio|reincarnazione|reinventarsi|rinascita|trasformazione|uccello di fuoco
 🦢	cigno|animale|brutto anatroccolo|cigno giovane|uccello|volatile
 🦩	fenicottero|animale|flamingo|rosa|tropicale|uccello
 🕊️	colomba|animale|ornitologia|pace|pasqua|uccellino|uccello|ulivo|volare
@@ -430,15 +637,22 @@
 🐉	drago|animale|animali|cinese|dragone|fiaba|game of thrones|mitologia|trono di spade
 🐲	testa di drago|animale|animali|drago|dragone|faccina|fiaba
 ☕	bevanda calda|bevanda|caffè|fumante|tè caldo|the|thè
+🫖	teiera|bere|cibo|thè|tè
 🍵	tazza da tè senza manico|bere|bevanda|pomeriggio|sete|tazza|tazza di tè|tazzina|tè
 🧃	bevanda monodose|bevanda|bevanda in brick|brick|cannuccia|succo|succo di frutta in cartone
+🧉	mate|bevanda|erba Mate|mate argentino
 🥤	bicchiere con cannuccia|acqua|bevanda|bevande|bibita|bibita gasata|bicchiere|cannuccia|succo
 🧋	bubble tea|bibita|boba|bolla|bolle|cibo|latte|perla|sfera|taiwan|tè con le bolle|thè
 🍶	sakè|bar|bere|bevanda|bicchiere|bottiglia|bottiglia e bicchiere di sake|bottiglia e bicchiere di sakè|giapponese|ristorante|sake
+🍾	bottiglia stappata|auguri|bar|bere|brindisi|celebrare|champagne|congratulazioni|festeggiare|spumante|stappare|tappo
 🍺	boccale di birra|alcool|bar|bere|birra|estate|germania|octoberfest|pinta|pub|ristorante|sete
 🍻	boccali di birra|alcool|bar|birra|birre|boccali di birra che brindano|brindisi|celebrare|cin cin|festeggiare|pub|ristorante
 🥂	brindisi|anniversario|auguri|bere|brindare|champagne|cin cin|compleanno|congratulazioni|festeggiare|prosecco|spumante
+🥃	bicchiere tumbler|alcool|bevanda|bicchiere|drink|liquore|tumbler|whisky
+🫗	liquido versato|bevanda|bicchiere|bicchiere rovesciato|drink|rovesciare|svuotare|versare
 🍷	bicchiere di vino|alcool|bar|bere|bicchiere|calice|enoteca|ristorante|vino
+🍸	cocktail|alcol|alcolico|bar|bere|bevanda|bicchiere|bicchiere da cocktail|calice|drink|ristorante
+🍹	cocktail tropicale|alcool|bar|bere|club|cocktail|drink|ristorante|tropicale
 🥛	bicchiere di latte|bevanda|bicchiere|latte
 🍼	biberon|bambina|bambino|bebé|bere|bimba|bimbo|fame|latte|neonata|neonato|tenero
 🍯	barattolo di miele|api|barattolo|cibo|dolce|miele|ristorante|vaso di miele|zucchero
@@ -448,6 +662,7 @@
 🍐	pera|cibo|frutta|frutto
 🍊	mandarino|agrume|agrumi|arancia|cibo|frutta|frutto|vitamina c
 🍋	limone|agrume|aspro|cibo|estate|frutta|frutto|giallo
+🍋‍🟩	lime|agrume|cibo|cocktail|dissetante|frutta|limone|limone verde|mojito|succo|tequila|tropicale
 🍌	banana|cibo|frutta|frutto|potassio
 🍉	anguria|cibo|frutta|frutto
 🍇	uva|cibo|dioniso|frutta|frutto|grappolo|grappolo d’uva|vino|viola
@@ -461,6 +676,7 @@
 🥥	cocco|cibo|frutta|frutto|noce di cocco|palma|piña colada
 🥝	kiwi|cibo|frutta|frutto
 🍅	pomodoro|cibo|rosso|verdura
+🫒	oliva|cibo|olio|ramo di ulivo|ulivo
 🍆	melanzana|cibo|verdura
 🥑	avocado|cibo|frutta|frutto
 🥦	broccoli|broccolo|cavolo nero|cibo|verde|verdura
@@ -474,15 +690,19 @@
 🧅	cipolla|alimento|cibo|insaporire|insaporitore|piangere|soffritto
 🥔	patata|cibo|ortaggio|patatine|tubero|verdura
 🍠	patata dolce arrosto|arrosto|cibo|dolce|ortaggio|patata|verdura
+🍢	oden giapponese|cibo|cucina|kebab|oden|pesce|ristorante|spiedino|spiedino di pesce
 🥐	croissant|bar|cibo|colazione|cornetto|dolce|francese|zucchero
 🥯	bagel|ciambella di pane|colazione|pane|panetteria|panificio|spalmare|spalmare formaggio sul bagel
 🍞	pane in cassetta|carboidrati|cereali|cibo|pancarré|pane|pane a cassetta|ristorante|toast
 🥖	baguette|carboidrati|cibo|filone|francese|francia|pane
+🫓	focaccia|arepa|cibo|lavash|naan|pane|piadina|pita|tigella
 🥨	pretzel|brezel|cibo|pane
 🧀	fetta di formaggio|cibo|formaggio|gruviera
 🥚	uovo|cibo|uova
 🍳	cucinare|cibo|colazione all’americana|friggere|padella|padellino|ristorante|uova|uovo|uovo in padella
 🧈	burro|alimento|cibo|latticini|latticino
+🧂	sale|condimento|gusto|salato|saliera|sapore|saporito
+🥫	cibo in scatola|cibo|latta|lattina|scatoletta
 🥞	pancake|america|brunch|burro|cibo|colazione|crêpe|dolce|francia|frittelle|sciroppo d’acero|zucchero
 🧇	waffle|cialda|cibo|colazione|gaufre
 🥓	pancetta|americana|bacon|carne|cibo|cibo americano|colazione|maiale
@@ -498,9 +718,11 @@
 🧆	falafel|ceci|cibo|felafel|polpetta|polpette di ceci
 🌮	taco|cibo|cucina messicana|guacamole|messicana|messicano|messico|ristorante|salsa|tacos
 🌯	burrito|cucina messicana|messico
+🫔	tamale|cibo|involtino|messicano|pamonha
 🥗	insalata verde|cena|cibo|insalata|insalata mista|mangiare|pranzo|salutare|salute|verdure
 🥘	padella con cibo|casseruola|cibo|cucina|cucinare|padella|paella|spagna
 🍲	pentola di cibo|cibo|ciotola di cibo|minestra|ristorante|stufato|zuppa
+🫕	fonduta|cibo|cioccolato|formaggio|fuso|pentola|sci
 🍝	spaghetti|cena|cibo|cucina|cucinare|fame|pasta|pranzo|puttanesca|ragù|ristorante
 🍜	ciotola fumante|bacchette|cibo|cinese|ciotola di noodle|giapponese|noodle|pho|piatto caldo|ramen|ristorante
 🍛	riso al curry|cibo|curry|india|indiano|riso|ristorante
@@ -508,10 +730,14 @@
 🍙	onigiri|arancino di riso|arancino di riso giapponese|cibo|giapponese|orientale|polpetta di riso giapponese|riso|ristorante
 🍘	galletta di riso|cibo|riso
 🍥	tortino di pesce a spirale|cibo|crocchetta di pesce|cucina giapponese|giapponese|pesce|ristorante|rotolo di pesce|spirale
+🥮	torta della luna|autunno|dolce della luna|dolce lunare|festa d’autunno|festival|moon cake|torta lunare|yuebing|yuèbǐng
+🍡	dango|dolce|dolcetto|palline di mochi|ristorante|spiedino di mochi
 🍣	sushi|cibo|cucina|giapponese|riso|ristorante|salmone
 🍤	gambero fritto|cibo|gamberetto|gambero|ristorante|tempura
 🍱	bento box|lunch box|monoporzione|piatto pronto|ristorante
 🥟	raviolo|cibo|dumpling|empanada|fagottino|gyoza|jiaozi|pierogi|ravioli
+🥠	biscotto della fortuna|biscotto|cibo|cinese|consiglio|profezia|suggerimento
+🥡	confezione da asporto|asporto|bacchette|bastoncini|cibo|cibo a domicilio|cibo cinese|cibo da asporto|consegna|scatola d’asporto
 🍦	cono gelato|bar|cono|crema|dessert|dolce|estate|gelateria|gelato|ristorante|zucchero
 🍧	granita|cibo|estate|ghiaccio|granita siciliana|sicilia
 🍨	coppa di gelato|cibo|crema|dessert|dolce|estate|gelateria|gelato|ristorante|zucchero
@@ -526,12 +752,19 @@
 🍮	budino|cibo|creme caramel|dessert|dolce|dolci|pudding|ristorante|zucchero
 🍿	popcorn|cibo|cinema|mais
 🥜	arachidi|arachide|cibo|frutta secca|nocciolina|noccioline
+🫘	fagioli|cibo|legume
 🌰	castagna|autunno|bosco|caldarroste|cibo|frutta|frutto|nocciola
+🫚	radice di zenzero|birra|radice|salute|spezia|zenzero
+🫛	baccello di piselli|baccello|cibo|edamame|legume|pisello|vegetale|verdura
+🍄‍🟫	fungo marrone|autunno|bosco|champignon|cibo|fungo|natura|porcino|vegano|vegetale|vegetariano
 🥣	ciotola con cucchiaio|cereali|cibo|ciotola|colazione|porridge|scodella|tazza|zuppa|zuppiera
 🍴	forchetta e coltello|affamata|affamato|cena|che fame|cibo|cucinare|fame|mangiare|posate|pranzo|ristorante
 🥄	cucchiaio|cucchiaino|cucina|posate|stoviglie|utensili
 🔪	coltello da cucina|arma|chef|coltello|cucina|fame|posate
+🫙	barattolo|condimento|conservare|contenitore|dispensa|salsa|sugo|vuoto
+🏺	anfora|acquario|ornamento|reperto|segno zodiacale|vaso
 🥢	bacchette|bastoncini|cibo asiatico|hashi|jeotgarak|kuaizi
+🍽️	piatto e posate|apparecchiare|cena|coltello|fame|forchetta|mangiare|piatto|posate|pranzo|tavola
 🚗	auto|automobile|guidare|macchina|mezzo|trasporti|veicolo|viaggiare
 🚕	taxi|auto|guidare|mezzo|tassì|taxi giallo|trasporto|veicolo
 🚙	suv|auto|automobile|guidare|macchina|trasporti|utilitaria|veicolo|viaggiare
@@ -548,108 +781,238 @@
 🚜	trattore|agricolo|campagna|fattoria|guidare|lavoro|mezzo|veicolo
 🏍️	motocicletta|avventura|due ruote|mezzo|moto|moto gp|ruote|trasporti|trasporto|veloce
 🛵	scooter|due ruote|estate|guidare|mezzo|motorino|trasporti|trasporto|vacanze romane|veicolo|vespa|viaggiare
+🦽	sedia a rotelle manuale|accessibilità|carrozzina manuale
+🦼	sedia a rotelle motorizzata|accessibilità|carrozzina motorizzata
+🛺	risciò a motore|tuk tuk
 🚲	bicicletta|bici|due ruote|gita|mezzo|pedalare|spinning|sport|trasporti|trasporto|veicolo
 🛴	monopattino|trasporti|veicolo
+🛹	skateboard|andare in skate|andare sullo skateboard|rotelle|skate|skateboarder|skater|tavola da skateboard
+🛼	pattini a rotelle|pattinaggio|pattinare|pattini|rotelle|sport
+🚏	fermata dell’autobus|autobus|fermata|pendolare|stop|viaggiare
+🛣️	autostrada|guidare|pedaggio|strada|strada veloce|viaggiare
+🛤️	binari|ferrovia|treno
+🛢️	barile di petrolio|barile|bidone|fusto|petrolio
 🚨	lampeggiante|carabinieri|emergenza|luce|rosso|sirena|sirena dei carabinieri|sirena della polizia
+🚥	semaforo orizzontale|orizzontale|semaforo|traffico
 🚔	macchina della polizia in arrivo|auto della polizia|automobile|gazzella|macchina della polizia|mezzo|polizia|trasporti|trasporto|veicolo|volante
 🚍	bus in arrivo|autobus|bus|in arrivo|mezzo|scuolabus|trasporti|trasporto|veicolo|viaggiare
 🚘	auto in arrivo|auto|automobile|automobile in arrivo|guidare|in arrivo|mezzo|trasporti|trasporto|veicolo
 🚖	taxi in arrivo|mezzo|tassì|taxi|taxi giallo|trasporti|trasporto|veicolo
 🚆	treno|arrivo|binari|ferrovia|freccia|mezzo|trasporto|veloce
 🚇	metropolitana|metro|mezzo|trasporti|trasporto|veicolo|viaggiare
+🚈	metrotranvia|arrivare|ferrovia|mezzo|monorotaia|tram|trasporti|trasporto|treno|veicolo|viaggiare
 🚊	tram|arrivo|ferrovia|freccia|partire|pendolare|trasporto|treno|veicolo|veloce|velocità|viaggiare
+🚝	monorotaia|mezzo|trasporti|trasporto|veicolo|veloce|viaggiare
+🚞	ferrovia di montagna|ferrovia|montagna|trasporti|treno|treno di montagna|veicolo|viaggiare
+🚋	vagone del tram|filobus|mezzo|tram|trasporti|trasporto|vagone|veicolo
 🚉	stazione|arrivo|fermata|ferrovia|ritardo|trasporto|treno|veicolo|viaggiare
 ✈️	aeroplano|aereo|jet|partenza|velivolo|viaggio
+🛩️	aereo turistico|aereo|aeroplano|jet|velivolo|viaggiare|viaggio
 🛫	decollo|aereo|andare|check-in|partenza|partenze|partire|pista di decollo|trasporti|trasporto|vacanza|viaggiare
 🛬	atterraggio|aereo|aeroplano|aeroporto|arrivare|arrivi|arrivo|pista d’atterraggio|trasporti|trasporto|veicolo|viaggiare
+🪂	paracadute|paracadute ascensionale|paracadutismo|paracadutista|parasailing|parà|skydiving|sport
+💺	sedile|sedia
 🚀	razzo|astronauta|astronave|spazio|trasporti|universo|veicolo|viaggiare|viaggio
 🛸	disco volante|alieni|extra terrestri|marziani|spazio|ufo
+🛎️	campanello da hotel|campanello|campanello d’hotel|hotel|reception
+🧳	valigia|bagagli|bagaglio|partenza|partiamo|preparare il bagaglio|preparazione dei bagagli|si parte|trolley|viaggiare|viaggio
 🚁	elicottero|trasporti|veicolo|velivolo|viaggiare|volare
+🚟	ferrovia sospesa|funivia|mezzo|trasporti|trasporto|veicolo
+🚠	funivia|cabina|funicolare|montagna|sci|ski lift|trasporti|trasporto|veicolo
+🚡	funivia aerea|aerea|funicolare|funivia|montagna|sci|sciare|tram|trasporto
+🛰️	satellite|spazio
 ⛵	barca a vela|barca|località balneare|mare|sport|vacanza|vela|yacht
+🛶	canoa|barca|fiume|imbarcazione|kayak|lago|mare|pagaia|sport|trasporto
 🚤	motoscafo|barca|lago|lusso|mare|mezzo|milionario|vacanza|vacanze|veicolo|veloce
+🛳️	nave da crociera|barca|crociera|imbarcazione|nave|traghetto|vacanza
+⛴️	traghetto|barca|crociera|mare|nave|traversata
 🛥️	barca a motore|barca|barcone|imbarcazione|lusso|motore|motoscafo|yatch
 🚢	nave|barca|crociera|imbarcazione|mare|titanic|trasporti|trasporto|veicolo|viaggiare
 ⚓	ancora|mare|marina|marinaio|nave|simbolo
+🛟	salvagente|ciambella|galleggiante|gonfiabile|nuotare|salvare|salvataggio|sicurezza|soccorso
 ⛽	stazione di servizio|benzina|carburante|fare il pieno|pieno|pompa di benzina|stazione
+🛞	ruota|auto|cerchio|cerchione|girare|gomma|pneumatico|veicolo
 🚦	semaforo verticale|incrocio|luce|segnale|semaforo|stop|traffico|verticale
+🛑	segnale di stop|geometria|ottagonale|ottagono|rosso|segnale|stop
+🚧	area cantiere|costruzione|giallo e nero|simbolo|simbolo area cantiere
 🏠	casa|abitazione|casa di campagna|casetta|edificio|fattoria|villetta
 🏡	casa con giardino|abitazione|casa|casa di campagna|casetta|edificio|giardino|nido|villa|villetta
 🏢	edificio|edificio di uffici|lavoro|palazzo|ufficio
 🏣	ufficio postale giapponese|edificio|giapponese|palazzo|posta|ufficio postale
+🏤	ufficio postale|edificio|europeo|posta|ufficio postale europeo
 🏥	ospedale|clinica|covid|edificio|emergenza|infermiera|infermiere|malattia|medici|medicina|pronto soccorso
 🏦	banca|denaro|edificio|finanza|mutuo|prelevare|soldi|wall street
 🏨	hotel|albergo|edificio|palazzo
+🏩	love hotel|amore|edificio|hotel|motel
 🏪	minimarket|24 ore|autogrill|edificio|negozio|negozio aperto 24 ore|supermercato
 🏫	scuola|alunni|classe|classi|edificio|imparare|insegnante|liceo|maestra|università
+🏬	grande magazzino|centro|commerciale|edificio
 🏭	fabbrica|azienda|ciminiera|edificio|industria|industriale|inquinamento|produzione|stabile
+🏯	castello giapponese|asia|casa|castello|edificio|giappone|giapponese|palazzo
 🏰	castello|edificio|fiaba|fiabe|palazzo
+💒	chiesa per matrimonio|amore|cappella|chiesa|matrimonio|nozze|religione|romanticismo|sposarsi
 🗼	torre di tokyo|architettura|città|giappone|tokyo|tokyo tower|torre|torre rossa
 🗽	statua della libertà|america|libertà|new york|simbolo|statua
+⛪	chiesa|cappella|cattedrale|cristianesimo|croce|edificio|religione
 🗺️	mappa mondiale|cartina|mappa|mondo|viaggiare
+🗾	mappa del giappone|Giappone|mappa
 🧭	bussola|direzione|magnetica|navigazione|orientamento
 📱	telefono cellulare|cellulare|chiamare|comunicare|smartphone|telefono
+📲	telefono cellulare con freccia|cellulare|cellulare con freccia|chiamami|chiamare|ricevere|smartphone|telefonare|telefono
 📞	cornetta|chiamami|chiamare|comunicazione|cornetta del telefono|fisso|telefonare|telefono|ti chiamo|ti richiamo
+📟	cercapersone|comunicazione|lavoro
+📠	fax|computer|comunicazione|periferiche|stampante|ufficio
 ☎️	telefono fisso|fisso|telefono|telefono di casa
 💻	computer portatile|computer|notebook|pc|personal|portatile
 🖥️	computer fisso|computer|desktop|desktop pc|monitor|pc tutto in uno
 ⌨️	tastiera|computer|tasti|tastiera senza fili
 🖨️	stampante|computer|fotocopie|periferica|periferiche|stampare|stampe|ufficio
 🖱️	mouse|computer|cursore|mouse senza fili|periferica|periferiche|ufficio
+🖲️	trackball|computer|mouse a sfera|mouse con trackball|puntamento|sfera
+💽	minidisc|CD|MD|computer|disc|disco|lettore|mini disc
+💾	floppy disc|computer|disc|dischetto|floppy
+💿	disco ottico|CD|DVD|blu-ray|computer|disco
+📀	dvd|blu ray|blu-ray|computer|computer disk|disco
+🧮	abaco|abbaco|calcolare|calcolatrice|calcolo|fare i calcoli|pallottoliere
 🔋	batteria|autonomia|batteria scarica|carica|pila|ricaricare|verde
+🪫	batteria scarica|elettronica|energia bassa|esausta|esausto|pila scarica|ricarica
 🔌	spina elettrica|elettrica|elettricista|elettricità|presa elettrica|spina
 💡	lampadina|brillante|elettrica|elettricità|eureka|fumetto|geniale|idea|luce
 🔦	torcia|elettrica|luce|pila
+🏮	lanterna rossa|bar ristorante|cinese|giapponese|izakaya|lanterna|lanterne|luce|rosso
 ⌚	orologio|orologio da polso|tempo
 ⏰	sveglia|attesa|mattino|ora|ore|suono|svegliarsi|tempo
+⏱️	cronometro|cronometrare|gara|prendere il tempo
+⏲️	timer|orologio
+🕰️	orologio da mensola|ora|orologio|sveglia|tempo
 ⏳	clessidra che scorre|clessidra|sabbia|tempo
 ⌛	clessidra|sabbia|tempo
 📡	antenna satellitare|antenna|antenna parabolica|antenne paraboliche|antenne satellitari|comunicazione|parabola|satellitare|satellite|scienza|scienze|tecnologia
 📷	fotocamera|foto|fotografare|instagram|macchina fotografica|ricordi|scattare foto|selfie|viaggiare|video
 📸	fotocamera con flash|flash|foto con flash|fotocamera|fotografare|macchina fotografica|macchina fotografica con flash|ricordi|scattare foto|selfie
 📹	videocamera|attore|attrice|camera|film|filmare|filmino|fotocamera|regista|registrare|telecamera|video
+📼	videocassetta|VHS|cassetta|registrare|video|vintage
+🔍	lente di ingrandimento rivolta a sinistra|cerca|cercare|investigare|lente|lente d’ingrandimento|lente ingrandimento|lente ingrandimento verso sinistra|verso sinistra
+🔎	lente di ingrandimento rivolta a destra|cercare|investigare|investigatore|lente|lente ingrandimento|lente ingrandimento verso destra|ricerca|spia|spiare|trovare
 🎥	cinepresa|cinema|film|filmare|hollywood|intrattenimento|registrare|telecamera
+🎞️	pellicola cinematografica|cinema|film|fotogrammi|fotogrammi di film|pellicola
+📽️	proiettore cinematografico|cinema|cinepresa|film|filmato|ricordi|riproduzione|video|videoproiettore
+🎬	ciak|ciak si gira|cinema|film|filmare|intrattenimento|lavagna|regista|scena|tavoletta
 📺	televisore|arredamento|televisione|tv
 📻	radio|ascoltare|ascoltare la radio|musica|stazioni radio
+🎷	sassofono|blues|jazz|musica|sax|strumento|strumento musicale|suonare
+🎺	tromba|band|banda|blues|concerto|gruppo|jazz|musica|strumento|strumento musicale
+🪗	fisarmonica|concertina|musica|organetto|strumento musicale
+🎸	chitarra|band|basso|corde|elettrica|musica|rock|strumento|strumento musicale|suonare
+🎹	piano|classica|comporre|jazz|musica|pianoforte|strumento|strumento musicale|suonare|tastiera
+🎻	violino|musica|orchestra|strumento|strumento musicale|suonare
+🪕	banjo|musica|strumento a corde
+🥁	tamburo|bacchette|banda|musica|percussioni|tamburello
+🪘	tamburo lungo|bongo|conga|musica|percussioni|ritmo|strumento musicale|tamburo
+🪇	maracas|agitare|ballare|musica|percussioni|ritmo|scuotere|strumento
+🪈	flauto|fiati|fiato|flautista|legno|musica|pifferaio|piffero|strumento|zufolo
 🎙️	microfono radiofonico|cantare|microfoni|microfoni da studio|microfono|microfono da studio|radio|registrazione|studio
+🎚️	cursore del volume|abbassare il volume|alzare il volume|audio|levetta del volume|musica|regolazione volume|volume
+🎛️	manopole di controllo|console|dj|manopola|manopole|manopole del volume|musica|regolazione volume
 🎧	cuffie|ascoltare|auricolari|intrattenimento|musica|suono
 🎤	microfono|cantare|concerto|intrattenimento|karaoke|musica|palco|presentare|spettacolo|teatro
 🎮	gamepad|console|giocare|gioco|joystick|videogioco
 🕹️	joystick|giocare|leva del joystick|video giochi|video gioco|videogame|videogiochi|videogioco
+🎰	slot machine|azzardo|casinò|gioco|gioco d’azzardo|scommesse|scommettere|slot
 🎯	bersaglio|arciere|arco|colpire|freccette|gioco|sport|target|tiro con l’arco
+🪀	yo-yo|giocattolo|rocchetto|yoyo
+🪁	aquilone|planare|vento|volare|volo
+🔫	pistola ad acqua|arma|pistola|revolver|sparare
 🎲	dado|dadi|gioco|gioco dei dadi
 🧩	pezzo di puzzle|incastrarsi|incastro|indizio|pezzo|pezzo mancante|puzzle|tassello|tessera del puzzle
+🧸	orsetto|giocattolo|imbottito|orsacchiotto|orsacchiotto di peluche|orsetto di peluche|orso|peluche|soffice|teddy bear
+🪅	pentolaccia|caramelle|divertimento|dolcetti|festa|gioco della pentolaccia|gioco della pignatta|pignatta
+🪩	palla da discoteca|ballare|brillare|dance|disco|discoteca|festa|glitter|palla a specchio|party|specchi
+🪆	matrioska|bambola|bambola di legno|bambola russa|matriosca|russia
+♠️	picche|carte|seme
+♥️	cuori|carte|cuore|seme
+♦️	quadri|carte|rombo|seme
+♣️	fiori|carte|seme
+♟️	pedina degli scacchi|pedina|sacrificabile|scacchi|scacco matto
+🃏	jolly|Joker|carta|carta da gioco|gioco
+🀄	tessera mahjong|Mahjong|drago|drago rosso|tessera
+🎴	carta da gioco hanafuda|Hanafuda|carta|carta da gioco|carta dei fiori|giappone|giapponese|gioco|gioco di carte
+🎭	maschere|arte|arti performative|carnevale|dietro le quinte|intrattenimento|palco|performance|recitare|scena|shakespeare|teatro
+🖼️	quadro incorniciato|arte|cornice|dipinto|disegno|galleria|museo|opera d’arte|paesaggio|quadretto|quadro
+🎨	tavolozza|arte|artista|colori|creativo|dipingere|palette|pittore|pittura|tavolozza dei colori
+🧵	filo|ago|bobina|corda|cucire|rocchetto|rotolo
+🪡	ago da cucito|ago|attività|cucito|punti|ricamo|sarta|sarto|sartoria|suture
+🧶	gomitolo|fare la maglia|filo|lavorare a maglia|palla|sferruzzare|uncinetto
+🪢	nodo|annodato|corda|fune|legare|spago
 ⚽	pallone da calcio|calcetto|calcio|palla|pallone|sport
 🏀	palla da pallacanestro|basket|basketball|canestro|canestro da basket|palla|pallacanestro|pallone|pallone da basket|sport
 🏈	football americano|americano|football|palla|sport
 ⚾	palla da baseball|baseball|battitore|guantone|mazza|ricevitore|sport
+🥎	palla da softball|guantone|palla|softball|sport
 🎾	tennis|giallo|palla|palla da tennis|pallina|pallina gialla|racchetta e palla da tennis|sport
+🥏	frisbee|disco|disco volante|ultimate frisbee
+🎳	bowling|birilli|giocare|gioco|palla|palla da bowling|sport
+🏏	cricket|gioco|mazza|palla|sport
+🏑	hockey su prato|campo|hockey|mazza|palla|partita|sport
+🏒	hockey su ghiaccio|ghiaccio|giocare|hockey sul ghiaccio|mazza|mazza da hockey|puck|sport
+🥍	lacrosse|goal|palla|pallina|racchetta da lacrosse|rete|sport
 🏐	palla da pallavolo|palla|pallavolo|pallone|rete|sport|volley
 🏉	pallone da rugby|palla|pallone|rugby|sport
 🎱	palla da biliardo|8|biliardo|giocare|gioco|otto|palla otto|sport
+🔮	sfera di cristallo|chiaroveggenza|chiromanzia|cristallo|futuro|magia|sfera|sfera viola
+🪄	bacchetta magica|abracadabra|formula magica|incantesimo|maga|magia|mago|strega|stregone
 🏓	ping pong|giocare|gioco|pallina|racchetta|rete|sport|tennis da tavolo|tennis tavolo
 🏸	badminton|giocare|gioco|racchetta|sport|volano
 🥊	guantone da pugilato|boxe|forza|guanto|guantone|pugilato|pugile|pugno|sport
 🥋	kimono per arti marziali|arti marziali|judo|karate|kimono|sport|taekwondo|uniforme
+🥅	porta da calcio|calcio|gol|porta|porta di calcio|rete|sport|traversa
 ⛳	bandiera in buca|bandiera golf|bandierina|buca|golf
+⛸️	pattinaggio su ghiaccio|ghiaccio|pattinaggio artistico|pattini|sport
 🏹	arco e freccia|arciere|arco|cacciare|freccia|sagittario|sport|tiratore d’arco|tiro con l’arco
+🛡️	scudo|cavaliere|combattimento|duello|medioevo|protezione|simbolo|torneo
+🪚	sega da falegname|falegname|legname|legno|oggetto|sega|segare|tagliare|utensile
 🎣	canna da pesca|intrattenimento|lenza|pesca|pescare|pesce|sport
+🤿	maschera da sub|diving|fare immersioni|immersioni|maschera e boccaglio|nuotare|nuoto|snorkeling|sport
+🎽	maglia da corsa|abbigliamento|correre|corsa|fascia|maglia|maglia da corsa con fascia|sport
+🎿	sci|accessori|scarpone|scarpone da sci|sport
+🛷	slitta|inverno|montagna|neve|slittino|toboggan
+🥌	stone da curling|curling|sport
 🔑	chiave|casa|lucchetto|password|segreto|sicuro
 🗝️	chiave antica|chiave|chiudere a chiave|indizio|segreto|serratura
 🔒	lucchetto chiuso|chiuso|chiuso a chiave|lucchetto|segreto|sicurezza
 🔓	lucchetto aperto|aperto|chiuso|lucchetto|segreto|sicurezza
+🔏	lucchetto con penna stilo|lucchetto|penna stilografica|privacy|stilo|stilografica
 🔐	lucchetto chiuso con chiave|chiave|chiuso a chiave|lucchetto|lucchetto chiuso|lucchetto chiuso a chave|segreto|sicurezza|sicuro
 📌	puntina|collage|puntina da disegno|scuola|ufficio
 📍	puntina arrotondata|località|mappa|pin|posizione|puntina|puntina da disegno|spillo|ufficio
 📎	graffetta|clippy|fermaglio|graffa|paperclip|ufficio
 🖇️	graffette attaccate|allegare|cancelleria|cartoleria|clip|fermagli|graffette|ufficio
+📏	righello|geometria|matematica|misurare|riga|scuola|strumento|studiare
+📐	squadra|angoli|geometria|matematica|misurare|righello|scuola|triangolo
+✂️	forbici|strumento|tagliare|taglio
+🗃️	schedario da tavolo|archiviare|archivio|contenitore|documenti|scatola|schedario|ufficio
+🗄️	schedario da ufficio|archiviare|armadietto schedario|cassetti|documenti|file|ordinare|schedario|ufficio
+🗑️	cestino|buttare|cartacce|rifiuti|ufficio
 ✏️	matita|disegnare|matita con gomma|scrivere|scrivere a matita
 ✒️	pennino|boccetta d’inchiostro|calamaio|inchiostro|scrivere a penna
 🖊️	penna a sfera|compiti|disegnare|penna|scrivere|scrivere a penna|scuola|stilografica|ufficio
+🖌️	pennello|arte|artista|colorare|dipingere|pennellare|pittore|pittrice
+🖍️	pastello a cera|colorare|colorare con pastelli|colori|disegnare|pastello|scrivere|scuola
 🖋️	penna stilografica|cartuccia|inchiostro|penna|pennino|scrivere|scuola|stilo|stilografica|ufficio
 📝	memo|appunti|blocco note|block notes|comunicazione|matita|nota|scrivere|taccuino
+💼	valigetta 24 ore|24 ore|borsa|documenti|lavoro|porta documenti|ufficio|valigetta
 📚	libri|biblioteca|compiti|doposcuola|leggere|libreria|pila di libri|quaderni|romanzi|scuola|studiare|università
 📖	libro aperto|compiti|istruzione|leggere|libreria|libro|romanzo|scuola
 📒	quaderno ad anelli|annotazioni|appunti|blocco|block notes|libro mastro|note|quaderno|registro|registro scolastico|scuola|taccuino
+📃	pagina con piega|carta|documento|lettera|pagina|pagina arricciata|ufficio
+📜	pergamena|decreto|documento|laurea|lettera|mappa|rotolo|rotolo di carta
+📄	pagina|carta|di fronte|documento|fronte|lettera|pagina di fronte|ufficio
+📰	quotidiano|giornale|notizia
+🗞️	quotidiano arrotolato|arrotolato|consegna a domicilio|giornale|giornali|giornali arrotolati|notizie|quotidiani|quotidiano
+📑	etichette segnalibro|linguette|segnalibro|ufficio
+🔖	segnalibro|etichetta|leggere|lettura|libro
+🏷️	etichetta|identificativo|prezzo|talloncino
+🪙	moneta|argento|denaro|dollaro|euro|metallo|oro|ricco|soldi|tesoro
 📓	quaderno|appunti|biblioteca|libreria|libro|libro grigio|prendere nota|taccuino|ufficio
 📔	quaderno con copertina decorata|album|album delle foto|compiti|copertina|fotoalbum|scuola|taccuino|taccuino con decorazione|taccuino copertina decorata|taccuino decorato|università
 📕	libro chiuso|biblioteca|istruzione|leggere|libreria|libro|rosso|scuola|studiare|università
@@ -657,80 +1020,215 @@
 📘	libro blu|biblioteca|compiti|istruzione|leggere|libreria|libro|quaderno|quaderno blu|scuola|studiare
 📙	libro arancione|biblioteca|compiti|istruzione|leggere|libreria|libro|quaderno|scuola|studiare
 📂	cartella aperta|aperta|cartella|file
+🗂️	divisori per schedario|archiviare|archivio|biblioteca|cassetto|divisori|documenti|ordinare|schedario|ufficio
 📁	cartella file|archiviare|archivio|cartella|computer|file|ufficio
 📅	calendario|17|data|diciassette|giorno|ricorrenza|sfortuna|venerdì 17
 📆	calendario a strappo|calendario|quando|tempo|venerdì 17
+🗒️	blocco per appunti con spirale|appuntare|appunti|blocchetto degli appunti|blocco|blocco a spirale|scrivere
+🗓️	calendario a spirale|calendario|giorni|taccuino|tempo
+📇	schedario|Rolodex|contatti|rolodex|schedario girevole|schedario rotante|ufficio|vintage
 📈	grafico con andamento positivo|andamento ascendente|ascendente|aumentare|aumento|crescere|crescita|finanza|grafico|linea|trend
 📉	grafico con andamento negativo|andamento discendente|calo|crisi|discendente|economia|finanza|grafico|trend
 📊	grafico a barre|barre|dati|grafico|statistica
+📋	portablocco|appunti|blocco|blocco note|cartella|tavoletta
 💰	sacco di soldi|banca|borsa|contanti|denaro|dollari|oro|pagare|ricchezza|ricco|sacco per soldi|soldi|tesoro
 💵	banconota dollaro|banca|banconota|banconote|contanti|denaro|dollaro|moneta|soldi|valuta
 💴	banconota yen|banca|banconota|denaro|giappone|soldi|valuta|yen
 💶	banconota euro|banca|banconota|cash|crisi|denaro|euro|milionario|soldi|valuta
 💷	banconota sterlina|banconote|brexit|cash|denaro|gran bretagna|millionario|pound|ricco|soldi|sterlina|uk|valuta
+💸	soldi con le ali|banconota|banconota con le ali|soldi|soldi che volano
 💳	carta di credito|addebito|banca|carta|credito|denaro|pagare|soldi
 🧾	scontrino|contabilità|fattura|invoice|prova|ricevuta|ricevuta di pagamento|tenuta dei libri
+💹	grafico ascendente|ascendente|banca|crescita|finanza|grafico yen in rialzo|in rialzo|mercati|mercato in salita|rialzo|trend|valute|yen
+✉️	busta|comunicazione|corrispondenza|email|lettera|posta|ricevere posta
+📧	e-mail|busta|comunicazione|email|inviare|lettera|mail|posta|posta elettronica|ricevere
+📨	posta in arrivo|busta|comunicazione|consegna|consegnare|e-mail|email|in arrivo|lettera|mail|posta|posta ricevuta
+📩	posta in uscita|busta|busta con freccia|comunicazione|email|in uscita|lettera|mail|posta|posta inviata
+📤	posta inviata|comunicazione|in uscita|inviata|posta|posta in uscita|vaschetta
+📥	posta ricevuta|comunicazione|email|in arrivo|posta|posta in arrivo|ricevuta|vaschetta
+📦	pacco|cartone|collo|consegna|scatola|scatolone|spedizione
+📫	cassetta postale chiusa bandierina alzata|bandierina|buca delle lettere|cassetta postale|cassetta postale chiusa bandierina su|chiusa|comunicazione|email|inviare|mail|posta|ricevere
+📪	cassetta postale chiusa bandierina abbassata|bandierina|buca delle lettere|casella postale|cassetta postale|cassetta postale chiusa bandierina giù|chiusa|email|inviare|mail|posta|ricevere
+📬	cassetta postale aperta bandierina alzata|aperta|bandierina|buca delle lettere|cassetta postale|cassetta postale aperta bandierina su|mail|posta
+📭	cassetta postale aperta bandierina abbassata|aperta|bandierina|buca delle lettere|cassetta postale|cassetta postale aperta bandierina giù|cassetta postale con bandierina abbassata|consegna|inviare|mail|posta|ricevere
+📮	cassetta delle lettere|buca delle lettere|c’è posta per te|inviare|lettera|posta|poste|ricevere|spedire
+🗳️	urna elettorale con scheda|ballottaggio|elezioni|esprimere un voto|scheda elettorale|urna|urna elettorale|urne|votare|voto
 🛠️	martello e chiave inglese|aggiustare|attrezzi|chiave inglese|impostazioni|lavorare|lavoro|lavoro manuale|martello|operaio|simbolo impostazioni|utensili
+🗡️	pugnale|affilato|arma|armi|combattere|pugnalare|spada
+⚔️	spade incrociate|armi|combattimento|duello|sfida|spada|spade
 🔧	chiave inglese|attrezzo|chiave|diy|fai da te|idraulico|inglese|lavoro|meccanico|utensile
+🪛	cacciavite|avvitare|oggetto|svitare|utensile|vite
+🔩	vite e bullone|attrezzo|bricolage|bullonare|bullone|dado|fai da te|fissare|lavori di casa|lavoro
 🔨	martello|attrezzo|bricolage|falegname|lavoro|meccanico|muratore|operaio|riparare|riparazioni|utensile
+🪓	ascia|accetta|boscaiolo|taglialegna
+⛏️	piccone|attrezzo|miniera|picconare|scalare|scavare|utensile
+⚒️	piccone e martello|attrezzi|lavori manuali|manodopera|martello|operaio|utensili
 ⚙️	ingranaggio|componente|meccanismo|ruota dentata
+🗜️	morsetto|fissare|morsa|serrare|stringere|utensile
+⚖️	bilancia a doppio piatto|bilancia|chili|giustizia|grammi|pesare|piatti della bilancia|segno zodiacale|utensile
+🦯	bastone per non vedenti|accessibilità|bastone bianco|bastone per ciechi|bastone per ipovedenti
+🔗	collegamento|due anelli|link|simbolo link
+⛓️‍💥	catena spezzata|catene|libertà|manette|rompere|spezzare
+⛓️	catene|anelli di una catena|catena|imprigionare|incatenare
+🪝	gancio|amo|curva|fermaglio|impigliarsi|intrappolare|oggetto|punto vendita|uncino
 🧰	cassetta degli attrezzi|attrezzi|attrezzo|cassetta|cassetta per gli attrezzi|meccanico|strumenti|strumento
 🧲	calamita|a forma di u|attrazione|ferro di cavallo|magnete|magnetica|magnetico|positivo negativo
+🪜	scala|arrampicarsi|oggetto|piolo|scala a pioli|scalino
+⚗️	alambicco|chimica|esperimento|strumento
 💣	bomba|boom|emozione|esplosione|fumetto|pericolo
+🪃	boomerang|aborigeni|arma|australia|oggetto|rimbalzo|ripercussione
 🧪	provetta|chimica|chimico|esperimenti|esperimento|laboratorio|scienza
+🧫	piastra di petri|batteri|batterio|biologa|biologia|biologo|capsula di petri|coltura|cultura|laboratorio
 💊	pillola|dottore|farmaco|malato|malattia|medicina|pillole|vitamina
+🩹	cerotto|cerotto adesivo
+🩼	stampella|ausilio|bastone|disabile|ferito|infortunio|oggetto|supporto|zoppicare
 💉	siringa|ago|dottore|iniezione|malato|medicina|medico|ospedale|puntura|sangue|vaccinazione|vaccino
+🩸	goccia di sangue|ciclo mestruale|donare il sangue|donazione di sangue|medicina|medicinale|mestruazioni
 🩺	stetoscopio|cardiologo|dottore|dottoressa|fonendoscopio|medico
+🩻	radiografia|dottore|lastra|medico|ossa|raggi x|scheletro
 🧬	dna|biologo|evoluzione|gene|genetica|geni|vita
 🔬	microscopio|analisi|esperimento|microrganismo|ricerca|scienza|scienziata|scienziato|strumento
 🔭	telescopio|astronomia|corpi celesti|costellazioni|galileo galilei|osservatorio|osservazione delle stelle|scientifico|scienza|spazio|stelle|universo
 🛒	carrello|acquistare|acquisti|acquisto|carrello della spesa|centro commerciale|fare la spesa|shopping|spesa|supermercato
+🚬	sigaretta|area fumatori|fumare|fumo|simbolo
+⚰️	bara|funerale|morte|sepoltura|vampiro
+🪦	lapide|RIP|cimitero|morto|pietra tombale|sepoltura|tomba
+⚱️	urna funeraria|ceneri|funerale|morte|sepoltura|urna|urna cineraria|vaso
+🧿	occhio di allah|amuleto|amuleto di nazar|blu|malocchio|nazar|occhio di nazar|perlina|portafortuna|talismano
+🪬	mano di fatima|Mano con l’occhio divino|Mano di ALO|Maria|Miriam|amuleto|fortuna|hamsa|khamsa|protezione
+🗿	moai|Isola di Pasqua|Moyai|faccia|pietra|statua|statua dell’Isola di Pasqua|storia|vacanza|viaggiare
+🪧	cartello|corteo|manifestazione|manifesto|oggetto|picchetto|protesta|striscione
+🪪	carta d’identità|badge|credenziali|documento d’identità|identificazione|patente|sicurezza|tessera
 🛍️	borse della spesa|acquisti|borsa|borse|sacchetti|sacchetti regalo|shopping|spesa
 🎒	zaino|accessori|campeggio|cartella|cartella di scuola|compiti|istruzioni|scuola|viaggiare|zainetto|zaino di scuola|zaino per la scuola
+🩴	infradito|abbigliamento|ciabatte|mare|sandali|scarpe|spiaggia
+👞	scarpa da uomo|abbigliamento|accessori|mocassino|scarpa|shopping|uomo
 👜	borsa|abbigliamento|borsetta|shopping|valigia
+👝	pochette|abbigliamento|accessori|borsa|borsetta|elegante
 👛	borsellino|abbigliamento|accessori|borsetta|denaro|elegante|moneta|porta monete|portafogli|shopping|soldi
 👓	occhiali da vista|abbigliamento|nerd|occhiali
 🕶️	occhiali da sole|abbigliamento|accessori|cool|estate|figo|luce|occhiali|occhiali scuri|sole
+🥽	maschera|immersioni|nuotare|nuoto|occhiali di protezione|occhiali protettivi|occhialini|protezione per gli occhi|saldare|saldatura|sub
+🥼	camice|abiti|camice bianco|camice da laboratorio|dottore|dottoressa|esperimento|giacca|medico|scienziato
+🦺	gilet di sicurezza|antinfortunistica|emergenza|gilet antinfortunistica|gilet catarifrangente
+👔	cravatta|abbigliamento|abbigliamento uomo|camicia|colletto|cravatta a righe|vestiti da uomo
 👕	t-shirt|abbigliamento|abbigliamento informale|casual|colletto|maglia|maglietta|maniche corte|shopping
 👖	jeans|abbigliamento|blu|casual|denim|pantaloni|vestiti
+🧣	sciarpa|abbigliamento|collo|freddo|inverno|sciarpetta|sciarpina
+🧤	guanti|blu|guanto|mano
+🧥	cappotto|abbigliamento|freddo|giacca|giaccone|giubbotto|inverno
+🧦	calzini|abbigliamento|calze|calzette
 👗	vestito|abbigliamento|abito|donna|elegante|vestiti
+👘	kimono|abbigliamento|giappone|vestito
+🥻	sari|abbigliamento|abito indiano|abito tradizionale indiano|vestito indiano|vestito tradizionale
+🩱	costume da bagno intero|abbigliamento|costume da bagno|costume da donna|costume intero
+🩲	slip|costume da bagno maschile|costume da uomo|intimo|mutande da uomo
+🩳	pantaloncini|abbigliamento|boxer|costume da bagno maschile|costume da uomo|intimo|mutande da uomo|shorts
+👙	bikini|abbigliamento|costume|costume da bagno|costume due pezzi|estate|mare|piscina|spiaggia
+👚	maglietta da donna|abbigliamento|blusa|camicetta|camicia|colletto|donna|shopping|vestiti
+🪭	ventaglio|afa|aria|caldo|rinfrescare|sventagliare|sventolare|timidezza
 👟	scarpa sportiva|abbigliamento|accessori|correre|corsa|scarpa|scarpa da ginnastica|scarpe|scarpe da corsa|scarpe da tennis|sneaker|tennis
+🥾	stivale da trekking|campeggio|escursionismo|passeggiata|scarpa|scarponcino|scarpone|scarponi|trekking
+🥿	ballerina|ballerine|comfort|scarpa bassa|scarpa senza lacci|scarpe da ballerina
 👠	scarpa con il tacco|abbigliamento|decolleté|donna|moda|scarpa|stiletto|tacco
+👡	sandalo da donna|abbigliamento|accessori|donna|sandalo|scarpa
+🩰	scarpette da ballerina|balletto|danza|danza classica|scarpette da ballo
+👢	stivale da donna|abbigliamento|donna|scarpa|scarpe|stivale|stivaletto
+🪮	pettine afro|afro|capelli|pettinatura|pettine
 🧢	cappello con visiera|abbigliamento|baseball|cappellino|cappellino da baseball|cappello|cappello da baseball|indumenti|vestiti
+🪖	elmetto militare|caschetto|elmetto|esercito|guerra|militare|oggetto|soldato
+⛑️	elmetto con croce bianca|bianca|croce|elmetto|salvataggio|soccorso
+💄	rossetto|appuntamento|bellezza|cosmetici|make up|makeup|rosso|serata|trucco
 👒	cappello da donna|abbigliamento|abbigliamento donna|accessori|cappellino di paglia|cappello|fiocco
+🎩	cilindro|abbigliamento|cappello|elegante|inglese|intrattenimento|lincoln|mago
+🎓	cappello da laureato|cappello|festa|istruzione|laurea|laureata|laureato|università
 💍	anello|brillante|diamante|fidanzamento|fidanzarsi|fidanzata|fidanzato|gioielli|gioiello|matrimonio|romanticismo undefined
+🔇	altoparlante disattivato|altoparlante barrato|audio|megafono barrato|musica|muto|no audio|no volume|silenzioso|speaker barrato|suono disattivato|volume|zitto
+🔈	altoparlante a volume basso|altoparlante a basso volume|altoparlante attivato|audio|basso volume|megafono|speaker|suoneria|suono|suono attivo|volume|volume basso
+🔉	altoparlante a volume intermedio|altoparlante volume basso|audio|basso|megafono|speaker|suono|volume basso|volume intermedio|volume medio
+🔊	altoparlante a volume alto|alto|audio|megafono|musica|speaker|suono|volume
+📢	altoparlante|audio|comunicazione|megafono|parlare in pubblico|speaker|suono|volume
+📣	megafono|altoparlante|altoparlanti|comunicazione|megafoni|parlare|suono|tifare|tifo|urlare
+📯	corno postale|cornetta da postiglione|cornetto postale|corno|nuovo messaggio|postale|tromba|trombone
+🔕	campana sbarrata|audio|campana|divieto|muto|silenzio|suono|volume
+🎼	pentagramma|chiave|chiave di violino|musica|partitura
 🌂	ombrello chiuso|meteo|pioggia|piovere
 🧹	scopa|pulire|scopare|spazzare|strega
 🧺	cesto|biancheria|bucato|cestino|orto|picnic
+🧻	rotolo di carta igienica|asciugamani di carta|carta assorbente|carta igienica|rotolo|rotolo di carta|scottex
+🪣	secchio|contenitore|oggetto|secchia
 🛏️	letto|arredamento|dormire|hotel|mobili|relax|sonno|stanchezza
+🛋️	divano e lampada|casa|divano|lampada|leggere|mobili|relax|riposare|salotto
 🚪	porta|aprire|armadio|chiudere|entrare|portoncino|uscire
+🛗	ascensore|accessibilità|montacarichi
+🪞	specchio|oggetto|riflesso|trucco
+🪟	finestra|apertura|aria fresca|oggetto|telaio|trasparente|vista
 🪑	sedia|mettersi seduti|mobile|sedersi|seduti|seggiola
+🚽	toilette|bagno|trono|water
+🪠	sturalavandini|aspirazione|bagno|idraulico|ingorgo|intasamento|oggetto|scarico|ventosa
 🚿	doccia|acqua|fare la doccia|lavare|lavarsi
 🛁	vasca|bagno|doccia|lavare|lavarsi|relax|vasca da bagno
+🪤	trappola per topi|esca|formaggio|oggetto|topo|trappola
+🪒	rasoio|farsi la barba|lama da barba|lama da barbiere|lametta da barba|radersi|rasoio da barbiere
+🧴	flacone|bottiglia di crema|bottiglia di lozione|crema|crema idratante|crema solare|filtro solare|lozione|lozione solare|shampoo
+🧷	spilla da balia|pannolone|punk rock|spilla di sicurezza
 🧼	sapone|bagno|fare il bagno|insaponare|lavarsi|pulito|pulizia|saponetta|schiuma
+🫧	bolle|bollicine|perle|pulito|rutto|sapone|schiuma|sott’acqua|subacqueo
 🪥	spazzolino da denti|bagno|dentale|denti|igiene|lavarsi i denti|oggetto|pulito|pulizia|spazzolino
+🧽	spugna|assorbenza|assorbire|bagnare|poroso|pulire|pulizia|spugna porosa|spugnetta
+🧯	estintore|estinguere|fiamme|fuoco|incendio|raffreddare|spegnere|spegnere un incendio
 ✅	pulsante segno di spunta|baffo|fatto|segno di spunta|segno di spunta grande|spunta
 ❌	croce|croce rossa|moltiplicazione|x
 ❎	croce con quadrato|croce verde|moltiplicazione|x con quadrato
+➰	occhiello|cerchio|nodo
+➿	doppio occhiello|doppio|occhiello
+〽️	simbolo di alternanza delle parti|canzone|divisione spartito|parti musicali|segno|suddivisione parti
+✳️	asterisco|*|otto punte|stella
+✴️	stella stilizzata|asterisco|otto punte|stella
+❇️	scintilla stilizzata|scintilla|simbolo
 ❓	punto interrogativo rosso|?|domanda|punteggiatura|punto di domanda|punto di domanda pieno|punto interrogativo
 ❔	punto interrogativo bianco|?|domanda|punteggiatura|punto di domanda|punto di domanda vuoto|punto interrogativo|punto interrogativo grigio
 ❗	punto esclamativo rosso|esclamazione|punteggiatura|punto esclamativo|punto esclamativo pieno
+〰️	trattino ondulato|onda|ondulato|trattino
+💱	cambio valuta|banca|cambio|cambio di valuta|denaro|finanza|mercati|mercato|soldi|valuta
 ❕	punto esclamativo bianco|!|esclamazione|punteggiatura|punto esclamativo|punto esclamativo grigio|punto esclamativo vuoto
 ‼️	doppio punto esclamativo|esclamazione|punteggiatura|punti esclamativi|punto esclamativo
 ⁉️	punto esclamativo e interrogativo|punteggiatura|punto esclamativo|punto interrogativo
+🏧	simbolo dello sportello bancomat|ATM|banca|bancomat|denaro|prelevare|soldi|spiccioli
+🚮	simbolo per la raccolta dei rifiuti|buttare|cestino dei rifiuti|pattumiera|raccolta rifiuti|riciclare|rifiuti|simbolo|simbolo raccolta rifiuti
+🚰	acqua potabile|acqua|bere|goccia|potabile|rubinetto|simbolo
+♿	simbolo della disabilità|accesso|accesso sedia a rotelle|disabile|sedia a rotelle|simbolo|simbolo sedia a rotelle
+🚹	simbolo del bagno degli uomini|Uomini|bagno|segnale|simbolo|toilette|uomo
+🚺	simbolo del bagno delle donne|Donne|bagno donne|segnale|servizi|simbolo|simbolo bagno donne|toilette
+🚻	simbolo dei servizi igienici|bagni|bagno|cartello|figure|omini|pulsante|servizi|simbolo|tasto|toilette|wc
+🚼	simbolo con immagine di bambino|bambino a bordo|cartello neonato|fasciatoio|neonato|simbolo neonato
+🚾	simbolo del wc|WC|bagni|bagno|gabinetto|segnale|servizi|toilette
+🛂	simbolo del controllo passaporti|aeroporto|controllo|dogana|immigrazione|passaporti|passaporto|segnale
+🛃	simbolo della dogana|confine di Stato|controllo doganale|dogana|doganiere|frontiera|polizia|polizia di frontiera|viaggiare
+🛄	simbolo del ritiro bagagli|aereo|aeroporto|arrivare|bagagli|check in|gita|partire|pronti|ritiro|valigie|viaggio
+🛅	simbolo del deposito bagagli|aeroporto|bagagli|deposito|servizio bagagli|sicurezza|viaggiare
 ⚠️	simbolo di avviso|attenzione|pericolo|punto esclamativo|simbolo|triangolo
+🚸	attraversamento bambini|attraversamento|attraversamento pedonale|attraversare|bambini|pedoni|scuola|segnale|simbolo|strada|traffico
 ⛔	segnale di divieto di accesso|accesso|divieto|divieto di accesso|proibito|simbolo|stop|vietato
 🚫	segnale di divieto|divieto|proibito|simbolo|simbolo di divieto|vietato|vietato fumare|vietato l’accesso
+🚳	segnale di divieto di transito delle biciclette|bici|bicicletta|divieto bicicletta|divieto biciclette|divieto di transito|divieto transito biciclette|proibito|segnale
 🚭	segnale di vietato fumare|divieto|fumare|fumo|proibito|segnale|sigarette|simbolo|vietato
+🚯	simbolo del divieto di gettare rifiuti|buttare|divieto|proibito|simbolo|simbolo vietato gettare rifiuti|vietato gettare rifiuti
+🚱	simbolo di acqua non potabile|acqua|acqua non potabile|divieto|non potabile|rubinetto|simbolo|simbolo acqua non potabile|vietato
+🚷	simbolo del divieto di transito pedoni|divieto transito pedoni|niente pedoni|no|no pedoni|proibito|segnale|simbolo|strada|vietato
 🔞	simbolo di divieto ai minorenni|18|18 sbarrato|divieto|divieto ai minori|minori|proibito|vietato|vietato ai minori|vietato ai minori di 18|vietato ai minori di anni 18
+☢️	simbolo della radioattività|pericolo|radioattività|radioattivo|rifiuti tossici|scorie
+☣️	simbolo del rischio biologico|biorischio|pericolo|rischio biologico|sostanze pericolose
 📵	simbolo che vieta l’uso dei cellulari|cellulari vietati|divieto|niente cellulare|no cellulare|no telefono|proibito|segnale|segno|simbolo|telefono|vietato telefonare
 ♻️	simbolo del riciclaggio|raccolta differenziata|riciclaggio|riciclare|riciclo|simbolo
 ✔️	segno di spunta|baffo|fatto|segno di spunta nero|spunta
 ➕	addizione|+|croce|matematica|più|segno|segno di addizione
 ➖	sottrazione|-|matematica|meno|segno|segno di sottrazione|trattino
 ➗	divisione|÷|diviso|matematica|segno|segno di divisione
+🟰	segno di uguaglianza|matematica|segno uguale|uguaglianza|uguale
 ✖️	moltiplicazione|cancellare|croce|segno moltiplicazione|segno per|x
 💲	dollaro|cash|contanti|denaro|pagare|simbolo del dollaro|soldi|valuta
+⚕️	simbolo della medicina|bastone di esculapio|medicina|medico
 ™️	marchio|marchio commerciale|marchio di fabbrica|marchio registrato|simbolo|tm|trademark
 ©️	copyright
 ®️	marchio registrato|marchio registrato cerchiato
@@ -742,9 +1240,17 @@
 🟣	cerchio viola|cerchio|cerchio di colore viola|colore viola|forma|viola
 ⚫	cerchio nero|cerchio|cerchio nero grande|geometria|nero
 ⚪	cerchio bianco|bianco|cerchio|cerchio bianco grande|geometria
+🟥	quadrato rosso|colore rosso|forma|quadrato|quadrato di colore rosso|rosso
+🟧	quadrato arancione|arancione|colore arancione|forma|quadrato|quadrato di colore arancione
+🟨	quadrato giallo|colore giallo|forma|giallo|quadrato|quadrato di colore giallo
+🟩	quadrato verde|colore verde|forma|quadrato|quadrato di colore verde|verde
+🟦	quadrato blu|blu|colore blu|forma|quadrato|quadrato di colore blu
+🟪	quadrato viola|colore viola|forma|quadrato|quadrato di colore viola|viola
+🟫	quadrato marrone|colore marrone|forma|marrone|quadrato|quadrato di colore marrone
 🟤	cerchio marrone|cerchio|cerchio di colore marrone|colore marrone|forma|marrone
 🔺	triangolo rosso con punta verso l’alto|alto|forma|geometria|rosso|triangolo|triangolo rosso punta in alto
 🔻	triangolo rosso con punta verso il basso|basso|geometria|rosso|triangolo|triangolo rosso punta in basso
+💠	petalo di fiore|carino|decorazione|diamante|emozione|fiore|forma di diamante|geometria
 🔸	rombo arancione piccolo|arancione|piccolo|rombo
 🔹	rombo blu piccolo|blu|piccolo|rombo
 🔶	rombo arancione grande|arancione|forma|geometria|grande|quadrato|rombo
@@ -753,12 +1259,33 @@
 ⬜	quadrato bianco grande|geometria|quadrato
 ◼️	quadrato nero medio|geometria|quadrato
 ◻️	quadrato bianco medio|geometria|quadrato|quadrato vuoto
+◾	quadrato nero medio-piccolo|geometria|quadrato
+◽	quadrato bianco medio-piccolo|geometria|quadrato
+▪️	quadrato nero piccolo|geometria|quadratino|quadrato
+▫️	quadrato bianco piccolo|geometria|quadratino vuoto|quadrato
 ▶️	pulsante di riproduzione|freccia|play|pulsante play|riproduzione|tasto play|triangolo
 ⏸️	pulsante pausa|in pausa|mettere in pausa|pausa|pulsante
 ⏹️	pulsante stop|pulsante|quadrato|stop
 ⏺️	pulsante di registrazione|cerchio|pulsante|registrazione
+⏏️	pulsante di espulsione|espulsione|pulsante
+🎦	simbolo del cinema|cinema|cinepresa|film|filmare|hollywood|intrattenimento|simbolo film
+🔅	luminosità bassa|bassa|faretto|faro|luce|luminosità|simbolo luminosità|sole|tenue
+🔆	luminosità elevata|alta luminosità|luminosità|luminoso|simbolo alta luminosità|sole
+📶	segnale cellulare|antenna|antenna con tacche intensità segnale|cellulare|segnale|tacche|telefono
+🛜	wireless|computer|connessione|internet|rete|trasmissione|wi-fi|wifi
+📳	modalità vibrazione|cellulare|modalità telefono|telefono|telefono modalità
+📴	cellulare spento|cellulare|off|simbolo|spento|telefono
+♀️	simbolo genere femminile|donna|femmina|simbolo di femmina
+♂️	simbolo genere maschile|maschio|simbolo di maschio|uomo
+⚧️	simbolo transgender|transgender
 ⏭️	traccia successiva|freccia|prossima traccia|pulsante
+⏯️	pulsante riproduci/pausa|destra|freccia|play e pausa|play o pausa|triangolo
+◀️	pulsante di riavvolgimento|pulsante|pulsante riavvolgimento|rewind|sinistra|tasto riavvolgimento|triangolo
 ⏮️	pulsante traccia precedente|freccia|precedente|pulsante|rewind|torna indietro|traccia precedente|triangolo
+🔼	pulsante a triangolo rivolto verso l’alto|alto|in alto|pulsante|tasto|triangolo
+⏫	pulsante doppia freccia in alto|alto|doppia freccia in alto|freccia
+🔽	pulsante a triangolo rivolto verso il basso|basso|in basso|in giù|pulsante|tasto|triangolo|triangolo con punta in basso|triangolo in basso
+⏬	doppia freccia in basso|basso|freccia
 ⏩	pulsante di avanzamento rapido|avanzamento rapido|destra|doppia freccia a destra|fast forward|freccia|triangolo
 ⏪	pulsante di riavvolgimento rapido|doppia freccia a sinistra|freccia|rewind|riavvolgimento rapido|sinistra
 🔀	pulsante di riproduzione casuale|frecce|frecce incrociate|frecce incrociate verso destra|shuffle
@@ -778,27 +1305,42 @@
 ↔️	freccia sinistra-destra|destra|doppia direzione|doppia freccia|freccia|larghezza|sinistra|tutte le direzioni
 ↩️	freccia curva a sinistra|curva|freccia|indietro|verso sinistra
 ↪️	freccia curva a destra|avanti|curva|freccia|verso destra
+⤴️	freccia curva in alto|curva|freccia|in alto|in sù|verso l’alto
+⤵️	freccia curva in basso|curva|freccia|in basso|in giù|verso il basso
 🔙	freccia back|back|freccia|freccia verso sinistra|indietro|indietro con freccia verso sinistra
 🔚	freccia end|end|end con freccia verso sinistra|fine|freccia|freccia a sinistra|freccia verso sinistra
 🔛	freccia on|frecce|freccia|on|on con freccia e punto esclamativo|punto esclamativo|simbolo
 🔜	freccia soon|brb|freccia|freccia nera|presto|simbolo|soon|soon con freccia verso destra|tra poco|un attimo
 🔝	freccia top|alto|freccia in alto|freccia verso l’alto|simbolo top|top|top con freccia verso l’alto
+🛐	luogo di culto|luogo di preghiera|luogo sacro|persona che prega|pregare|preghiera|religione|silenzio|simbolo
+⚛️	simbolo dell’atomo|ateismo|atomo|fisica
+🕉️	om|Induismo|induismo|mantra|religione induista|religone
 ☑️	riquadro con spunta|fatto|grigio|riquadro|spunta
 🔘	pulsante rotondo|campanello|cerchio|geometria|opzione|pulsante|pulsante della radio
 🔳	tasto quadrato nero con bordo bianco|contorno|geometria|pulsante|pulsante quadrato con contorno
 🔲	tasto quadrato bianco con bordo nero|geometria|pulsante|pulsante quadrato pieno|quadrato|quadrato nero|simbolo|tasto
 ℹ️	punto informazioni|i|info|informazioni
+🆔	pulsante id|ID|identità|simbolo ID
 Ⓜ️	pulsante m cerchiata|m azzurra|m cerchiata|metro|simbolo m
 🆗	pulsante ok|ok|pulsante|simbolo|tasto
+🅿️	pulsante p|P|area di parcheggio|parcheggio|pulsante|tasto
 🆒	pulsante cool|cool|pulsante|simbolo|tasto
 🆕	pulsante new|new|nuovo|pulsante|simbolo|tasto
+🆖	pulsante ng|NG|pulsante|simbolo NG|tasto
+🅾️	gruppo sanguigno 0|gruppo 0|gruppo O|gruppo sanguigno O|pulsante O|zero
 🆓	pulsante free|free|gratis|libero|pulsante|simbolo|tasto
 🆙	pulsante up!|alto|in alto|pulsante|simbolo up!|sù|tasto up!|up!
+🆚	pulsante vs|contro|pulsante|simbolo contro|tasto|versus|vs
 🆘	pulsante sos|aiuto|segnale di sos|simbolo di sos|simbolo sos|soccorsi|soccorso|sos
 🔤	pulsante con lettere latine|abc|alfabeto|caratteri alfabetici|inglese|inserire|lettere|pulsante|tasto
+🅰️	gruppo sanguigno a|A|gruppo A|lettera A|sangue
+🆎	gruppo sanguigno ab|AB|gruppo AB
+🅱️	gruppo sanguigno b|B|gruppo B
+🆑	pulsante cl|CL|bottone|pulsante|simbolo
 🔠	pulsante con lettere latine maiuscole|abcd|caratteri latini|inserire|lettere|maiuscole|pulsante|tasto
 🔡	pulsante con lettere latine minuscole|caratteri latini|inserire|lettere|minuscole|pulsante|tasto
 🔢	pulsante con numeri|1234|inserire|numeri|tastierino numerico
+🔣	pulsante con simboli|inserire|simboli|tastiera|tastierino simboli
 #️⃣	tasto: #|tasto
 *️⃣	tasto: *|tasto
 0️⃣	tasto: 0|0|tasto|zero
@@ -814,11 +1356,32 @@
 🔟	tasto: 10|tasto
 ☪️	mezzaluna e stella|islam|islamismo|mezzaluna|mezzaluna islamica|musulmano|religione|stella
 ✡️	stella di david|david|ebraismo|ebreo|sei punte|simbolo ebraico|stella|stella a sei punte
+☸️	ruota del dharma|Buddhismo|Dharma|Dharmacakra|religione|religione buddhista|ruota a otto raggi
 ☮️	simbolo della pace|hippy|pace|pace e amore|pacifico|peace and love|simbolo
+🕎	menorah|Ebraismo|candelabro|religione|sette bracci
+🔯	stella a sei punte|chiromanzia|futuro|sei punte|stella
+🪯	khanda|Sikh|religione|sikhismo
+♈	segno zodiacale dell’ariete|Ariete|zodiaco
+♉	segno zodiacale del toro|Toro|oroscopo|segno zodiacale|zodiaco
+♊	segno zodiacale dei gemelli|Gemelli|oroscopo|segno zodiacale|zodiaco
+♋	segno zodiacale del cancro|Cancro|oroscopo|segno zodiacale|zodiaco
+♌	segno zodiacale del leone|Leone|oroscopo|segno zodiacale|zodiaco
+♍	segno zodiacale della vergine|Vergine|oroscopo|segno zodiacale|zodiaco
+♎	segno zodiacale della bilancia|Bilancia|oroscopo|segno zodiacale|zodiaco
+♏	segno zodiacale dello scorpione|Scorpione|oroscopo|segno zodiacale|zodiaco
+♐	segno zodiacale del sagittario|Sagittario|Segno zodiacale del Saggitario|oroscopo|segno zodiacale|zodiaco
+♑	segno zodiacale del capricorno|Capricorno|oroscopo|segno zodiacale|zodiaco
+♒	segno zodiacale dell’acquario|Acquario|segno zodiacale|zodiaco
+♓	segno zodiacale dei pesci|Pesci|oroscopo|segno zodiacale|zodiaco
+⛎	segno zodiacale dell’ofiuco|Ofiuco|segno zodiacale|zodiaco
 ✝️	croce latina|cattolicesimo|cristianesimo|croce|religione
+☦️	croce ortodossa|Cristianesimo|croce|ortodossi|religione
 ☯️	yin e yang|confucianesimo|religione|simbolo|taoismo
 ♾️	simbolo dell’infinito|eternità|illimitato|per sempre|universale
 🔱	tridente|ancora|barca|dio del mare|favola|fiaba|marino|naufragio|nave|oceano|poseidone|simbolo
+📛	tesserino per nome|badge|etichetta|etichetta a tulipano|giappone|giapponese|nome|tesserino|tulipano
+🔰	ideogramma giapponese di “principiante”|etichetta gialla e verde principiante|gallone|giallo|patente|principiante|simbolo principiante Giappone|verde|zig zag
+⭕	cerchio rosso vuoto|cerchio|gioco|pallino|tris
 ⚜️	giglio araldico|araldica|fiore|giglio|simbolo|stemma
 🏁	bandiera a scacchi|bandiera|circuito|corsa|gara|podio|scacchi|sport|vittoria
 🚩	bandierina rossa|bandiera|bandiera rossa|bandiera rossa triangolare|bandierina|bandierina rossa triangolare|golf
@@ -826,6 +1389,8 @@
 🏴	bandiera nera|bandiera|bandiera che sventola
 🏳️	bandiera bianca|arrendersi|bandiera|bandiera che sventola|sos|sventolare bandiera bianca
 🏳️‍🌈	bandiera arcobaleno|bisessuale|bisex|gay|genderqueer|glbtq|lesbica|lgbtqia|omosessuale|pace|pride|transgender
+🏳️‍⚧️	bandiera transgender|azzurro|bandiera|bianco|rosa|transgender
+🏴‍☠️	bandiera dei pirati|corsari|corsaro|pirata|pirati
 🇸🇦	bandiera: arabia saudita|bandiera
 🇦🇪	bandiera: emirati arabi uniti|bandiera
 🇰🇼	bandiera: kuwait|bandiera
@@ -914,3 +1479,176 @@
 🇻🇪	bandiera: venezuela|bandiera
 🇨🇺	bandiera: cuba|bandiera
 🇳🇿	bandiera: nuova zelanda|bandiera
+🇦🇨	bandiera: isola ascensione|bandiera
+🇦🇩	bandiera: andorra|bandiera
+🇦🇬	bandiera: antigua e barbuda|bandiera
+🇦🇮	bandiera: anguilla|bandiera
+🇦🇱	bandiera: albania|bandiera
+🇦🇴	bandiera: angola|bandiera
+🇦🇶	bandiera: antartide|bandiera
+🇦🇸	bandiera: samoa americane|bandiera
+🇦🇼	bandiera: aruba|bandiera
+🇦🇽	bandiera: isole åland|bandiera
+🇧🇦	bandiera: bosnia ed erzegovina|bandiera
+🇧🇧	bandiera: barbados|bandiera
+🇧🇫	bandiera: burkina faso|bandiera
+🇧🇬	bandiera: bulgaria|bandiera
+🇧🇮	bandiera: burundi|bandiera
+🇧🇯	bandiera: benin|bandiera
+🇧🇱	bandiera: saint-barthélemy|bandiera
+🇧🇲	bandiera: bermuda|bandiera
+🇧🇳	bandiera: brunei|bandiera
+🇧🇴	bandiera: bolivia|bandiera
+🇧🇶	bandiera: caraibi olandesi|bandiera
+🇧🇸	bandiera: bahamas|bandiera
+🇧🇹	bandiera: bhutan|bandiera
+🇧🇻	bandiera: isola bouvet|bandiera
+🇧🇼	bandiera: botswana|bandiera
+🇧🇾	bandiera: bielorussia|bandiera
+🇧🇿	bandiera: belize|bandiera
+🇨🇨	bandiera: isole cocos (keeling)|bandiera
+🇨🇩	bandiera: congo - kinshasa|bandiera
+🇨🇫	bandiera: repubblica centrafricana|bandiera
+🇨🇬	bandiera: congo-brazzaville|bandiera
+🇨🇰	bandiera: isole cook|bandiera
+🇨🇵	bandiera: isola di clipperton|bandiera
+🇨🇷	bandiera: costa rica|bandiera
+🇨🇻	bandiera: capo verde|bandiera
+🇨🇼	bandiera: curaçao|bandiera
+🇨🇽	bandiera: isola christmas|bandiera
+🇨🇾	bandiera: cipro|bandiera
+🇩🇬	bandiera: diego garcia|bandiera
+🇩🇯	bandiera: gibuti|bandiera
+🇩🇲	bandiera: dominica|bandiera
+🇩🇴	bandiera: repubblica dominicana|bandiera
+🇪🇦	bandiera: ceuta e melilla|bandiera
+🇪🇨	bandiera: ecuador|bandiera
+🇪🇪	bandiera: estonia|bandiera
+🇪🇭	bandiera: sahara occidentale|bandiera
+🇪🇷	bandiera: eritrea|bandiera
+🇪🇺	bandiera: unione europea|bandiera
+🇫🇯	bandiera: figi|bandiera
+🇫🇰	bandiera: isole falkland|bandiera
+🇫🇲	bandiera: micronesia|bandiera
+🇫🇴	bandiera: isole fær øer|bandiera
+🇬🇦	bandiera: gabon|bandiera
+🇬🇩	bandiera: grenada|bandiera
+🇬🇫	bandiera: guyana francese|bandiera
+🇬🇬	bandiera: guernsey|bandiera
+🇬🇮	bandiera: gibilterra|bandiera
+🇬🇱	bandiera: groenlandia|bandiera
+🇬🇲	bandiera: gambia|bandiera
+🇬🇳	bandiera: guinea|bandiera
+🇬🇵	bandiera: guadalupa|bandiera
+🇬🇶	bandiera: guinea equatoriale|bandiera
+🇬🇸	bandiera: georgia del sud e sandwich australi|bandiera
+🇬🇹	bandiera: guatemala|bandiera
+🇬🇺	bandiera: guam|bandiera
+🇬🇼	bandiera: guinea-bissau|bandiera
+🇬🇾	bandiera: guyana|bandiera
+🇭🇰	bandiera: ras di hong kong|bandiera
+🇭🇲	bandiera: isole heard e mcdonald|bandiera
+🇭🇳	bandiera: honduras|bandiera
+🇭🇷	bandiera: croazia|bandiera
+🇭🇹	bandiera: haiti|bandiera
+🇮🇨	bandiera: isole canarie|bandiera
+🇮🇱	bandiera: israele|bandiera
+🇮🇲	bandiera: isola di man|bandiera
+🇮🇴	bandiera: territorio britannico dell’oceano indiano|bandiera
+🇮🇸	bandiera: islanda|bandiera
+🇯🇪	bandiera: jersey|bandiera
+🇯🇲	bandiera: giamaica|bandiera
+🇰🇬	bandiera: kirghizistan|bandiera
+🇰🇭	bandiera: cambogia|bandiera
+🇰🇮	bandiera: kiribati|bandiera
+🇰🇲	bandiera: comore|bandiera
+🇰🇳	bandiera: saint kitts e nevis|bandiera
+🇰🇵	bandiera: corea del nord|bandiera
+🇰🇾	bandiera: isole cayman|bandiera
+🇱🇦	bandiera: laos|bandiera
+🇱🇨	bandiera: saint lucia|bandiera
+🇱🇮	bandiera: liechtenstein|bandiera
+🇱🇷	bandiera: liberia|bandiera
+🇱🇸	bandiera: lesotho|bandiera
+🇱🇹	bandiera: lituania|bandiera
+🇱🇺	bandiera: lussemburgo|bandiera
+🇱🇻	bandiera: lettonia|bandiera
+🇲🇨	bandiera: monaco|bandiera
+🇲🇩	bandiera: moldavia|bandiera
+🇲🇪	bandiera: montenegro|bandiera
+🇲🇫	bandiera: saint martin|bandiera
+🇲🇬	bandiera: madagascar|bandiera
+🇲🇭	bandiera: isole marshall|bandiera
+🇲🇰	bandiera: macedonia del nord|bandiera
+🇲🇱	bandiera: mali|bandiera
+🇲🇲	bandiera: myanmar (birmania)|bandiera
+🇲🇳	bandiera: mongolia|bandiera
+🇲🇴	bandiera: ras di macao|bandiera
+🇲🇵	bandiera: isole marianne settentrionali|bandiera
+🇲🇶	bandiera: martinica|bandiera
+🇲🇸	bandiera: montserrat|bandiera
+🇲🇹	bandiera: malta|bandiera
+🇲🇺	bandiera: mauritius|bandiera
+🇲🇻	bandiera: maldive|bandiera
+🇲🇼	bandiera: malawi|bandiera
+🇲🇿	bandiera: mozambico|bandiera
+🇳🇦	bandiera: namibia|bandiera
+🇳🇨	bandiera: nuova caledonia|bandiera
+🇳🇪	bandiera: niger|bandiera
+🇳🇫	bandiera: isola norfolk|bandiera
+🇳🇮	bandiera: nicaragua|bandiera
+🇳🇷	bandiera: nauru|bandiera
+🇳🇺	bandiera: niue|bandiera
+🇵🇦	bandiera: panama|bandiera
+🇵🇫	bandiera: polinesia francese|bandiera
+🇵🇬	bandiera: papua nuova guinea|bandiera
+🇵🇲	bandiera: saint-pierre e miquelon|bandiera
+🇵🇳	bandiera: isole pitcairn|bandiera
+🇵🇷	bandiera: portorico|bandiera
+🇵🇼	bandiera: palau|bandiera
+🇵🇾	bandiera: paraguay|bandiera
+🇷🇪	bandiera: riunione|bandiera
+🇷🇸	bandiera: serbia|bandiera
+🇷🇼	bandiera: ruanda|bandiera
+🇸🇧	bandiera: isole salomone|bandiera
+🇸🇨	bandiera: seychelles|bandiera
+🇸🇭	bandiera: sant’elena|bandiera
+🇸🇮	bandiera: slovenia|bandiera
+🇸🇯	bandiera: svalbard e jan mayen|bandiera
+🇸🇰	bandiera: slovacchia|bandiera
+🇸🇱	bandiera: sierra leone|bandiera
+🇸🇲	bandiera: san marino|bandiera
+🇸🇷	bandiera: suriname|bandiera
+🇸🇸	bandiera: sud sudan|bandiera
+🇸🇹	bandiera: são tomé e príncipe|bandiera
+🇸🇻	bandiera: el salvador|bandiera
+🇸🇽	bandiera: sint maarten|bandiera
+🇸🇿	bandiera: eswatini|bandiera
+🇹🇦	bandiera: tristan da cunha|bandiera
+🇹🇨	bandiera: isole turks e caicos|bandiera
+🇹🇩	bandiera: ciad|bandiera
+🇹🇫	bandiera: terre australi francesi|bandiera
+🇹🇬	bandiera: togo|bandiera
+🇹🇯	bandiera: tagikistan|bandiera
+🇹🇰	bandiera: tokelau|bandiera
+🇹🇱	bandiera: timor est|bandiera
+🇹🇲	bandiera: turkmenistan|bandiera
+🇹🇴	bandiera: tonga|bandiera
+🇹🇹	bandiera: trinidad e tobago|bandiera
+🇹🇻	bandiera: tuvalu|bandiera
+🇹🇼	bandiera: taiwan|bandiera
+🇺🇲	bandiera: isole minori esterne degli stati uniti|bandiera
+🇺🇾	bandiera: uruguay|bandiera
+🇻🇦	bandiera: città del vaticano|bandiera
+🇻🇨	bandiera: saint vincent e grenadine|bandiera
+🇻🇬	bandiera: isole vergini britanniche|bandiera
+🇻🇮	bandiera: isole vergini americane|bandiera
+🇻🇺	bandiera: vanuatu|bandiera
+🇼🇫	bandiera: wallis e futuna|bandiera
+🇼🇸	bandiera: samoa|bandiera
+🇽🇰	bandiera: kosovo|bandiera
+🇾🇹	bandiera: mayotte|bandiera
+🇿🇲	bandiera: zambia|bandiera
+🏴󠁧󠁢󠁥󠁮󠁧󠁿	bandiera: inghilterra|bandiera
+🏴󠁧󠁢󠁳󠁣󠁴󠁿	bandiera: scozia|bandiera
+🏴󠁧󠁢󠁷󠁬󠁳󠁿	bandiera: galles|bandiera

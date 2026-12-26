@@ -21,12 +21,13 @@ final class UkrainianUi {
         TEXT.put("Pin", "Закріпити");
         TEXT.put("Expand", "Розгорнути");
         TEXT.put("Collapse", "Згорнути");
-        TEXT.put("Powered by KLIPY", "На основі KLIPY");
         TEXT.put("Search KLIPY...", "Пошук у KLIPY...");
         TEXT.put("Search emoji...", "Пошук емодзі...");
         TEXT.put("No emoji found", "Емодзі не знайдено");
         TEXT.put("Undo", "Скасувати");
         TEXT.put("No recent emojis yet", "Ще немає нещодавніх емодзі");
+        TEXT.put("No recent GIFs yet", "Ще немає нещодавніх GIF");
+        TEXT.put("No recent kaomoji yet", "Ще немає нещодавніх каомодзі");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  Утримуйте емодзі, щоб видалити його");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  Утримуйте GIF, щоб видалити його");
         TEXT.put("Loading...", "Завантаження...");
@@ -38,6 +39,7 @@ final class UkrainianUi {
         TEXT.put("This app doesn't allow sending GIFs here", "Цей додаток не дозволяє надсилати сюди GIF");
         TEXT.put("This app doesn't allow sending screenshots here", "Цей додаток не дозволяє надсилати сюди знімки екрана");
         TEXT.put("Couldn't load GIF", "Не вдалося завантажити GIF");
+        TEXT.put("Couldn't load the sticker", "Не вдалося завантажити стікер");
         TEXT.put("Microphone permission is needed", "Потрібен дозвіл на мікрофон");
         TEXT.put("No internet connection for voice typing", "Немає підключення до інтернету для голосового введення");
         TEXT.put("Voice typing failed", "Не вдалося виконати голосове введення");
@@ -52,7 +54,7 @@ final class UkrainianUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  Утримуйте свій стікер, щоб видалити його");
         TEXT.put("New sticker", "Новий стікер");
         TEXT.put("Type your sticker's words...", "Введіть слова для стікера...");
-        TEXT.put("Tap the sticker to change its color", "Торкніться стікера, щоб змінити колір");
+        TEXT.put("Tap to change color", "Натисніть, щоб змінити колір");
         TEXT.put("My sticker", "Мій стікер");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  Утримуйте стікер, щоб видалити його");
         TEXT.put("All stickers", "Усі стікери");

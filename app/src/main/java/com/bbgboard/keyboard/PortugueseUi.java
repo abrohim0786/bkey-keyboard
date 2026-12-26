@@ -24,12 +24,13 @@ final class PortugueseUi {
         TEXT.put("Pin", "Afixar");
         TEXT.put("Expand", "Expandir");
         TEXT.put("Collapse", "Reduzir");
-        TEXT.put("Powered by KLIPY", "Com tecnologia KLIPY");
         TEXT.put("Search KLIPY...", "Pesquisar no KLIPY...");
         TEXT.put("Search emoji...", "Pesquisar emoji...");
         TEXT.put("No emoji found", "Nenhum emoji encontrado");
         TEXT.put("Undo", "Anular");
         TEXT.put("No recent emojis yet", "Ainda não há emojis recentes");
+        TEXT.put("No recent GIFs yet", "Ainda não há GIFs recentes");
+        TEXT.put("No recent kaomoji yet", "Ainda não há kaomojis recentes");
         TEXT.put("  •  Long-press any emoji to delete it", "  •  Mantenha premido um emoji para o eliminar");
         TEXT.put("  •  Long-press any GIF to delete it", "  •  Mantenha premido um GIF para o eliminar");
         TEXT.put("Loading...", "A carregar...");
@@ -41,6 +42,7 @@ final class PortugueseUi {
         TEXT.put("This app doesn't allow sending GIFs here", "Esta aplicação não permite enviar GIFs aqui");
         TEXT.put("This app doesn't allow sending screenshots here", "Esta aplicação não permite enviar capturas de ecrã aqui");
         TEXT.put("Couldn't load GIF", "Não foi possível carregar o GIF");
+        TEXT.put("Couldn't load the sticker", "Não foi possível carregar o sticker");
         TEXT.put("Microphone permission is needed", "É necessária autorização para o microfone");
         TEXT.put("No internet connection for voice typing", "Sem ligação à Internet para a escrita por voz");
         TEXT.put("Voice typing failed", "A escrita por voz falhou");
@@ -55,7 +57,7 @@ final class PortugueseUi {
         TEXT.put("  •  Long-press your sticker to delete it", "  •  Mantenha premido o seu autocolante para o eliminar");
         TEXT.put("New sticker", "Novo autocolante");
         TEXT.put("Type your sticker's words...", "Escreva as palavras do autocolante...");
-        TEXT.put("Tap the sticker to change its color", "Toque no autocolante para mudar a cor");
+        TEXT.put("Tap to change color", "Toque para mudar a cor");
         TEXT.put("My sticker", "O meu autocolante");
         TEXT.put("  •  Long-press any sticker to delete it", "  •  Mantenha premido um autocolante para o eliminar");
         TEXT.put("All stickers", "Todos os autocolantes");
@@ -92,7 +94,7 @@ final class PortugueseUi {
         BRAZIL.put("  •  Long-press your sticker to delete it", "  •  Toque e segure sua figurinha para excluí-la");
         BRAZIL.put("New sticker", "Nova figurinha");
         BRAZIL.put("Type your sticker's words...", "Digite as palavras da figurinha...");
-        BRAZIL.put("Tap the sticker to change its color", "Toque na figurinha para mudar a cor");
+        BRAZIL.put("Tap to change color", "Toque para mudar a cor");
         BRAZIL.put("My sticker", "Minha figurinha");
         BRAZIL.put("  •  Long-press any sticker to delete it", "  •  Toque e segure uma figurinha para excluí-la");
         BRAZIL.put("All stickers", "Todas as figurinhas");
@@ -107,6 +109,8 @@ final class PortugueseUi {
         BRAZIL.put("Collapse", "Recolher");
         BRAZIL.put("Undo", "Desfazer");
         BRAZIL.put("No recent emojis yet", "Nenhum emoji recente ainda");
+        BRAZIL.put("No recent GIFs yet", "Nenhum GIF recente ainda");
+        BRAZIL.put("No recent kaomoji yet", "Nenhum kaomoji recente ainda");
         BRAZIL.put("  •  Long-press any emoji to delete it", "  •  Toque e segure um emoji para excluí-lo");
         BRAZIL.put("  •  Long-press any GIF to delete it", "  •  Toque e segure um GIF para excluí-lo");
         BRAZIL.put("Loading...", "Carregando...");

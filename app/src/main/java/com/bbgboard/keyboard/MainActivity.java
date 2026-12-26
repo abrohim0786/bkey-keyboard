@@ -35,7 +35,6 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
-import android.widget.PopupWindow;
 import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
@@ -181,6 +180,11 @@ public class MainActivity extends Activity {
      * an actual selectable keyboard color (theme swatches, capsule colors, enter-key colors)
      * are never passed through this — only backgrounds/borders/text of the settings screens.
      */
+    /** Cards, rows and fields on the light settings pages: half a step off pure white. */
+    private static final String CARD_WHITE = "#F6F7F9";
+    /** The light settings pages' background: one step darker than #F2F4F8, as the keyboard's. */
+    private static final String PAGE_BG = "#EDEFF3";
+
     private String dm(String lightHex) {
         if (prefs == null || !prefs.isAppDarkMode()) return lightHex;
         switch (lightHex) {
@@ -192,10 +196,10 @@ public class MainActivity extends Activity {
             case "#9CA3AF": return "#868C97";
             case "#D1D5DB": return "#3A3B44";
             case "#E2E8F0": case "#E5E7EB": return "#33343C";
-            case "#FFFFFF": return "#1E1F24";
-            case "#F8FAFC": case "#F9FAFB": return "#1C1D22";
-            case "#F3F4F6": case "#F1F3F5": return "#24252B";
-            case "#F2F4F8": return "#121318";
+            case "#FFFFFF": case CARD_WHITE: return "#1E1F24";
+            case "#F4F6F9": case "#F5F6F8": return "#1C1D22";
+            case "#EFF0F3": case "#EDEFF2": return "#24252B";
+            case "#F2F4F8": case PAGE_BG: return "#121318";
             case "#2563EB": return "#3B82F6";
             case "#DC2626": return "#F87171";
             case "#FEE2E2": return "#3B1E1E";
@@ -217,7 +221,7 @@ public class MainActivity extends Activity {
      * screens. Overriding it at runtime keeps that gap the same color as the current mode.
      */
     private void applyWindowBackground() {
-        int color = Color.parseColor(dm("#F2F4F8"));
+        int color = Color.parseColor(dm(PAGE_BG));
         getWindow().setBackgroundDrawable(new ColorDrawable(color));
 
         // The system navigation bar (gesture/button bar) at the very bottom of the screen is
@@ -309,7 +313,7 @@ public class MainActivity extends Activity {
         applyWindowBackground();
 
         mainFrame = new FrameLayout(this);
-        mainFrame.setBackgroundColor(Color.parseColor(dm("#F2F4F8")));
+        mainFrame.setBackgroundColor(Color.parseColor(dm(PAGE_BG)));
         mainFrame.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -388,7 +392,7 @@ public class MainActivity extends Activity {
         floatingTestEdit.setHintTextColor(Color.parseColor(dm("#9CA3AF")));
         floatingTestEdit.setTextColor(Color.parseColor(dm("#111827")));
         floatingTestEdit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
-        floatingTestEdit.setBackground(borderedBox(dm("#FFFFFF"), dm("#D1D5DB"), 14));
+        floatingTestEdit.setBackground(borderedBox(dm(CARD_WHITE), dm("#D1D5DB"), 14));
         floatingTestEdit.setPadding(dp(14), dp(10), dp(14), dp(10));
         floatingTestEdit.setElevation(dp(6));
         floatingTestEdit.setVisibility(View.GONE);
@@ -648,7 +652,7 @@ public class MainActivity extends Activity {
         if (isRtlUi()) pageContainer.setTextDirection(View.TEXT_DIRECTION_RTL);
 
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Color.parseColor(dm("#F2F4F8")));
+        scroll.setBackgroundColor(Color.parseColor(dm(PAGE_BG)));
         scroll.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
         ));
@@ -663,7 +667,7 @@ public class MainActivity extends Activity {
         LinearLayout titleRowTop = new LinearLayout(this);
         titleRowTop.setOrientation(LinearLayout.HORIZONTAL);
         titleRowTop.setGravity(Gravity.CENTER_VERTICAL);
-        titleRowTop.setBackgroundColor(Color.parseColor(dm("#F2F4F8")));
+        titleRowTop.setBackgroundColor(Color.parseColor(dm(PAGE_BG)));
         // A little lower than the sub-page titles, with the settings below it (Edge-to-edge,
         // the Android 15+ Play build, starts 6dp higher as before).
         titleRowTop.setPadding(dp(16), dp(isEdgeToEdge() ? 30 : 36), dp(16), dp(0));
@@ -700,7 +704,7 @@ public class MainActivity extends Activity {
             soundController.playKeyClick();
             prefs.setAppDarkMode(!prefs.isAppDarkMode());
             applyWindowBackground();
-            mainFrame.setBackgroundColor(Color.parseColor(dm("#F2F4F8")));
+            mainFrame.setBackgroundColor(Color.parseColor(dm(PAGE_BG)));
             reopenKeepingScroll(this::showHomeGboardSettingsMenu);
         });
 
@@ -867,7 +871,7 @@ public class MainActivity extends Activity {
 
         int copyrightYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
         TextView copyrightTv = new TextView(this);
-        copyrightTv.setText("© bkey " + copyrightYear + tr(" — جميع الحقوق محفوظة", " — All rights reserved"));
+        copyrightTv.setText("© bkey " + copyrightYear + tr(" — مرخّص بموجب GPL-3.0-or-later", " — Licensed under GPL-3.0-or-later"));
         copyrightTv.setTextColor(Color.parseColor(dm("#9CA3AF")));
         copyrightTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         copyrightTv.setGravity(Gravity.CENTER);
@@ -897,7 +901,7 @@ public class MainActivity extends Activity {
         EditText[] out = new EditText[1];
         LinearLayout field = createFieldPill(ModernIconView.ICON_SEARCH, tr("اسم الإعداد", "Setting name"),
                 Color.parseColor(dm("#6B7280")), out);
-        field.setBackground(roundedCard(dm("#FFFFFF"), 26));
+        field.setBackground(roundedCard(dm(CARD_WHITE), 26));
         LinearLayout.LayoutParams lpF = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lpF.bottomMargin = dp(10);
         field.setLayoutParams(lpF);
@@ -949,7 +953,7 @@ public class MainActivity extends Activity {
     private View createSettingsSearchRow(final SettingsSearch.Entry e, final EditText field) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.VERTICAL);
-        row.setBackground(roundedCard(dm("#FFFFFF"), 16));
+        row.setBackground(roundedCard(dm(CARD_WHITE), 16));
         row.setPadding(dp(18), dp(14), dp(18), dp(14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.bottomMargin = dp(6);
@@ -1101,7 +1105,7 @@ public class MainActivity extends Activity {
         skipNavAnim = false;
 
         FrameLayout page = new FrameLayout(this);
-        page.setBackgroundColor(Color.parseColor(dm("#F2F4F8")));
+        page.setBackgroundColor(Color.parseColor(dm(PAGE_BG)));
         page.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         page.setLayoutDirection(isRtlUi() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
 
@@ -1138,7 +1142,7 @@ public class MainActivity extends Activity {
             if (i == 0) lpT.setMarginEnd(dp(6));
             View f = new View(this);
             GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                    new int[]{Color.parseColor("#2563EB"), Color.parseColor("#7C3AED")});
+                    new int[]{Color.parseColor("#2563EB"), Color.parseColor("#3B82F6")});
             g.setCornerRadius(dp(3));
             f.setBackground(g);
             f.setVisibility(i < step ? View.VISIBLE : View.INVISIBLE);
@@ -1244,45 +1248,17 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** The big setup button: a blue-to-violet pill with a light that sweeps across it, and a
-     *  small press-in when touched. */
+    /** The big setup button: a blue pill with a small press-in when touched. */
     private TextView createSetupButton(String label) {
         final float density = getResources().getDisplayMetrics().density;
-        TextView b = new TextView(this) {
-            private final android.graphics.Paint shine = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-            private final android.graphics.Path clipPath = new android.graphics.Path();
-            private final android.graphics.RectF rect = new android.graphics.RectF();
-            private final long born = android.os.SystemClock.uptimeMillis();
-
-            @Override
-            protected void onDraw(android.graphics.Canvas c) {
-                super.onDraw(c);
-                float w = getWidth(), h = getHeight();
-                long period = 2600L;
-                float p = ((android.os.SystemClock.uptimeMillis() - born) % period) / (float) period;
-                if (p < 0.45f) {
-                    float x = -w * 0.4f + (w * 1.8f) * (p / 0.45f);
-                    shine.setShader(new android.graphics.LinearGradient(x - w * 0.18f, 0, x + w * 0.18f, h,
-                            new int[]{0x00FFFFFF, 0x55FFFFFF, 0x00FFFFFF}, null,
-                            android.graphics.Shader.TileMode.CLAMP));
-                    clipPath.reset();
-                    rect.set(0, 0, w, h);
-                    clipPath.addRoundRect(rect, h / 2f, h / 2f, android.graphics.Path.Direction.CW);
-                    c.save();
-                    c.clipPath(clipPath);
-                    c.drawRect(0, 0, w, h, shine);
-                    c.restore();
-                }
-                if (isShown()) postInvalidateOnAnimation();
-            }
-        };
+        TextView b = new TextView(this);
         b.setText(label);
         b.setTextColor(Color.WHITE);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
         b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setGravity(Gravity.CENTER);
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{Color.parseColor("#2563EB"), Color.parseColor("#7C3AED")});
+                new int[]{Color.parseColor("#2563EB"), Color.parseColor("#3B82F6")});
         g.setCornerRadius(dp(29));
         b.setBackground(g);
         b.setElevation(4f * density);
@@ -1337,7 +1313,7 @@ public class MainActivity extends Activity {
         LinearLayout pill = new LinearLayout(this);
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setBackground(borderedBox(dm("#F9FAFB"), dm("#E5E7EB"), 22));
+        pill.setBackground(borderedBox(dm("#F5F6F8"), dm("#E5E7EB"), 22));
         pill.setPadding(dp(14), dp(2), dp(14), dp(2));
         ModernIconView ic = new ModernIconView(this, iconType, accent, Color.TRANSPARENT);
         ic.setStyle(0.9f, 1.4f);
@@ -1422,7 +1398,7 @@ public class MainActivity extends Activity {
             float top = i == 0 ? dp(16) : dp(4);
             float bottom = i == n - 1 ? dp(16) : dp(4);
             GradientDrawable bg = new GradientDrawable();
-            bg.setColor(Color.parseColor(dm("#FFFFFF")));
+            bg.setColor(Color.parseColor(dm(CARD_WHITE)));
             bg.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});
             t.setBackground(bg);
             ViewGroup.LayoutParams raw = t.getLayoutParams();
@@ -1445,7 +1421,7 @@ public class MainActivity extends Activity {
         float top = roundTop ? dp(16) : dp(4);
         float bottom = roundBottom ? dp(16) : dp(4);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.parseColor(dm("#FFFFFF")));
+        bg.setColor(Color.parseColor(dm(CARD_WHITE)));
         bg.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});
         t.setBackground(bg);
     }
@@ -1453,7 +1429,7 @@ public class MainActivity extends Activity {
     private LinearLayout createGroupedWhiteCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(roundedCard(dm("#FFFFFF"), 20));
+        card.setBackground(roundedCard(dm(CARD_WHITE), 20));
         // Clips each row's press ripple to the card's own rounded corners
         // (so the first/last row's highlight doesn't stick out past them).
         card.setClipToOutline(true);
@@ -1567,8 +1543,8 @@ public class MainActivity extends Activity {
 
         if (showBottomDivider) {
             View div = new View(this);
-            div.setBackgroundColor(Color.parseColor(dm("#F1F3F5")));
-            div.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+            div.setBackgroundColor(Color.parseColor(dm("#EDEFF2")));
+            div.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(2)));
             wrapper.addView(div);
         }
 
@@ -1632,7 +1608,7 @@ public class MainActivity extends Activity {
         }
 
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Color.parseColor(dm("#F2F4F8")));
+        scroll.setBackgroundColor(Color.parseColor(dm(PAGE_BG)));
         scroll.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -1807,7 +1783,7 @@ public class MainActivity extends Activity {
         bodyTv.setTypeface(Typeface.MONOSPACE);
         bodyTv.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         bodyTv.setTextDirection(View.TEXT_DIRECTION_LTR);
-        bodyTv.setBackground(roundedCard(dm("#FFFFFF"), 16));
+        bodyTv.setBackground(roundedCard(dm(CARD_WHITE), 16));
         bodyTv.setPadding(dp(14), dp(14), dp(14), dp(14));
         LinearLayout.LayoutParams lpBody = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -1880,7 +1856,7 @@ public class MainActivity extends Activity {
                 tr("أبداً", "Never")};
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(roundedCard(dm("#FFFFFF"), 16));
+        card.setBackground(roundedCard(dm(CARD_WHITE), 16));
         card.setPadding(dp(16), dp(14), dp(16), dp(14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -1942,7 +1918,7 @@ public class MainActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setBackground(roundedCard(dm("#FFFFFF"), 16));
+        card.setBackground(roundedCard(dm(CARD_WHITE), 16));
         card.setPadding(dp(16), dp(14), dp(16), dp(14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -2010,7 +1986,7 @@ public class MainActivity extends Activity {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setBackground(roundedCard(sel ? dm("#EFF6FF") : dm("#FFFFFF"), 12));
+            row.setBackground(roundedCard(sel ? dm("#EFF6FF") : dm(CARD_WHITE), 12));
             row.setPadding(dp(14), dp(compact ? 9 : 12), dp(14), dp(compact ? 9 : 12));
             LinearLayout.LayoutParams lpRow = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -2036,7 +2012,7 @@ public class MainActivity extends Activity {
             row.setOnClickListener(v -> {
                 for (int j = 0; j < rows.size(); j++) {
                     boolean s = (j == idx);
-                    rows.get(j).setBackground(roundedCard(s ? dm("#EFF6FF") : dm("#FFFFFF"), 12));
+                    rows.get(j).setBackground(roundedCard(s ? dm("#EFF6FF") : dm(CARD_WHITE), 12));
                     labels.get(j).setTextColor(Color.parseColor(s ? dm("#2563EB") : dm("#1F2937")));
                     labels.get(j).setTypeface(s ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
                     checks.get(j).setOn(s);
@@ -2079,6 +2055,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_SV.equals(code)) return tr("السويدية", "Swedish");
         if (KeyboardPreferences.LANG_SW.equals(code)) return tr("السواحيلية", "Swahili");
         if (KeyboardPreferences.LANG_EL.equals(code)) return tr("اليونانية", "Greek");
+        if (KeyboardPreferences.LANG_VI.equals(code)) return tr("الفيتنامية", "Vietnamese");
         return tr("الإنجليزية", "English");
     }
 
@@ -2177,6 +2154,7 @@ public class MainActivity extends Activity {
         if ("SE".equals(c)) return KeyboardPreferences.LANG_SV;
         if ("TZ".equals(c)) return KeyboardPreferences.LANG_SW;
         if ("GR".equals(c) || "CY".equals(c)) return KeyboardPreferences.LANG_EL;
+        if ("VN".equals(c)) return KeyboardPreferences.LANG_VI;
         if (java.util.Arrays.asList("PT", "AO", "MZ", "CV", "GW", "ST", "TL").contains(c)) return KeyboardPreferences.LANG_PT;
         if (java.util.Arrays.asList("US", "GB", "CA", "AU", "NZ", "IE").contains(c)) return KeyboardPreferences.LANG_EN;
         return null;
@@ -2264,6 +2242,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_RU.equals(code)) return new String[]{"ЙЦУКЕН"};
         if (KeyboardPreferences.LANG_UK.equals(code)) return new String[]{"ЙЦУКЕН"};
         if (KeyboardPreferences.LANG_EL.equals(code)) return new String[]{"Ελληνικά"};
+        if (KeyboardPreferences.LANG_VI.equals(code)) return new String[]{"Telex"};
         if (KeyboardPreferences.LANG_DE.equals(code)) return new String[]{"QWERTZ"};
         if (KeyboardPreferences.LANG_FA.equals(code)) return new String[]{"فارسی"};
         if (KeyboardPreferences.LANG_TR.equals(code)) return new String[]{"QWERTY", "Türkçe-Q"};
@@ -2403,7 +2382,7 @@ public class MainActivity extends Activity {
             root.addView(orderHint);
         }
 
-        // "+ Add keyboard" on its own, under the list.
+        // "+ Add language" on its own, under the list.
         boolean anyLeft = enabled.size() < KeyboardPreferences.ALL_LANGUAGES.length;
         if (anyLeft) {
             LinearLayout add = new LinearLayout(this);
@@ -2418,7 +2397,7 @@ public class MainActivity extends Activity {
             plus.setIncludeFontPadding(false);
             add.addView(plus);
             TextView addTv = new TextView(this);
-            addTv.setText(tr("إضافة لغة", "Add keyboard"));
+            addTv.setText(tr("إضافة لغة", "Add language"));
             addTv.setTextColor(Color.parseColor(dm("#374151")));
             addTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
             LinearLayout.LayoutParams lpAt = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -2453,7 +2432,7 @@ public class MainActivity extends Activity {
         final LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackground(roundedCard(dm("#FFFFFF"), 16));
+        row.setBackground(roundedCard(dm(CARD_WHITE), 16));
         row.setPadding(dp(18), dp(14), dp(6), dp(14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -2486,7 +2465,7 @@ public class MainActivity extends Activity {
         if (manyLayouts || canRemove) {
             View more = greyIcon(R.drawable.ms_more_vert);
             more.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
-            more.setBackground(roundedCard(dm("#FFFFFF"), 22));
+            more.setBackground(roundedCard(dm(CARD_WHITE), 22));
             more.setClickable(true);
             more.setOnClickListener(v -> {
                 android.widget.PopupMenu menu = new android.widget.PopupMenu(this, v);
@@ -2636,9 +2615,9 @@ public class MainActivity extends Activity {
         };
     }
 
-    /** "Add keyboard": a search field and every language not added yet (suggested ones first). */
+    /** "Add language": a search field and every language not added yet (suggested ones first). */
     private void openAddLanguageScreen() {
-        final LinearLayout root = createSubScreenTemplate(tr("إضافة لغة", "Add keyboard"), this::openLanguagesScreen);
+        final LinearLayout root = createSubScreenTemplate(tr("إضافة لغة", "Add language"), this::openLanguagesScreen);
         final List<String> enabled = prefs.getEnabledLanguages();
         final List<String> suggested = suggestedLanguages(enabled);
         final List<String> rest = new ArrayList<>();
@@ -2652,7 +2631,7 @@ public class MainActivity extends Activity {
         EditText[] searchOut = new EditText[1];
         LinearLayout search = createFieldPill(ModernIconView.ICON_SEARCH, tr("ابحث عن لغة", "Search language"),
                 Color.parseColor(dm("#6B7280")), searchOut);
-        search.setBackground(roundedCard(dm("#FFFFFF"), 26));
+        search.setBackground(roundedCard(dm(CARD_WHITE), 26));
         LinearLayout.LayoutParams lpS = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lpS.bottomMargin = dp(10);
         search.setLayoutParams(lpS);
@@ -2704,7 +2683,7 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackground(roundedCard(dm("#FFFFFF"), 16));
+        row.setBackground(roundedCard(dm(CARD_WHITE), 16));
         row.setPadding(dp(18), dp(18), dp(18), dp(18));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.bottomMargin = dp(6);
@@ -2788,7 +2767,7 @@ public class MainActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        bar.setBackgroundColor(Color.parseColor(dm("#F2F4F8")));
+        bar.setBackgroundColor(Color.parseColor(dm(PAGE_BG)));
         bar.setPadding(dp(16), dp(12), dp(16), dp(16));
         bar.setLayoutDirection(isRtlUi() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         TextView cancel = new TextView(this);
@@ -2796,7 +2775,7 @@ public class MainActivity extends Activity {
         cancel.setGravity(Gravity.CENTER);
         cancel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
         cancel.setTextColor(Color.parseColor(dm("#2563EB")));
-        cancel.setBackground(borderedBox(dm("#F2F4F8"), dm("#9CA3AF"), 26));
+        cancel.setBackground(borderedBox(dm(PAGE_BG), dm("#9CA3AF"), 26));
         LinearLayout.LayoutParams lpC = new LinearLayout.LayoutParams(dp(120), dp(50));
         lpC.setMarginEnd(dp(12));
         bar.addView(cancel, lpC);
@@ -2829,7 +2808,7 @@ public class MainActivity extends Activity {
                     else prefs.setMultilingualPair(null, null);
                 }
                 pendingPair = null;
-                // Back to the list, past the "Add keyboard" page.
+                // Back to the list, past the "Add language" page.
                 if (!scrollStack.isEmpty()) scrollStack.pop();
             }
             goBack(this::openLanguagesScreen);
@@ -2871,7 +2850,7 @@ public class MainActivity extends Activity {
         pill.setPaddingRelative(dp(18), 0, dp(18), 0);
         pill.setTextColor(selected ? Color.WHITE : Color.parseColor(dm("#1F2937")));
         pill.setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-        pill.setBackground(selected ? roundedCard("#2563EB", 23) : borderedBox(dm("#FFFFFF"), dm("#9CA3AF"), 23));
+        pill.setBackground(selected ? roundedCard("#2563EB", 23) : borderedBox(dm(CARD_WHITE), dm("#9CA3AF"), 23));
     }
 
     /** A small picture of a keyboard layout: its letter rows and the bottom row. */
@@ -3124,7 +3103,7 @@ public class MainActivity extends Activity {
                             // settled right away.
                             row.setTranslationY(0f);
                             row.setAlpha(1f);
-                            row.setBackground(roundedCard(dm("#FFFFFF"), 16));
+                            row.setBackground(roundedCard(dm(CARD_WHITE), 16));
                             for (int i = 0; i < container.getChildCount(); i++) {
                                 container.getChildAt(i).setTranslationY(0f);
                             }
@@ -3167,7 +3146,7 @@ public class MainActivity extends Activity {
                 try {
                     row.setTranslationY(0f);
                     row.setAlpha(1f);
-                    row.setBackground(roundedCard(dm("#FFFFFF"), 16));
+                    row.setBackground(roundedCard(dm(CARD_WHITE), 16));
                 } catch (Throwable ignored) {
                     // row itself may be in a bad state -- nothing more we can safely do.
                 }
@@ -3372,7 +3351,7 @@ public class MainActivity extends Activity {
         box.setVisibility(View.GONE);
 
         LinearLayout card = createFoldHeaderRow(title, valueLine, box);
-        card.setBackground(roundedCard(dm("#FFFFFF"), 16));
+        card.setBackground(roundedCard(dm(CARD_WHITE), 16));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(4);
@@ -4327,6 +4306,12 @@ public class MainActivity extends Activity {
                 pct -> pct + "%"));
 
         root.addView(buildSizerCard(
+                tr("مساحة تحت الكيبورد", "Space below keyboard"),
+                prefs.getBottomSpaceDp(), 0, 0, KeyboardPreferences.MAX_BOTTOM_SPACE_DP,
+                prefs::setBottomSpaceDp,
+                v -> "\u200E" + v + " dp"));
+
+        root.addView(buildSizerCard(
                 tr("ارتفاع صف الاقتراحات العلوي", "Suggestion bar height"),
                 Math.round(prefs.getSuggestionBarScale() / KeyboardPreferences.DEFAULT_SUGGESTION_BAR_SCALE * 100), 100, 69, 122,
                 pct -> prefs.setSuggestionBarScale(pct / 100f * KeyboardPreferences.DEFAULT_SUGGESTION_BAR_SCALE),
@@ -4747,42 +4732,43 @@ public class MainActivity extends Activity {
         }
     }
 
+    /**
+     * The value above a slider's thumb while it is dragged. It is drawn over this screen, in the
+     * same frame as the thumb: a window of its own moves late, and stood still whenever the
+     * number's width changed.
+     */
     private void attachValueBubble(final SeekBar seek, final IntLabelFormatter fmt) {
         seek.setScaleX(1.01f); // 1% bigger track and thumb; layout size is unchanged
         seek.setScaleY(1.01f);
-        final PopupWindow[] pop = new PopupWindow[1];
-        final TextView[] tv = new TextView[1];
-        final int[] lastShown = {-1};
+        final ViewGroup host = findViewById(android.R.id.content);
+        final TextView[] bubble = new TextView[1];
         final Runnable dismiss = () -> {
-            PopupWindow pw = pop[0];
-            pop[0] = null;
-            if (pw != null) {
-                try { pw.dismiss(); } catch (Exception ignored) {}
-            }
+            if (bubble[0] != null) host.getOverlay().remove(bubble[0]);
+            bubble[0] = null;
         };
-        // Where the bubble goes for the current value: {x, y} on screen.
-        final java.util.function.Supplier<int[]> place = () -> {
-            tv[0].setText(fmt.format(seek.getProgress()));
-            tv[0].measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        final Runnable update = () -> {
+            TextView t = bubble[0];
+            if (t == null) return;
+            t.setText(fmt.format(seek.getProgress()));
+            t.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+            int w = t.getMeasuredWidth(), h = t.getMeasuredHeight();
             int avail = seek.getWidth() - seek.getPaddingLeft() - seek.getPaddingRight();
             float frac = seek.getMax() > 0 ? seek.getProgress() / (float) seek.getMax() : 0f;
             if (seek.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) frac = 1f - frac;
-            int[] loc = new int[2];
-            seek.getLocationOnScreen(loc);
-            int w = tv[0].getMeasuredWidth(), h = tv[0].getMeasuredHeight();
-            return new int[]{loc[0] + seek.getPaddingLeft() + Math.round(avail * frac) - w / 2, loc[1] - h - dp(6)};
-        };
-        final Runnable update = () -> {
-            if (pop[0] == null) return;
-            int[] xy = place.get();
-            pop[0].update(xy[0], xy[1], -2, -2);
+            int[] at = new int[2], base = new int[2];
+            seek.getLocationInWindow(at);
+            host.getLocationInWindow(base);
+            int x = at[0] - base[0] + seek.getPaddingLeft() + Math.round(avail * frac) - w / 2;
+            int y = at[1] - base[1] - h - dp(6);
+            x = Math.max(0, Math.min(x, host.getWidth() - w));
+            t.layout(x, y, x + w, y + h);
         };
         // A fast drag can lose the finger-up (the screen rebuilds, the list scrolls away, the
         // touch is taken over): while the bubble is up, check that the slider is still being
         // dragged and take the bubble down as soon as it is not.
         final Runnable watchdog = new Runnable() {
             @Override public void run() {
-                if (pop[0] == null) return;
+                if (bubble[0] == null) return;
                 if (!seek.isAttachedToWindow() || !seek.isShown() || !seek.isPressed()) {
                     dismiss.run();
                     return;
@@ -4795,10 +4781,11 @@ public class MainActivity extends Activity {
             @Override public void onViewDetachedFromWindow(View v) { dismiss.run(); }
         });
         seek.setOnTouchListener((v, e) -> {
+            // The slider takes the touch first, so the bubble goes to the value it has now.
+            boolean handled = v.onTouchEvent(e);
             int a = e.getActionMasked();
             if (a == MotionEvent.ACTION_DOWN) {
                 dismiss.run();
-                lastShown[0] = -1;
                 TextView t = new TextView(this);
                 t.setTextColor(Color.WHITE);
                 t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
@@ -4810,32 +4797,19 @@ public class MainActivity extends Activity {
                 bg.setCornerRadius(dp(16));
                 bg.setStroke(dp(1), Color.parseColor("#4D60A5FA"));
                 t.setBackground(bg);
-                tv[0] = t;
-                PopupWindow pw = new PopupWindow(t, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                pw.setTouchable(false);
-                pw.setFocusable(false);
-                pw.setElevation(dp(6));
-                pop[0] = pw;
-                try {
-                    int[] xy = place.get();
-                    pw.showAtLocation(seek, Gravity.TOP | Gravity.START, xy[0], xy[1]);
-                } catch (Exception ex) { pop[0] = null; }
-                seek.post(update);
+                t.setElevation(dp(6));
+                bubble[0] = t;
+                host.getOverlay().add(t);
+                update.run();
                 seek.removeCallbacks(watchdog);
                 seek.postDelayed(watchdog, 400);
             } else if (a == MotionEvent.ACTION_MOVE) {
-                // Move the bubble only when the value changed, not on every finger movement
-                // (checked after the slider has handled this movement).
-                seek.post(() -> {
-                    if (seek.getProgress() == lastShown[0]) return;
-                    lastShown[0] = seek.getProgress();
-                    update.run();
-                });
+                update.run();
             } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
                 seek.removeCallbacks(watchdog);
                 dismiss.run();
             }
-            return false;
+            return handled;
         });
     }
 
@@ -4930,7 +4904,7 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(dp(2), dp(2), dp(2), dp(2));
-        row.setBackground(roundedCard(dm("#F3F4F6"), 11));
+        row.setBackground(roundedCard(dm("#EFF0F3"), 11));
         TextView defBtn = sizerToggleButton(tr("افتراضي", "Default"), !customSelected);
         TextView curBtn = sizerToggleButton(tr("مخصص", "Custom"), customSelected);
         defBtn.setOnClickListener(onDefault);
@@ -4965,9 +4939,9 @@ public class MainActivity extends Activity {
 
     // Keyboard background and space-bar colors per theme (same values as the keyboard view,
     // except Midnight slate and Forest green: lighter here so their color shows in a small tile).
-    private static final String[] SWATCH_BG = {"#111111", "#EAEEF3", "#1B2747", "#17301F"};
-    private static final String[] SWATCH_KEY = {"#303030", "#FFFFFF", "#33446E", "#2F5340"};
-    private static final String[] SWATCH_SPECIAL = {"#222222", "#DCE2EA", "#28365A", "#23402F"};
+    private static final String[] SWATCH_BG = {"#111111", "#E7EBF0", "#1B2747", "#17301F"};
+    private static final String[] SWATCH_KEY = {"#303030", "#FAFBFC", "#33446E", "#2F5340"};
+    private static final String[] SWATCH_SPECIAL = {"#222222", "#D8DEE7", "#28365A", "#23402F"};
 
     /** The Dynamic theme's colors as the keyboard shows them now (light or dark with the system). */
     private int[] dynamicSwatch() {
@@ -5011,7 +4985,7 @@ public class MainActivity extends Activity {
         FrameLayout holder = new FrameLayout(this);
         holder.setLayoutParams(large ? new LinearLayout.LayoutParams(dp(92), dp(76))
                 : new LinearLayout.LayoutParams(dp(68), dp(60)));
-        holder.setBackground(roundedCard(selected ? dm("#EFF6FF") : dm("#F3F4F6"), 13));
+        holder.setBackground(roundedCard(selected ? dm("#EFF6FF") : dm("#EFF0F3"), 13));
         holder.setElevation(selected ? dp(3) : dp(1));
         final boolean gradient = theme == KeyboardPreferences.THEME_GRADIENT;
         final boolean rgbLed = theme == KeyboardPreferences.THEME_NEO_RGB_LED;
@@ -5280,7 +5254,7 @@ public class MainActivity extends Activity {
 
         FrameLayout holder = new FrameLayout(this);
         holder.setLayoutParams(new LinearLayout.LayoutParams(dp(62), dp(54)));
-        holder.setBackground(roundedCard(selected ? dm("#EFF6FF") : dm("#F3F4F6"), 13));
+        holder.setBackground(roundedCard(selected ? dm("#EFF6FF") : dm("#EFF0F3"), 13));
         holder.setElevation(selected ? dp(3) : dp(1));
 
         TextView sample = new TextView(this);
@@ -5328,7 +5302,7 @@ public class MainActivity extends Activity {
 
         FrameLayout holder = new FrameLayout(this);
         holder.setLayoutParams(new LinearLayout.LayoutParams(dp(92), dp(76)));
-        holder.setBackground(roundedCard(selected ? dm("#EFF6FF") : dm("#F3F4F6"), 13));
+        holder.setBackground(roundedCard(selected ? dm("#EFF6FF") : dm("#EFF0F3"), 13));
         holder.setElevation(selected ? dp(3) : dp(1));
         holder.addView(new KeyStylePreviewView(this, styleId, prefs.getThemeMode(), prefs.getEnterColor(),
                 prefs.getRgbLedPalette(), prefs.getRgbSingleColor()),
@@ -5557,7 +5531,8 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-        lp.bottomMargin = dp(40);
+        // Above the floating keyboard-test button (10dp up, 52dp tall), not over it.
+        lp.bottomMargin = dp(80);
         lp.leftMargin = dp(24);
         lp.rightMargin = dp(24);
         toastHost.addView(pill, lp);
@@ -5733,7 +5708,7 @@ public class MainActivity extends Activity {
         LinearLayout searchRow = new LinearLayout(this);
         searchRow.setOrientation(LinearLayout.HORIZONTAL);
         searchRow.setGravity(Gravity.CENTER_VERTICAL);
-        searchRow.setBackground(borderedBox(dm("#FFFFFF"), dm("#E5E7EB"), 26));
+        searchRow.setBackground(borderedBox(dm(CARD_WHITE), dm("#E5E7EB"), 26));
         searchRow.setPadding(dp(14), dp(2), dp(14), dp(2));
         LinearLayout.LayoutParams lpSearch = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lpSearch.bottomMargin = dp(12);
@@ -5806,7 +5781,7 @@ public class MainActivity extends Activity {
             LinearLayout wRow = new LinearLayout(this);
             wRow.setOrientation(LinearLayout.HORIZONTAL);
             wRow.setGravity(Gravity.CENTER_VERTICAL);
-            wRow.setBackground(borderedBox(dm("#FFFFFF"), dm("#EEF0F3"), 16));
+            wRow.setBackground(borderedBox(dm(CARD_WHITE), dm("#EEF0F3"), 16));
             wRow.setPadding(dp(14), dp(10), dp(6), dp(10));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.bottomMargin = dp(8);
@@ -5849,7 +5824,7 @@ public class MainActivity extends Activity {
                     chip.setSingleLine(true);
                     chip.setTextColor(Color.parseColor(dm("#4B5563")));
                     chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
-                    chip.setBackground(roundedCard(dm("#F3F4F6"), 10));
+                    chip.setBackground(roundedCard(dm("#EFF0F3"), 10));
                     chip.setPadding(dp(8), dp(2), dp(8), dp(2));
                     LinearLayout.LayoutParams lpChip = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                     lpChip.setMarginEnd(dp(6));
@@ -5987,8 +5962,8 @@ public class MainActivity extends Activity {
                 });
         clearCard.setPadding(dp(14), dp(10), dp(14), dp(10));
         root.addView(clearCard);
-        // GIF search only exists in bkey Plus, so its tab switch does too.
-        if (BuildConfig.OTP_FEATURES_ENABLED) {
+        // GIF search exists in bkey Plus and the Google Play build, so its tab switch does too.
+        if (BuildConfig.GIF_ENABLED) {
             root.addView(createSwitchTile(
                     tr("إظهار تبويب GIF في نافذة الإيموجي", "Show the GIF tab in the emoji panel"),
                     tr("يخفي تبويب GIF عند الإيقاف", "Hides the GIF tab when off"),
@@ -5996,6 +5971,12 @@ public class MainActivity extends Activity {
                     checked -> prefs.setGifTabEnabled(checked)
             ));
         }
+        root.addView(createSwitchTile(
+                tr("إظهار تبويب الملصقات في نافذة الإيموجي", "Show the stickers tab in the emoji panel"),
+                tr("يخفي تبويب الملصقات عند الإيقاف", "Hides the stickers tab when off"),
+                prefs.isStickerTabEnabled(),
+                checked -> prefs.setStickerTabEnabled(checked)
+        ));
         // The old "Floating capsules color" picker (Black / Light gray) used to live here.
         // Its default (black) was nearly invisible on the Matte Black and Midnight Slate
         // themes' own dark background, so the floating ABC/Delete capsules now use a fixed
@@ -6011,8 +5992,8 @@ public class MainActivity extends Activity {
 
         addGroup(root, tr("شريط الأدوات", "Toolbar"), createSwitchTile(
                 tr("أنميشن أيقونات شريط الأدوات", "Toolbar icons animation"),
-                tr("الأيقونات تدخل زر القائمة مع الاقتراحات وترجع بعدها",
-                        "Icons tuck into the menu button for suggestions, then return"),
+                tr("الأيقونات تنزل وتختفي مع الاقتراحات وترجع بعدها",
+                        "Icons slide down and hide for suggestions, then return"),
                 prefs.isToolbarAnimationEnabled(),
                 checked -> prefs.setToolbarAnimationEnabled(checked)
         ));
@@ -6437,8 +6418,8 @@ public class MainActivity extends Activity {
             appCard.addView(pre);
             root.addView(appCard);
         }
-        // Source code in every build; then the privacy policy (GitHub and IzzyOnDroid builds; the
-        // Play listing links it already) or rating the app (Play build).
+        // Source code in every build; then each build's own privacy policy (bkey: PRIVACY-LITE.md,
+        // bkey Plus: PRIVACY-PLUS.md; the Play listing links PRIVACY.md) or rating the app (Play build).
         final boolean playBuild = "play".equals(BuildConfig.FLAVOR);
         LinearLayout codeCard = createGroupedWhiteCard();
         codeCard.addView(createMenuRow(
@@ -6455,7 +6436,7 @@ public class MainActivity extends Activity {
                     null,
                     false,
                     () -> openLink("https://github.com/snooptiger9/bkey-keyboard/blob/main/"
-                            + (BuildConfig.OTP_FEATURES_ENABLED ? "PRIVACY-PLUS.md" : "PRIVACY.md"))
+                            + (BuildConfig.OTP_FEATURES_ENABLED ? "PRIVACY-PLUS.md" : "PRIVACY-LITE.md"))
             ));
         }
         if (playBuild) {
@@ -6492,7 +6473,7 @@ public class MainActivity extends Activity {
         int theme = prefs.isAppDarkMode()
                 ? android.R.style.Theme_DeviceDefault_Dialog_Alert
                 : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert;
-        new android.app.AlertDialog.Builder(this, theme)
+        android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this, theme)
                 .setTitle(tr("تصفير إحصائيات الكتابة؟", "Reset typing stats?"))
                 .setMessage(tr("ترجع كل الأرقام وقائمة الأخطاء إلى الصفر. الكلمات المتعلّمة تبقى.",
                         "All counters and the typo list go back to zero. Learned words are kept."))
@@ -6502,7 +6483,10 @@ public class MainActivity extends Activity {
                     showCoolToast(tr("تم تصفير الإحصائيات", "Typing stats reset"), false);
                     reopenKeepingScroll(this::openStatsScreen);
                 })
-                .show();
+                .create();
+        // Some phones (Samsung) put alert dialogs at the bottom of the screen: this one sits in the middle.
+        if (dialog.getWindow() != null) dialog.getWindow().setGravity(Gravity.CENTER);
+        dialog.show();
     }
 
     private void openLink(String url) {
@@ -7006,18 +6990,18 @@ public class MainActivity extends Activity {
                 KeyboardPreferences.LANG_HI, KeyboardPreferences.LANG_FR, KeyboardPreferences.LANG_UR,
                 KeyboardPreferences.LANG_ID, KeyboardPreferences.LANG_BN,
                 KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE,
-                KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_CA, KeyboardPreferences.LANG_SV, KeyboardPreferences.LANG_SW, KeyboardPreferences.LANG_EL));
+                KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_CA, KeyboardPreferences.LANG_SV, KeyboardPreferences.LANG_SW, KeyboardPreferences.LANG_EL, KeyboardPreferences.LANG_VI));
         java.util.List<String> nameList = new java.util.ArrayList<>(java.util.Arrays.asList(tr(
                 new String[]{"العربية", "الإنجليزية", "الإنجليزية (الهند)", "الإسبانية", "الهندية", "الفرنسية", "الأردية", "الإندونيسية", "البنغالية",
-                        "البرتغالية (البرتغال)", "البرتغالية (البرازيل)", "الروسية", "الألمانية", "الفارسية", "التركية", "الفلبينية", "الإيطالية", "الماليزية", "البولندية", "الهولندية", "الأوكرانية", "الرومانية", "التشيكية", "الكتالونية", "السويدية", "السواحيلية", "اليونانية"},
+                        "البرتغالية (البرتغال)", "البرتغالية (البرازيل)", "الروسية", "الألمانية", "الفارسية", "التركية", "الفلبينية", "الإيطالية", "الماليزية", "البولندية", "الهولندية", "الأوكرانية", "الرومانية", "التشيكية", "الكتالونية", "السويدية", "السواحيلية", "اليونانية", "الفيتنامية"},
                 new String[]{"Arabic", "English", "English (India)", "Spanish", "Hindi", "French", "Urdu", "Indonesian", "Bangla",
-                        "Portuguese (Portugal)", "Portuguese (Brazil)", "Russian", "German", "Persian", "Turkish", "Filipino", "Italian", "Malay", "Polish", "Dutch", "Ukrainian", "Romanian", "Czech", "Catalan", "Swedish", "Swahili", "Greek"})));
+                        "Portuguese (Portugal)", "Portuguese (Brazil)", "Russian", "German", "Persian", "Turkish", "Filipino", "Italian", "Malay", "Polish", "Dutch", "Ukrainian", "Romanian", "Czech", "Catalan", "Swedish", "Swahili", "Greek", "Vietnamese"})));
         java.util.List<Integer> colorList = new java.util.ArrayList<>(java.util.Arrays.asList(
                 Color.parseColor("#10B981"), Color.parseColor("#3B82F6"), Color.parseColor("#06B6D4"), Color.parseColor("#F59E0B"),
                 Color.parseColor("#EC4899"), Color.parseColor("#8B5CF6"), Color.parseColor("#14B8A6"),
                 Color.parseColor("#EF4444"), Color.parseColor("#F97316"),
                 Color.parseColor("#0EA5E9"), Color.parseColor("#84CC16"), Color.parseColor("#6366F1"), Color.parseColor("#A16207"),
-                Color.parseColor("#BE185D"), Color.parseColor("#DC2626"), Color.parseColor("#0891B2"), Color.parseColor("#16A34A"), Color.parseColor("#CA8A04"), Color.parseColor("#C026D3"), Color.parseColor("#1E40AF"), Color.parseColor("#0284C7"), Color.parseColor("#B45309"), Color.parseColor("#9333EA"), Color.parseColor("#E11D48"), Color.parseColor("#0F766E"), Color.parseColor("#65A30D"), Color.parseColor("#2563EB")));
+                Color.parseColor("#BE185D"), Color.parseColor("#DC2626"), Color.parseColor("#0891B2"), Color.parseColor("#16A34A"), Color.parseColor("#CA8A04"), Color.parseColor("#C026D3"), Color.parseColor("#1E40AF"), Color.parseColor("#0284C7"), Color.parseColor("#B45309"), Color.parseColor("#9333EA"), Color.parseColor("#E11D48"), Color.parseColor("#0F766E"), Color.parseColor("#65A30D"), Color.parseColor("#2563EB"), Color.parseColor("#0D9488")));
         // New languages get a bar only once enabled or used, so the other languages keep their chart.
         if (!prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_BN)
                 && prefs.getStat("stat_lang_" + KeyboardPreferences.LANG_BN) == 0) {
@@ -7027,7 +7011,7 @@ public class MainActivity extends Activity {
                 && prefs.getStat("stat_lang_" + KeyboardPreferences.LANG_ID) == 0) {
             removeChartLanguage(codeList, nameList, colorList, KeyboardPreferences.LANG_ID);
         }
-        for (String pt : new String[]{KeyboardPreferences.LANG_EN_IN, KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE, KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_CA, KeyboardPreferences.LANG_SV, KeyboardPreferences.LANG_SW, KeyboardPreferences.LANG_EL}) {
+        for (String pt : new String[]{KeyboardPreferences.LANG_EN_IN, KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE, KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_CA, KeyboardPreferences.LANG_SV, KeyboardPreferences.LANG_SW, KeyboardPreferences.LANG_EL, KeyboardPreferences.LANG_VI}) {
             if (!prefs.getEnabledLanguages().contains(pt) && prefs.getStat("stat_lang_" + pt) == 0) {
                 removeChartLanguage(codeList, nameList, colorList, pt);
             }
@@ -7611,7 +7595,7 @@ public class MainActivity extends Activity {
                 btn.setTypeface(Typeface.DEFAULT_BOLD);
                 btn.setTextColor(added ? Color.parseColor(dm("#9CA3AF")) : tealB);
                 btn.setPadding(dp(14), dp(6), dp(14), dp(6));
-                btn.setBackground(borderedBox(dm("#F8FAFC"), dm("#E2E8F0"), 16));
+                btn.setBackground(borderedBox(dm("#F4F6F9"), dm("#E2E8F0"), 16));
                 if (!added) {
                     btn.setOnClickListener(v -> {
                         if (token != null) {
@@ -7651,7 +7635,7 @@ public class MainActivity extends Activity {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setBackground(borderedBox(dm("#F8FAFC"), dm("#E2E8F0"), 10));
+            row.setBackground(borderedBox(dm("#F4F6F9"), dm("#E2E8F0"), 10));
             row.setPadding(dp(12), dp(8), dp(12), dp(8));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.bottomMargin = dp(6);
