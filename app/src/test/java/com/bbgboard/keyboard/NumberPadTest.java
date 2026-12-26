@@ -14,6 +14,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ServiceController;
 import org.robolectric.annotation.Config;
 
 /** The number pad: four straight columns and a gap between its rows, at every size, on every screen. */
@@ -39,11 +41,11 @@ public class NumberPadTest {
 
     @SuppressWarnings("unchecked")
     private void check(int style, float scale) throws Exception {
-        KeyboardPreferences prefs = new KeyboardPreferences(
-                Robolectric.buildService(BlackBerryImeService.class).create().get());
+        KeyboardPreferences prefs = new KeyboardPreferences(RuntimeEnvironment.getApplication());
         for (String mode : new String[]{"", "_land", "_wide", "_wide_land"}) prefs.setKeyboardScale(mode, scale);
         prefs.setKeyboardStyle(style);
-        BlackBerryImeService ime = Robolectric.buildService(BlackBerryImeService.class).create().get();
+        ServiceController<BlackBerryImeService> service = Robolectric.buildService(BlackBerryImeService.class).create();
+        BlackBerryImeService ime = service.get();
         ime.onCreateInputView();
         Field f = BlackBerryImeService.class.getDeclaredField("keyboardView");
         f.setAccessible(true);
@@ -74,5 +76,6 @@ public class NumberPadTest {
         }
         float between = ((Float) gap.invoke(view) + 2f * ((Float) cut.get(view) + (Float) pad.invoke(view))) / dm.density;
         assertTrue(where + ": " + between + "dp between rows", between >= 3.5f);
+        service.destroy();   // or every keyboard opened here stays in memory
     }
 }

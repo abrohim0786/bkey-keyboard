@@ -25,6 +25,8 @@ android {
     testOptions {
         unitTests {
             includeAndroidResources = true
+            // All the tests share one process; its default 512 MB filled up near the end of the run.
+            all { maxHeapSize = '1536m' }
         }
     }
     namespace 'com.bbgboard.keyboard'

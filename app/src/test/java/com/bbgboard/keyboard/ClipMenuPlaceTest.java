@@ -19,6 +19,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ServiceController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
@@ -56,18 +58,18 @@ public class ClipMenuPlaceTest {
     }
 
     private void check(int oneHanded, float scale, boolean arabic) throws Exception {
-        BlackBerryImeService first = Robolectric.buildService(BlackBerryImeService.class).create().get();
-        KeyboardPreferences prefs = new KeyboardPreferences(first);
+        KeyboardPreferences prefs = new KeyboardPreferences(RuntimeEnvironment.getApplication());
         for (String mode : new String[]{"", "_land", "_wide", "_wide_land"}) prefs.setKeyboardScale(mode, scale);
         prefs.setOneHandedMode(oneHanded);
-        ClipboardRepository clips = new ClipboardRepository(first);
+        ClipboardRepository clips = new ClipboardRepository(RuntimeEnvironment.getApplication());
         for (int i = 0; i < 9; i++) {
             clips.addClip(i % 3 == 2 ? "short " + i : "A long copied text number " + i
                     + " that does not fit in the two lines of its card, so the menu also offers Expand and is "
                     + "taller, on a phone, on its side and on the wide screen of a foldable phone as well, "
                     + "where one line holds far more words than on a phone held upright", i == 0);
         }
-        ime = Robolectric.buildService(BlackBerryImeService.class).create().get();
+        ServiceController<BlackBerryImeService> service = Robolectric.buildService(BlackBerryImeService.class).create();
+        ime = service.get();
         frame = ime.onCreateInputView();
         if (arabic) {
             Method set = BlackBerryKeyboardView.class.getDeclaredMethod("setCurrentLanguage", String.class);
@@ -84,6 +86,7 @@ public class ClipMenuPlaceTest {
             scroll.scrollTo(0, y);
             for (LinearLayout card : cards()) menuOf(card, scroll, where + " scrolled " + y);
         }
+        service.destroy();   // or every keyboard opened here stays in memory
     }
 
     private void menuOf(LinearLayout card, ScrollView scroll, String where) throws Exception {
