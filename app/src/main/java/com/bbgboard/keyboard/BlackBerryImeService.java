@@ -6643,24 +6643,38 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         int anchorLeft = anchorOff[0] - rootContainer.getPaddingLeft();
 
         int menuWidth = dp(176);
-        int maxLeft = Math.max(dp(6), rootContentWidth() - menuWidth - dp(6));
-        int clampedLeft = Math.max(dp(6), Math.min(anchorLeft, maxLeft));
-
-        FrameLayout.LayoutParams menuLp = new FrameLayout.LayoutParams(menuWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
-        menuLp.leftMargin = clampedLeft;
-        // Measure the menu now so its final position is known before it is ever shown: flip
-        // above the anchor when it would overflow below, then clamp inside the keyboard so
-        // neither row can be clipped (the post-layout height was unreliable for lower items).
-        menu.measure(View.MeasureSpec.makeMeasureSpec(menuWidth, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        int menuH = menu.getMeasuredHeight();
-        int rootH = rootH0;
         int gap = dp(6);
-        int top = anchorBottom + gap;
-        if (top + menuH > rootH - gap) {
-            top = anchorTop - menuH - gap;
+        int maxLeft = Math.max(gap, rootW - menuWidth - gap);
+        int left = Math.max(gap, Math.min(anchorLeft, maxLeft));
+
+        // Measure the menu now so its final position is known before it is ever shown: below the
+        // anchor, above it when it would overflow below, and beside it when neither has the room.
+        int menuH = measuredMenuHeight(menu, menuWidth);
+        int over = menuH - (rootH0 - 2 * gap);
+        if (over > 0) {
+            // Taller than the smallest keyboards: its rows sit closer together.
+            int rowPad = Math.max(dp(2), dp(12) - (over + 2 * items.length - 1) / (2 * items.length));
+            for (View item : items) item.setPadding(item.getPaddingLeft(), rowPad, item.getPaddingRight(), rowPad);
+            menuH = measuredMenuHeight(menu, menuWidth);
         }
-        top = Math.max(gap, Math.min(top, rootH - menuH - gap));
+        int top = anchorBottom + gap;
+        if (top + menuH > rootH0 - gap) top = anchorTop - menuH - gap;
+        if (top < gap) {
+            int roomLeft = anchorLeft - 2 * gap;
+            int roomRight = rootW - (anchorLeft + anchor.getWidth()) - 2 * gap;
+            int sideWidth = Math.min(menuWidth, Math.max(roomLeft, roomRight));
+            menu.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            if (sideWidth >= menu.getMeasuredWidth()) {
+                menuWidth = sideWidth;
+                left = roomRight >= roomLeft ? anchorLeft + anchor.getWidth() + gap : anchorLeft - gap - menuWidth;
+                top = anchorTop;
+            }
+        }
+        // Clamped inside the keyboard so no row can be clipped.
+        top = Math.max(gap, Math.min(top, rootH0 - menuH - gap));
+        FrameLayout.LayoutParams menuLp = new FrameLayout.LayoutParams(menuWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
+        menuLp.leftMargin = left;
         menuLp.topMargin = top;
         menu.setLayoutParams(menuLp);
 
@@ -6671,9 +6685,15 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         menu.setScaleX(0.92f);
         menu.setScaleY(0.92f);
         menu.setPivotX(menuWidth / 2f);
-        menu.setPivotY(top > anchorTop ? 0f : menuH);
+        menu.setPivotY(top >= anchorTop ? 0f : menuH);
         menu.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(140)
                 .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+    }
+
+    private static int measuredMenuHeight(View menu, int width) {
+        menu.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        return menu.getMeasuredHeight();
     }
 
     private View buildMenuItemView(int iconType, String label, final Runnable action) {
