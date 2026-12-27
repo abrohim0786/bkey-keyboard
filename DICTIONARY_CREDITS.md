@@ -408,6 +408,21 @@ Russian one) even with a capital letter, is
 never seen as a word in wordfreq (in the language or in English; for Swahili, in its two Leipzig corpora), is not one letter away from any
 other word of the language, and comes from one word only. The first letter is never changed.
 
+## Hinglish
+
+app/src/main/assets/dict_hi_latn.txt and extra_hi_latn.txt (Hindi in Latin letters) take their order from dict_hi.txt
+(see above) and their spellings from the Dakshina dataset of Google Research
+(https://github.com/google-research-datasets/dakshina, CC-BY-SA-4.0), where native speakers wrote Hindi words in Latin
+letters. A word was kept only if it passed the three rules:
+1. Form: letters a-z only, and the spelling matches the sounds of the Hindi word letter by letter.
+2. Validity: the Hindi word is also known to wordfreq, and at least two people wrote it that way (or it is also in the
+   Aksharantar dataset, https://github.com/AI4Bharat/IndicXlit).
+3. Safety: no crude or sexual words, no names of people, and no English words written by sound, all checked by hand.
+   Names were found with Aksharantar and the names-dataset package, used only as filters.
+The usual chat spellings (theek, zindagi, kyun) and about 160 spoken forms were added by hand. Other known spellings
+(nhi, thik, jindagi) are in extra_hi_latn.txt: never suggested and never changed. pairs_hi_latn.txt is pairs_hi.txt in
+these spellings plus everyday phrases written by hand, and emoji_kw/hi_latn.txt is the Hindi and English CLDR lists.
+
 ## Next-word pairs
 
 app/src/main/assets/pairs_xx.txt hold words that often follow each other: 500 pairs for each language and 5,000 for

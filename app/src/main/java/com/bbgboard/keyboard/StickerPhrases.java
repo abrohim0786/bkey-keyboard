@@ -174,6 +174,8 @@ final class StickerPhrases {
                 "Добрий вечір", "Круто!", "Домовились", "Погнали!", "Обіймаю", "Зачекай мене", "З Новим роком!",
                 "Неймовірно!", "Я на місці", "Неважливо",
                 "Добрий день", "Гарного дня!", "Солодких снів"});
+        PHRASES.put(KeyboardPreferences.LANG_HI_LATN, new String[]{"Shukriya!", "Theek hai", "Hahaha", "Suprabhat",
+                "Shubh ratri", "Janamdin mubarak!", "Kya baat hai!"});
         PHRASES.put(KeyboardPreferences.LANG_HI, new String[]{"धन्यवाद!", "ठीक है", "हाहाहा", "सुप्रभात", "शुभ रात्रि",
                 "बधाई हो!", "प्यार है", "याद आ रही है", "माफ़ करना", "वाह!", "नमस्ते!", "अलविदा!", "आ रहा हूँ",
                 "जन्मदिन मुबारक!", "हाँ!", "बिल्कुल नहीं!",

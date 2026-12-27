@@ -3264,7 +3264,7 @@ public class BlackBerryKeyboardView extends View {
      */
     private KeyDef currencyKey(boolean arabicEnabled, boolean hindiOn, boolean urduOn) {
         String own = null;
-        if (isHindi) own = "₹";
+        if (isHindi || KeyboardPreferences.LANG_HI_LATN.equals(currentLangCode)) own = "₹";
         else if (isBangla) own = "৳";
         else if (isUrdu) own = "₨";
         else if (isRussian) own = "₽";
@@ -5012,6 +5012,8 @@ public class BlackBerryKeyboardView extends View {
     /** "EN", "FR", "PT"... for the spacebar of two languages typed together. */
     private static String shortLangCode(String code) {
         if (code == null) return "";
+        // "HI" is Hindi, so Hinglish is named in full.
+        if (KeyboardPreferences.LANG_HI_LATN.equals(code)) return "Hinglish";
         int u = code.indexOf('_');
         return (u > 0 ? code.substring(0, u) : code).toUpperCase(Locale.ROOT);
     }
@@ -5056,6 +5058,7 @@ public class BlackBerryKeyboardView extends View {
         if (KeyboardPreferences.LANG_UK.equals(code)) return "Українська";
         if (KeyboardPreferences.LANG_EL.equals(code)) return "Ελληνικά";
         if (KeyboardPreferences.LANG_VI.equals(code)) return "Tiếng Việt";
+        if (KeyboardPreferences.LANG_HI_LATN.equals(code)) return "Hinglish";
         return "English";
     }
 

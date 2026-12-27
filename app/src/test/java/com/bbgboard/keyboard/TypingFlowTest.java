@@ -45,10 +45,10 @@ public class TypingFlowTest {
         start(KeyboardPreferences.LANG_EN);
     }
 
-    private void start(String lang) throws Exception {
+    private void start(String... langs) throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();
         KeyboardPreferences prefs = new KeyboardPreferences(ctx);
-        prefs.setEnabledLanguages(Arrays.asList(lang));
+        prefs.setEnabledLanguages(Arrays.asList(langs));
         // Auto-correct is off by default; these tests check it too.
         ctx.getSharedPreferences("bb_keyboard_settings_v7", Context.MODE_PRIVATE).edit()
                 .putBoolean("auto_correct_enabled", true).commit();
@@ -820,5 +820,43 @@ public class TypingFlowTest {
         ime.onBackspaceSingle();
         report();
         assertTrue(textWithCursor(), text().startsWith("I want agian") && text().endsWith("today"));
+    }
+
+    @Test
+    public void hinglishIsTypedAsWritten() throws Exception {
+        ime.onDestroy();
+        start(KeyboardPreferences.LANG_HI_LATN);
+        type("nhi yaar kyu krna thik hai ", true);
+        assertEquals("nhi yaar kyu krna thik hai ", text());
+        openField();
+        type("muuhe ", true);
+        assertEquals("mujhe ", text());
+        type("zaroo", true);
+        assertTrue(barWords().toString(), barWords().contains("zaroorat"));
+    }
+
+    /** Both languages in one sentence, auto-correct on, from either keyboard: nothing is changed. */
+    @Test
+    public void hinglishAndEnglishMixedInOneSentence() throws Exception {
+        String hin = KeyboardPreferences.LANG_HI_LATN, en = KeyboardPreferences.LANG_EN;
+        new KeyboardPreferences(RuntimeEnvironment.getApplication()).setMultilingualPair(en, hin);
+        for (String[] langs : new String[][]{{hin, en}, {en, hin}}) {
+            ime.onDestroy();
+            start(langs);
+            for (String s : new String[]{"yaar meeting kitne baje hai ", "mujhe office jana hai please wait ",
+                    "the movie was bahut acchi ", "main theek hoon thanks "}) {
+                openField();
+                for (String w : s.split("(?<= )")) {
+                    type(w, false);
+                    report();
+                }
+                assertEquals(langs[0], s, text());
+            }
+            openField();
+            type("bahut ", true);
+            assertTrue(langs[0] + barWords(), barWords().contains("accha"));
+            type("good ", true);
+            assertTrue(langs[0] + barWords(), barWords().contains("morning"));
+        }
     }
 }

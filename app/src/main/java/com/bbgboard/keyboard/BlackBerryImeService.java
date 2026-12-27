@@ -690,6 +690,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_SW.equals(code)) return SwahiliUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_EL.equals(code)) return GreekUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_VI.equals(code)) return VietnameseUi.EMOJI_CATEGORIES;
+        if (KeyboardPreferences.LANG_HI_LATN.equals(code)) return HinglishUi.EMOJI_CATEGORIES;
         return EMOJI_CAT_TITLES_EN;
     }
 
@@ -1651,7 +1652,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 : KeyboardPreferences.LANG_SV.equals(voiceLang) ? "sv-SE"
                 : KeyboardPreferences.LANG_SW.equals(voiceLang) ? "sw-KE"
                 : KeyboardPreferences.LANG_EL.equals(voiceLang) ? "el-GR"
-                : KeyboardPreferences.LANG_VI.equals(voiceLang) ? "vi-VN" : "en-US");
+                : KeyboardPreferences.LANG_VI.equals(voiceLang) ? "vi-VN"
+                // Indian English writes Hinglish speech in Latin letters; hi-IN writes Devanagari.
+                : KeyboardPreferences.LANG_HI_LATN.equals(voiceLang) ? "en-IN" : "en-US");
     }
 
     private final ExecutorService predictionExecutor = Executors.newSingleThreadExecutor(r -> {
@@ -4078,6 +4081,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_SW.equals(code)) return SwahiliUi.get(en);
         if (KeyboardPreferences.LANG_EL.equals(code)) return GreekUi.get(en);
         if (KeyboardPreferences.LANG_VI.equals(code)) return VietnameseUi.get(en);
+        if (KeyboardPreferences.LANG_HI_LATN.equals(code)) return HinglishUi.get(en);
         return en;
     }
 

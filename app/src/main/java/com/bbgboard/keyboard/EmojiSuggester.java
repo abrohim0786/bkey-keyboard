@@ -47,6 +47,8 @@ final class EmojiSuggester {
     private static final Map<String, String> EL_MAP = new HashMap<>();
     // Vietnamese, used only on its own keyboard and matched with its marks: "ma" and "mã" are different words.
     private static final Map<String, String> VI_MAP = new HashMap<>();
+    // Hinglish, used only while it is active.
+    private static final Map<String, String> HINGLISH_MAP = new HashMap<>();
     // Portuguese (Portugal and Brazil), used only while one of them is active.
     private static final Map<String, String> PT_MAP = new HashMap<>();
     static {
@@ -426,6 +428,12 @@ final class EmojiSuggester {
     }
 
     static {
+        addAllTo(HINGLISH_MAP,
+            "pyaar|❤️ pyar|❤️ ishq|❤️ dil|❤️ jaan|🥰 khush|😊 khushi|😊 hansi|😂 haha|😂 dukhi|😢 rona|😭 gussa|😠 thak|😴 neend|😴 bimaar|🤒 mast|😎 sundar|😍 khoobsurat|😍 accha|👍 acha|👍 theek|👌 thik|👌 sahi|👌 darr|😨 sharm|😳 ",
+            "shukriya|🙏 dhanyavaad|🙏 namaste|🙏 namaskar|🙏 maaf|🙏 alvida|👋 mubarak|🎉 badhai|🎉 janamdin|🎂 dost|🤝 parivar|👨‍👩‍👧 maa|👩 pitaji|👨 bacha|👶 baccha|👶 bhai|👬 shaadi|💒 shadi|💒 ",
+            "khana|🍽️ bhookh|🍽️ roti|🫓 chawal|🍚 biryani|🍛 daal|🍲 samosa|🥟 chai|☕ paani|💧 pani|💧 doodh|🥛 aam|🥭 kela|🍌 seb|🍎 mithai|🍬 mirchi|🌶️ ",
+            "ghar|🏠 kaam|💼 paisa|💰 paise|💰 gaadi|🚗 jahaj|✈️ samundar|🌊 pahad|⛰️ suraj|☀️ chaand|🌙 barish|🌧️ baarish|🌧️ garmi|🥵 thand|🥶 aag|🔥 phool|💐 gulab|🌹 kutta|🐶 billi|🐱 sher|🦁 hathi|🐘 gaay|🐄 bandar|🐒 kitaab|📚 gaana|🎵 diwali|🪔 holi|🎨 desh|🇮🇳 bharat|🇮🇳 "
+        );
         addAllTo(VI_MAP,
             "yêu|❤️ tim|❤️ thương|🥰 nhớ|🥺 hôn|😘 vui|😊 cười|😂 haha|😂 hihi|😄 buồn|😢 khóc|😭 giận|😠 tức|😠 mệt|😴 ngủ|😴 ốm|🤒 tuyệt|👌 đẹp|😍 tốt|👍 đồng ý|👍 giỏi|👏 sợ|😨 ",
             "cảm ơn|🙏 xin lỗi|🙏 chào|👋 tạm biệt|👋 chúc mừng|🎉 tiệc|🎉 sinh nhật|🎂 bánh|🍰 quà|🎁 bạn|🤝 gia đình|👨‍👩‍👧 mẹ|👩 bố|👨 bé|👶 cưới|💒 ",
@@ -509,6 +517,10 @@ final class EmojiSuggester {
         if (KeyboardPreferences.LANG_SW.equals(langCode)) {
             // Swahili words only: some look like English words with another meaning ("mama", "pole").
             return SW_MAP.get(k);
+        }
+        if (KeyboardPreferences.LANG_HI_LATN.equals(langCode)) {
+            // Hinglish words only: some look like English words with another meaning ("the", "do").
+            return HINGLISH_MAP.get(k);
         }
         if (KeyboardPreferences.LANG_EL.equals(langCode)) {
             // Greek words only.

@@ -729,7 +729,6 @@ hadzen	hadden
 hailo	hallo
 haklo	hallo
 halio	hallo
-halko	hallo
 hallk	hallo
 halll	hallo
 hallm	hallo

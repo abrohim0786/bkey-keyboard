@@ -463,12 +463,13 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         }
 
         // Languages that repeat words on purpose (Indonesian "anak-anak" typed "anak anak",
-        // Malay, Filipino, Turkish "yavaş yavaş", Swahili "pole pole"): with one of them on,
+        // Malay, Filipino, Turkish "yavaş yavaş", Swahili "pole pole", Hinglish "dhire dhire"): with one of them on,
         // repeats are left alone.
         private boolean repeatsOk() {
             if (enabled == null) return false;
             for (String l : new String[]{KeyboardPreferences.LANG_ID, KeyboardPreferences.LANG_MS,
-                    KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_SW}) {
+                    KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_SW,
+                    KeyboardPreferences.LANG_HI_LATN}) {
                 if (enabled.contains(l)) return false;
             }
             return true;
