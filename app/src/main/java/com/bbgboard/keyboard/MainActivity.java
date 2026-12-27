@@ -402,14 +402,14 @@ public class MainActivity extends Activity {
         FrameLayout fab = new FrameLayout(this);
         GradientDrawable fabBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{Color.parseColor("#3B82F6"), Color.parseColor("#2563EB")});
-        fabBg.setCornerRadius(dp(14));   // a soft square, like the page's other buttons
+        fabBg.setShape(GradientDrawable.OVAL);
         fabBg.setStroke(dp(1), Color.argb(70, 255, 255, 255));
         fab.setBackground(fabBg);
         fab.setElevation(dp(4));
         fab.setAlpha(0.74f);
         ModernIconView fabIcon = new ModernIconView(this, ModernIconView.ICON_TRY_KEYBOARD, Color.WHITE, Color.TRANSPARENT);
         fabIcon.setStyle(1f, 1.7f);
-        FrameLayout.LayoutParams lpFabIcon = new FrameLayout.LayoutParams(dp(36), dp(36));   // a 30dp icon
+        FrameLayout.LayoutParams lpFabIcon = new FrameLayout.LayoutParams(dp(34), dp(34));   // a 28dp icon
         lpFabIcon.gravity = Gravity.CENTER;
         fab.addView(fabIcon, lpFabIcon);
         FrameLayout.LayoutParams lpFab = new FrameLayout.LayoutParams((int) (dp(56) * 0.93f), (int) (dp(56) * 0.93f));
