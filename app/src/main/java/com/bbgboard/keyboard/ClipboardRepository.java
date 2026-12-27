@@ -43,6 +43,7 @@ public class ClipboardRepository {
     private final SharedPreferences prefs;
     private final KeyboardPreferences keyboardPrefs;
     private final List<ClipEntry> items = new ArrayList<>();
+    private boolean memoryOnlyFallback = false;
 
     private static volatile SecretKey cachedKey;
 
@@ -245,6 +246,7 @@ public class ClipboardRepository {
             String json = arr.toString();
             String enc = encrypt(json);
             if (enc == null) {
+                memoryOnlyFallback = true;
                 AppLogger.log("ClipboardRepository", "save() encryption failed; keeping clipboard in memory only", null);
                 return;
             }
@@ -252,12 +254,14 @@ public class ClipboardRepository {
             ed.putString(KEY_ENC, enc);
             ed.remove(KEY_PLAIN);
             ed.apply();
+            memoryOnlyFallback = false;
         } catch (Exception e) {
             AppLogger.log("ClipboardRepository", "save()", e);
         }
     }
 
     private void load() {
+        if (memoryOnlyFallback) return;
         try {
             String json = null;
             String enc = prefs.getString(KEY_ENC, null);

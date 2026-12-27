@@ -17,6 +17,11 @@
         android:imeSubtypeMode="keyboard" />
     <subtype
         android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="en_IN"
+        android:languageTag="en-IN"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
         android:imeSubtypeLocale="es"
         android:languageTag="es"
         android:imeSubtypeMode="keyboard" />

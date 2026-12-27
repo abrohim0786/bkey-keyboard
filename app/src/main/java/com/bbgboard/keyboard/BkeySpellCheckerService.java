@@ -216,9 +216,19 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         if (files != null) {
             for (String f : files) {
                 if (f.startsWith("dict_") && f.endsWith(".txt")) {
-                    s.markRealWords(f.substring(5, f.length() - 4), readWords(ctx, f));
+                    String code = f.substring(5, f.length() - 4);
+                    List<String> words = readWords(ctx, f);
+                    s.markRealWords(code, words);
+                    if (KeyboardPreferences.LANG_EN.equals(code)) {
+                        s.markRealWords(KeyboardPreferences.LANG_EN_IN, words);
+                    }
                 } else if (f.startsWith("extra_") && f.endsWith(".txt")) {
-                    s.markRealWords(f.substring(6, f.length() - 4), readWords(ctx, f));
+                    String code = f.substring(6, f.length() - 4);
+                    List<String> words = readWords(ctx, f);
+                    s.markRealWords(code, words);
+                    if (KeyboardPreferences.LANG_EN.equals(code)) {
+                        s.markRealWords(KeyboardPreferences.LANG_EN_IN, words);
+                    }
                 }
             }
         }
@@ -353,7 +363,8 @@ public class BkeySpellCheckerService extends SpellCheckerService {
      * keyboard also auto-corrects to a close word (the others only use their checked lists).
      */
     private static final List<String> FULL_DICTS = java.util.Arrays.asList(KeyboardPreferences.LANG_EN,
-            KeyboardPreferences.LANG_ES, KeyboardPreferences.LANG_FR, KeyboardPreferences.LANG_AR);
+            KeyboardPreferences.LANG_EN_IN, KeyboardPreferences.LANG_ES, KeyboardPreferences.LANG_FR,
+            KeyboardPreferences.LANG_AR);
     /** The close word must be among a language's most common words. */
     private static final int NEAR_MAX_RANK = 20000;
     /** Each word of a split must be among a language's 2000 most common words. */
@@ -387,7 +398,8 @@ public class BkeySpellCheckerService extends SpellCheckerService {
                 // Two common words without the space between them ("thisis"): the two words,
                 // once no turned-on language knows the letters as one word.
                 if (split == null && !arabicScript(lang)) {
-                    String[] two = SpellNear.missingSpace(t, rank, SPLIT_MAX_RANK, KeyboardPreferences.LANG_EN.equals(lang));
+                    String[] two = SpellNear.missingSpace(t, rank, SPLIT_MAX_RANK,
+                            KeyboardPreferences.LANG_EN.equals(lang) || KeyboardPreferences.LANG_EN_IN.equals(lang));
                     if (two != null) {
                         Map<String, String> forms = (Map<String, String>) d[2];
                         String a = forms.get(two[0]), b = forms.get(two[1]);
@@ -395,7 +407,8 @@ public class BkeySpellCheckerService extends SpellCheckerService {
                     }
                 }
                 // English and Spanish are typed on QWERTY: a slip onto a neighbouring key wins.
-                boolean qwerty = KeyboardPreferences.LANG_EN.equals(lang) || KeyboardPreferences.LANG_ES.equals(lang);
+                boolean qwerty = KeyboardPreferences.LANG_EN.equals(lang) || KeyboardPreferences.LANG_EN_IN.equals(lang)
+                        || KeyboardPreferences.LANG_ES.equals(lang);
                 // The close words of this language, best first, each among its common words.
                 List<String> words = new ArrayList<>();
                 int firstRank = Integer.MAX_VALUE;
@@ -468,8 +481,14 @@ public class BkeySpellCheckerService extends SpellCheckerService {
             if (d != null) return d;
         }
         List<String> words = readWords(ctx, "dict_" + lang + ".txt");
-        // The language's extra common words count as known too, after the main list.
-        if (!words.isEmpty() && hasAsset(ctx, "extra_" + lang + ".txt")) words.addAll(readWords(ctx, "extra_" + lang + ".txt"));
+        if (KeyboardPreferences.LANG_EN_IN.equals(lang)) {
+            words = new ArrayList<>(words);
+            words.addAll(readWords(ctx, "dict_en.txt"));
+            if (hasAsset(ctx, "extra_en.txt")) words.addAll(readWords(ctx, "extra_en.txt"));
+        } else if (!words.isEmpty() && hasAsset(ctx, "extra_" + lang + ".txt")) {
+            // The language's extra common words count as known too, after the main list.
+            words.addAll(readWords(ctx, "extra_" + lang + ".txt"));
+        }
         Map<String, Integer> rank = new java.util.HashMap<>(words.size() * 2);
         Map<String, String> word = new java.util.HashMap<>(words.size() * 2);
         for (int i = 0; i < words.size(); i++) {

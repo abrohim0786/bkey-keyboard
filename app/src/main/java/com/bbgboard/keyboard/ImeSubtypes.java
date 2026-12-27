@@ -77,11 +77,16 @@ final class ImeSubtypes {
         return null;
     }
 
-    // en-US -> en, pt-PT -> pt, pt-BR -> pt_br (bkey's own language codes).
+    // en-US -> en, en-IN -> en_in, pt-PT -> pt, pt-BR -> pt_br, in -> id (bkey's own language codes).
     static String bkeyCode(InputMethodSubtype st) {
         String tag = st.getLanguageTag();
         if ("pt-BR".equalsIgnoreCase(tag)) return KeyboardPreferences.LANG_PT_BR;
+        if ("en-IN".equalsIgnoreCase(tag)) return KeyboardPreferences.LANG_EN_IN;
         int dash = tag.indexOf('-');
-        return dash < 0 ? tag : tag.substring(0, dash);
+        String base = dash < 0 ? tag : tag.substring(0, dash);
+        if ("in".equalsIgnoreCase(base) || base.regionMatches(true, 0, "in_", 0, 3)) {
+            return KeyboardPreferences.LANG_ID;
+        }
+        return base;
     }
 }

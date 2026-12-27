@@ -20,6 +20,7 @@ final class StickerPhrases {
                 "Good evening", "Cool!", "Deal", "Let's go!", "Hugs", "Wait for me", "Happy New Year!",
                 "Amazing!", "I'm here", "Never mind",
                 "Good afternoon", "Have a nice day", "Sweet dreams"});
+        PHRASES.put(KeyboardPreferences.LANG_EN_IN, PHRASES.get(KeyboardPreferences.LANG_EN));
         PHRASES.put(KeyboardPreferences.LANG_AR, new String[]{"شكراً", "تم", "هههه", "صباح الخير", "تصبح على خير",
                 "مبروك", "أحبك", "وحشتني", "آسف", "واو!", "يا هلا", "مع السلامة", "في الطريق", "عيد ميلاد سعيد",
                 "إيه", "مستحيل!", "الله يعافيك", "إن شاء الله", "الحمدلله",

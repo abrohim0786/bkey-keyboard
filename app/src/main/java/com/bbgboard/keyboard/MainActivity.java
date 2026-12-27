@@ -139,13 +139,13 @@ public class MainActivity extends Activity {
         return SettingsText.languageOf(this);
     }
 
-    /** Right-to-left settings pages (Arabic and Urdu). All their text reads right-to-left, so a
+    /** Right-to-left settings pages (Arabic, Urdu, and Farsi). All their text reads right-to-left, so a
      *  line that starts with a Latin word ("bkey Plus سیٹنگز") or is only Latin ("bkey Plus")
      *  still sits on the right. Fields and texts the user wrote (or English notes) keep their
      *  own direction through TEXT_DIRECTION_FIRST_STRONG. */
     private boolean isRtlUi() {
         String l = uiLang();
-        return "ar".equals(l) || "ur".equals(l);
+        return "ar".equals(l) || "ur".equals(l) || "fa".equals(l);
     }
 
     private String tr(String ar, String en) {

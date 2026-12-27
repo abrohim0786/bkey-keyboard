@@ -13,6 +13,10 @@
         android:languageTag="en-US" />
     <subtype
         android:label="@string/spell_subtype"
+        android:subtypeLocale="en_IN"
+        android:languageTag="en-IN" />
+    <subtype
+        android:label="@string/spell_subtype"
         android:subtypeLocale="es"
         android:languageTag="es" />
     <subtype

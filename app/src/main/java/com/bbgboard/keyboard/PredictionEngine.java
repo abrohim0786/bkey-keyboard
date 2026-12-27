@@ -841,7 +841,10 @@ public class PredictionEngine {
      * them: they are never suggested and never offered as a correction.
      */
     private void loadExtraWords(String lang) {
-        String asset = "extra_" + lang + ".txt";
+        String fileLang = KeyboardPreferences.LANG_EN_IN.equals(lang) ? KeyboardPreferences.LANG_EN
+                : KeyboardPreferences.LANG_PT_BR.equals(lang) ? KeyboardPreferences.LANG_PT
+                : lang;
+        String asset = "extra_" + fileLang + ".txt";
         try {
             appContext.getAssets().open(asset).close();
         } catch (java.io.IOException e) {
@@ -853,7 +856,11 @@ public class PredictionEngine {
 
     /** Whether the word is one of the active language's extra common words. */
     private boolean isExtraWord(String w, boolean isArabic) {
-        java.util.Set<String> set = extraKnown.get(isArabic ? KeyboardPreferences.LANG_AR : activeLangCode);
+        String lang = isArabic
+                ? ((KeyboardPreferences.LANG_FA.equals(activeLangCode) || KeyboardPreferences.LANG_UR.equals(activeLangCode))
+                        ? activeLangCode : KeyboardPreferences.LANG_AR)
+                : activeLangCode;
+        java.util.Set<String> set = extraKnown.get(lang);
         if (set == null || w == null) return false;
         return set.contains(fold(latinIsTurkish && !isArabic ? TurkishCase.lowerIs(w) : w));
     }
