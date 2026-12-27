@@ -452,6 +452,11 @@ final class PortugueseTypos {
         for (int i = 0; i + 1 < ptOnly.length; i += 2) if (!PORTUGAL.containsKey(ptOnly[i])) PORTUGAL.put(ptOnly[i], ptOnly[i + 1]);
     }
 
+    /** All Portuguese typo pairs for Portugal (false) or Brazil (true). */
+    static Map<String, String> all(boolean brazil) {
+        return java.util.Collections.unmodifiableMap(brazil ? BRAZIL : PORTUGAL);
+    }
+
     /** The accented spelling for a lowercase word typed without accents, or null. */
     static String get(String lowerWord, boolean brazil) {
         return (brazil ? BRAZIL : PORTUGAL).get(lowerWord);

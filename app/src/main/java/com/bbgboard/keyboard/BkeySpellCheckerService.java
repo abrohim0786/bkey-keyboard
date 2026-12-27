@@ -30,6 +30,10 @@ public class BkeySpellCheckerService extends SpellCheckerService {
     private android.database.ContentObserver userDictObserver;
     private final android.os.Handler userDictHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable reloadUserWordsRunnable = this::reloadUserWords;
+    private SharedPreferences learnedPrefs;
+    private final SharedPreferences.OnSharedPreferenceChangeListener learnedPrefsListener = (sp, key) -> {
+        if ("words_v1".equals(key)) reloadLearnedWords();
+    };
     private final java.util.concurrent.ExecutorService userDictExecutor =
             java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
                 Thread t = new Thread(r, "bkey-spell-userdict");
@@ -43,6 +47,13 @@ public class BkeySpellCheckerService extends SpellCheckerService {
     public void onCreate() {
         super.onCreate();
         reloadUserWords();
+        try {
+            learnedPrefs = getApplicationContext().getSharedPreferences("bb_keyboard_learned_prefs", Context.MODE_PRIVATE);
+            learnedPrefs.registerOnSharedPreferenceChangeListener(learnedPrefsListener);
+        } catch (Exception e) {
+            learnedPrefs = null;
+        }
+        reloadLearnedWords();
         try {
             userDictObserver = new android.database.ContentObserver(userDictHandler) {
                 @Override
@@ -60,6 +71,14 @@ public class BkeySpellCheckerService extends SpellCheckerService {
     @Override
     public void onDestroy() {
         userDictHandler.removeCallbacks(reloadUserWordsRunnable);
+        if (learnedPrefs != null) {
+            try {
+                learnedPrefs.unregisterOnSharedPreferenceChangeListener(learnedPrefsListener);
+            } catch (Exception ignored) {
+                // Already gone.
+            }
+            learnedPrefs = null;
+        }
         if (userDictObserver != null) {
             try {
                 getContentResolver().unregisterContentObserver(userDictObserver);
@@ -70,6 +89,25 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         }
         userDictExecutor.shutdownNow();
         super.onDestroy();
+    }
+
+    private void reloadLearnedWords() {
+        if (userDictExecutor.isShutdown()) return;
+        final Context ctx = getApplicationContext();
+        try {
+            userDictExecutor.execute(() -> {
+                List<String> taught = learnedWords(ctx);
+                java.util.Set<String> lower = new java.util.HashSet<>(taught.size() * 2 + 1);
+                for (String w : taught) {
+                    if (w != null) lower.add(w.toLowerCase(java.util.Locale.ROOT));
+                }
+                learned = lower;
+                SureMisspellings s = lists;
+                if (s != null) s.removeRealWords(taught);
+            });
+        } catch (java.util.concurrent.RejectedExecutionException ignored) {
+            // Shutting down.
+        }
     }
 
     private void reloadUserWords() {
@@ -163,6 +201,8 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         s.add(KeyboardPreferences.LANG_UK, UkrainianTypos.all());
         s.add(KeyboardPreferences.LANG_EL, GreekTypos.all());
         s.add(KeyboardPreferences.LANG_VI, VietnameseTypos.all());
+        s.add(KeyboardPreferences.LANG_PT, PortugueseTypos.all(false));
+        s.add(KeyboardPreferences.LANG_PT_BR, PortugueseTypos.all(true));
         s.add(KeyboardPreferences.LANG_FA, FarsiTypos.all());
         s.add(KeyboardPreferences.LANG_BN, BanglaTypos.all());
         // The keyboard's own certain fixes (the ones it auto-corrects with).
@@ -215,18 +255,52 @@ public class BkeySpellCheckerService extends SpellCheckerService {
 
     private static List<String> readWords(Context ctx, String asset) {
         List<String> out = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
         try (BufferedReader r = new BufferedReader(new InputStreamReader(ctx.getAssets().open(asset), StandardCharsets.UTF_8))) {
             String line;
             while ((line = r.readLine()) != null) {
                 line = line.trim();
                 if (line.isEmpty()) continue;
                 int sp = line.indexOf(' ');
-                out.add(sp > 0 ? line.substring(0, sp) : line);
+                if (sp <= 0) {
+                    if (seen.add(line.toLowerCase(java.util.Locale.ROOT))) out.add(line);
+                    continue;
+                }
+                String[] parts = line.split("\\s+");
+                if (parts.length > 1 && isAllAsciiDigits(parts[1])) {
+                    if (seen.add(parts[0].toLowerCase(java.util.Locale.ROOT))) out.add(parts[0]);
+                } else {
+                    // Multi-word dictionary entry (e.g., Vietnamese phrases in dict_vi.txt): keep each unique token.
+                    for (String tok : parts) {
+                        if (!tok.isEmpty() && seen.add(tok.toLowerCase(java.util.Locale.ROOT))) out.add(tok);
+                    }
+                }
             }
         } catch (Exception e) {
             AppLogger.log("BkeySpellChecker", "readWords " + asset, e);
         }
         return out;
+    }
+
+    private static boolean isAllAsciiDigits(String s) {
+        if (s == null || s.isEmpty()) return false;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c < '0' || c > '9') return false;
+        }
+        return true;
+    }
+
+    /** Maps legacy Android Indonesian locale code ("in") to KeyboardPreferences.LANG_ID ("id"). */
+    static String normalizeSpellLocale(String locale) {
+        if (locale == null) return null;
+        String trimmed = locale.trim();
+        if (trimmed.equalsIgnoreCase("in")
+                || trimmed.regionMatches(true, 0, "in_", 0, 3)
+                || trimmed.regionMatches(true, 0, "in-", 0, 3)) {
+            return KeyboardPreferences.LANG_ID;
+        }
+        return trimmed;
     }
 
     private static List<String> learnedWords(Context ctx) {
@@ -432,7 +506,22 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         @Override
         public void onCreate() {
             try {
-                enabled = new KeyboardPreferences(BkeySpellCheckerService.this).getEnabledLanguages();
+                List<String> raw = new KeyboardPreferences(BkeySpellCheckerService.this).getEnabledLanguages();
+                if (raw == null) {
+                    enabled = null;
+                } else {
+                    List<String> norm = new ArrayList<>(raw.size());
+                    for (String l : raw) {
+                        String nl = normalizeSpellLocale(l);
+                        if (nl != null && !norm.contains(nl)) norm.add(nl);
+                    }
+                    String sessionLocale = normalizeSpellLocale(getLocale());
+                    if (sessionLocale != null && KeyboardPreferences.LANG_ID.equals(sessionLocale)
+                            && !norm.contains(KeyboardPreferences.LANG_ID)) {
+                        norm.add(KeyboardPreferences.LANG_ID);
+                    }
+                    enabled = norm;
+                }
             } catch (Exception e) {
                 enabled = null;
             }
@@ -445,7 +534,10 @@ public class BkeySpellCheckerService extends SpellCheckerService {
             String fix = null;
             try {
                 if (s != null && text != null) fix = s.check(text, enabled);
-                if (fix != null && userWords.contains(text.trim().toLowerCase(java.util.Locale.ROOT))) fix = null;
+                if (fix != null) {
+                    String lower = text.trim().toLowerCase(java.util.Locale.ROOT);
+                    if (userWords.contains(lower) || learned.contains(lower)) fix = null;
+                }
             } catch (Exception e) {
                 fix = null;
             }

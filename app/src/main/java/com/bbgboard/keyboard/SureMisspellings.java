@@ -24,7 +24,7 @@ final class SureMisspellings {
     private final Map<String, Set<String>> realIn = new HashMap<>();
 
     /** Adds one language's pairs; a wrong form already added by another language is left out. */
-    void add(String lang, Map<String, String> pairs) {
+    synchronized void add(String lang, Map<String, String> pairs) {
         if (pairs == null) return;
         for (Map.Entry<String, String> e : pairs.entrySet()) {
             String wrong = e.getKey() == null ? "" : e.getKey().toLowerCase(Locale.ROOT);
@@ -48,7 +48,7 @@ final class SureMisspellings {
     }
 
     /** Drops every wrong form that is a word the user taught: never marked, whatever the language. */
-    void removeRealWords(Collection<String> words) {
+    synchronized void removeRealWords(Collection<String> words) {
         if (words == null) return;
         for (String w : words) {
             if (w != null) fixes.remove(w.toLowerCase(Locale.ROOT));
@@ -56,7 +56,7 @@ final class SureMisspellings {
     }
 
     /** Notes the wrong forms that are real words in one language's dictionary (only those are kept). */
-    void markRealWords(String lang, Collection<String> words) {
+    synchronized void markRealWords(String lang, Collection<String> words) {
         if (words == null) return;
         for (String w : words) {
             if (w == null) continue;
@@ -68,7 +68,7 @@ final class SureMisspellings {
         }
     }
 
-    int size() {
+    synchronized int size() {
         int n = 0;
         for (String f : fixes.values()) if (!f.isEmpty()) n++;
         return n;
@@ -82,7 +82,7 @@ final class SureMisspellings {
      * The fix for a typed word, in the word's case, or null when the word is fine (or not
      * certain). enabled: the keyboard's languages; null means all.
      */
-    String check(String typed, Collection<String> enabled) {
+    synchronized String check(String typed, Collection<String> enabled) {
         if (typed == null) return null;
         String w = typed.trim();
         if (w.length() < 3 || !isPlainWord(w)) return null;
@@ -103,7 +103,7 @@ final class SureMisspellings {
     }
 
     /** The language whose list marks this word (one that is on), or null. */
-    String langFor(String typed, Collection<String> enabled) {
+    synchronized String langFor(String typed, Collection<String> enabled) {
         if (typed == null) return null;
         Set<String> langs = langsOf.get(typed.trim().toLowerCase(Locale.ROOT));
         if (langs == null) return null;
