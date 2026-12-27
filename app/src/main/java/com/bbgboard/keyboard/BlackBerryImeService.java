@@ -3024,7 +3024,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private void applyOneHandedMode() {
         if (keyboardView == null) return;
         boolean floating = keyboardPrefs.isFloatingKeyboardEnabled();
-        int mode = floating ? 0 : keyboardPrefs.getOneHandedMode();
+        int mode = floating ? 0 : oneHandedModeNow();
         int screenW = getResources().getDisplayMetrics().widthPixels;
         FrameLayout.LayoutParams lp;
         if (floating) {
@@ -3195,7 +3195,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (oneHandedSwitchBtn == null) return;
         styleOneHandedButtons();
         boolean floating = keyboardPrefs != null && keyboardPrefs.isFloatingKeyboardEnabled();
-        int mode = floating ? 0 : keyboardPrefs.getOneHandedMode();
+        int mode = floating ? 0 : oneHandedModeNow();
         boolean keyboardShown = keyboardView != null && keyboardView.getVisibility() == View.VISIBLE;
         if (mode == 0 || !keyboardShown) {
             oneHandedSwitchBtn.setVisibility(View.GONE);
@@ -4689,7 +4689,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         grid.setOrientation(LinearLayout.VERTICAL);
         grid.setPadding(dp(12), dp(12), dp(12), dp(12));
 
-        boolean oneHandActive = keyboardPrefs != null && !keyboardPrefs.isFloatingKeyboardEnabled() && keyboardPrefs.getOneHandedMode() != 0;
+        boolean oneHandActive = keyboardPrefs != null && !keyboardPrefs.isFloatingKeyboardEnabled() && oneHandedModeNow() != 0;
         boolean floatingActive = keyboardPrefs != null && keyboardPrefs.isFloatingKeyboardEnabled();
 
         List<Object[]> tileList = new ArrayList<>();
