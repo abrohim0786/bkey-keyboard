@@ -2430,10 +2430,20 @@ public class MainActivity extends Activity {
 
         boolean multiLangOn = enabled.size() >= 2;
         root.addView(createSwitchTile(
+                tr("إظهار مفتاح تبديل اللغة", "Show language switch key"),
+                multiLangOn
+                        ? tr("إظهار زر 🌐 بجانب المسافة (اضغط مطولاً لمنتقي اللغات)",
+                                "Show a dedicated 🌐 key next to space (long-press for picker)")
+                        : tr("يحتاج تفعيل لغتين أو أكثر حتى يشتغل", "Needs two or more languages enabled to work"),
+                prefs.isShowLanguageSwitchKey(),
+                multiLangOn,
+                checked -> prefs.setShowLanguageSwitchKey(checked)
+        ));
+        root.addView(createSwitchTile(
                 tr("التبديل بسحب زر المسافة", "Switch by swiping the space bar"),
                 multiLangOn
-                        ? tr("اسحب المسافة لتبديل اللغة، وعند الإيقاف يظهر زر 🌐",
-                                "Swipe space to switch languages; off shows a 🌐 key")
+                        ? tr("اسحب زر المسافة للتبديل بين اللغات المفعّلة",
+                                "Swipe the space bar to switch between enabled languages")
                         : tr("يحتاج تفعيل لغتين أو أكثر حتى يشتغل", "Needs two or more languages enabled to work"),
                 prefs.isSpaceSwipeLangEnabled(),
                 multiLangOn,

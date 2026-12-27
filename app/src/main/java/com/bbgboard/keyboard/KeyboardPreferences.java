@@ -1858,6 +1858,14 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("space_swipe_lang_enabled", enabled).apply();
     }
 
+    public boolean isShowLanguageSwitchKey() {
+        return prefs.getBoolean("show_language_switch_key", true);
+    }
+
+    public void setShowLanguageSwitchKey(boolean show) {
+        prefs.edit().putBoolean("show_language_switch_key", show).apply();
+    }
+
     public boolean isSpaceCursorDragEnabled() {
         return prefs.getBoolean("space_cursor_drag_enabled", true);
     }

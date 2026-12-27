@@ -440,6 +440,15 @@ public class BlackBerryKeyboardView extends View {
                     openLongPressPopupForKey(popupKey);
                     return;
                 }
+                if (touchDownKey.type == KeyType.LANGUAGE && touchDownKey.alts.isEmpty()) {
+                    // Dedicated Gboard-style Globe key: 1-tap switches language, long-press opens
+                    // the system language/keyboard picker.
+                    longPressConsumed = true;
+                    activePreviewKey = null;
+                    soundController.playKeyClick();
+                    if (listener != null) listener.onShowKeyboardPicker();
+                    return;
+                }
                 // No emoji in a password or a number pad: the comma (or globe) in the emoji
                 // key's place opens no emoji pop-up there.
                 boolean emojiOff = (isEmojiHost(touchDownKey) || touchDownKey.type == KeyType.EMOJI) && voiceEmojiDisabled;
@@ -4422,7 +4431,7 @@ public class BlackBerryKeyboardView extends View {
         // key: a tenth of the row. The width it gives up goes to the ?123 key.
         float rowTotal = 1.25f + 1.0f + 4.7f + 1.0f + 1.35f;
         float emojiW = rowTotal / 10f;
-        float globeW = showBothEmojiAndGlobe ? emojiW * 0.90f : 0f;
+        float globeW = showBothEmojiAndGlobe ? emojiW * 0.95f : 0f;
         // Extra keys beside the space bar (Persian's half-space) have one fixed size, three
         // quarters of a letter key, and the space bar gives up exactly that width.
         int extraKeys = isFarsi ? 1 : 0;
@@ -6838,7 +6847,7 @@ public class BlackBerryKeyboardView extends View {
     }
 
     private boolean languageKeyShown() {
-        return !prefs.isSpaceSwipeLangEnabled() && languageEntryCount() >= 2;
+        return prefs.isShowLanguageSwitchKey() && languageEntryCount() >= 2;
     }
 
     /** Keyboards to switch between: the two languages typed together count as one. */
