@@ -402,14 +402,14 @@ public class MainActivity extends Activity {
         FrameLayout fab = new FrameLayout(this);
         GradientDrawable fabBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{Color.parseColor("#3B82F6"), Color.parseColor("#2563EB")});
-        fabBg.setShape(GradientDrawable.OVAL);
+        fabBg.setCornerRadius(dp(14));   // a soft square, like the page's other buttons
         fabBg.setStroke(dp(1), Color.argb(70, 255, 255, 255));
         fab.setBackground(fabBg);
         fab.setElevation(dp(4));
         fab.setAlpha(0.74f);
-        ModernIconView fabIcon = new ModernIconView(this, ModernIconView.ICON_BACK_KEYBOARD, Color.WHITE, Color.parseColor(dm("#33FFFFFF")));
-        fabIcon.setStyle(0.9f, 1.7f);
-        FrameLayout.LayoutParams lpFabIcon = new FrameLayout.LayoutParams(Math.round(dp(26) * 0.98f), Math.round(dp(26) * 0.98f));
+        ModernIconView fabIcon = new ModernIconView(this, ModernIconView.ICON_TRY_KEYBOARD, Color.WHITE, Color.TRANSPARENT);
+        fabIcon.setStyle(1f, 1.7f);
+        FrameLayout.LayoutParams lpFabIcon = new FrameLayout.LayoutParams(dp(36), dp(36));   // a 30dp icon
         lpFabIcon.gravity = Gravity.CENTER;
         fab.addView(fabIcon, lpFabIcon);
         FrameLayout.LayoutParams lpFab = new FrameLayout.LayoutParams((int) (dp(56) * 0.93f), (int) (dp(56) * 0.93f));
