@@ -7693,6 +7693,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private int labelC()     { return keyboardView != null ? keyboardView.getKeyLabelColor() : Color.WHITE; }
     private int subC()       { return (labelC() & 0x00FFFFFF) | 0xA0000000; }
     private int pillC()      { return (labelC() & 0x00FFFFFF) | 0x33000000; }
+    private int pillCLight() { return (labelC() & 0x00FFFFFF) | 0x18000000; }
 
     private int floatingPillC() {
         // Fixed per theme instead of a user-picked color: the old default (black) was
@@ -11254,15 +11255,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 ((FrameLayout.LayoutParams) lp).topMargin = 0;
                 keyboardView.setLayoutParams(lp);
             }
-            if (!wasTranslate) keyboardView.setVisibility(View.GONE);
+            keyboardView.setVisibility(View.GONE);
         }
         syncKeyboardOverlaysAndMargins();
-        if (emojiDrawerView != null && !wasTranslate) emojiDrawerView.setVisibility(View.VISIBLE);
+        if (emojiDrawerView != null) emojiDrawerView.setVisibility(View.VISIBLE);
         applyNavigationBarColor();
-        if (wasTranslate) {
-            gifQueryBuilder.setLength(0);
-            refreshPredictions();
-        } else if (wasStickerMake) {
+        if (wasStickerMake) {
             // Enter or the check saves the words as a sticker; X (which empties them) doesn't.
             if (runSearch && keyboardPrefs.addMySticker(typed, stickerMakeColor)) fillStickerGrid();
             gifQueryBuilder.setLength(0);
