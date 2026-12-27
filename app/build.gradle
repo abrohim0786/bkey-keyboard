@@ -27,7 +27,7 @@ android {
         }
     }
     namespace 'com.bbgboard.keyboard'
-    compileSdk 34
+    compileSdk 36
 
     // Keep the Google dependency-info block out of the signed APK (F-Droid/IzzyOnDroid scanners flag it).
     dependenciesInfo {
@@ -91,6 +91,7 @@ android {
         }
         full {
             dimension "features"
+            targetSdk 34
             versionNameSuffix "-full"
             buildConfigField "boolean", "OTP_FEATURES_ENABLED", "true"
             buildConfigField "boolean", "GIF_ENABLED", "true"

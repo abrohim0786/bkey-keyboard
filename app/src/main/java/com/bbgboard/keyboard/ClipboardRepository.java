@@ -244,14 +244,13 @@ public class ClipboardRepository {
             }
             String json = arr.toString();
             String enc = encrypt(json);
-            SharedPreferences.Editor ed = prefs.edit();
-            if (enc != null) {
-                ed.putString(KEY_ENC, enc);
-                ed.remove(KEY_PLAIN);
-            } else {
-
-                ed.putString(KEY_PLAIN, json);
+            if (enc == null) {
+                AppLogger.log("ClipboardRepository", "save() encryption failed; keeping clipboard in memory only", null);
+                return;
             }
+            SharedPreferences.Editor ed = prefs.edit();
+            ed.putString(KEY_ENC, enc);
+            ed.remove(KEY_PLAIN);
             ed.apply();
         } catch (Exception e) {
             AppLogger.log("ClipboardRepository", "save()", e);

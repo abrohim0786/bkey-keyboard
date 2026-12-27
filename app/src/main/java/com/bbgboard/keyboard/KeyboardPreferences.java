@@ -211,15 +211,27 @@ public class KeyboardPreferences {
         prefs.edit().putString("pending_access_off_check", which).commit();
     }
 
+    // Pending OTP codes stay strictly in RAM (never persisted in plaintext on disk).
+    private static volatile String pendingWaOtpCode;
+    private static volatile long pendingWaOtpTime;
+
+    private void scrubLegacyPendingOtpKeys() {
+        if (prefs.contains("pending_wa_otp_code") || prefs.contains("pending_wa_otp_time")) {
+            prefs.edit().remove("pending_wa_otp_code").remove("pending_wa_otp_time").apply();
+        }
+    }
+
     public void setPendingWhatsAppOtp(String code) {
-        prefs.edit().putString("pending_wa_otp_code", code)
-                .putLong("pending_wa_otp_time", System.currentTimeMillis()).apply();
+        pendingWaOtpCode = code;
+        pendingWaOtpTime = code == null ? 0L : System.currentTimeMillis();
+        scrubLegacyPendingOtpKeys();
     }
 
     public String getPendingWhatsAppOtp() {
-        String code = prefs.getString("pending_wa_otp_code", null);
+        scrubLegacyPendingOtpKeys();
+        String code = pendingWaOtpCode;
         if (code == null) return null;
-        long time = prefs.getLong("pending_wa_otp_time", 0L);
+        long time = pendingWaOtpTime;
         if (System.currentTimeMillis() - time > OTP_VALIDITY_MS) {
             clearPendingWhatsAppOtp();
             return null;
@@ -229,11 +241,13 @@ public class KeyboardPreferences {
 
     /** Wall-clock time the pending code arrived, 0 if none. */
     public long getPendingWhatsAppOtpTime() {
-        return prefs.getLong("pending_wa_otp_time", 0L);
+        return pendingWaOtpCode == null ? 0L : pendingWaOtpTime;
     }
 
     public void clearPendingWhatsAppOtp() {
-        prefs.edit().remove("pending_wa_otp_code").remove("pending_wa_otp_time").apply();
+        pendingWaOtpCode = null;
+        pendingWaOtpTime = 0L;
+        scrubLegacyPendingOtpKeys();
     }
 
     public List<String> getRecentEmojis() {

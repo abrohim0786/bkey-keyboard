@@ -35,8 +35,8 @@ final class SupportBilling {
     private final SupportBillingListener listener;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ProductDetails[] details = new ProductDetails[PRODUCT_IDS.length];
-    private BillingClient client;
-    private boolean destroyed;
+    private volatile BillingClient client;
+    private volatile boolean destroyed;
 
     SupportBilling(Activity activity, SupportBillingListener listener) {
         this.activity = activity;
@@ -44,15 +44,17 @@ final class SupportBilling {
     }
 
     void connect() {
-        if (client != null) return;
-        client = BillingClient.newBuilder(activity.getApplicationContext())
+        if (destroyed || client != null) return;
+        BillingClient c = BillingClient.newBuilder(activity.getApplicationContext())
                 .setListener((result, purchases) -> onPurchasesUpdated(result, purchases))
                 .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
                 .enableAutoServiceReconnection()
                 .build();
-        client.startConnection(new BillingClientStateListener() {
+        client = c;
+        c.startConnection(new BillingClientStateListener() {
             @Override
             public void onBillingSetupFinished(BillingResult result) {
+                if (destroyed) return;
                 if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
                     consumeLeftovers();
                     queryProducts();
@@ -69,7 +71,8 @@ final class SupportBilling {
     }
 
     void buy(int index) {
-        if (client == null || index < 0 || index >= details.length || details[index] == null) {
+        BillingClient c = this.client;
+        if (destroyed || c == null || index < 0 || index >= details.length || details[index] == null) {
             fail(SupportBillingListener.FAIL_UNAVAILABLE);
             return;
         }
@@ -79,7 +82,7 @@ final class SupportBilling {
                                 .setProductDetails(details[index])
                                 .build()))
                 .build();
-        BillingResult result = client.launchBillingFlow(activity, params);
+        BillingResult result = c.launchBillingFlow(activity, params);
         if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
             fail(SupportBillingListener.FAIL_ERROR);
         }
@@ -87,14 +90,17 @@ final class SupportBilling {
 
     void destroy() {
         destroyed = true;
+        BillingClient c = this.client;
+        this.client = null;
         try {
-            if (client != null) client.endConnection();
+            if (c != null) c.endConnection();
         } catch (Exception ignored) {
         }
-        client = null;
     }
 
     private void queryProducts() {
+        BillingClient c = this.client;
+        if (destroyed || c == null) return;
         List<QueryProductDetailsParams.Product> list = new ArrayList<>();
         for (String id : PRODUCT_IDS) {
             list.add(QueryProductDetailsParams.Product.newBuilder()
@@ -103,7 +109,8 @@ final class SupportBilling {
                     .build());
         }
         QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder().setProductList(list).build();
-        client.queryProductDetailsAsync(params, (result, queryResult) -> {
+        c.queryProductDetailsAsync(params, (result, queryResult) -> {
+            if (destroyed) return;
             final String[] prices = new String[PRODUCT_IDS.length];
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
                 for (ProductDetails d : queryResult.getProductDetailsList()) {
@@ -128,15 +135,18 @@ final class SupportBilling {
     /** A payment that went through but was never consumed (app closed first) would block buying
      *  that key again, so finish those quietly when connecting. */
     private void consumeLeftovers() {
-        client.queryPurchasesAsync(
+        BillingClient c = this.client;
+        if (destroyed || c == null) return;
+        c.queryPurchasesAsync(
                 QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build(),
                 (result, purchases) -> {
-                    if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) return;
+                    if (destroyed || result.getResponseCode() != BillingClient.BillingResponseCode.OK) return;
                     for (Purchase p : purchases) consume(p, false);
                 });
     }
 
     private void onPurchasesUpdated(BillingResult result, List<Purchase> purchases) {
+        if (destroyed) return;
         int code = result.getResponseCode();
         if (code == BillingClient.BillingResponseCode.OK && purchases != null) {
             for (Purchase p : purchases) consume(p, true);
@@ -148,11 +158,12 @@ final class SupportBilling {
     }
 
     private void consume(Purchase purchase, final boolean announce) {
-        if (client == null || purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) return;
+        BillingClient c = this.client;
+        if (destroyed || c == null || purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) return;
         final int index = purchase.getProducts().isEmpty() ? -1 : indexOf(purchase.getProducts().get(0));
         ConsumeParams params = ConsumeParams.newBuilder().setPurchaseToken(purchase.getPurchaseToken()).build();
-        client.consumeAsync(params, (result, token) -> {
-            if (!announce) return;
+        c.consumeAsync(params, (result, token) -> {
+            if (destroyed || !announce) return;
             main.post(() -> {
                 if (destroyed) return;
                 if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && index >= 0) {

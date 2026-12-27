@@ -38,25 +38,39 @@ final class GifDownloadCache {
     /** As above, saved with this extension (".gif", ".webp" or ".png") so it is served as that type. */
     static String downloadBlocking(Context c, String url, String ext) {
         HttpURLConnection conn = null;
+        File dest = null;
         try {
             File cacheDir = dir(c);
             // Unique name every time — never reused/served from a prior download of the
             // same URL, so nothing here is treated as a cached/stored copy of the GIF provider media.
             String name = "g" + System.nanoTime() + ext;
-            File dest = new File(cacheDir, name);
+            dest = new File(cacheDir, name);
             conn = (HttpURLConnection) new URL(url).openConnection();
             conn.setConnectTimeout(8000);
             conn.setReadTimeout(15000);
-            InputStream in = conn.getInputStream();
-            FileOutputStream out = new FileOutputStream(dest);
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-            out.close();
-            in.close();
+            long total = 0;
+            try (InputStream in = conn.getInputStream();
+                 FileOutputStream out = new FileOutputStream(dest)) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) != -1) {
+                    total += n;
+                    if (total > MAX_TOTAL_BYTES) {
+                        out.flush();
+                        dest.delete();
+                        return null;
+                    }
+                    out.write(buf, 0, n);
+                }
+            }
+            if (total == 0) {
+                dest.delete();
+                return null;
+            }
             sweepStale(cacheDir);
             return name;
         } catch (Exception e) {
+            if (dest != null && dest.exists()) dest.delete();
             return null;
         } finally {
             if (conn != null) conn.disconnect();

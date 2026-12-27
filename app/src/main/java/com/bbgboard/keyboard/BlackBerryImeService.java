@@ -1216,6 +1216,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     // Words the user added to the phone's dictionary ("Add to dictionary"): the keyboard treats
     // them as real words too, so it never auto-corrects them away.
     private android.database.ContentObserver phoneDictObserver;
+    private final Runnable loadPhoneDictRunnable = this::loadPhoneDictionary;
 
     private void watchPhoneDictionary() {
         loadPhoneDictionary();
@@ -1223,7 +1224,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             phoneDictObserver = new android.database.ContentObserver(uiHandler) {
                 @Override
                 public void onChange(boolean selfChange) {
-                    loadPhoneDictionary();
+                    uiHandler.removeCallbacks(loadPhoneDictRunnable);
+                    uiHandler.postDelayed(loadPhoneDictRunnable, 250L);
                 }
             };
             getContentResolver().registerContentObserver(android.provider.UserDictionary.Words.CONTENT_URI, true, phoneDictObserver);
@@ -1233,24 +1235,27 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     }
 
     private void loadPhoneDictionary() {
+        if (ioExecutor.isShutdown()) return;
         final Context ctx = getApplicationContext();
         final PredictionEngine engine = predictionEngine;
-        Thread t = new Thread(() -> {
-            List<String[]> out = new ArrayList<>();
-            try (android.database.Cursor c = ctx.getContentResolver().query(android.provider.UserDictionary.Words.CONTENT_URI,
-                    new String[]{android.provider.UserDictionary.Words.WORD, android.provider.UserDictionary.Words.LOCALE,
-                            android.provider.UserDictionary.Words.SHORTCUT},
-                    null, null, null)) {
-                if (c != null) {
-                    while (c.moveToNext() && out.size() < 5000) out.add(new String[]{c.getString(0), c.getString(1), c.getString(2)});
+        try {
+            ioExecutor.execute(() -> {
+                List<String[]> out = new ArrayList<>();
+                try (android.database.Cursor c = ctx.getContentResolver().query(android.provider.UserDictionary.Words.CONTENT_URI,
+                        new String[]{android.provider.UserDictionary.Words.WORD, android.provider.UserDictionary.Words.LOCALE,
+                                android.provider.UserDictionary.Words.SHORTCUT},
+                        null, null, null)) {
+                    if (c != null) {
+                        while (c.moveToNext() && out.size() < 5000) out.add(new String[]{c.getString(0), c.getString(1), c.getString(2)});
+                    }
+                } catch (Exception e) {
+                    // No access to the phone's dictionary: nothing to add.
                 }
-            } catch (Exception e) {
-                // No access to the phone's dictionary: nothing to add.
-            }
-            if (engine != null) engine.setPhoneDictionary(out);
-        }, "bkey-phone-dict");
-        t.setPriority(Thread.NORM_PRIORITY - 1);
-        t.start();
+                if (engine != null) engine.setPhoneDictionary(out);
+            });
+        } catch (java.util.concurrent.RejectedExecutionException ignored) {
+            // Shutting down.
+        }
     }
 
     @Override
@@ -1302,7 +1307,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (soundController != null) soundController.releaseSounds();
     }
 
-    private static BlackBerryImeService activeInstance;
+    private static volatile BlackBerryImeService activeInstance;
 
     static void notifyWhatsAppOtpDetected() {
         BlackBerryImeService instance = activeInstance;
@@ -2951,6 +2956,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             } else if (cls == android.text.InputType.TYPE_CLASS_NUMBER) {
                 if (var == android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD) {
                     allowed = false;
+                    passwordField = true;
                 }
                 numericOnly = true;
             } else if (cls == android.text.InputType.TYPE_CLASS_PHONE

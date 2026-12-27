@@ -30,6 +30,9 @@ final class AppUpdater {
     private static final String VERSION_URL_FULL =
             "https://github.com/snooptiger9/bkey-keyboard/raw/main/release/bkey-full-latest.version";
     private static final String UPDATE_FILE_NAME = "bkey-update.apk";
+    private static final long MAX_APK_BYTES = 80L * 1024 * 1024;
+    private static final java.util.concurrent.atomic.AtomicBoolean DOWNLOAD_IN_PROGRESS =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
 
     interface Callback {
         void onFinished(boolean success);
@@ -43,19 +46,19 @@ final class AppUpdater {
     /** Reads the tiny .version file published alongside the APK matching the currently installed flavor. */
     static void fetchRemoteVersionCode(final VersionCheckCallback cb) {
         final String versionUrl = BuildConfig.OTP_FEATURES_ENABLED ? VERSION_URL_FULL : VERSION_URL_LITE;
-        new Thread(() -> {
+        Thread t = new Thread(() -> {
             Integer result = null;
             HttpURLConnection conn = null;
             try {
                 conn = (HttpURLConnection) new URL(versionUrl).openConnection();
                 conn.setConnectTimeout(8000);
                 conn.setReadTimeout(8000);
-                BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
-                String line = reader.readLine();
-                reader.close();
-                if (line != null) {
-                    result = Integer.parseInt(line.trim());
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line = reader.readLine();
+                    if (line != null) {
+                        result = Integer.parseInt(line.trim());
+                    }
                 }
             } catch (Exception e) {
                 AppLogger.log("AppUpdater", "fetchRemoteVersionCode()", e);
@@ -64,7 +67,9 @@ final class AppUpdater {
             }
             final Integer finalResult = result;
             new Handler(Looper.getMainLooper()).post(() -> cb.onChecked(finalResult));
-        }).start();
+        }, "bkey-update-check");
+        t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
+        t.start();
     }
 
     /**
@@ -89,7 +94,11 @@ final class AppUpdater {
     static void downloadAndInstall(final Context appContext, final boolean fetchFullBuild, final Callback cb) {
         final String versionUrl = fetchFullBuild ? VERSION_URL_FULL : VERSION_URL_LITE;
         final Handler mainHandler = new Handler(Looper.getMainLooper());
-        new Thread(() -> {
+        if (!DOWNLOAD_IN_PROGRESS.compareAndSet(false, true)) {
+            if (cb != null) mainHandler.post(() -> cb.onFinished(false));
+            return;
+        }
+        Thread t = new Thread(() -> {
             boolean success = false;
             try {
                 File extDir = appContext.getExternalFilesDir(null);
@@ -116,6 +125,8 @@ final class AppUpdater {
             } catch (Exception e) {
                 AppLogger.log("AppUpdater", "downloadAndInstall()", e);
                 success = false;
+            } finally {
+                DOWNLOAD_IN_PROGRESS.set(false);
             }
 
             final boolean finalSuccess = success;
@@ -128,7 +139,9 @@ final class AppUpdater {
                     if (cb != null) cb.onFinished(false);
                 }
             });
-        }).start();
+        }, "bkey-update-download");
+        t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
+        t.start();
     }
 
     // ---- Pre-releases (Plus only, when the user turns on "Include pre-releases") ----
@@ -187,7 +200,7 @@ final class AppUpdater {
 
     /** The newest release (final or pre-release) that has this build's APK. */
     static void fetchNewestRelease(final boolean full, final ReleaseCallback cb) {
-        new Thread(() -> {
+        Thread t = new Thread(() -> {
             Release best = null;
             HttpURLConnection conn = null;
             try {
@@ -230,13 +243,19 @@ final class AppUpdater {
             }
             final Release result = best;
             new Handler(Looper.getMainLooper()).post(() -> cb.onChecked(result));
-        }).start();
+        }, "bkey-update-releases");
+        t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
+        t.start();
     }
 
     /** Downloads one release APK and opens the installer (same checks as a normal update). */
     static void downloadAndInstallUrl(final Context appContext, final String url, final Callback cb) {
         final Handler mainHandler = new Handler(Looper.getMainLooper());
-        new Thread(() -> {
+        if (!DOWNLOAD_IN_PROGRESS.compareAndSet(false, true)) {
+            if (cb != null) mainHandler.post(() -> cb.onFinished(false));
+            return;
+        }
+        Thread t = new Thread(() -> {
             boolean success = false;
             try {
                 File extDir = appContext.getExternalFilesDir(null);
@@ -244,6 +263,8 @@ final class AppUpdater {
                 success = downloadToFile(url, new File(extDir, UPDATE_FILE_NAME));
             } catch (Exception e) {
                 AppLogger.log("AppUpdater", "downloadAndInstallUrl()", e);
+            } finally {
+                DOWNLOAD_IN_PROGRESS.set(false);
             }
             final boolean finalSuccess = success;
             mainHandler.post(() -> {
@@ -251,7 +272,9 @@ final class AppUpdater {
                         && tryInstall(appContext, new File(appContext.getExternalFilesDir(null), UPDATE_FILE_NAME));
                 if (cb != null) cb.onFinished(installed);
             });
-        }).start();
+        }, "bkey-update-url");
+        t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
+        t.start();
     }
 
     private static final String RELEASE_DOWNLOAD_BASE =
@@ -263,11 +286,11 @@ final class AppUpdater {
             conn = (HttpURLConnection) new URL(versionUrl).openConnection();
             conn.setConnectTimeout(8000);
             conn.setReadTimeout(8000);
-            BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
-            String line = reader.readLine();
-            reader.close();
-            return line == null ? -1 : Integer.parseInt(line.trim());
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                String line = reader.readLine();
+                return line == null ? -1 : Integer.parseInt(line.trim());
+            }
         } catch (NumberFormatException e) {
             return -1;
         } finally {
@@ -275,30 +298,45 @@ final class AppUpdater {
         }
     }
 
-    /** Downloads url into dest (replacing it). Returns true only on HTTP 200 with a non-empty file. */
+    /** Downloads url into dest atomically via a temp file. Returns true only on HTTP 200 with a valid-sized file. */
     private static boolean downloadToFile(String url, File dest) {
         HttpURLConnection conn = null;
+        File tmp = new File(dest.getParentFile(), dest.getName() + ".tmp");
         try {
-            if (dest.exists()) dest.delete();
+            if (tmp.exists()) tmp.delete();
             conn = (HttpURLConnection) new URL(url).openConnection();
             conn.setConnectTimeout(15000);
             conn.setReadTimeout(30000);
             conn.setInstanceFollowRedirects(true);
             if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) return false;
+            long total = 0;
             try (InputStream in = conn.getInputStream();
-                 OutputStream out = new FileOutputStream(dest)) {
+                 OutputStream out = new FileOutputStream(tmp)) {
                 byte[] buf = new byte[8192];
                 int n;
                 while ((n = in.read(buf)) != -1) {
+                    total += n;
+                    if (total > MAX_APK_BYTES) {
+                        out.flush();
+                        tmp.delete();
+                        return false;
+                    }
                     out.write(buf, 0, n);
                 }
             }
-            boolean ok = dest.length() > 0;
-            if (!ok) dest.delete();
-            return ok;
+            if (total <= 0) {
+                tmp.delete();
+                return false;
+            }
+            if (dest.exists()) dest.delete();
+            if (!tmp.renameTo(dest)) {
+                tmp.delete();
+                return false;
+            }
+            return true;
         } catch (Exception e) {
             AppLogger.log("AppUpdater", "downloadToFile()", e);
-            if (dest.exists()) dest.delete();
+            if (tmp.exists()) tmp.delete();
             return false;
         } finally {
             if (conn != null) conn.disconnect();

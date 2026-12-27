@@ -20,7 +20,10 @@ public class SoundController {
     private final Context context;
     private final KeyboardPreferences prefs;
     private final AudioManager audioManager;
-    private SoundPool soundPool;
+    private volatile SoundPool soundPool;
+    private int poolGeneration = 0;
+    private final ThreadLocal<SoundPool> loadingPool = new ThreadLocal<>();
+    private final ThreadLocal<Integer> loadingGen = new ThreadLocal<>();
 
     private final int[] tapSoundIds = new int[17];
     private final int[] swipeSoundIds = new int[17];
@@ -61,21 +64,28 @@ public class SoundController {
     }
 
     private void initSoundPool() {
+        final SoundPool pool;
+        final int gen;
         try {
             AudioAttributes attrs = new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
 
-            soundPool = new SoundPool.Builder()
+            pool = new SoundPool.Builder()
                     .setMaxStreams(12)
                     .setAudioAttributes(attrs)
                     .build();
+            soundPool = pool;
+            gen = ++poolGeneration;
         } catch (Exception e) {
             AppLogger.log("SoundController", "initSoundPool()", e);
+            return;
         }
 
-        new Thread(this::loadOrBuildSounds, "SoundController-load").start();
+        Thread t = new Thread(() -> loadOrBuildSounds(pool, gen), "SoundController-load");
+        t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
+        t.start();
     }
 
     public void release() {
@@ -83,24 +93,70 @@ public class SoundController {
     }
 
     public synchronized void releaseSounds() {
-        try {
-            if (soundPool != null) soundPool.release();
-        } catch (Exception e) {
-            AppLogger.log("SoundController", "releaseSounds()", e);
-        }
+        poolGeneration++;
+        SoundPool old = soundPool;
         soundPool = null;
         java.util.Arrays.fill(tapSoundIds, 0);
         java.util.Arrays.fill(swipeSoundIds, 0);
         backspaceSoundId = 0;
         typewriterDingSoundId = 0;
+        try {
+            if (old != null) old.release();
+        } catch (Exception e) {
+            AppLogger.log("SoundController", "releaseSounds()", e);
+        }
     }
 
-    private void loadOrBuildSounds() {
+    private synchronized boolean isPoolActive(SoundPool pool, int gen) {
+        return pool != null && pool == soundPool && gen == poolGeneration;
+    }
+
+    private synchronized int safeLoadRes(SoundPool pool, int gen, int resId) {
+        if (!isPoolActive(pool, gen)) return 0;
+        try {
+            return pool.load(context, resId, 1);
+        } catch (Exception e) {
+            AppLogger.log("SoundController", "safeLoadRes()", e);
+            return 0;
+        }
+    }
+
+    private synchronized int safeLoadPath(SoundPool pool, int gen, String path) {
+        if (!isPoolActive(pool, gen)) return 0;
+        try {
+            return pool.load(path, 1);
+        } catch (Exception e) {
+            AppLogger.log("SoundController", "safeLoadPath()", e);
+            return 0;
+        }
+    }
+
+    private synchronized void setTapId(SoundPool pool, int gen, int idx, int id) {
+        if (isPoolActive(pool, gen)) tapSoundIds[idx] = id;
+    }
+
+    private synchronized void setSwipeId(SoundPool pool, int gen, int idx, int id) {
+        if (isPoolActive(pool, gen)) swipeSoundIds[idx] = id;
+    }
+
+    private synchronized void setBackspaceId(SoundPool pool, int gen, int id) {
+        if (isPoolActive(pool, gen)) backspaceSoundId = id;
+    }
+
+    private synchronized void setDingId(SoundPool pool, int gen, int id) {
+        if (isPoolActive(pool, gen)) typewriterDingSoundId = id;
+    }
+
+    private void loadOrBuildSounds(final SoundPool pool, final int gen) {
+        if (!isPoolActive(pool, gen)) return;
+        loadingPool.set(pool);
+        loadingGen.set(gen);
         try {
             // A recorded clicky switch press (CC0, see THIRD_PARTY_NOTICES.md), shipped as is.
-            tapSoundIds[KeyboardPreferences.SOUND_PROFILE_CLICKY] = soundPool.load(context, R.raw.tap_clicky, 1);
+            setTapId(pool, gen, KeyboardPreferences.SOUND_PROFILE_CLICKY, safeLoadRes(pool, gen, R.raw.tap_clicky));
             // A deeper clicky press with its key-up (CC0, see THIRD_PARTY_NOTICES.md), shipped as is.
-            tapSoundIds[KeyboardPreferences.SOUND_PROFILE_CLICKY_DEEP] = soundPool.load(context, R.raw.tap_clicky_deep, 1);
+            setTapId(pool, gen, KeyboardPreferences.SOUND_PROFILE_CLICKY_DEEP, safeLoadRes(pool, gen, R.raw.tap_clicky_deep));
+            if (!isPoolActive(pool, gen)) return;
             File cacheDir = new File(context.getCacheDir(), "bb_sounds_v15_" + SAMPLE_RATE);
             if (!cacheDir.exists()) {
                 cacheDir.mkdirs();
@@ -128,47 +184,52 @@ public class SoundController {
             for (String n : swNames) allCached &= new File(cacheDir, n).exists();
             if (allCached) {
                 for (int i = 0; i < ids.length; i++) {
-                    tapSoundIds[ids[i]] = soundPool.load(new File(cacheDir, tapNames[i]).getAbsolutePath(), 1);
+                    if (!isPoolActive(pool, gen)) return;
+                    setTapId(pool, gen, ids[i], safeLoadPath(pool, gen, new File(cacheDir, tapNames[i]).getAbsolutePath()));
                 }
                 for (int i = 0; i < swipeIds.length; i++) {
-                    swipeSoundIds[swipeIds[i]] = soundPool.load(new File(cacheDir, swNames[i]).getAbsolutePath(), 1);
+                    if (!isPoolActive(pool, gen)) return;
+                    setSwipeId(pool, gen, swipeIds[i], safeLoadPath(pool, gen, new File(cacheDir, swNames[i]).getAbsolutePath()));
                 }
-                backspaceSoundId = soundPool.load(new File(cacheDir, bsName).getAbsolutePath(), 1);
-                typewriterDingSoundId = soundPool.load(new File(cacheDir, dingName).getAbsolutePath(), 1);
+                setBackspaceId(pool, gen, safeLoadPath(pool, gen, new File(cacheDir, bsName).getAbsolutePath()));
+                setDingId(pool, gen, safeLoadPath(pool, gen, new File(cacheDir, dingName).getAbsolutePath()));
                 return;
             }
 
-            tapSoundIds[0] = buildBlackBerryClassicTapWav(cacheDir, tapNames[0]);
-            tapSoundIds[1] = buildBlackBerryQ10DeepWav(cacheDir, tapNames[1]);
-            tapSoundIds[2] = buildGboardRisingPopWav(cacheDir, tapNames[2]);
-            tapSoundIds[3] = buildMechanicalDoubleClickWav(cacheDir, tapNames[3]);
-            tapSoundIds[4] = buildIosCrispTickWav(cacheDir, tapNames[4]);
-            tapSoundIds[6] = buildTypewriterTapWav(cacheDir, tapNames[5]);
-            tapSoundIds[7] = buildWoodenTapWav(cacheDir, tapNames[6]);
-            tapSoundIds[8] = buildWaterDropTapWav(cacheDir, tapNames[7]);
-            tapSoundIds[9] = buildSoftGlassTapWav(cacheDir, tapNames[8]);
-            tapSoundIds[10] = buildBlackBerryOriginalTapWav(cacheDir, tapNames[9]);
-            tapSoundIds[KeyboardPreferences.SOUND_PROFILE_CREAMY_THOCK] = buildCreamyThockTapWav(cacheDir, tapNames[10]);
-            tapSoundIds[KeyboardPreferences.SOUND_PROFILE_BLUE_CLICKY] = buildBlueClickyTapWav(cacheDir, tapNames[11]);
-            tapSoundIds[KeyboardPreferences.SOUND_PROFILE_SILENT_TACTILE] = buildSilentTactileTapWav(cacheDir, tapNames[12]);
-            tapSoundIds[KeyboardPreferences.SOUND_PROFILE_TYPEWRITER] = buildMechanicalTypewriterTapWav(cacheDir, tapNames[13]);
+            setTapId(pool, gen, 0, buildBlackBerryClassicTapWav(cacheDir, tapNames[0]));
+            setTapId(pool, gen, 1, buildBlackBerryQ10DeepWav(cacheDir, tapNames[1]));
+            setTapId(pool, gen, 2, buildGboardRisingPopWav(cacheDir, tapNames[2]));
+            setTapId(pool, gen, 3, buildMechanicalDoubleClickWav(cacheDir, tapNames[3]));
+            setTapId(pool, gen, 4, buildIosCrispTickWav(cacheDir, tapNames[4]));
+            setTapId(pool, gen, 6, buildTypewriterTapWav(cacheDir, tapNames[5]));
+            setTapId(pool, gen, 7, buildWoodenTapWav(cacheDir, tapNames[6]));
+            setTapId(pool, gen, 8, buildWaterDropTapWav(cacheDir, tapNames[7]));
+            setTapId(pool, gen, 9, buildSoftGlassTapWav(cacheDir, tapNames[8]));
+            setTapId(pool, gen, 10, buildBlackBerryOriginalTapWav(cacheDir, tapNames[9]));
+            setTapId(pool, gen, KeyboardPreferences.SOUND_PROFILE_CREAMY_THOCK, buildCreamyThockTapWav(cacheDir, tapNames[10]));
+            setTapId(pool, gen, KeyboardPreferences.SOUND_PROFILE_BLUE_CLICKY, buildBlueClickyTapWav(cacheDir, tapNames[11]));
+            setTapId(pool, gen, KeyboardPreferences.SOUND_PROFILE_SILENT_TACTILE, buildSilentTactileTapWav(cacheDir, tapNames[12]));
+            setTapId(pool, gen, KeyboardPreferences.SOUND_PROFILE_TYPEWRITER, buildMechanicalTypewriterTapWav(cacheDir, tapNames[13]));
 
-            backspaceSoundId = buildSoftBackspaceWav(cacheDir, bsName);
-            typewriterDingSoundId = buildTypewriterCarriageDingWav(cacheDir, dingName);
+            setBackspaceId(pool, gen, buildSoftBackspaceWav(cacheDir, bsName));
+            setDingId(pool, gen, buildTypewriterCarriageDingWav(cacheDir, dingName));
 
-            swipeSoundIds[0] = buildSwipeAirFlickWav(cacheDir, swNames[0]);
-            swipeSoundIds[1] = buildSwipeVelvetShimmerWav(cacheDir, swNames[1]);
-            swipeSoundIds[2] = buildSwipeDoublePulseWav(cacheDir, swNames[2]);
-            swipeSoundIds[3] = buildSwipeHarmonicGlideWav(cacheDir, swNames[3]);
-            swipeSoundIds[4] = buildSwipeWarmWhooshWav(cacheDir, swNames[4]);
-            swipeSoundIds[6] = buildSwipeGlassPingWav(cacheDir, swNames[5]);
-            swipeSoundIds[7] = buildSwipePaperSwishWav(cacheDir, swNames[6]);
-            swipeSoundIds[8] = buildSwipeBubbleRiseWav(cacheDir, swNames[7]);
-            swipeSoundIds[9] = buildSwipeTripleTickWav(cacheDir, swNames[8]);
-            swipeSoundIds[10] = buildSwipeBlackBerryOriginalWav(cacheDir, swNames[9]);
+            setSwipeId(pool, gen, 0, buildSwipeAirFlickWav(cacheDir, swNames[0]));
+            setSwipeId(pool, gen, 1, buildSwipeVelvetShimmerWav(cacheDir, swNames[1]));
+            setSwipeId(pool, gen, 2, buildSwipeDoublePulseWav(cacheDir, swNames[2]));
+            setSwipeId(pool, gen, 3, buildSwipeHarmonicGlideWav(cacheDir, swNames[3]));
+            setSwipeId(pool, gen, 4, buildSwipeWarmWhooshWav(cacheDir, swNames[4]));
+            setSwipeId(pool, gen, 6, buildSwipeGlassPingWav(cacheDir, swNames[5]));
+            setSwipeId(pool, gen, 7, buildSwipePaperSwishWav(cacheDir, swNames[6]));
+            setSwipeId(pool, gen, 8, buildSwipeBubbleRiseWav(cacheDir, swNames[7]));
+            setSwipeId(pool, gen, 9, buildSwipeTripleTickWav(cacheDir, swNames[8]));
+            setSwipeId(pool, gen, 10, buildSwipeBlackBerryOriginalWav(cacheDir, swNames[9]));
 
         } catch (Exception e) {
             AppLogger.log("SoundController", "loadOrBuildSounds()", e);
+        } finally {
+            loadingPool.remove();
+            loadingGen.remove();
         }
     }
 
@@ -242,7 +303,10 @@ public class SoundController {
             }
             File f = new File(dir, name);
             writeWavFile(f, pcm, SAMPLE_RATE);
-            return soundPool.load(f.getAbsolutePath(), 1);
+            SoundPool pool = loadingPool.get();
+            Integer gen = loadingGen.get();
+            if (pool == null || gen == null) return 0;
+            return safeLoadPath(pool, gen, f.getAbsolutePath());
         } catch (Exception e) { return 0; }
     }
 
@@ -600,8 +664,11 @@ public class SoundController {
 
         int idx = Math.max(0, Math.min(tapSoundIds.length - 1, profile));
         int soundId = tapSoundIds[idx];
-        if (soundPool != null && soundId != 0) {
-            soundPool.play(soundId, vol * 0.85f, vol * 0.85f, 1, 0, nextJitterRate(1.0f));
+        SoundPool pool = soundPool;
+        if (pool != null && soundId != 0) {
+            try {
+                pool.play(soundId, vol * 0.85f, vol * 0.85f, 1, 0, nextJitterRate(1.0f));
+            } catch (Exception ignored) {}
         }
     }
 
@@ -616,9 +683,12 @@ public class SoundController {
             lastKeyClickUptime = now;
             float vol = prefs.getSoundVolume() / 100f;
             if (vol <= 0.01f) return;
-            if (soundPool != null && typewriterDingSoundId != 0) {
-                soundPool.play(typewriterDingSoundId, vol * 0.82f, vol * 0.82f, 1, 0, nextJitterRate(1.0f));
-                return;
+            SoundPool pool = soundPool;
+            if (pool != null && typewriterDingSoundId != 0) {
+                try {
+                    pool.play(typewriterDingSoundId, vol * 0.82f, vol * 0.82f, 1, 0, nextJitterRate(1.0f));
+                    return;
+                } catch (Exception ignored) {}
             }
         }
         playKeyClick();
@@ -643,8 +713,11 @@ public class SoundController {
             return;
         }
 
-        if (soundPool != null && backspaceSoundId != 0) {
-            soundPool.play(backspaceSoundId, vol, vol, 1, 0, nextJitterRate(rate));
+        SoundPool pool = soundPool;
+        if (pool != null && backspaceSoundId != 0) {
+            try {
+                pool.play(backspaceSoundId, vol, vol, 1, 0, nextJitterRate(rate));
+            } catch (Exception ignored) {}
         }
     }
 
@@ -694,8 +767,11 @@ public class SoundController {
 
         int idx = Math.max(0, Math.min(swipeSoundIds.length - 1, swipeProfile));
         int soundId = swipeSoundIds[idx];
-        if (soundPool != null && soundId != 0) {
-            soundPool.play(soundId, vol, vol, 1, 0, 1.0f);
+        SoundPool pool = soundPool;
+        if (pool != null && soundId != 0) {
+            try {
+                pool.play(soundId, vol, vol, 1, 0, 1.0f);
+            } catch (Exception ignored) {}
         }
     }
 
@@ -709,8 +785,11 @@ public class SoundController {
 
         int idx = Math.max(0, Math.min(swipeSoundIds.length - 1, swipeProfile));
         int soundId = swipeSoundIds[idx];
-        if (soundPool != null && soundId != 0) {
-            soundPool.play(soundId, vol, vol, 1, 0, 0.82f);
+        SoundPool pool = soundPool;
+        if (pool != null && soundId != 0) {
+            try {
+                pool.play(soundId, vol, vol, 1, 0, 0.82f);
+            } catch (Exception ignored) {}
         }
     }
 

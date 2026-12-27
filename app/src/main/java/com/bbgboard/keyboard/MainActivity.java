@@ -308,7 +308,7 @@ public class MainActivity extends Activity {
         prefs = new KeyboardPreferences(this);
         prefs.autoSetupLanguagesOnFirstRun(this);
         soundController = new SoundController(this, prefs);
-        predictionEngine = new PredictionEngine(this, prefs);
+        predictionEngine = new PredictionEngine(this, prefs, true);
         clipboardRepo = new ClipboardRepository(this);
         applyWindowBackground();
 
@@ -6242,6 +6242,10 @@ public class MainActivity extends Activity {
         if (supportBilling != null) {
             supportBilling.destroy();
             supportBilling = null;
+        }
+        if (soundController != null) {
+            soundController.release();
+            soundController = null;
         }
         super.onDestroy();
     }

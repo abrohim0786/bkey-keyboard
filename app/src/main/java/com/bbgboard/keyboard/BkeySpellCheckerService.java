@@ -28,16 +28,27 @@ public class BkeySpellCheckerService extends SpellCheckerService {
     /** Words the user added to the phone's dictionary ("Add to dictionary"): never marked. */
     private static volatile java.util.Set<String> userWords = java.util.Collections.emptySet();
     private android.database.ContentObserver userDictObserver;
+    private final android.os.Handler userDictHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable reloadUserWordsRunnable = this::reloadUserWords;
+    private final java.util.concurrent.ExecutorService userDictExecutor =
+            java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+                Thread t = new Thread(r, "bkey-spell-userdict");
+                t.setDaemon(true);
+                t.setPriority(Thread.NORM_PRIORITY - 1);
+                t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
+                return t;
+            });
 
     @Override
     public void onCreate() {
         super.onCreate();
         reloadUserWords();
         try {
-            userDictObserver = new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
+            userDictObserver = new android.database.ContentObserver(userDictHandler) {
                 @Override
                 public void onChange(boolean selfChange) {
-                    reloadUserWords();
+                    userDictHandler.removeCallbacks(reloadUserWordsRunnable);
+                    userDictHandler.postDelayed(reloadUserWordsRunnable, 250L);
                 }
             };
             getContentResolver().registerContentObserver(android.provider.UserDictionary.Words.CONTENT_URI, true, userDictObserver);
@@ -48,33 +59,41 @@ public class BkeySpellCheckerService extends SpellCheckerService {
 
     @Override
     public void onDestroy() {
+        userDictHandler.removeCallbacks(reloadUserWordsRunnable);
         if (userDictObserver != null) {
             try {
                 getContentResolver().unregisterContentObserver(userDictObserver);
             } catch (Exception ignored) {
                 // Already gone.
             }
+            userDictObserver = null;
         }
+        userDictExecutor.shutdownNow();
         super.onDestroy();
     }
 
     private void reloadUserWords() {
+        if (userDictExecutor.isShutdown()) return;
         final Context ctx = getApplicationContext();
-        new Thread(() -> {
-            java.util.Set<String> out = new java.util.HashSet<>();
-            try (android.database.Cursor c = ctx.getContentResolver().query(android.provider.UserDictionary.Words.CONTENT_URI,
-                    new String[]{android.provider.UserDictionary.Words.WORD}, null, null, null)) {
-                if (c != null) {
-                    while (c.moveToNext()) {
-                        String w = c.getString(0);
-                        if (w != null) out.add(w.trim().toLowerCase(java.util.Locale.ROOT));
+        try {
+            userDictExecutor.execute(() -> {
+                java.util.Set<String> out = new java.util.HashSet<>();
+                try (android.database.Cursor c = ctx.getContentResolver().query(android.provider.UserDictionary.Words.CONTENT_URI,
+                        new String[]{android.provider.UserDictionary.Words.WORD}, null, null, null)) {
+                    if (c != null) {
+                        while (c.moveToNext()) {
+                            String w = c.getString(0);
+                            if (w != null) out.add(w.trim().toLowerCase(java.util.Locale.ROOT));
+                        }
                     }
+                } catch (Exception e) {
+                    // No access to the phone's dictionary: nothing extra to skip.
                 }
-            } catch (Exception e) {
-                // No access to the phone's dictionary: nothing extra to skip.
-            }
-            userWords = out;
-        }, "bkey-spell-userdict").start();
+                userWords = out;
+            });
+        } catch (java.util.concurrent.RejectedExecutionException ignored) {
+            // Shutting down.
+        }
     }
 
     @Override
@@ -116,6 +135,7 @@ public class BkeySpellCheckerService extends SpellCheckerService {
                 loading = false;
             }
         }, "bkey-spell-load");
+        t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
         t.setPriority(Thread.NORM_PRIORITY - 1);
         t.start();
     }
