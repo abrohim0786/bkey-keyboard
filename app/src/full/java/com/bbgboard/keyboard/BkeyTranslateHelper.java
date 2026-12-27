@@ -185,10 +185,16 @@ final class BkeyTranslateHelper {
             return;
         }
 
+        if (executor.isShutdown()) {
+            callback.onError("Translator closed");
+            return;
+        }
+
         final int token = ++requestToken;
         final Context appCtx = context != null ? context.getApplicationContext() : null;
 
-        executor.execute(() -> {
+        try {
+            executor.execute(() -> {
             if (token != requestToken) return;
             try {
                 boolean online = isNetworkAvailable(appCtx);
@@ -228,6 +234,9 @@ final class BkeyTranslateHelper {
                 }
             }
         });
+        } catch (java.util.concurrent.RejectedExecutionException ignored) {
+            callback.onError("Translator closed");
+        }
     }
 
     private String translateOnlineChunked(String src, String dst, String text, int token) {
@@ -401,6 +410,13 @@ final class BkeyTranslateHelper {
 
     void close() {
         requestToken++;
-        executor.execute(this::closeTranslator);
+        if (!executor.isShutdown()) {
+            try {
+                executor.execute(this::closeTranslator);
+            } catch (java.util.concurrent.RejectedExecutionException ignored) {
+                // Already shutting down.
+            }
+        }
+        executor.shutdown();
     }
 }

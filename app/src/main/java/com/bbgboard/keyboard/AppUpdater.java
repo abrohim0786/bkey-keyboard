@@ -26,9 +26,9 @@ final class AppUpdater {
     private AppUpdater() {}
 
     private static final String VERSION_URL_LITE =
-            "https://github.com/snooptiger9/bkey-keyboard/raw/main/release/bkey-latest.version";
+            "https://github.com/abrohim0786/bkey-keyboard/raw/main/release/bkey-latest.version";
     private static final String VERSION_URL_FULL =
-            "https://github.com/snooptiger9/bkey-keyboard/raw/main/release/bkey-full-latest.version";
+            "https://github.com/abrohim0786/bkey-keyboard/raw/main/release/bkey-full-latest.version";
     private static final String UPDATE_FILE_NAME = "bkey-update.apk";
     private static final long MAX_APK_BYTES = 80L * 1024 * 1024;
     private static final java.util.concurrent.atomic.AtomicBoolean DOWNLOAD_IN_PROGRESS =
@@ -147,7 +147,7 @@ final class AppUpdater {
     // ---- Pre-releases (Plus only, when the user turns on "Include pre-releases") ----
 
     private static final String RELEASES_API =
-            "https://api.github.com/repos/snooptiger9/bkey-keyboard/releases?per_page=20";
+            "https://api.github.com/repos/abrohim0786/bkey-keyboard/releases?per_page=20";
     private static final java.util.regex.Pattern RELEASE_TAG =
             java.util.regex.Pattern.compile("^v(\\d+)\\.0(?:-beta(\\d+))?$");
 
@@ -278,7 +278,7 @@ final class AppUpdater {
     }
 
     private static final String RELEASE_DOWNLOAD_BASE =
-            "https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/";
+            "https://github.com/abrohim0786/bkey-keyboard/releases/latest/download/";
 
     private static int readVersionCodeBlocking(String versionUrl) throws IOException {
         HttpURLConnection conn = null;

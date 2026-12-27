@@ -20,6 +20,7 @@ import java.io.File;
 public class BkeyCameraOcrActivity extends Activity {
 
     private static final int REQ_CAPTURE_IMAGE = 4107;
+    private static final String STATE_TEMP_PHOTO_PATH = "ocr_temp_photo_path";
     private File tempPhotoFile;
     private Uri tempPhotoUri;
 
@@ -27,10 +28,40 @@ public class BkeyCameraOcrActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (savedInstanceState != null) {
+            String savedPath = savedInstanceState.getString(STATE_TEMP_PHOTO_PATH);
+            if (savedPath != null && !savedPath.isEmpty()) {
+                try {
+                    tempPhotoFile = new File(savedPath);
+                    tempPhotoUri = FileProvider.getUriForFile(
+                            this,
+                            getPackageName() + ".fileprovider",
+                            tempPhotoFile);
+                    return;
+                } catch (Throwable t) {
+                    AppLogger.log("BkeyCameraOcrActivity", "restoreState()", t);
+                }
+            }
+            cleanupTempFile();
             finish();
             return;
         }
         launchCapture();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (tempPhotoFile != null) {
+            outState.putString(STATE_TEMP_PHOTO_PATH, tempPhotoFile.getAbsolutePath());
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (isFinishing()) {
+            cleanupTempFile();
+        }
+        super.onDestroy();
     }
 
     private void launchCapture() {

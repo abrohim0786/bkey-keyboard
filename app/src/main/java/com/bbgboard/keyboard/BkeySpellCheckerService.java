@@ -515,12 +515,16 @@ public class BkeySpellCheckerService extends SpellCheckerService {
                         String nl = normalizeSpellLocale(l);
                         if (nl != null && !norm.contains(nl)) norm.add(nl);
                     }
-                    String sessionLocale = normalizeSpellLocale(getLocale());
-                    if (sessionLocale != null && KeyboardPreferences.LANG_ID.equals(sessionLocale)
-                            && !norm.contains(KeyboardPreferences.LANG_ID)) {
-                        norm.add(KeyboardPreferences.LANG_ID);
-                    }
                     enabled = norm;
+                    try {
+                        String sessionLocale = normalizeSpellLocale(getLocale());
+                        if (sessionLocale != null && KeyboardPreferences.LANG_ID.equals(sessionLocale)
+                                && !norm.contains(KeyboardPreferences.LANG_ID)) {
+                            norm.add(KeyboardPreferences.LANG_ID);
+                        }
+                    } catch (Exception ignored) {
+                        // Unattached IPC adapter (e.g., unit tests): keep enabled languages intact.
+                    }
                 }
             } catch (Exception e) {
                 enabled = null;

@@ -80,7 +80,7 @@ jobs:
       - name: Run unit tests
         run: |
           set -o pipefail
-          ./gradlew testLiteDebugUnitTest --no-daemon 2>&1 | tee build_output.log
+          ./gradlew testLiteDebugUnitTest testFullDebugUnitTest --no-daemon 2>&1 | tee build_output.log
 
       # Only lite and full go to GitHub (and IzzyOnDroid). The play flavor, which has the
       # Play Billing library and the "Support bkey" screen, is never built as an APK here.
