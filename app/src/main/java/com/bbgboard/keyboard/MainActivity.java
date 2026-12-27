@@ -3587,7 +3587,7 @@ public class MainActivity extends Activity {
 
         root.addView(buildSizerCard(
                 tr("حجم خط الاقتراحات", "Suggestion text size"),
-                prefs.getSuggestionTextLevel(), 2, 0, 5,
+                prefs.getSuggestionTextLevel(), 3, 0, 5,
                 lv -> prefs.setSuggestionTextLevel(lv),
                 lv -> lv == 0 ? tr("بدون تكبير", "No enlargement") : "+" + lv));
     }
