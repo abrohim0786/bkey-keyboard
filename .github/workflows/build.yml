@@ -32,6 +32,14 @@ jobs:
           java-version: '21'
           cache: 'gradle'
 
+      - name: Cache Robolectric Android SDK JARs
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-m2-${{ hashFiles('app/build.gradle') }}
+          restore-keys: |
+            robolectric-m2-
+
       - name: Point Gradle at the runner's preinstalled Android SDK
         run: echo "sdk.dir=$ANDROID_HOME" > local.properties
 
