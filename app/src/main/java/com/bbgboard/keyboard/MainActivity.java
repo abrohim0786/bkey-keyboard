@@ -186,30 +186,37 @@ public class MainActivity extends Activity {
     private static final String PAGE_BG = "#EDEFF3";
 
     private String dm(String lightHex) {
-        if (prefs == null || !prefs.isAppDarkMode()) return lightHex;
-        switch (lightHex) {
+        if (lightHex == null || prefs == null || !prefs.isAppDarkMode()) return lightHex;
+        switch (lightHex.toUpperCase(java.util.Locale.US)) {
             case "#111827": case "#1F2937": case "#1E293B": return "#F1F2F4";
             case "#374151": return "#D7DAE0";
-            case "#4B5563": return "#B7BBC2";
+            case "#4B5563": case "#475569": return "#B7BBC2";
             case "#44474E": return "#C4C7C5";
             case "#6B7280": case "#5F6368": return "#9AA0AC";
             case "#9CA3AF": return "#868C97";
+            case "#C4C8CF": return "#4A4C56";
             case "#D1D5DB": return "#3A3B44";
             case "#E2E8F0": case "#E5E7EB": return "#33343C";
-            case "#FFFFFF": case CARD_WHITE: return "#1E1F24";
+            case "#FFFFFF": case CARD_WHITE:
+            case "#F9FAFB": case "#F8FAFC": case "#FAFAFA": case "#F8F9FA": return "#1E1F24";
             case "#F4F6F9": case "#F5F6F8": return "#1C1D22";
-            case "#EFF0F3": case "#EDEFF2": return "#24252B";
+            case "#EFF0F3": case "#EDEFF2":
+            case "#F3F4F6": case "#F1F5F9": case "#EEF0F3": return "#24252B";
             case "#F2F4F8": case PAGE_BG: return "#121318";
             case "#2563EB": return "#3B82F6";
+            case "#1D4ED8": return "#60A5FA";
+            case "#1E3A8A": return "#93C5FD";
             case "#DC2626": return "#F87171";
             case "#FEE2E2": return "#3B1E1E";
             case "#B91C1C": return "#FCA5A5";
             case "#059669": case "#047857": return "#34D399";
             case "#16A34A": return "#4ADE80";
-            case "#E5F0EA": return "#1C2E22";
-            case "#EFF6FF": return "#1B2A3F";
+            case "#E5F0EA": case "#DCFCE7": case "#D1FAE5": return "#1C2E22";
+            case "#EFF6FF": case "#EAF1FF": return "#1B2A3F";
             case "#DBEAFE": return "#24406B";
+            case "#FEF3C7": case "#FDE68A": return "#332A14";
             case "#78350F": case "#B45309": return "#FBBF24";
+            case "#33FFFFFF": return "#33FFFFFF";
             default: return lightHex;
         }
     }
@@ -3604,7 +3611,7 @@ public class MainActivity extends Activity {
             LinearLayout modeGroup = new LinearLayout(this);
             modeGroup.setOrientation(LinearLayout.VERTICAL);
             modeGroup.setPadding(dp(2), dp(2), dp(2), dp(2));
-            modeGroup.setBackground(roundedCard(dm("#F3F4F6"), 11));
+            modeGroup.setBackground(roundedCard(dm("#EFF0F3"), 11));
 
             LinearLayout modeRow1 = new LinearLayout(this);
             modeRow1.setOrientation(LinearLayout.HORIZONTAL);
@@ -3655,7 +3662,7 @@ public class MainActivity extends Activity {
             LinearLayout palGroup = new LinearLayout(this);
             palGroup.setOrientation(LinearLayout.VERTICAL);
             palGroup.setPadding(dp(2), dp(2), dp(2), dp(2));
-            palGroup.setBackground(roundedCard(dm("#F3F4F6"), 11));
+            palGroup.setBackground(roundedCard(dm("#EFF0F3"), 11));
             LinearLayout palRow1 = new LinearLayout(this);
             palRow1.setOrientation(LinearLayout.HORIZONTAL);
             LinearLayout palRow2 = new LinearLayout(this);
@@ -4366,12 +4373,12 @@ public class MainActivity extends Activity {
         LinearLayout turboBox = new LinearLayout(this);
         turboBox.setOrientation(LinearLayout.VERTICAL);
         turboBox.setPadding(dp(10), dp(8), dp(10), dp(10));
-        turboBox.setBackground(roundedCard(dm("#F3F4F6"), 14));
+        turboBox.setBackground(borderedBox(dm("#F4F6F9"), dm("#E5E7EB"), 14));
 
         final LinearLayout turboSensWrap = new LinearLayout(this);
         turboSensWrap.setOrientation(LinearLayout.HORIZONTAL);
         turboSensWrap.setPadding(dp(2), dp(2), dp(2), dp(2));
-        turboSensWrap.setBackground(roundedCard(dm("#FFFFFF"), 10));
+        turboSensWrap.setBackground(roundedCard(dm("#EFF0F3"), 10));
 
         turboBox.addView(fxToggleRow(
                 tr("RGB توربو حسب سرعة الكتابة", "Turbo RGB (Typing Speed)"),
@@ -4412,7 +4419,7 @@ public class MainActivity extends Activity {
         gyroLp.topMargin = dp(10);
         gyroBox.setLayoutParams(gyroLp);
         gyroBox.setPadding(dp(10), dp(8), dp(10), dp(10));
-        gyroBox.setBackground(roundedCard(dm("#F3F4F6"), 14));
+        gyroBox.setBackground(borderedBox(dm("#F4F6F9"), dm("#E5E7EB"), 14));
 
         final LinearLayout gyroSliderWrap = sliderBlock();
         final TextView gyroLbl = new TextView(this);
@@ -4465,7 +4472,7 @@ public class MainActivity extends Activity {
         partLp.topMargin = dp(10);
         particleBox.setLayoutParams(partLp);
         particleBox.setPadding(dp(10), dp(10), dp(10), dp(10));
-        particleBox.setBackground(roundedCard(dm("#F3F4F6"), 14));
+        particleBox.setBackground(borderedBox(dm("#F4F6F9"), dm("#E5E7EB"), 14));
 
         TextView partTitle = new TextView(this);
         partTitle.setText(tr("مؤثرات الجسيمات عند اللمس", "Particle Tap FX"));
@@ -4489,13 +4496,18 @@ public class MainActivity extends Activity {
                 new String[]{"Off", "Neon Sparks", "Confetti", "Snow Glow", "Fire Embers", "Sakura", "Liquid Ripple"});
         final int curPart = prefs.getFxParticleStyle();
 
+        LinearLayout partGroup = new LinearLayout(this);
+        partGroup.setOrientation(LinearLayout.VERTICAL);
+        partGroup.setPadding(dp(2), dp(2), dp(2), dp(2));
+        partGroup.setBackground(roundedCard(dm("#EFF0F3"), 11));
+
         LinearLayout partRow1 = new LinearLayout(this);
         partRow1.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout partRow2 = new LinearLayout(this);
         partRow2.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams pr2Lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        pr2Lp.topMargin = dp(4);
+        pr2Lp.topMargin = dp(2);
         partRow2.setLayoutParams(pr2Lp);
 
         for (int i = 0; i < partIds.length; i++) {
@@ -4509,15 +4521,16 @@ public class MainActivity extends Activity {
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             if (i < 4) {
-                if (i < 3) lp.rightMargin = dp(3);
+                if (i < 3) lp.rightMargin = dp(2);
                 partRow1.addView(btn, lp);
             } else {
-                if (i < 6) lp.rightMargin = dp(3);
+                if (i < 6) lp.rightMargin = dp(2);
                 partRow2.addView(btn, lp);
             }
         }
-        particleBox.addView(partRow1);
-        particleBox.addView(partRow2);
+        partGroup.addView(partRow1);
+        partGroup.addView(partRow2);
+        particleBox.addView(partGroup);
 
         LinearLayout partSliderWrap = sliderBlock();
         final TextView partLbl = new TextView(this);
@@ -4555,7 +4568,7 @@ public class MainActivity extends Activity {
         musLp.topMargin = dp(10);
         musicBox.setLayoutParams(musLp);
         musicBox.setPadding(dp(10), dp(8), dp(10), dp(10));
-        musicBox.setBackground(roundedCard(dm("#F3F4F6"), 14));
+        musicBox.setBackground(borderedBox(dm("#F4F6F9"), dm("#E5E7EB"), 14));
 
         boolean hasMicPerm = androidx.core.content.ContextCompat.checkSelfPermission(
                 this, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED;
@@ -4596,7 +4609,7 @@ public class MainActivity extends Activity {
                         "Basic Beat Mode (Grant Mic for Live Spectrum)"));
         badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         badge.setTypeface(Typeface.DEFAULT_BOLD);
-        badge.setTextColor(Color.parseColor(hasMicPerm ? dm("#047857") : dm("#B45309")));
+        badge.setTextColor(Color.parseColor(hasMicPerm ? dm("#16A34A") : dm("#B45309")));
         badge.setBackground(roundedCard(dm(hasMicPerm ? "#D1FAE5" : "#FEF3C7"), 8));
         badge.setPadding(dp(8), dp(5), dp(8), dp(5));
         LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
@@ -4608,7 +4621,7 @@ public class MainActivity extends Activity {
         LinearLayout musicStyleRow = new LinearLayout(this);
         musicStyleRow.setOrientation(LinearLayout.HORIZONTAL);
         musicStyleRow.setPadding(dp(2), dp(2), dp(2), dp(2));
-        musicStyleRow.setBackground(roundedCard(dm("#FFFFFF"), 10));
+        musicStyleRow.setBackground(roundedCard(dm("#EFF0F3"), 10));
         int[] musicStyles = {
                 KeyboardPreferences.FX_MUSIC_STYLE_SPECTRUM,
                 KeyboardPreferences.FX_MUSIC_STYLE_BASS_PULSE,
@@ -6370,14 +6383,14 @@ public class MainActivity extends Activity {
             LinearLayout unofficialCard = createGroupedWhiteCard();
             unofficialCard.setPadding(dp(16), dp(16), dp(16), dp(16));
             android.graphics.drawable.GradientDrawable unofficialBg = new android.graphics.drawable.GradientDrawable();
-            unofficialBg.setColor(Color.WHITE);
+            unofficialBg.setColor(Color.parseColor(dm("#FFFFFF")));
             unofficialBg.setCornerRadius(dp(16));
-            unofficialBg.setStroke(dp(1), Color.parseColor("#FDE68A"));
+            unofficialBg.setStroke(dp(1), Color.parseColor(dm("#FDE68A")));
             unofficialCard.setBackground(unofficialBg);
 
             TextView unofficialTitle = new TextView(this);
             unofficialTitle.setText(tr("⚠️ هذي نسخة معدّلة من bkey", "⚠️ This is a modified copy of bkey"));
-            unofficialTitle.setTextColor(Color.parseColor("#B45309"));
+            unofficialTitle.setTextColor(Color.parseColor(dm("#B45309")));
             unofficialTitle.setTypeface(Typeface.DEFAULT_BOLD);
             unofficialTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
             unofficialCard.addView(unofficialTitle);
@@ -6386,7 +6399,7 @@ public class MainActivity extends Activity {
             unofficialBody.setText(tr(
                     "اسم حزمة هذا التطبيق مختلف عن النسخة الأصلية، وهذا يعني أنه عُدّل من طرف ثالث. النسخة الرسمية تُنشر فقط على GitHub وIzzyOnDroid وAPKPure أو Google Play.\n\nالمصدر الأصلي: github.com/snooptiger9/bkey-keyboard",
                     "This install's package name doesn't match the official app, which means it was modified by a third party. The official app is published only on GitHub, IzzyOnDroid, APKPure, or Google Play.\n\nOriginal source: github.com/snooptiger9/bkey-keyboard"));
-            unofficialBody.setTextColor(Color.parseColor("#78350F"));
+            unofficialBody.setTextColor(Color.parseColor(dm("#78350F")));
             unofficialBody.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
             unofficialBody.setLinksClickable(true);
             android.text.util.Linkify.addLinks(unofficialBody, android.text.util.Linkify.WEB_URLS);
