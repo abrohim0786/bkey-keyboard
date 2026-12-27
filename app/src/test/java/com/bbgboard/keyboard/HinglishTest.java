@@ -193,4 +193,78 @@ public class HinglishTest {
         assertEquals(new HashSet<>(Arrays.asList("muuhe", "wondow", "recieve")),
                 marked(Arrays.asList("muuhe", "wondow", "recieve", "window", "mujhe"), HIN, EN));
     }
+
+    /** The word as the keyboard sees it: every letter touched in the middle of its key. */
+    private static TapProximity touched(String word) {
+        String[] rows = {"qwertyuiop", "asdfghjkl", "zxcvbnm"};
+        float[] left = {0, 50, 150};
+        List<List<BlackBerryKeyboardView.KeyDef>> keys = new java.util.ArrayList<>();
+        java.util.Map<Character, float[]> middle = new java.util.HashMap<>();
+        for (int r = 0; r < 3; r++) {
+            List<BlackBerryKeyboardView.KeyDef> row = new java.util.ArrayList<>();
+            for (int i = 0; i < rows[r].length(); i++) {
+                BlackBerryKeyboardView.KeyDef k = new BlackBerryKeyboardView.KeyDef(rows[r].substring(i, i + 1), "",
+                        Collections.<String>emptyList(), BlackBerryKeyboardView.KeyType.CHAR, 1f);
+                float x = left[r] + i * 100, y = r * 150;
+                k.rect.set(x + 5, y + 10, x + 95, y + 140);
+                row.add(k);
+                middle.put(rows[r].charAt(i), new float[]{x + 50, y + 75});
+            }
+            keys.add(row);
+        }
+        TapProximity.Trace trace = new TapProximity.Trace();
+        for (char c : word.toCharArray()) trace.add("" + c, middle.get(c));
+        return trace.snapshot(word, TapProximity.Keys.of(keys));
+    }
+
+    private static String corrected(PredictionEngine e, String word) {
+        return e.findAutoCorrection(word, false, false, touched(word));
+    }
+
+    @Test
+    public void aSlipGoesToTheWordOfEitherLanguage() {
+        PredictionEngine both = engine(EN, HIN, HIN, EN);
+        // Hinglish slips are never turned into an English word that only happens to be near.
+        assertEquals("nahi", corrected(both, "nahu"));
+        assertEquals("kitne", corrected(both, "kitje"));
+        // English slips still become English.
+        assertEquals("where", corrected(both, "whete"));
+        assertEquals("morning", corrected(both, "mornimg"));
+        for (String w : new String[]{"karu", "chaloge", "yaar", "meeting", "please", "bhej", "haan"}) assertNull(w, corrected(both, w));
+        // Without the pair the English keyboard knows only English.
+        PredictionEngine alone = engine(EN, null, HIN, EN);
+        assertFalse("nahi".equals(corrected(alone, "nahu")));
+    }
+
+    @Test
+    public void capitalsAreKept() {
+        PredictionEngine e = engine(HIN, EN, HIN, EN);
+        assertNull(e.findAutoCorrection("Yaar", false, false));
+        assertNull(e.findAutoCorrection("Meeting", false, false));
+        assertEquals("Mujhe", e.findAutoCorrection("Muuhe", false, false));
+    }
+
+    @Test
+    public void turningThePairOffSeparatesThemAtOnce() {
+        PredictionEngine e = engine(HIN, EN, HIN, EN);
+        assertTrue(typing(e, "acc").contains("account"));
+        e.setPartnerLanguage(null);
+        assertFalse(typing(e, "acc").contains("account"));
+        assertFalse(after(e, "", "good").contains("morning"));
+    }
+
+    @Test
+    public void aThirdLanguageStaysOut() {
+        // Spanish and Hindi are on too, but not in the pair.
+        PredictionEngine e = engine(HIN, EN, HIN, EN, KeyboardPreferences.LANG_ES, KeyboardPreferences.LANG_HI);
+        for (String start : new String[]{"grac", "hol", "mañ", "nah", "acc"}) {
+            for (String w : typing(e, start)) {
+                assertFalse(start + " " + w, w.equals("gracias") || w.equals("hola") || w.equals("mañana"));
+                assertTrue(start + " " + w, w.matches("[\\p{IsLatin}'’ .-]*"));
+            }
+        }
+        e.setActiveLatinLanguage(KeyboardPreferences.LANG_ES);
+        assertTrue(typing(e, "grac").contains("gracias"));
+        assertFalse(typing(e, "nah").contains("nahi"));
+    }
 }

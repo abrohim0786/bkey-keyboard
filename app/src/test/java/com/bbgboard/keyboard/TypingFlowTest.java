@@ -859,4 +859,26 @@ public class TypingFlowTest {
             assertTrue(langs[0] + barWords(), barWords().contains("morning"));
         }
     }
+
+    @Test
+    public void hinglishPunctuationUndoAndPicks() throws Exception {
+        String hin = KeyboardPreferences.LANG_HI_LATN, en = KeyboardPreferences.LANG_EN;
+        new KeyboardPreferences(RuntimeEnvironment.getApplication()).setMultilingualPair(en, hin);
+        ime.onDestroy();
+        start(hin, en);
+        for (String w : new String[]{"arre", ", ", "kya", "? ", "nhi", "! ", "dhire ", "dhire ", "ok", ". "}) {
+            type(w, false);
+            report();
+        }
+        assertEquals("arre, kya? nhi! dhire dhire ok. ", text());
+        openField();
+        type("muuhe", false);
+        report();
+        type(" ", true);
+        assertEquals("mujhe ", text());
+        ime.onBackspaceSingle();   // undoes the correction
+        report();
+        assertTrue(text(), text().startsWith("muuhe"));
+        pickTwoWordsMidText("aaj ", "karo", "mee", "nah");
+    }
 }

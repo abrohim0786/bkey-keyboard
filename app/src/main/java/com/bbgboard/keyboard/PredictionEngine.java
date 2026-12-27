@@ -2574,6 +2574,19 @@ public class PredictionEngine {
         }
     }
 
+    /** The words of the second language near the typed one, most likely first; empty when it is off. */
+    private List<NearMiss> partnerNearMisses(String wordLower) {
+        final String partner = usablePartner(false);
+        if (partner == null) return Collections.emptyList();
+        final String before = activeLangCode;
+        setActiveLatinLanguage(partner);
+        try {
+            return nearMisses(wordLower);
+        } finally {
+            setActiveLatinLanguage(before);
+        }
+    }
+
     private List<String> singleLanguageSuggestions(String currentPrefixRaw, String lastCompletedWordRaw, String lastCompletedWord2Raw, boolean isArabic) {
         if (!ready) return placeholderSlots(isArabic);
         if (dirty) { loadFromPrefs(); dirty = false; }
@@ -3148,10 +3161,22 @@ public class PredictionEngine {
         // for a near word ("thesis").
         Object[] split = isArabic ? null : bestMissingSpaceSplit(wordLower);
         if (split != null && (isArabic || taps == null || !wordLower.equals(tapsWord))) return null;
-        if (isArabic || taps == null || !wordLower.equals(tapsWord)) return countNearCorrection(wordLower, isArabic, strong);
+        final List<NearMiss> second = isArabic ? Collections.<NearMiss>emptyList() : partnerNearMisses(wordLower);
+        if (isArabic || taps == null || !wordLower.equals(tapsWord)) {
+            // Just as near a common word of the second language: which was meant is not known.
+            if (!second.isEmpty() && second.get(0).dist == 1 && second.get(0).prior >= COMMON_PRIOR) return null;
+            return countNearCorrection(wordLower, isArabic, strong);
+        }
         List<NearMiss> ranked = nearMisses(wordLower);
+        // Typing in two languages: the words of both compete for the slip, as LatinIME weighs its
+        // dictionaries together.
+        ranked.removeIf(m -> second.stream().anyMatch(o -> o.word.equalsIgnoreCase(m.word) && o.p >= m.p));
+        ranked.addAll(second);
+        ranked.sort((x, y) -> Double.compare(y.p, x.p));
         if (ranked.isEmpty()) return null;
         String top = ranked.get(0).word;
+        // Into the second language only for a plain slip of one letter.
+        if (second.contains(ranked.get(0)) && !(ranked.get(0).dist == 1 && ranked.get(0).slipLikely)) return null;
         // ...unless the touches show a plain one-letter slip that is clearly more likely than the
         // two words ("goid" is "good", not "go id"), as LatinIME weighs a missing space like any
         // other edit. Otherwise the split stays a suggestion and nothing is changed.
