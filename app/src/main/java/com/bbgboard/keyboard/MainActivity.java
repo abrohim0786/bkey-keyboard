@@ -5074,14 +5074,24 @@ public class MainActivity extends Activity {
                 "Payment isn't available now. It works when bkey is installed from Google Play.");
     }
 
-    /** "Support bkey": three heart keys (1, 2, 3 hearts) that open Google Play's payment sheet. */
+    /** "Support bkey": three amounts and a button that opens Google Play's payment sheet. */
     private void openSupportScreen() {
         LinearLayout root = createSubScreenTemplate(tr("ادعم bkey", "Support bkey"));
         layoutScreenOpen = true;
         updateFloatingFab();
 
         LinearLayout card = createGroupedWhiteCard();
-        card.setPadding(dp(16), dp(16), dp(16), dp(16));
+        card.setPadding(dp(16), dp(20), dp(16), dp(16));
+        card.setClipChildren(false); // the hearts after a payment rise over the text
+
+        ModernIconView heart = new ModernIconView(this, ModernIconView.ICON_HEART,
+                Color.parseColor(SupportKeysView.HEART_RED), Color.TRANSPARENT);
+        heart.setStyle(0.62f, 2f);
+        heart.setBackground(roundedCard(dm("#FEE2E2"), 22));
+        LinearLayout.LayoutParams lpHeart = new LinearLayout.LayoutParams(dp(72), dp(72));
+        lpHeart.gravity = Gravity.CENTER_HORIZONTAL;
+        lpHeart.bottomMargin = dp(16);
+        card.addView(heart, lpHeart);
 
         TextView intro = new TextView(this);
         intro.setText(tr("bkey مجاني وبدون إعلانات. إن أفادك يمكنك دعمه بمبلغ بسيط لمرة واحدة.",
@@ -5089,18 +5099,17 @@ public class MainActivity extends Activity {
         intro.setTextColor(Color.parseColor(dm("#374151")));
         intro.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         intro.setLineSpacing(0f, 1.15f);
-        intro.setGravity(Gravity.START);
+        intro.setGravity(Gravity.CENTER);
         card.addView(intro);
 
-        final SupportKeysView keys = new SupportKeysView(this);
+        final SupportKeysView keys = new SupportKeysView(this, this::dm);
         keys.setLabels(new String[]{
                 tr("شكر بسيط", "Small thanks"),
                 tr("شكر كبير", "Big thanks"),
-                tr("شكر جزيل", "Huge thanks")}, Color.parseColor(dm("#111827")));
+                tr("شكر جزيل", "Huge thanks")}, tr("ادعم بمبلغ %s", "Support with %s"));
         LinearLayout.LayoutParams lpKeys = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        // The top of the view is room for the hearts after a payment; pull it over the text above.
-        lpKeys.topMargin = -dp(SupportKeysView.OVERLAP_DP);
+        lpKeys.topMargin = dp(18);
         card.addView(keys, lpKeys);
 
         final TextView status = new TextView(this);
@@ -5110,7 +5119,7 @@ public class MainActivity extends Activity {
         status.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams lpStatus = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpStatus.topMargin = dp(8);
+        lpStatus.topMargin = dp(12);
         card.addView(status, lpStatus);
 
         root.addView(card);

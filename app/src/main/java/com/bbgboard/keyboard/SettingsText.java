@@ -61,6 +61,7 @@ final class SettingsText {
 
     private static final String[] ES = {
             "Support bkey", "Apoya bkey",
+            "Support with %s", "Apoyar con %s",
             "bkey is free and has no ads. If it helps you, you can support it with a small one-time amount.", "bkey es gratis y no tiene anuncios. Si te sirve, puedes apoyarlo con una pequeña cantidad única.",
             "One-time payment, no subscription.", "Pago único, sin suscripción.",
             "Small thanks", "Un pequeño gracias",
@@ -450,6 +451,7 @@ final class SettingsText {
 
     private static final String[] FR = {
             "Support bkey", "Soutenir bkey",
+            "Support with %s", "Soutenir avec %s",
             "bkey is free and has no ads. If it helps you, you can support it with a small one-time amount.", "bkey est gratuit et sans publicité. S'il vous est utile, vous pouvez le soutenir avec un petit montant unique.",
             "One-time payment, no subscription.", "Paiement unique, sans abonnement.",
             "Small thanks", "Petit merci",
@@ -837,6 +839,7 @@ final class SettingsText {
 
     private static final String[] HI = {
             "Support bkey", "bkey को सपोर्ट करें",
+            "Support with %s", "%s से सपोर्ट करें",
             "bkey is free and has no ads. If it helps you, you can support it with a small one-time amount.", "bkey मुफ़्त है और इसमें विज्ञापन नहीं हैं। अगर यह आपके काम आता है, तो आप एक छोटी एक बार की राशि से इसका समर्थन कर सकते हैं।",
             "One-time payment, no subscription.", "एक बार का भुगतान, कोई सब्सक्रिप्शन नहीं।",
             "Small thanks", "छोटा सा धन्यवाद",
@@ -1226,6 +1229,7 @@ final class SettingsText {
 
     private static final String[] UR = {
             "Support bkey", "bkey کو سپورٹ کریں",
+            "Support with %s", "%s سے سپورٹ کریں",
             "bkey is free and has no ads. If it helps you, you can support it with a small one-time amount.", "bkey مفت ہے اور اس میں اشتہارات نہیں ہیں۔ اگر یہ آپ کے کام آئے تو آپ ایک چھوٹی سی ایک بار کی رقم سے اس کی مدد کر سکتے ہیں۔",
             "One-time payment, no subscription.", "ایک بار کی ادائیگی، کوئی سبسکرپشن نہیں۔",
             "Small thanks", "چھوٹا سا شکریہ",
@@ -1615,6 +1619,7 @@ final class SettingsText {
 
     private static final String[] ID = {
             "Support bkey", "Dukung bkey",
+            "Support with %s", "Dukung dengan %s",
             "bkey is free and has no ads. If it helps you, you can support it with a small one-time amount.", "bkey gratis dan tanpa iklan. Jika bermanfaat bagi Anda, Anda dapat mendukungnya dengan jumlah kecil satu kali.",
             "One-time payment, no subscription.", "Pembayaran satu kali, tanpa langganan.",
             "Small thanks", "Terima kasih kecil",

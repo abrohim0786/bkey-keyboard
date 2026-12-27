@@ -2,105 +2,216 @@ package com.bbgboard.keyboard;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.RectF;
+import android.graphics.Color;
 import android.graphics.Typeface;
-import android.text.TextPaint;
-import android.text.TextUtils;
-import android.view.MotionEvent;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.text.BidiFormatter;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import java.util.function.UnaryOperator;
 
 /**
- * Three full-width rows for the "Support bkey" screen, like the tip lists in other apps:
- * a colored tile with one, two or three hearts, a name, and the price on a colored button.
- * A row shrinks a little when pressed, and after a payment hearts float up from its tile.
+ * The "Support bkey" choices: three amounts side by side, one of them chosen, and one button that
+ * says how much will be paid. After a payment hearts float up from the chosen amount.
  */
-final class SupportKeysView extends View {
+final class SupportKeysView extends LinearLayout {
 
     interface OnKeyListener {
         void onKey(int index);
     }
 
+    static final String HEART_RED = "#EF4444";
     private static final int COUNT = 3;
-
-    // Layout (dp). The top HEAD_DP of the view is empty room for the hearts that float up after
-    // a payment; OVERLAP_DP of it is pulled over the text above (negative margin set by the
-    // screen), so the hearts are drawn in front of the text without a big gap.
-    static final int HEAD_DP = 64;
-    static final int OVERLAP_DP = 46;
-    private static final int ROW_H_DP = 66;
-    private static final int ROW_GAP_DP = 10;
-    private static final int BOTTOM_DP = 2;
-
-    // Light and dark tone of each row: rose, amber, violet.
-    private static final int[] FACE = {0xFFFB7185, 0xFFFBA83C, 0xFFA78BFA};
-    private static final int[] BODY = {0xFFE11D48, 0xFFD97706, 0xFF7C3AED};
 
     // Shown until Google Play gives the real price in the person's own currency.
     private static final String[] DEFAULT_PRICES = {"$1", "$3", "$5"};
 
-    private final String[] prices = new String[COUNT];
-    private final String[] labels = {"Small thanks", "Big thanks", "Huge thanks"};
-    private int titleColor = 0xFF111827;
-
-    private final float density;
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-    private final RectF[] rowRects = new RectF[COUNT];
-    private final float[] press = new float[COUNT];
-    private final Path heartPath = new Path();
-    private final RectF tmp = new RectF();
-
+    private final UnaryOperator<String> colors;
+    private final String[] prices = DEFAULT_PRICES.clone();
+    private final LinearLayout[] tiles = new LinearLayout[COUNT];
+    private final TextView[] amounts = new TextView[COUNT];
+    private final TextView[] currencies = new TextView[COUNT];
+    private final TextView[] names = new TextView[COUNT];
+    private final TextView button;
+    private String buttonText = "%s";
+    private int selected = 1;
     private OnKeyListener listener;
-    private int downIndex = -1;
 
     // Hearts after a purchase.
-    private int heartsKey = -1;
+    private final Drawable heart;
+    private int heartsTile = -1;
     private float heartsProgress = 0f;
     private ValueAnimator heartsAnim;
 
-    SupportKeysView(Context ctx) {
+    /** colors gives the app's light or dark tone of a light color. */
+    SupportKeysView(Context ctx, UnaryOperator<String> colors) {
         super(ctx);
-        this.density = ctx.getResources().getDisplayMetrics().density;
-        for (int i = 0; i < COUNT; i++) rowRects[i] = new RectF();
-        // The same heart as the "Support bkey" icon in settings, at radius 1 around (0, 0).
-        heartPath.moveTo(0f, 0.935f);
-        heartPath.lineTo(-0.145f, 0.803f);
-        heartPath.cubicTo(-0.66f, 0.336f, -1.0f, 0.028f, -1.0f, -0.35f);
-        heartPath.cubicTo(-1.0f, -0.658f, -0.758f, -0.9f, -0.45f, -0.9f);
-        heartPath.cubicTo(-0.276f, -0.9f, -0.109f, -0.819f, 0f, -0.691f);
-        heartPath.cubicTo(0.109f, -0.819f, 0.276f, -0.9f, 0.45f, -0.9f);
-        heartPath.cubicTo(0.758f, -0.9f, 1.0f, -0.658f, 1.0f, -0.35f);
-        heartPath.cubicTo(1.0f, 0.028f, 0.66f, 0.336f, 0.145f, 0.803f);
-        heartPath.lineTo(0f, 0.935f);
-        heartPath.close();
+        this.colors = colors;
+        setOrientation(VERTICAL);
+        setClipChildren(false);
+
+        LinearLayout row = new LinearLayout(ctx);
+        row.setBaselineAligned(false);
+        for (int i = 0; i < COUNT; i++) {
+            final int index = i;
+            LinearLayout tile = new LinearLayout(ctx);
+            tile.setOrientation(VERTICAL);
+            tile.setGravity(Gravity.CENTER);
+            tile.setMinimumHeight(dp(92));
+            tile.setPadding(dp(6), dp(12), dp(6), dp(12));
+            amounts[i] = text(19f, true);
+            currencies[i] = text(12f, false);
+            names[i] = text(12.5f, false);
+            names[i].setPadding(0, dp(6), 0, 0);
+            tile.addView(amounts[i], fullWidth());
+            tile.addView(currencies[i], fullWidth());
+            tile.addView(names[i], fullWidth());
+            tile.setOnClickListener(v -> select(index));
+            LayoutParams lp = new LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+            if (i > 0) lp.setMarginStart(dp(10));
+            row.addView(tile, lp);
+            tiles[i] = tile;
+        }
+        addView(row, fullWidth());
+
+        button = text(16f, true);
+        button.setTextColor(Color.WHITE);
+        button.setPadding(dp(12), 0, dp(12), 0);
+        GradientDrawable blue = new GradientDrawable();
+        blue.setColor(Color.parseColor("#2563EB"));
+        blue.setCornerRadius(dp(16));
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), blue, null));
+        button.setOnClickListener(v -> {
+            if (listener != null) listener.onKey(selected);
+        });
+        LayoutParams lpButton = new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50));
+        lpButton.topMargin = dp(16);
+        addView(button, lpButton);
+
+        heart = ctx.getDrawable(R.drawable.ms_favorite_fill1).mutate();
+        heart.setTint(Color.parseColor(HEART_RED));
+        select(selected);
+        showPrices();
     }
 
     void setOnKeyListener(OnKeyListener l) {
         listener = l;
     }
 
-    /** Row names, and the color of the names (it follows the app's light or dark mode). */
-    void setLabels(String[] l, int color) {
-        for (int i = 0; i < COUNT && l != null && i < l.length; i++) labels[i] = l[i];
-        titleColor = color;
-        invalidate();
+    /** Names of the three amounts, and the button's text with %s where the price goes. */
+    void setLabels(String[] labels, String buttonText) {
+        for (int i = 0; i < COUNT; i++) names[i].setText(labels[i]);
+        this.buttonText = buttonText;
+        showPrices();
     }
 
-    /** Prices for the three rows; a row without one shows the default $1 / $3 / $5. */
+    /** Prices as Google Play writes them; an amount without one shows the default $1 / $3 / $5. */
     void setPrices(String[] p) {
         for (int i = 0; i < COUNT; i++) {
-            prices[i] = (p != null && i < p.length) ? p[i] : null;
+            prices[i] = p != null && i < p.length && p[i] != null ? p[i] : DEFAULT_PRICES[i];
         }
-        invalidate();
+        showPrices();
+    }
+
+    private void showPrices() {
+        for (int i = 0; i < COUNT; i++) {
+            String[] parts = splitPrice(prices[i]);
+            amounts[i].setText(parts[0]);
+            currencies[i].setText(parts[1]);
+            currencies[i].setVisibility(parts[1].isEmpty() ? GONE : VISIBLE);
+            tiles[i].setContentDescription(names[i].getText() + ", " + prices[i]);
+        }
+        showButton();
+    }
+
+    private void showButton() {
+        button.setText(buttonText.replace("%s", BidiFormatter.getInstance().unicodeWrap(prices[selected])));
+        requestLayout();
+    }
+
+    /**
+     * "SAR 12.99" becomes the number and the currency under it. A price with a plain sign ("$3",
+     * "4,99 €") stays whole.
+     */
+    static String[] splitPrice(String price) {
+        String p = price.replaceAll("[\\u200E\\u200F\\u061C]", "").replace('\u00A0', ' ').trim();
+        int first = -1;
+        int last = -1;
+        for (int i = 0; i < p.length(); i++) {
+            if (Character.isDigit(p.charAt(i))) {
+                if (first < 0) first = i;
+                last = i;
+            }
+        }
+        if (first < 0) return new String[]{p, ""};
+        String currency = (p.substring(0, first) + p.substring(last + 1)).trim();
+        if (currency.codePoints().noneMatch(Character::isLetter)) return new String[]{p, ""};
+        return new String[]{p.substring(first, last + 1), currency};
+    }
+
+    private void select(int index) {
+        selected = index;
+        for (int i = 0; i < COUNT; i++) {
+            boolean on = i == index;
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(color(on ? "#EFF6FF" : "#FFFFFF"));
+            bg.setCornerRadius(dp(16));
+            bg.setStroke(dp(on ? 2 : 1), color(on ? "#2563EB" : "#E2E8F0"));
+            tiles[i].setBackground(new RippleDrawable(ColorStateList.valueOf(0x1A2563EB), bg, null));
+            tiles[i].setSelected(on);
+            amounts[i].setTextColor(color(on ? "#2563EB" : "#111827"));
+            currencies[i].setTextColor(color("#6B7280"));
+            names[i].setTextColor(color(on ? "#2563EB" : "#4B5563"));
+        }
+        showButton();
+    }
+
+    @Override
+    protected void onMeasure(int widthSpec, int heightSpec) {
+        int width = MeasureSpec.getSize(widthSpec);
+        int inTile = (width - 2 * dp(10)) / COUNT - 2 * dp(6);
+        fit(amounts, 19f, 8f, inTile, false);
+        fit(currencies, 12f, 8f, inTile, false);
+        // A name may take more than one line, but its words are never cut.
+        if (!fit(names, 12.5f, 11f, inTile, false)) fit(names, 12.5f, 7f, inTile, true);
+        fit(new TextView[]{button}, 16f, 9f, width - 2 * dp(12), false);
+        for (TextView name : names) name.setMinLines(1);
+        super.onMeasure(widthSpec, heightSpec);
+        int lines = 1;
+        for (TextView name : names) lines = Math.max(lines, name.getLineCount());
+        if (lines > 1) { // the same height for the three names keeps the amounts on one line
+            for (TextView name : names) name.setMinLines(lines);
+            super.onMeasure(widthSpec, heightSpec);
+        }
+    }
+
+    /** One size for all the texts: the largest where each (or each word of it) fits the width. */
+    private boolean fit(TextView[] texts, float maxSp, float minSp, int width, boolean byWord) {
+        for (float size = maxSp; ; size -= 0.5f) {
+            boolean fits = true;
+            for (TextView t : texts) {
+                t.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
+                String text = t.getText().toString();
+                for (String part : byWord ? text.split(" ") : new String[]{text}) {
+                    if (Math.ceil(t.getPaint().measureText(part)) > width) fits = false;
+                }
+            }
+            if (fits || size <= minSp) return fits;
+        }
     }
 
     void playThanks(int index) {
-        heartsKey = index;
         if (heartsAnim != null) heartsAnim.cancel();
+        heartsTile = index;
         heartsAnim = ValueAnimator.ofFloat(0f, 1f);
         heartsAnim.setDuration(1400);
         heartsAnim.setInterpolator(new DecelerateInterpolator());
@@ -111,7 +222,7 @@ final class SupportKeysView extends View {
         heartsAnim.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(android.animation.Animator animation) {
-                heartsKey = -1;
+                heartsTile = -1;
                 invalidate();
             }
         });
@@ -125,204 +236,50 @@ final class SupportKeysView extends View {
     }
 
     @Override
-    protected void onMeasure(int widthSpec, int heightSpec) {
-        int w = MeasureSpec.getSize(widthSpec);
-        int h = HEAD_DP + COUNT * ROW_H_DP + (COUNT - 1) * ROW_GAP_DP + BOTTOM_DP;
-        setMeasuredDimension(w, (int) (h * density));
+    protected void dispatchDraw(Canvas c) {
+        super.dispatchDraw(c);
+        if (heartsTile >= 0 && heartsTile < COUNT) drawFloatingHearts(c, tiles[heartsTile]);
     }
 
-    @Override
-    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
-        float rowH = ROW_H_DP * density;
-        float gap = ROW_GAP_DP * density;
-        float top = HEAD_DP * density;
-        for (int i = 0; i < COUNT; i++) {
-            float t = top + i * (rowH + gap);
-            rowRects[i].set(0f, t, w, t + rowH);
-        }
-    }
-
-    private boolean rtl() {
-        return getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-    }
-
-    /** x measured from the start edge (left in LTR, right in RTL). */
-    private float sx(float fromStart) {
-        return rtl() ? getWidth() - fromStart : fromStart;
-    }
-
-    @Override
-    protected void onDraw(Canvas c) {
-        boolean rtl = rtl();
-        float w = getWidth();
-        float pad = 12 * density;
-        float tile = 44 * density;
-        float pillH = 38 * density;
-        float pillPadX = 16 * density;
-
-        for (int i = 0; i < COUNT; i++) {
-            RectF r = rowRects[i];
-            float s = 1f - 0.03f * press[i];
-            c.save();
-            c.scale(s, s, r.centerX(), r.centerY());
-
-            // Row: a soft tint of its color.
-            paint.setShader(null);
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(withAlpha(FACE[i], 0.16f + 0.08f * press[i]));
-            c.drawRoundRect(r, 20 * density, 20 * density, paint);
-
-            float cy = r.centerY();
-
-            // Tile with one, two or three hearts.
-            float tileL = rtl ? w - pad - tile : pad;
-            tmp.set(tileL, cy - tile / 2f, tileL + tile, cy + tile / 2f);
-            paint.setColor(withAlpha(BODY[i], 0.16f));
-            c.drawRoundRect(tmp, 13 * density, 13 * density, paint);
-            drawTileHearts(c, tmp.centerX(), cy, i);
-
-            // Price button at the end of the row.
-            String price = prices[i] != null ? prices[i] : DEFAULT_PRICES[i];
-            text.setTypeface(Typeface.DEFAULT_BOLD);
-            text.setTextSize(15 * density);
-            text.setTextAlign(Paint.Align.CENTER);
-            float pillW = Math.max(72 * density, text.measureText(price) + pillPadX * 2);
-            float pillL = rtl ? pad : w - pad - pillW;
-            tmp.set(pillL, cy - pillH / 2f, pillL + pillW, cy + pillH / 2f);
-            paint.setColor(BODY[i]);
-            c.drawRoundRect(tmp, pillH / 2f, pillH / 2f, paint);
-            text.setColor(0xFFFFFFFF);
-            c.drawText(price, tmp.centerX(), cy - (text.ascent() + text.descent()) / 2f, text);
-
-            // Name between the tile and the button.
-            float nameStart = pad + tile + 14 * density;
-            float nameAvail = w - nameStart - pad - pillW - 10 * density;
-            text.setTypeface(Typeface.DEFAULT_BOLD);
-            text.setTextSize(16 * density);
-            text.setColor(titleColor);
-            text.setTextAlign(rtl ? Paint.Align.RIGHT : Paint.Align.LEFT);
-            CharSequence name = TextUtils.ellipsize(labels[i], text, Math.max(0f, nameAvail), TextUtils.TruncateAt.END);
-            c.drawText(name, 0, name.length(), sx(nameStart), cy - (text.ascent() + text.descent()) / 2f, text);
-
-            c.restore();
-        }
-
-        if (heartsKey >= 0 && heartsKey < COUNT) drawFloatingHearts(c, rowRects[heartsKey]);
-    }
-
-    /** One heart in the middle, two side by side, or three in a small triangle, like the settings icon. */
-    private void drawTileHearts(Canvas c, float cx, float cy, int i) {
-        float d = density;
-        int color = BODY[i];
-        if (i == 0) {
-            drawHeart(c, cx, cy, 9.4f * d, color, 1f);
-        } else if (i == 1) {
-            drawHeart(c, cx - 7.5f * d, cy, 6.6f * d, color, 1f);
-            drawHeart(c, cx + 7.5f * d, cy, 6.6f * d, color, 1f);
-        } else {
-            drawHeart(c, cx, cy - 6.5f * d, 5.6f * d, color, 1f);
-            drawHeart(c, cx - 7f * d, cy + 6f * d, 5.6f * d, color, 1f);
-            drawHeart(c, cx + 7f * d, cy + 6f * d, 5.6f * d, color, 1f);
-        }
-    }
-
-    /** Hearts that rise from the tile of the row that was bought, grow a little, and fade. */
-    private void drawFloatingHearts(Canvas c, RectF row) {
-        float pad = 12 * density;
-        float tile = 44 * density;
-        float tileCx = rtl() ? getWidth() - pad - tile / 2f : pad + tile / 2f;
-        // dx (dp from the tile), start delay, rise (dp), size
-        float[] dx = {-16f, 18f, 44f, -4f, 30f, 62f};
+    /** Hearts that rise from the amount that was paid, grow a little, and fade. */
+    private void drawFloatingHearts(Canvas c, View tile) {
+        // dx (dp from the middle of the tile), start delay, rise (dp), size
+        float[] dx = {-30f, 6f, 32f, -14f, 20f, -4f};
         float[] delay = {0f, 0.06f, 0.12f, 0.2f, 0.27f, 0.34f};
-        float[] rise = {44f, 72f, 60f, 92f, 82f, 54f};
+        float[] rise = {64f, 92f, 80f, 112f, 102f, 74f};
         float[] size = {1.3f, 1.7f, 1.15f, 1.5f, 1.25f, 1.0f};
-        float startY = row.centerY();
-        float dir = rtl() ? -1f : 1f;
+        float cx = tile.getLeft() + tile.getWidth() / 2f;
+        float startY = tile.getTop() + tile.getHeight() / 2f;
         for (int h = 0; h < dx.length; h++) {
             float t = (heartsProgress - delay[h]) / (1f - delay[h]);
             if (t <= 0f) continue;
-            if (t > 1f) t = 1f;
-            float x = tileCx + dir * dx[h] * density;
-            float y = startY - t * rise[h] * density;
-            float a = t < 0.65f ? 1f : 1f - (t - 0.65f) / 0.35f;
-            float s = 13f * size[h] * density * (0.6f + 0.4f * Math.min(1f, t * 2f));
-            drawHeart(c, x, y, s, BODY[heartsKey], 0.95f * a);
+            float x = cx + dp(dx[h]);
+            float y = startY - t * dp(rise[h]);
+            float r = dp(15) * size[h] * (0.6f + 0.4f * Math.min(1f, t * 2f));
+            heart.setAlpha(Math.round(242 * (t < 0.65f ? 1f : 1f - (t - 0.65f) / 0.35f)));
+            heart.setBounds((int) (x - r), (int) (y - r), (int) (x + r), (int) (y + r));
+            heart.draw(c);
         }
     }
 
-    private void drawHeart(Canvas c, float cx, float cy, float radius, int color, float alpha) {
-        c.save();
-        c.translate(cx, cy);
-        c.scale(radius, radius);
-        paint.setShader(null);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(withAlpha(color, alpha));
-        c.drawPath(heartPath, paint);
-        c.restore();
+    private TextView text(float sp, boolean bold) {
+        TextView t = new TextView(getContext());
+        t.setGravity(Gravity.CENTER);
+        t.setMaxLines(3);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        return t;
     }
 
-    private static int withAlpha(int color, float alpha) {
-        int a = Math.round(((color >>> 24) & 0xFF) * Math.max(0f, Math.min(1f, alpha)));
-        return (color & 0x00FFFFFF) | (a << 24);
+    private static LayoutParams fullWidth() {
+        return new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
-    private int keyAt(float x, float y) {
-        for (int i = 0; i < COUNT; i++) {
-            RectF r = rowRects[i];
-            if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return i;
-        }
-        return -1;
+    private int color(String lightHex) {
+        return Color.parseColor(colors.apply(lightHex));
     }
 
-    private void animatePress(final int i, float to) {
-        if (i < 0) return;
-        ValueAnimator a = ValueAnimator.ofFloat(press[i], to);
-        a.setDuration(90);
-        a.addUpdateListener(v -> {
-            press[i] = (float) v.getAnimatedValue();
-            invalidate();
-        });
-        a.start();
-    }
-
-    @Override
-    public boolean onTouchEvent(MotionEvent e) {
-        switch (e.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN: {
-                int i = keyAt(e.getX(), e.getY());
-                if (i < 0) return false;
-                downIndex = i;
-                animatePress(i, 1f);
-                return true;
-            }
-            case MotionEvent.ACTION_MOVE: {
-                if (downIndex >= 0 && keyAt(e.getX(), e.getY()) != downIndex) {
-                    animatePress(downIndex, 0f);
-                    downIndex = -1;
-                }
-                return true;
-            }
-            case MotionEvent.ACTION_UP: {
-                int i = downIndex;
-                downIndex = -1;
-                if (i >= 0) {
-                    animatePress(i, 0f);
-                    performClick();
-                    if (listener != null) listener.onKey(i);
-                }
-                return true;
-            }
-            case MotionEvent.ACTION_CANCEL: {
-                if (downIndex >= 0) animatePress(downIndex, 0f);
-                downIndex = -1;
-                return true;
-            }
-        }
-        return super.onTouchEvent(e);
-    }
-
-    @Override
-    public boolean performClick() {
-        return super.performClick();
+    private int dp(float v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
     }
 }
