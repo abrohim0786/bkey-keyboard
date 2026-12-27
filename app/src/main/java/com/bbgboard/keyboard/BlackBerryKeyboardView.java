@@ -126,6 +126,7 @@ public class BlackBerryKeyboardView extends View {
     // Bangla: typed phonetically on the same plain Latin QWERTY as English (the service maps the
     // Latin letters to Bangla), so it only needs its own label, digits and danda.
     private boolean isBangla = false;
+    private boolean banglaAfterConsonant = false;
     // Russian: its own Cyrillic layout (ЙЦУКЕН, as on Gboard), with capitals like Latin.
     private boolean isRussian = false;
     private boolean isUkrainian = false;
@@ -294,6 +295,7 @@ public class BlackBerryKeyboardView extends View {
     private final Paint keyBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint keyShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint keySpecialBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint banglaVowelRowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint keyPressedPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fretLinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint keyDividerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -2308,18 +2310,30 @@ public class BlackBerryKeyboardView extends View {
             toolbarIconColor = mainTextPaint.getColor();
             enterArrowPaint.setColor(mainTextPaint.getColor());
         }
+        banglaVowelRowPaint.setColor(blendArgb(keyBgPaint.getColor(), keySpecialBgPaint.getColor(), 0.45f));
         if (customBgActive) {
             int keyAlpha = Math.max(64, Math.min(255, Math.round(customBgKeyAlpha * 255f / 100f)));
             int baseKeyA = Color.alpha(keyBgPaint.getColor());
             int baseSpecA = Color.alpha(keySpecialBgPaint.getColor());
+            int baseVowelA = Color.alpha(banglaVowelRowPaint.getColor());
             int basePressA = Color.alpha(keyPressedPaint.getColor());
             int baseShadowA = Color.alpha(keyShadowPaint.getColor());
             keyBgPaint.setAlpha(Math.min(baseKeyA, keyAlpha));
             keySpecialBgPaint.setAlpha(Math.min(baseSpecA, Math.max(48, Math.round(keyAlpha * 0.90f))));
+            banglaVowelRowPaint.setAlpha(Math.min(baseVowelA, Math.max(54, Math.round(keyAlpha * 0.94f))));
             keyPressedPaint.setAlpha(Math.min(basePressA, Math.min(255, keyAlpha + 35)));
             keyShadowPaint.setAlpha(Math.round(baseShadowA * keyAlpha / 255f));
             sugBarPaint.setAlpha(Math.max(125, Math.min(235, keyAlpha + 35)));
         }
+    }
+
+    private static int blendArgb(int a, int b, float t) {
+        float inv = 1f - t;
+        int alpha = Math.round(Color.alpha(a) * inv + Color.alpha(b) * t);
+        int red = Math.round(Color.red(a) * inv + Color.red(b) * t);
+        int green = Math.round(Color.green(a) * inv + Color.green(b) * t);
+        int blue = Math.round(Color.blue(a) * inv + Color.blue(b) * t);
+        return Color.argb(alpha, red, green, blue);
     }
 
     public int getShellColor() {
@@ -2615,6 +2629,16 @@ public class BlackBerryKeyboardView extends View {
 
     public boolean isBangla() {
         return isBangla;
+    }
+
+    /** Updates Bangla Alphabetical Row 1 between independent vowels and matras when changed. */
+    public void setBanglaAfterConsonant(boolean after) {
+        if (this.banglaAfterConsonant == after) return;
+        this.banglaAfterConsonant = after;
+        if (isBangla && !isSymbols && !isNumericFieldMode
+                && prefs.getBanglaLayout() == KeyboardPreferences.BANGLA_LAYOUT_ALPHABETICAL) {
+            rebuildKeys();
+        }
     }
 
     public boolean isRussian() {
@@ -3355,6 +3379,8 @@ public class BlackBerryKeyboardView extends View {
                 rows.addAll(buildSymbolsRows());
             } else if (isArabic) {
                 rows.addAll(buildArabicGboardRows());
+            } else if (isBangla && prefs.getBanglaLayout() == KeyboardPreferences.BANGLA_LAYOUT_ALPHABETICAL) {
+                rows.addAll(BanglaAlphabeticalLayout.rows(banglaAfterConsonant));
             } else if (isBangla && prefs.getBanglaLayout() == 2) {
                 rows.addAll(ProbhatLayout.rows(isShift || isCapsLock));
             } else if (isBangla && prefs.getBanglaLayout() >= 1) {
@@ -5693,7 +5719,7 @@ public class BlackBerryKeyboardView extends View {
         h = mix(h, (long) getResources().getConfiguration().uiMode);
         // The paints never change identity, so the list is made once (this runs every frame).
         if (signaturePaints == null) {
-            signaturePaints = new Paint[]{keyBgPaint, keyShadowPaint, keySpecialBgPaint, keyPressedPaint, fretLinePaint,
+            signaturePaints = new Paint[]{keyBgPaint, keyShadowPaint, keySpecialBgPaint, banglaVowelRowPaint, keyPressedPaint, fretLinePaint,
                     keyDividerPaint, mainTextPaint, subTextPaint, iconStrokePaint, enterArrowPaint, enterFillPaint,
                     stylePaint, shiftActiveAccentPaint, outlinePaint};
         }
@@ -5841,6 +5867,10 @@ public class BlackBerryKeyboardView extends View {
             bg = enterFillPaint;
         } else if (isSpecial) {
             bg = keySpecialBgPaint;
+        } else if (isBangla && !isSymbols && !isNumericFieldMode
+                && prefs.getBanglaLayout() == KeyboardPreferences.BANGLA_LAYOUT_ALPHABETICAL
+                && isBanglaVowelRowKey(k)) {
+            bg = banglaVowelRowPaint;
         } else {
             bg = keyBgPaint;
         }
@@ -6857,12 +6887,23 @@ public class BlackBerryKeyboardView extends View {
         isHindi = KeyboardPreferences.LANG_HI.equals(code);
         isUrdu = KeyboardPreferences.LANG_UR.equals(code);
         isBangla = KeyboardPreferences.LANG_BN.equals(code);
+        if (!isBangla) banglaAfterConsonant = false;
         isRussian = KeyboardPreferences.LANG_RU.equals(code);
         isUkrainian = KeyboardPreferences.LANG_UK.equals(code);
         isGreek = KeyboardPreferences.LANG_EL.equals(code);
         isGerman = KeyboardPreferences.LANG_DE.equals(code);
         isFarsi = KeyboardPreferences.LANG_FA.equals(code);
         isTurkish = KeyboardPreferences.LANG_TR.equals(code);
+    }
+
+    private boolean isBanglaVowelRowKey(KeyDef k) {
+        int vowelRowIdx = numberRowShown ? 1 : 0;
+        if (vowelRowIdx >= rows.size()) return false;
+        List<KeyDef> row = rows.get(vowelRowIdx);
+        for (int i = 0; i < row.size(); i++) {
+            if (row.get(i) == k) return true;
+        }
+        return false;
     }
 
     private void toggleLanguage() {

@@ -42,17 +42,21 @@ public final class BanglaComposer {
     /**
      * Appends one roman key and shows its Bangla. Returns false, and changes nothing, for
      * anything that is not a single ASCII letter, digit or phonetic punctuation key. In
-     * fixed-layout mode, a single Bengali character is appended as-is instead.
+     * fixed-layout mode, a 1-to-3 char Bengali sequence (including conjuncts like ্য, ্র, র্)
+     * is appended as-is so it stays inside the composing word.
      */
     public boolean handleCharacter(String text) {
-        if (text == null || text.length() != 1) return false;
-        char c = text.charAt(0);
+        if (text == null || text.isEmpty()) return false;
         if (fixed) {
-            // Fixed layout: Bangla keys (and explicit joiners) are already the final output.
-            if (!isBanglaLetter(c) && c != '\u200C' && c != '\u200D') return false;
+            // Fixed layout: Bangla keys (and 1-3 char conjuncts / explicit joiners) are already the final output.
+            if (text.length() > 3) return false;
+            for (int i = 0; i < text.length(); i++) {
+                char ch = text.charAt(i);
+                if (!isBanglaLetter(ch) && ch != '\u200C' && ch != '\u200D') return false;
+            }
             InputConnection ic = connection();
             if (ic == null) return false;
-            roman.append(c);
+            roman.append(text);
             String rendered = roman.toString();
             ic.setComposingText(rendered, 1);
             renderedText = rendered;
@@ -60,6 +64,8 @@ public final class BanglaComposer {
             composing = true;
             return true;
         }
+        if (text.length() != 1) return false;
+        char c = text.charAt(0);
         if (!isPhoneticKey(c)) return false;
         InputConnection ic = connection();
         if (ic == null) return false;
@@ -128,6 +134,11 @@ public final class BanglaComposer {
     /** True while a word is being built, i.e. while backspace should edit the roman buffer. */
     public boolean isComposing() {
         return composing;
+    }
+
+    /** Last character in the active composing buffer, or 0 when empty. */
+    public char lastChar() {
+        return roman.length() > 0 ? roman.charAt(roman.length() - 1) : 0;
     }
 
     private void render(InputConnection ic) {

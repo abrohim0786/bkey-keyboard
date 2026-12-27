@@ -167,6 +167,30 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         return phoneticFieldOk();
     }
 
+    private boolean banglaAlphabeticalActive() {
+        return keyboardView != null && keyboardView.isBangla()
+                && keyboardPrefs.getBanglaLayout() == KeyboardPreferences.BANGLA_LAYOUT_ALPHABETICAL;
+    }
+
+    private void syncBanglaVowelMode() {
+        if (keyboardView == null) return;
+        if (!banglaAlphabeticalActive()) {
+            keyboardView.setBanglaAfterConsonant(false);
+            return;
+        }
+        char last = 0;
+        if (banglaComposer != null && banglaComposer.isComposing()) {
+            last = banglaComposer.lastChar();
+        } else {
+            InputConnection ic = getCurrentInputConnection();
+            CharSequence before = ic != null ? textBefore(ic, 1) : null;
+            if (before != null && before.length() > 0) {
+                last = before.charAt(before.length() - 1);
+            }
+        }
+        keyboardView.setBanglaAfterConsonant(BanglaAlphabeticalLayout.isBanglaConsonant(last));
+    }
+
     /** A plain text field where letters may be turned into another script (not a password,
      *  email or number field). */
     private boolean phoneticFieldOk() {
@@ -2643,6 +2667,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         // refreshed when the letter was typed, so they are not worked out (and drawn) twice.
         // (Only when a refresh was asked for after the last commit: a commit that did not ask
         // for one still gets it here, as before.)
+        syncBanglaVowelMode();
         if (!ownCommit || refreshedAtCommit != commitCount) refreshPredictions();
     }
 
@@ -5950,6 +5975,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private void refreshPredictionsNow() {
         if (keyboardView == null) return;
+        syncBanglaVowelMode();
         final int gen = ++predictionGen;
         keyboardView.clearTouchHint();
         if (hindiComposer != null && hindiComposer.isComposing() && keyboardView.isHindi()) {
@@ -6375,6 +6401,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             if (" ".equals(text) || "।".equals(text) || ".".equals(text)) {
                 composer().finish();
             } else if (composer().handleCharacter(text)) {
+                syncBanglaVowelMode();
                 refreshPredictions();
                 return;
             } else if (composer().isComposing()) {
@@ -6507,6 +6534,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 ? BkeyUnicodeFonts.transform(text, keyboardPrefs.getUnicodeFontStyle())
                 : text;
         ic.commitText(outText, 1);
+        syncBanglaVowelMode();
         refreshPredictions();
     }
 
@@ -6603,6 +6631,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             // autocorrect/undo state cannot show an Undo chip instead of Bangla suggestions.
             lastAutoCorrectOriginal = null;
             lastAutoCorrectResult = null;
+            syncBanglaVowelMode();
             refreshPredictions();
             return true;
         }
@@ -6662,6 +6691,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (deleted) {
             lastAutoCorrectOriginal = null;
             lastAutoCorrectResult = null;
+            syncBanglaVowelMode();
             refreshPredictions();
         }
         return deleted;

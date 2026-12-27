@@ -1736,7 +1736,9 @@ public class KeyboardPreferences {
         return getDutchLayout() == NL_LAYOUT_AZERTY;
     }
 
-    /** Bangla key layout: 0 = phonetic (default), 1 = BSTI Mobile (BDS 1738:2018), 2 = Probhat. */
+    /** Bangla key layout: 0 = phonetic (default), 1 = BSTI Mobile (BDS 1738:2018), 2 = Probhat, 3 = Alphabetical (অআই). */
+    public static final int BANGLA_LAYOUT_ALPHABETICAL = 3;
+
     public int getBanglaLayout() {
         return prefs.getInt("bangla_layout", 0);
     }
