@@ -42,9 +42,13 @@ public class TypingFlowTest {
 
     @Before
     public void setUp() throws Exception {
+        start(KeyboardPreferences.LANG_EN);
+    }
+
+    private void start(String lang) throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();
         KeyboardPreferences prefs = new KeyboardPreferences(ctx);
-        prefs.setEnabledLanguages(Arrays.asList(KeyboardPreferences.LANG_EN));
+        prefs.setEnabledLanguages(Arrays.asList(lang));
         // Auto-correct is off by default; these tests check it too.
         ctx.getSharedPreferences("bb_keyboard_settings_v7", Context.MODE_PRIVATE).edit()
                 .putBoolean("auto_correct_enabled", true).commit();
@@ -732,5 +736,89 @@ public class TypingFlowTest {
         useLanguage(KeyboardPreferences.LANG_EN);
         type("as aa dd ow", true);
         assertEquals("as aa dd ow", text());
+    }
+
+    private void putCursorIn(String before, String after) {
+        field.setText(before + after);
+        field.setSelection(before.length());
+        report();
+    }
+
+    private String textWithCursor() {
+        int at = field.getSelectionStart();
+        return text().substring(0, at) + "|" + text().substring(at);
+    }
+
+    /** Picks two words in a row before " {after}": neither joins or deletes the word after them. */
+    private void pickTwoWordsMidText(String before, String after, String first, String second) throws Exception {
+        putCursorIn(before, " " + after);
+        type(first, true);
+        String one = barWords().get(1);
+        ime.onSwipeUpSuggestion(1);
+        report();
+        assertEquals(before + one + " |" + after, textWithCursor());
+        type(second, true);
+        assertEquals(before + one + " " + second + "| " + after, textWithCursor());
+        String two = barWords().get(1);
+        ime.onSwipeUpSuggestion(1);
+        report();
+        assertEquals(before + one + " " + two + " |" + after, textWithCursor());
+    }
+
+    @Test
+    public void picksMidTextKeepTheNextWord() throws Exception {
+        pickTwoWordsMidText("I want ", "today", "wat", "no");
+    }
+
+    @Test
+    public void picksMidTextKeepTheNextWordInBanglaProbhat() throws Exception {
+        ime.onDestroy();
+        new KeyboardPreferences(RuntimeEnvironment.getApplication()).setBanglaLayout(2);
+        start(KeyboardPreferences.LANG_BN);
+        pickTwoWordsMidText("আমি ", "খাই", "ভা", "এ");
+    }
+
+    @Test
+    public void typingAfterAMidTextPickAddsOneSpaceOnly() throws Exception {
+        putCursorIn("I want ", " today");
+        type("wat", true);
+        String word = barWords().get(1);
+        ime.onSwipeUpSuggestion(1);
+        report();
+        type(" ", true);     // the habit of pressing space after a pick
+        type("now", true);
+        assertEquals("I want " + word + " now| today", textWithCursor());
+    }
+
+    @Test
+    public void typingAfterAPickAtTheEndIsUnchanged() throws Exception {
+        type("hel", true);
+        String word = barWords().get(1);
+        ime.onSwipeUpSuggestion(1);
+        report();
+        type("now", true);
+        assertEquals(word + " now|", textWithCursor());
+    }
+
+    @Test
+    public void correctionMidTextKeepsTheNextWord() throws Exception {
+        putCursorIn("I want ", " today");
+        type("agian ", true);
+        assertEquals("I want again |today", textWithCursor());   // one space, not two
+        type("no", true);
+        assertEquals("I want again no| today", textWithCursor());
+        String word = barWords().get(1);
+        ime.onSwipeUpSuggestion(1);
+        report();
+        assertEquals("I want again " + word + " |today", textWithCursor());
+    }
+
+    @Test
+    public void correctionMidTextIsStillUndoneByBackspace() throws Exception {
+        putCursorIn("I want ", " today");
+        type("agian ", true);
+        ime.onBackspaceSingle();
+        report();
+        assertTrue(textWithCursor(), text().startsWith("I want agian") && text().endsWith("today"));
     }
 }

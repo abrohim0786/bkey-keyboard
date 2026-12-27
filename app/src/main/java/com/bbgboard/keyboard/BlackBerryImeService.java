@@ -4805,6 +4805,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (ic == null) return;
         final String acceptedWord = lastSuggestionWord;
         lastSuggestionWord = null;
+        if (acceptedWord != null) keepSpaceBeforeNextWord(ic, acceptedWord);
+        else if (lastAutoCorrectResult != null && !" ".equals(text)) keepSpaceBeforeNextWord(ic, lastAutoCorrectResult);
         if (hindiTranslitActive()) {
             if (hindiComposer().handleCharacter(text)) {
                 refreshPredictions();
@@ -5575,6 +5577,18 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private boolean spaceAfterCursor(InputConnection ic, int offset) {
         CharSequence a = ic.getTextAfterCursor(offset + 1, 0);
         return a != null && a.length() > offset && a.charAt(offset) == ' ';
+    }
+
+    /**
+     * Typing on after a word picked or corrected mid-text: its space is the one that was already there
+     * ("water |today"), so the next word gets a space of its own ("water n| today") and never
+     * joins the word after it.
+     */
+    private void keepSpaceBeforeNextWord(InputConnection ic, String word) {
+        CharSequence before = textBefore(ic, word.length() + 1);
+        if (before == null || !(word + " ").contentEquals(before)) return;
+        if (wordTailAfterCursor(ic) == 0) return;
+        ic.commitText(" ", 0);   // 0: the cursor stays before the space
     }
 
     private static boolean containsLetter(String s) {
