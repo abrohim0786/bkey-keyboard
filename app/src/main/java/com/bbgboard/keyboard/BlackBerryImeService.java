@@ -314,6 +314,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private LinearLayout clipHeaderRow;
 
     private FrameLayout inlineStrip;
+    private HorizontalScrollView inlineStripScroll;
     private LinearLayout inlineStripRow;
     private boolean inlineHasSuggestions = false;
     private int inlineGen = 0;
@@ -1974,6 +1975,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             inlineFieldKey = fieldKey(getCurrentInputEditorInfo());
             final int gen = ++inlineGen;
             inlineStripRow.removeAllViews();
+            inlineStripScroll.scrollTo(0, 0);
             inlineHasSuggestions = false;
             updateInlineStripVisibility();
             if (list == null || list.isEmpty()) return true;
@@ -1992,7 +1994,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             // must not cover the words, so the bar keeps them, as Gboard does.
             boolean anyUnpinned = false;
             for (android.view.inputmethod.InlineSuggestion s : list) {
-                if (s.getInfo() == null || !s.getInfo().isPinned()) { anyUnpinned = true; break; }
+                if (!isPinned(s)) { anyUnpinned = true; break; }
             }
             if (!anyUnpinned) return true;
             String pkg = currentEditorPackage();
@@ -2002,17 +2004,24 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             // A little narrower than before and clear of the bar's top and bottom edges (as on
             // Gboard), never below the smallest size asked for in the request.
             int chipH = Math.max(Math.min(barH, dp(30)), barH - dp(12));
-            final android.util.Size size = new android.util.Size(dp(160), chipH);
-            for (android.view.inputmethod.InlineSuggestion suggestion : list) {
-                suggestion.inflate(this, size, getMainExecutor(), view -> {
+            // The logins and codes first, in the order they were sent; the password manager's own
+            // button ("Passwords", the key) after them and only as wide as it needs.
+            List<android.view.inputmethod.InlineSuggestion> ordered = new ArrayList<>();
+            for (android.view.inputmethod.InlineSuggestion s : list) if (!isPinned(s)) ordered.add(s);
+            for (android.view.inputmethod.InlineSuggestion s : list) if (isPinned(s)) ordered.add(s);
+            int barW = keyboardView != null && keyboardView.getWidth() > 0
+                    ? keyboardView.getWidth() : getResources().getDisplayMetrics().widthPixels;
+            final int chipW = inlineChipWidth(barW, ordered.size());
+            final View[] chips = new View[ordered.size()];
+            for (int i = 0; i < chips.length; i++) {
+                final int slot = i;
+                final boolean pinned = isPinned(ordered.get(i));
+                android.util.Size size = new android.util.Size(
+                        pinned ? ViewGroup.LayoutParams.WRAP_CONTENT : chipW, chipH);
+                ordered.get(i).inflate(this, size, getMainExecutor(), view -> {
                     if (view == null || gen != inlineGen || inlineStripRow == null) return;
-                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size.getWidth(), size.getHeight());
-                    // A small gap on each side so several chips don't touch.
-                    lp.leftMargin = dp(3);
-                    lp.rightMargin = dp(3);
-                    inlineStripRow.addView(view, lp);
-                    inlineHasSuggestions = true;
-                    updateInlineStripVisibility();
+                    int w = pinned && view.getLayoutParams() != null ? view.getLayoutParams().width : chipW;
+                    addInlineChip(chips, slot, view, w, chipH);
                 });
             }
             return true;
@@ -2020,6 +2029,31 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             AppLogger.log("Autofill", "onInlineSuggestionsResponse()", t);
             return false;
         }
+    }
+
+    @TargetApi(Build.VERSION_CODES.R)
+    private static boolean isPinned(android.view.inputmethod.InlineSuggestion s) {
+        return s.getInfo() != null && s.getInfo().isPinned();
+    }
+
+    /** 160dp each, or narrower (never under 110dp) so that all the chips fit the bar. */
+    private int inlineChipWidth(int barWidth, int count) {
+        int share = (barWidth - dp(4)) / Math.max(1, count) - dp(6);
+        return Math.max(dp(110), Math.min(dp(160), share));
+    }
+
+    /** Puts a chip in its own place: they get ready in any order. */
+    private void addInlineChip(View[] chips, int slot, View view, int width, int height) {
+        int at = 0;
+        for (int i = 0; i < slot; i++) if (chips[i] != null) at++;
+        chips[slot] = view;
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(width, height);
+        // A small gap on each side so several chips don't touch.
+        lp.leftMargin = dp(3);
+        lp.rightMargin = dp(3);
+        inlineStripRow.addView(view, at, lp);
+        inlineHasSuggestions = true;
+        updateInlineStripVisibility();
     }
 
     @TargetApi(Build.VERSION_CODES.R)
@@ -2051,6 +2085,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         inlineStrip = new FrameLayout(this);
         inlineStrip.setBackgroundColor(Color.parseColor("#161920"));
         HorizontalScrollView hs = new HorizontalScrollView(this);
+        inlineStripScroll = hs;
+        // On a right-to-left phone too, the first chip is the one in view when some don't fit.
+        hs.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         hs.setHorizontalScrollBarEnabled(false);
         // The row is at least as wide as the strip, so a few chips sit in the middle; more chips
         // than fit still scroll sideways.
