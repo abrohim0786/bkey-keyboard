@@ -442,8 +442,10 @@ public class BlackBerryKeyboardView extends View {
                 }
                 // No emoji in a password or a number pad: the comma (or globe) in the emoji
                 // key's place opens no emoji pop-up there.
-                boolean emojiOff = isEmojiHost(touchDownKey) && voiceEmojiDisabled;
-                if ((touchDownKey.type == KeyType.CHAR || touchDownKey.type == KeyType.PERIOD || touchDownKey.type == KeyType.LANGUAGE)
+                boolean emojiOff = (isEmojiHost(touchDownKey) || touchDownKey.type == KeyType.EMOJI) && voiceEmojiDisabled;
+                if ((touchDownKey.type == KeyType.CHAR || touchDownKey.type == KeyType.PERIOD
+                        || touchDownKey.type == KeyType.LANGUAGE
+                        || (touchDownKey.type == KeyType.EMOJI && emojiKeySuggestion == null))
                         && !touchDownKey.alts.isEmpty() && !emojiOff) {
                     longPressConsumed = true;
                     activePreviewKey = null;
@@ -4413,42 +4415,50 @@ public class BlackBerryKeyboardView extends View {
         boolean singleLanguage = prefs.getEnabledLanguages().size() < 2;
         String spaceLabel = singleLanguage ? ""
                 : (showSwipeArrows ? ("‹  " + currentLangName + "  ›") : currentLangName);
+        // When multiple languages are enabled without space-swipe switching, show both a
+        // dedicated 1-tap Emoji key and a dedicated 1-tap Globe key side-by-side (like Gboard).
+        boolean showBothEmojiAndGlobe = languageKeyShown() && !emojiKeyHidden() && !voiceEmojiDisabled;
         // The emoji key (or the globe key in its place) is exactly as wide as an English letter
         // key: a tenth of the row. The width it gives up goes to the ?123 key.
         float rowTotal = 1.25f + 1.0f + 4.7f + 1.0f + 1.35f;
         float emojiW = rowTotal / 10f;
+        float globeW = showBothEmojiAndGlobe ? emojiW * 0.90f : 0f;
         // Extra keys beside the space bar (Persian's half-space) have one fixed size, three
         // quarters of a letter key, and the space bar gives up exactly that width.
         int extraKeys = isFarsi ? 1 : 0;
         float extraW = emojiW * 0.75f;
         // The period key is a letter wide too, like the emoji key; the space bar takes the rest.
         float periodW = emojiW;
-        float spaceW = 4.7f + (1.0f - periodW) - extraKeys * extraW;
+        float spaceW = 4.7f + (1.0f - periodW) - extraKeys * extraW - globeW;
         // ?123 and Enter are one width, as on other keyboards: they share what is left
         // after the emoji, space and period keys, so the space bar keeps its width.
         float sideW = (1.25f + (1.0f - emojiW) + 1.35f) / 2f;
         float symW = sideW;
-        List<KeyDef> bottom = new ArrayList<>(Arrays.asList(
-            new KeyDef(symLabel, "", Collections.<String>emptyList(), KeyType.SYMBOLS, symW),
-
-            languageKeyShown()
-                ? new KeyDef("🌐", "", Collections.singletonList("😀"), KeyType.LANGUAGE, emojiW)
-                : (emojiKeyHidden()
-                    ? makeEmojiHostKey(emojiW)
-                    : new KeyDef("😀", "", Collections.<String>emptyList(), KeyType.EMOJI, emojiW)),
-            new KeyDef(spaceLabel, "", Collections.<String>emptyList(), KeyType.SPACE, spaceW),
-            // On the symbols pages the ? key is right there, so the period shows no ? of its own.
-            new KeyDef(isHindi ? "।" : (isUrdu ? "۔" : (isBangla ? "।" : ".")), isSymbols ? "" : (isRtlScript() ? "؟" : "?"),
-                    (isArabic || isFarsi) ? Arrays.asList("؟", "،", "!", "؛", ":", "…")
-                            : isUrdu ? Arrays.asList("؟", "،", "!", "؛", ":", "…", ".")
-                            : isBangla ? Arrays.asList("?", ".", ",", "!", ";", ":", "…", "।।")
-                            : (isHindi ? Arrays.asList("?", ".", ",", "!", ";", ":", "…", "॥")
-                            : KeyboardPreferences.LANG_ES.equals(currentLangCode)
-                                    ? Arrays.asList("?", "¿", ",", "!", "¡", ";", ":", "…")
-                                    : Arrays.asList("?", ",", "!", ";", ":", "…")),
-                    KeyType.PERIOD, periodW),
-            new KeyDef("↵", "", Collections.<String>emptyList(), KeyType.ENTER, sideW)
-        ));
+        String commaAlt = isRtlScript() ? "،" : ",";
+        List<KeyDef> bottom = new ArrayList<>();
+        bottom.add(new KeyDef(symLabel, "", Collections.<String>emptyList(), KeyType.SYMBOLS, symW));
+        if (showBothEmojiAndGlobe) {
+            bottom.add(new KeyDef("😀", commaAlt, Collections.singletonList(commaAlt), KeyType.EMOJI, emojiW));
+            bottom.add(new KeyDef("🌐", "", Collections.<String>emptyList(), KeyType.LANGUAGE, globeW));
+        } else {
+            bottom.add(languageKeyShown()
+                    ? new KeyDef("🌐", "", Collections.singletonList("😀"), KeyType.LANGUAGE, emojiW)
+                    : (emojiKeyHidden()
+                        ? makeEmojiHostKey(emojiW)
+                        : new KeyDef("😀", "", Collections.<String>emptyList(), KeyType.EMOJI, emojiW)));
+        }
+        bottom.add(new KeyDef(spaceLabel, "", Collections.<String>emptyList(), KeyType.SPACE, spaceW));
+        // On the symbols pages the ? key is right there, so the period shows no ? of its own.
+        bottom.add(new KeyDef(isHindi ? "।" : (isUrdu ? "۔" : (isBangla ? "।" : ".")), isSymbols ? "" : (isRtlScript() ? "؟" : "?"),
+                (isArabic || isFarsi) ? Arrays.asList("؟", "،", "!", "؛", ":", "…")
+                        : isUrdu ? Arrays.asList("؟", "،", "!", "؛", ":", "…", ".")
+                        : isBangla ? Arrays.asList("?", ".", ",", "!", ";", ":", "…", "।।")
+                        : (isHindi ? Arrays.asList("?", ".", ",", "!", ";", ":", "…", "॥")
+                        : KeyboardPreferences.LANG_ES.equals(currentLangCode)
+                                ? Arrays.asList("?", "¿", ",", "!", "¡", ";", ":", "…")
+                                : Arrays.asList("?", ",", "!", ";", ":", "…")),
+                KeyType.PERIOD, periodW));
+        bottom.add(new KeyDef("↵", "", Collections.<String>emptyList(), KeyType.ENTER, sideW));
         // Second symbols page, as on Gboard: the comma and period keys give way to < and >
         // (« and » for Arabic script).
         if (isSymbols && symbolsPage2) {
@@ -4465,7 +4475,18 @@ public class BlackBerryKeyboardView extends View {
         }
         // Persian: a half-space key (zero-width non-joiner) next to the space bar, as on Gboard.
         // Its fixed width comes out of the space bar's, so the row keeps its total width.
-        if (isFarsi) bottom.add(3, new KeyDef(ZWNJ, "", Collections.<String>emptyList(), KeyType.CHAR, extraW));
+        if (isFarsi) {
+            int spaceIdx = -1;
+            for (int i = 0; i < bottom.size(); i++) {
+                if (bottom.get(i).type == KeyType.SPACE) {
+                    spaceIdx = i;
+                    break;
+                }
+            }
+            if (spaceIdx >= 0) {
+                bottom.add(spaceIdx + 1, new KeyDef(ZWNJ, "", Collections.<String>emptyList(), KeyType.CHAR, extraW));
+            }
+        }
         return bottom;
     }
 
@@ -6799,9 +6820,9 @@ public class BlackBerryKeyboardView extends View {
         return prefs.isHideEmojiKey() && prefs.isSpaceSwipeLangEnabled();
     }
 
-    /** The two keys that stand in for the emoji key: the comma key and the language key. */
+    /** The two keys that stand in for the emoji key: the comma key and a standalone language key hosting emoji. */
     private static boolean isEmojiHost(KeyDef k) {
-        return k != null && (k.emojiHost || k.type == KeyType.LANGUAGE);
+        return k != null && (k.emojiHost || (k.type == KeyType.LANGUAGE && k.alts != null && !k.alts.isEmpty()));
     }
 
     /** Keys whose long-press opens emoji: the host keys, and the emoji key while a suggestion shows. */
