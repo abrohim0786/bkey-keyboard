@@ -47,14 +47,6 @@ final class SureMisspellings {
         }
     }
 
-    /** Drops every wrong form that is a word the user taught: never marked, whatever the language. */
-    void removeRealWords(Collection<String> words) {
-        if (words == null) return;
-        for (String w : words) {
-            if (w != null) fixes.remove(w.toLowerCase(Locale.ROOT));
-        }
-    }
-
     /** Notes the wrong forms that are real words in one language's dictionary (only those are kept). */
     void markRealWords(String lang, Collection<String> words) {
         if (words == null) return;

@@ -186,17 +186,5 @@ public class SpellCheckerTest {
         s.add("en", c);
         s.add("es", c);
         assertEquals("world", s.check("wrold", null));
-        s.removeRealWords(Collections.singletonList("Wrold"));
-        assertNull(s.check("wrold", null));
-    }
-
-    @Test
-    public void wordsTheUserTaughtAreNeverMarked() {
-        SureMisspellings s = new SureMisspellings();
-        Map<String, String> a = new HashMap<>(); a.put("dekuji", "děkuji");
-        s.add("cs", a);
-        assertEquals("děkuji", s.check("dekuji", null));
-        s.removeRealWords(Collections.singletonList("dekuji"));
-        assertNull(s.check("dekuji", null));
     }
 }
