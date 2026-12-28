@@ -1464,12 +1464,13 @@ public class PredictionEngine {
         addArBigram("اللهم", "صل", 92); addArBigram("اللهم", "آمين", 75); addArBigram("اللهم", "لك", 60);
         addArBigram("صل", "وسلم", 92); addArBigram("صل", "على", 80);
 
-        addEnWord("The", 120); addEnWord("I", 115); addEnWord("On", 95);
-        addEnWord("Hello", 90); addEnWord("How", 88); addEnWord("are", 85);
+        // In small letters, as in dict_en.txt: "The" beside "the" would compete as a second word.
+        addEnWord("I", 115); addEnWord("on", 95);
+        addEnWord("hello", 90); addEnWord("how", 88); addEnWord("are", 85);
         addEnWord("you", 95); addEnWord("good", 85); addEnWord("morning", 82);
         addEnWord("thank", 90); addEnWord("thanks", 85); addEnWord("please", 85);
         addEnWord("keyboard", 80); addEnWord("BlackBerry", 85); addEnWord("to", 100);
-        addEnWord("the", 110); addEnWord("and", 105); addEnWord("for", 95);
+        addEnWord("the", 120); addEnWord("and", 105); addEnWord("for", 95);
         addEnWord("with", 88); addEnWord("this", 90); addEnWord("that", 85);
 
         addEnBigram("the", "best", 70); addEnBigram("the", "next", 65); addEnBigram("the", "same", 60);
@@ -2481,6 +2482,20 @@ public class PredictionEngine {
                 : new ArrayList<>(ranked.subList(0, Math.min(MAX_EXTRAS, ranked.size())));
     }
 
+    /** The touches of the word being suggested for, while the bar is worked out; null when not known. */
+    private TapProximity barTaps = null;
+
+    /** The same, knowing where each letter was touched (for a letter hit instead of the space). */
+    public synchronized List<List<String>> getSuggestionsWithExtras(String currentPrefixRaw, String lastCompletedWordRaw,
+                                                                    String lastCompletedWord2Raw, boolean isArabic, TapProximity touches) {
+        barTaps = touches;
+        try {
+            return getSuggestionsWithExtras(currentPrefixRaw, lastCompletedWordRaw, lastCompletedWord2Raw, isArabic);
+        } finally {
+            barTaps = null;
+        }
+    }
+
     /** The three slots and, after them, the next-best words: [slots, extras]. */
     public synchronized List<List<String>> getSuggestionsWithExtras(String currentPrefixRaw, String lastCompletedWordRaw,
                                                                     String lastCompletedWord2Raw, boolean isArabic) {
@@ -2749,14 +2764,18 @@ public class PredictionEngine {
             }
             boolean prefixIsTop = !sorted.isEmpty() && fold(sorted.get(0)).equals(prefixFolded);
             if (!prefixIsTop) ordered.add(prefix);
+            // One word in two shapes ("Keyboard" as the user writes it, "keyboard") takes one slot.
+            java.util.Set<String> shown = new java.util.HashSet<>();
+            for (String w : ordered) shown.add(fold(w));
             for (int i = 1; i < sorted.size() && ordered.size() < 3; i++) {
                 String w = sorted.get(i);
-                if (!fold(w).equals(prefixFolded)) ordered.add(w);
+                if (!fold(w).equals(prefixFolded) && shown.add(fold(w))) ordered.add(w);
             }
             if (ordered.isEmpty()) ordered.add(prefix);
-            if (!hadCompletions && !isArabic) {
+            if (!hadCompletions) {
                 // "thisis" -> "this is": offered right after the word as typed, never put in on its own.
-                String split = missingSpaceSplit(prefixLower);
+                String split = isArabic ? null : missingSpaceSplit(prefixLower);
+                if (split == null) split = letterForSpaceSplit(prefixLower, isArabic);
                 if (split != null) {
                     int at = ordered.indexOf(prefix);
                     ordered.add(Math.min(at < 0 ? 1 : at + 1, ordered.size()), split);
@@ -3380,6 +3399,37 @@ public class PredictionEngine {
             }
         }
         return best == null ? null : new Object[]{best, bestP};
+    }
+
+    /**
+     * A letter hit instead of the space ("thankbyou"), as LatinIME's space substitution: the two
+     * common words around a letter touched in the bottom third of its key, right above the space key. Only a
+     * suggestion. Null when the touches are not known or no letter was touched there.
+     */
+    private String letterForSpaceSplit(String typedFolded, boolean isArabic) {
+        int n = typedFolded.length();
+        if (barTaps == null || n < 5 || n > 24 || !barTaps.isFor(n)) return null;
+        // Composed scripts: what is typed is not letter by letter what was touched.
+        if (!isArabic && (latinIsHindi || latinIsUrdu || latinIsBangla || latinIsVietnamese)) return null;
+        java.util.TreeMap<String, List<String>> byFold = isArabic ? baseArByFold : currentLatinByFold();
+        if (byFold.containsKey(typedFolded) || learnedByFold.containsKey(typedFolded)) return null;
+        Map<String, Integer> words = isArabic ? baseArWords : currentLatinWords();
+        double logSize = Math.log(Math.max(2, words.size()));
+        String best = null;
+        double bestP = 0;
+        for (int i = 1; i < n - 1; i++) {
+            if (!barTaps.bySpace(i)) continue;
+            String a = typedFolded.substring(0, i), b = typedFolded.substring(i + 1);
+            if (!splitPartOk(a) || !splitPartOk(b)) continue;
+            String wa = commonForm(a, byFold, words, logSize), wb = commonForm(b, byFold, words, logSize);
+            if (wa == null || wb == null) continue;
+            double p = dictionaryPrior(words.get(wa), logSize) * dictionaryPrior(words.get(wb), logSize);
+            if (p > bestP) {
+                bestP = p;
+                best = wa + " " + wb;
+            }
+        }
+        return best;
     }
 
     /** Two letters at least, except English "a" and "I". */

@@ -4621,16 +4621,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         try {
             predictionExecutor.execute(() -> {
                 if (gen != predictionGen) return;
-                final List<String> suggestions;
-                final List<String> extras;
-                if (keyWordsMode) {
-                    List<List<String>> both = predictionEngine.getSuggestionsWithExtras(c0, c1, c2, arabic);
-                    suggestions = both.get(0);
-                    extras = both.get(1);
-                } else {
-                    suggestions = predictionEngine.getThreeSuggestions(c0, c1, c2, arabic);
-                    extras = java.util.Collections.emptyList();
-                }
+                final List<List<String>> both = predictionEngine.getSuggestionsWithExtras(c0, c1, c2, arabic, touches);
+                final List<String> suggestions = both.get(0);
+                final List<String> extras = keyWordsMode ? both.get(1) : java.util.Collections.emptyList();
                 final java.util.Set<String> nextLetters = touchHintOk ? predictionEngine.possibleNextLetters(c0, arabic) : null;
                 // Everything the main thread needs from the word lists is worked out here, so it
                 // never waits on them (they are busy learning right after a space): each word's

@@ -78,4 +78,13 @@ public class PlainSlipTest {
             assertTrue(w[0] + " " + w[1] + " " + bar, bar.contains(w[2]));
         }
     }
+
+    @Test
+    public void aWordTheUserWritesWithACapitalTakesOneSlot() {
+        PredictionEngine e = engine("en");
+        for (int i = 0; i < 5; i++) e.learnWordAndTransition("Keyboard", "say", "", false, false, true);
+        List<String> bar = e.getThreeSuggestions("keyboar", "", "", false);
+        assertTrue(bar.toString(), bar.contains("Keyboard") && bar.contains("keyboards") && !bar.contains("keyboard"));
+        assertEquals("Keyboard", e.preferredCase("keyboard"));
+    }
 }

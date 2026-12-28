@@ -21,17 +21,24 @@ final class TapProximity {
     static final class Keys {
         final Map<String, float[]> rects;
         final float keyWidth;
+        /** The space key, null when the layout has none. */
+        final float[] space;
 
-        private Keys(Map<String, float[]> rects, float keyWidth) {
+        private Keys(Map<String, float[]> rects, float keyWidth, float[] space) {
             this.rects = rects;
             this.keyWidth = keyWidth;
+            this.space = space;
         }
 
         static Keys of(List<List<BlackBerryKeyboardView.KeyDef>> rows) {
             Map<String, float[]> rects = new HashMap<>();
             Map<Integer, Integer> widths = new HashMap<>();
+            float[] space = null;
             for (List<BlackBerryKeyboardView.KeyDef> row : rows) {
                 for (BlackBerryKeyboardView.KeyDef k : row) {
+                    if (k.type == BlackBerryKeyboardView.KeyType.SPACE) {
+                        space = new float[]{k.rect.left, k.rect.top, k.rect.right, k.rect.bottom};
+                    }
                     if (k.type != BlackBerryKeyboardView.KeyType.CHAR || k.main == null || k.main.isEmpty()) continue;
                     String l = k.main.toLowerCase(Locale.ROOT);
                     if (!rects.containsKey(l)) rects.put(l, new float[]{k.rect.left, k.rect.top, k.rect.right, k.rect.bottom});
@@ -43,7 +50,7 @@ final class TapProximity {
             for (Map.Entry<Integer, Integer> e : widths.entrySet()) {
                 if (e.getValue() > bestCount) { best = e.getKey(); bestCount = e.getValue(); }
             }
-            return new Keys(rects, best);
+            return new Keys(rects, best, space);
         }
     }
 
@@ -141,5 +148,19 @@ final class TapProximity {
         float dx = Math.max(Math.max(r[0] - xs[i], 0f), xs[i] - r[2]);
         float dy = Math.max(Math.max(r[1] - ys[i], 0f), ys[i] - r[3]);
         return (float) Math.hypot(dx, dy) / keys.keyWidth;
+    }
+
+    /** Whether these are the touches of a word of this many letters. */
+    boolean isFor(int letters) {
+        return xs.length == letters;
+    }
+
+    /** Whether the i-th letter's key sits right above the space key and was touched in its bottom third. */
+    boolean bySpace(int i) {
+        float[] key = keys.rects.get(String.valueOf(word.charAt(i))), space = keys.space;
+        if (key == null || space == null || Float.isNaN(xs[i])) return false;
+        float height = key[3] - key[1];
+        return space[1] - key[3] < height / 2 && xs[i] >= space[0] && xs[i] <= space[2]
+                && ys[i] >= key[3] - height / 3;
     }
 }
