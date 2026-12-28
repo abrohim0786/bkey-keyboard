@@ -2346,10 +2346,10 @@ public class PredictionEngine {
         if (minKey != null) t.remove(minKey);
     }
 
-    // Up to 10,000 learned words (as the README says); past that the least-used are dropped,
-    // down to 7,500, so the trim runs rarely.
+    // Up to 10,000 learned words (as docs/FEATURES.md says); past that the least-used are dropped,
+    // down to 9,000, so the trim runs rarely.
     private static final int MAX_LEARNED_WORDS = 10000;
-    private static final int TRIM_LEARNED_WORDS_TO = 7500;
+    private static final int TRIM_LEARNED_WORDS_TO = 9000;
     // Words that have learned next words. Without a limit this list only ever grew, making the
     // saved data (rewritten on every save) bigger over months. The weakest are dropped first.
     private static final int MAX_BIGRAM_WORDS = 12000;
@@ -2371,7 +2371,11 @@ public class PredictionEngine {
     private void pruneWords() {
         if (learnedWords.size() <= MAX_LEARNED_WORDS) return;
         List<Map.Entry<String, Integer>> list = new ArrayList<>(learnedWords.entrySet());
-        Collections.sort(list, (x, y) -> Integer.compare(y.getValue(), x.getValue()));
+        // The most typed stay; among words typed as often, the ones typed last.
+        Collections.sort(list, (x, y) -> {
+            int c = Integer.compare(y.getValue(), x.getValue());
+            return c != 0 ? c : Integer.compare(learnedWordDay.getOrDefault(y.getKey(), 0), learnedWordDay.getOrDefault(x.getKey(), 0));
+        });
         Map<String, Integer> keep = new HashMap<>();
         for (int i = 0; i < TRIM_LEARNED_WORDS_TO && i < list.size(); i++) keep.put(list.get(i).getKey(), list.get(i).getValue());
         learnedWords.clear();
@@ -3967,15 +3971,13 @@ public class PredictionEngine {
         // are checked instead of the whole list. Same keys, same scores: the result does not
         // depend on the order they are visited in. Learned words (a short list) are scanned.
         LengthIndex li = lengthIndex.get(byFold);
+        final long typed = lettersOf(prefixLower);
         if (li != null && li.count == byFold.size()) {
-            final long typed = lettersOf(prefixLower);
             for (int len = Math.max(1, plen - maxDist); len <= plen + maxDist && len < li.byLength.size(); len++) {
                 List<String> keys = li.byLength.get(len);
                 long[] letters = li.letters.get(len);
                 for (int i = 0; i < letters.length; i++) {
-                    // An edit brings in at most one new letter and drops at most one, so a word with
-                    // more letters of its own than the edits allowed can't be near: skipped here.
-                    if (Long.bitCount(typed & ~letters[i]) > maxDist || Long.bitCount(letters[i] & ~typed) > maxDist) continue;
+                    if (tooManyOwnLetters(typed, letters[i], maxDist)) continue;
                     String key = keys.get(i);
                     List<String> words = byFold.get(key);
                     if (words != null) nearMissKey(prefixLower, plen, maxDist, key, words, wordCounts, mode, sink);
@@ -3984,8 +3986,18 @@ public class PredictionEngine {
             return;
         }
         for (Map.Entry<String, List<String>> entry : byFold.entrySet()) {
-            nearMissKey(prefixLower, plen, maxDist, entry.getKey(), entry.getValue(), wordCounts, mode, sink);
+            String key = entry.getKey();
+            if (Math.abs(key.length() - plen) > maxDist || tooManyOwnLetters(typed, lettersOf(key), maxDist)) continue;
+            nearMissKey(prefixLower, plen, maxDist, key, entry.getValue(), wordCounts, mode, sink);
         }
+    }
+
+    /**
+     * An edit brings in at most one new letter and drops at most one, so a word with more letters
+     * of its own than the edits allowed can't be near: it is skipped before the full comparison.
+     */
+    private static boolean tooManyOwnLetters(long typed, long word, int edits) {
+        return Long.bitCount(typed & ~word) > edits || Long.bitCount(word & ~typed) > edits;
     }
 
     private void nearMissKey(String prefixLower, int plen, int maxDist, String key, List<String> words,
