@@ -408,6 +408,21 @@ Russian one) even with a capital letter, is
 never seen as a word in wordfreq (in the language or in English; for Swahili, in its two Leipzig corpora), is not one letter away from any
 other word of the language, and comes from one word only. The first letter is never changed.
 
+## Hinglish
+
+app/src/main/assets/dict_hi_latn.txt and extra_hi_latn.txt (Hindi in Latin letters) take their order from dict_hi.txt
+(see above) and their spellings from the Dakshina dataset of Google Research
+(https://github.com/google-research-datasets/dakshina, CC-BY-SA-4.0), where native speakers wrote Hindi words in Latin
+letters. A word was kept only if it passed the three rules:
+1. Form: letters a-z only, and the spelling matches the sounds of the Hindi word letter by letter.
+2. Validity: the Hindi word is also known to wordfreq, and at least two people wrote it that way (or it is also in the
+   Aksharantar dataset, https://github.com/AI4Bharat/IndicXlit).
+3. Safety: no crude or sexual words, no names of people, and no English words written by sound, all checked by hand.
+   Names were found with Aksharantar and the names-dataset package, used only as filters.
+The usual chat spellings (theek, zindagi, kyun) and about 160 spoken forms were added by hand. Other known spellings
+(nhi, thik, jindagi) are in extra_hi_latn.txt: never suggested and never changed. pairs_hi_latn.txt is pairs_hi.txt in
+these spellings plus everyday phrases written by hand, and emoji_kw/hi_latn.txt is the Hindi and English CLDR lists.
+
 ## Next-word pairs
 
 app/src/main/assets/pairs_xx.txt hold words that often follow each other: 500 pairs for each language and 5,000 for
@@ -432,3 +447,12 @@ forms of a main-list word without its accents, and vulgar words (checked against
 used only as a filter) were left out. For Arabic, Persian and Bangla a word was kept only when it is
 a word of the main list with a prefix or an ending (و، ال، ـها...). These words are only used as known
 words, ranked below every word of the main list.
+
+All the dictionaries except Swahili and Vietnamese (checked, nothing to remove) went through one more
+pass. Names of people, misspelled or joined words, very rare words and words the rules were unsure
+about were taken out of the suggestions; countries and cities stay. Most of them were moved to
+extra_xx.txt, so a name that is typed is never changed. Names were found with the capital letters and
+the translations of the OpenSubtitles corpus (https://opus.nlpl.eu, http://www.opensubtitles.org) and
+the names-dataset package (https://github.com/philipperemy/name-dataset), rare words with wordfreq,
+Tatoeba and TED, and spelling with the LibreOffice Hunspell dictionaries; places were recognised with
+GeoNames (CC-BY-4.0). These were used only as filters and are not included.

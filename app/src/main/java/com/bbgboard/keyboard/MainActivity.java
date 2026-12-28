@@ -183,7 +183,7 @@ public class MainActivity extends Activity {
     /** Cards, rows and fields on the light settings pages: half a step off pure white. */
     private static final String CARD_WHITE = "#F6F7F9";
     /** The light settings pages' background: one step darker than #F2F4F8, as the keyboard's. */
-    private static final String PAGE_BG = "#EDEFF3";
+    private static final String PAGE_BG = "#EBEDEF";
 
     private String dm(String lightHex) {
         if (lightHex == null || prefs == null || !prefs.isAppDarkMode()) return lightHex;
@@ -193,13 +193,13 @@ public class MainActivity extends Activity {
             case "#4B5563": case "#475569": return "#B7BBC2";
             case "#44474E": return "#C4C7C5";
             case "#6B7280": case "#5F6368": return "#9AA0AC";
-            case "#9CA3AF": return "#868C97";
+            case "#9CA3AF": case "#7D8492": return "#868C97";
             case "#C4C8CF": return "#4A4C56";
             case "#D1D5DB": return "#3A3B44";
-            case "#E2E8F0": case "#E5E7EB": return "#33343C";
+            case "#E2E8F0": case "#E5E7EB": case "#D2D9E3": return "#33343C";
             case "#FFFFFF": case CARD_WHITE:
             case "#F9FAFB": case "#F8FAFC": case "#FAFAFA": case "#F8F9FA": return "#1E1F24";
-            case "#F4F6F9": case "#F5F6F8": return "#1C1D22";
+            case "#F4F6F9": case "#F5F6F8": case "#EDF0F5": return "#1C1D22";
             case "#EFF0F3": case "#EDEFF2":
             case "#F3F4F6": case "#F1F5F9": case "#EEF0F3": return "#24252B";
             case "#F2F4F8": case PAGE_BG: return "#121318";
@@ -327,12 +327,7 @@ public class MainActivity extends Activity {
         ));
 
         showHomeGboardSettingsMenu();
-        // The keyboard's tools panel can open a page straight away (Themes, Languages, Preferences).
-        String openScreen = getIntent() != null ? getIntent().getStringExtra(EXTRA_OPEN_SCREEN) : null;
-        if ("themes".equals(openScreen)) openThemeAndStyleScreen();
-        else if ("languages".equals(openScreen)) openLanguagesScreen();
-        else if ("preferences".equals(openScreen)) openPreferencesScreen();
-        else if ("shortcuts".equals(openScreen)) openShortcutsScreen();
+        openRequestedScreen(getIntent());
 
         FrameLayout rootContainer = new FrameLayout(this);
         rootContainer.setLayoutParams(new ViewGroup.LayoutParams(
@@ -373,6 +368,29 @@ public class MainActivity extends Activity {
         } else if (intent != null && intent.getBooleanExtra(EXTRA_OPEN_THEME_SETTINGS, false)) {
             openThemeAndStyleScreen();
         }
+    }
+
+    /** The keyboard's tools panel can open a page straight away (Themes, Languages, Preferences). */
+    private void openRequestedScreen(Intent intent) {
+        String openScreen = intent != null ? intent.getStringExtra(EXTRA_OPEN_SCREEN) : null;
+        if ("themes".equals(openScreen)) openThemeAndStyleScreen();
+        else if ("languages".equals(openScreen)) openLanguagesScreen();
+        else if ("preferences".equals(openScreen)) openPreferencesScreen();
+        else if ("shortcuts".equals(openScreen)) openShortcutsScreen();
+    }
+
+    /** Opening the settings while they are open arrives here instead of adding a second copy
+     *  (singleTop; singleTask would cancel a Google Play purchase left half way). The app icon
+     *  returns to the page that was left; the keyboard opens the home page or its own page. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent.hasCategory(Intent.CATEGORY_LAUNCHER)) return;
+        closeFloatingTester();
+        scrollStack.clear();
+        showHomeGboardSettingsMenu();
+        openRequestedScreen(intent);
     }
 
     /** bkey and Plus share one applicationId, so sideloading one over the other replaces the
@@ -418,9 +436,9 @@ public class MainActivity extends Activity {
         fab.setBackground(fabBg);
         fab.setElevation(dp(4));
         fab.setAlpha(0.74f);
-        ModernIconView fabIcon = new ModernIconView(this, ModernIconView.ICON_BACK_KEYBOARD, Color.WHITE, Color.parseColor(dm("#33FFFFFF")));
-        fabIcon.setStyle(0.9f, 1.7f);
-        FrameLayout.LayoutParams lpFabIcon = new FrameLayout.LayoutParams(Math.round(dp(26) * 0.98f), Math.round(dp(26) * 0.98f));
+        ModernIconView fabIcon = new ModernIconView(this, ModernIconView.ICON_TRY_KEYBOARD, Color.WHITE, Color.TRANSPARENT);
+        fabIcon.setStyle(1f, 1.7f);
+        FrameLayout.LayoutParams lpFabIcon = new FrameLayout.LayoutParams(dp(34), dp(34));   // a 28dp icon
         lpFabIcon.gravity = Gravity.CENTER;
         fab.addView(fabIcon, lpFabIcon);
         FrameLayout.LayoutParams lpFab = new FrameLayout.LayoutParams((int) (dp(56) * 0.93f), (int) (dp(56) * 0.93f));
@@ -486,8 +504,8 @@ public class MainActivity extends Activity {
         floatingTestFab.setVisibility(!layoutScreenOpen && isOwnImeEnabled() && isOwnImeSelected() ? View.VISIBLE : View.GONE);
     }
 
-    // The layout page has Done/Cancel in the corner where the floating button sits, and the stats
-    // and About pages have nothing to type: the button is hidden on those pages.
+    // The layout page has Done/Cancel in the corner where the floating button sits, and the stats,
+    // Support and About pages (with Backup and Error log) have nothing to type: the button is hidden on those pages.
     private boolean layoutScreenOpen = false;
 
     private void closeFloatingTester() {
@@ -879,7 +897,7 @@ public class MainActivity extends Activity {
         int copyrightYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
         TextView copyrightTv = new TextView(this);
         copyrightTv.setText("© bkey " + copyrightYear + tr(" — مرخّص بموجب GPL-3.0-or-later", " — Licensed under GPL-3.0-or-later"));
-        copyrightTv.setTextColor(Color.parseColor(dm("#9CA3AF")));
+        copyrightTv.setTextColor(Color.parseColor(dm("#7D8492")));
         copyrightTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         copyrightTv.setGravity(Gravity.CENTER);
         copyrightTv.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
@@ -1144,7 +1162,7 @@ public class MainActivity extends Activity {
         View[] fills = new View[2];
         for (int i = 0; i < 2; i++) {
             FrameLayout track = new FrameLayout(this);
-            track.setBackground(roundedCard(dm("#E5E7EB"), 3));
+            track.setBackground(roundedCard(dm("#D2D9E3"), 3));
             LinearLayout.LayoutParams lpT = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
             if (i == 0) lpT.setMarginEnd(dp(6));
             View f = new View(this);
@@ -1208,7 +1226,7 @@ public class MainActivity extends Activity {
         note.setText(step == 1
                 ? tr("يعرض أندرويد تنبيهاً قياسياً عند تفعيل أي لوحة مفاتيح.", "Android shows a standard notice when you turn on any keyboard.")
                 : tr("يمكنك التبديل بين لوحات المفاتيح في أي وقت.", "You can switch keyboards anytime."));
-        note.setTextColor(Color.parseColor(dm("#9CA3AF")));
+        note.setTextColor(Color.parseColor(dm("#7D8492")));
         note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         note.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams lpNote = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -1320,7 +1338,7 @@ public class MainActivity extends Activity {
         LinearLayout pill = new LinearLayout(this);
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setBackground(borderedBox(dm("#F5F6F8"), dm("#E5E7EB"), 22));
+        pill.setBackground(borderedBox(dm("#EDF0F5"), dm("#D2D9E3"), 22));
         pill.setPadding(dp(14), dp(2), dp(14), dp(2));
         ModernIconView ic = new ModernIconView(this, iconType, accent, Color.TRANSPARENT);
         ic.setStyle(0.9f, 1.4f);
@@ -1329,7 +1347,7 @@ public class MainActivity extends Activity {
         EditText et = new EditText(this);
         et.setHint(hint);
         et.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
-        et.setHintTextColor(Color.parseColor(dm("#9CA3AF")));
+        et.setHintTextColor(Color.parseColor(dm("#7D8492")));
         et.setTextColor(Color.parseColor(dm("#111827")));
         et.setBackground(null);
         et.setPadding(dp(10), dp(12), dp(4), dp(12));
@@ -1776,6 +1794,8 @@ public class MainActivity extends Activity {
 
     private void openErrorLogScreen() {
         LinearLayout root = createSubScreenTemplate(tr("سجل الأخطاء", "Error log"), this::openAboutScreen);
+        layoutScreenOpen = true;
+        updateFloatingFab();
 
         String logText = AppLogger.readLog(this);
         boolean empty = logText == null || logText.trim().isEmpty();
@@ -2063,6 +2083,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_SW.equals(code)) return tr("السواحيلية", "Swahili");
         if (KeyboardPreferences.LANG_EL.equals(code)) return tr("اليونانية", "Greek");
         if (KeyboardPreferences.LANG_VI.equals(code)) return tr("الفيتنامية", "Vietnamese");
+        if (KeyboardPreferences.LANG_HI_LATN.equals(code)) return tr("الهنجلش", "Hinglish");
         return tr("الإنجليزية", "English");
     }
 
@@ -2102,6 +2123,8 @@ public class MainActivity extends Activity {
                 }
                 if (KeyboardPreferences.LANG_EN.equals(code) && "IN".equalsIgnoreCase(locales.get(i).getCountry())) {
                     code = KeyboardPreferences.LANG_EN_IN;
+                } else if (KeyboardPreferences.LANG_HI.equals(code) && "Latn".equalsIgnoreCase(locales.get(i).getScript())) {
+                    code = KeyboardPreferences.LANG_HI_LATN;
                 }
                 if (supported.contains(code) && !enabled.contains(code) && !out.contains(code)) out.add(code);
             }
@@ -2401,7 +2424,7 @@ public class MainActivity extends Activity {
             LinearLayout add = new LinearLayout(this);
             add.setOrientation(LinearLayout.HORIZONTAL);
             add.setGravity(Gravity.CENTER_VERTICAL);
-            add.setBackground(roundedCard(prefs.isAppDarkMode() ? "#2A2C34" : "#E3E7EF", 28));
+            add.setBackground(roundedCard(prefs.isAppDarkMode() ? "#2A2C34" : "#D9DEE8", 28));
             add.setPadding(dp(20), dp(14), dp(26), dp(14));
             TextView plus = new TextView(this);
             plus.setText("+");
@@ -4342,7 +4365,7 @@ public class MainActivity extends Activity {
 
         root.addView(buildSizerCard(
                 tr("حجم خط الاقتراحات", "Suggestion text size"),
-                prefs.getSuggestionTextLevel(), 2, 0, 5,
+                prefs.getSuggestionTextLevel(), 3, 0, 5,
                 lv -> prefs.setSuggestionTextLevel(lv),
                 lv -> lv == 0 ? tr("بدون تكبير", "No enlargement") : "+" + lv));
     }
@@ -6163,11 +6186,11 @@ public class MainActivity extends Activity {
     }
 
     /** A big animated number card: count-up, gentle slide-in, and a colored gradient. */
-    private View createStatCard(String label, String caption, final int target, int colorFrom, int colorTo, long delayMs) {
+    private LinearLayout createStatCard(String label, String caption, final int target, int colorFrom, int colorTo, long delayMs) {
         return createStatCard(label, caption, target, colorFrom, colorTo, delayMs, "");
     }
 
-    private View createStatCard(String label, String caption, final int target, int colorFrom, int colorTo, long delayMs, final String suffix) {
+    private LinearLayout createStatCard(String label, String caption, final int target, int colorFrom, int colorTo, long delayMs, final String suffix) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(22), dp(14), dp(22), dp(14));
@@ -6213,6 +6236,33 @@ public class MainActivity extends Activity {
                 .format((Integer) a.getAnimatedValue()) + suffix));
         va.start();
         return card;
+    }
+
+    /** Two number cards side by side, equal in size, their numbers on one line. */
+    private View statCardsInRow(LinearLayout first, LinearLayout second) {
+        final LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setBaselineAligned(false);
+        for (LinearLayout card : new LinearLayout[]{first, second}) {
+            card.setPadding(dp(16), dp(14), dp(16), dp(14));
+            ((TextView) card.getChildAt(1)).setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+            lp.bottomMargin = dp(14);
+            if (card == second) lp.setMarginStart(dp(12));
+            row.addView(card, lp);
+        }
+        // A label that wraps in one card only would push its number down: both take the taller height.
+        final TextView a = (TextView) first.getChildAt(0), b = (TextView) second.getChildAt(0);
+        row.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                row.getViewTreeObserver().removeOnPreDrawListener(this);
+                int height = Math.max(a.getHeight(), b.getHeight());
+                a.setMinHeight(height);
+                b.setMinHeight(height);
+                return true;
+            }
+        });
+        return row;
     }
 
     private static final int REQ_BACKUP_SAVE = 7101;
@@ -6284,12 +6334,24 @@ public class MainActivity extends Activity {
                 "Payment isn't available now. It works when bkey is installed from Google Play.");
     }
 
-    /** "Support bkey": three heart keys (1, 2, 3 hearts) that open Google Play's payment sheet. */
+    /** "Support bkey": three amounts and a button that opens Google Play's payment sheet. */
     private void openSupportScreen() {
         LinearLayout root = createSubScreenTemplate(tr("ادعم bkey", "Support bkey"));
+        layoutScreenOpen = true;
+        updateFloatingFab();
 
         LinearLayout card = createGroupedWhiteCard();
-        card.setPadding(dp(16), dp(16), dp(16), dp(16));
+        card.setPadding(dp(16), dp(20), dp(16), dp(16));
+        card.setClipChildren(false); // the hearts after a payment rise over the text
+
+        ModernIconView heart = new ModernIconView(this, ModernIconView.ICON_HEART,
+                Color.parseColor(SupportKeysView.HEART_RED), Color.TRANSPARENT);
+        heart.setStyle(0.62f, 2f);
+        heart.setBackground(roundedCard(dm("#FEE2E2"), 22));
+        LinearLayout.LayoutParams lpHeart = new LinearLayout.LayoutParams(dp(72), dp(72));
+        lpHeart.gravity = Gravity.CENTER_HORIZONTAL;
+        lpHeart.bottomMargin = dp(16);
+        card.addView(heart, lpHeart);
 
         TextView intro = new TextView(this);
         intro.setText(tr("bkey مجاني وبدون إعلانات. إن أفادك يمكنك دعمه بمبلغ بسيط لمرة واحدة.",
@@ -6297,18 +6359,17 @@ public class MainActivity extends Activity {
         intro.setTextColor(Color.parseColor(dm("#374151")));
         intro.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         intro.setLineSpacing(0f, 1.15f);
-        intro.setGravity(Gravity.START);
+        intro.setGravity(Gravity.CENTER);
         card.addView(intro);
 
-        final SupportKeysView keys = new SupportKeysView(this);
+        final SupportKeysView keys = new SupportKeysView(this, this::dm);
         keys.setLabels(new String[]{
                 tr("شكر بسيط", "Small thanks"),
                 tr("شكر كبير", "Big thanks"),
-                tr("شكر جزيل", "Huge thanks")}, Color.parseColor(dm("#111827")));
+                tr("شكر جزيل", "Huge thanks")}, tr("ادعم بمبلغ %s", "Support with %s"));
         LinearLayout.LayoutParams lpKeys = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        // The top of the view is room for the hearts after a payment; pull it over the text above.
-        lpKeys.topMargin = -dp(SupportKeysView.OVERLAP_DP);
+        lpKeys.topMargin = dp(18);
         card.addView(keys, lpKeys);
 
         final TextView status = new TextView(this);
@@ -6318,7 +6379,7 @@ public class MainActivity extends Activity {
         status.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams lpStatus = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpStatus.topMargin = dp(8);
+        lpStatus.topMargin = dp(12);
         card.addView(status, lpStatus);
 
         root.addView(card);
@@ -6542,19 +6603,22 @@ public class MainActivity extends Activity {
 
     private void openBackupScreen() {
         LinearLayout root = createSubScreenTemplate(tr("النسخ الاحتياطي والاستعادة", "Backup & restore"), this::openAboutScreen);
+        layoutScreenOpen = true;
+        updateFloatingFab();
 
         int learned = 0;
         try { learned = predictionEngine.getLearnedWordCount(); } catch (Exception ignored) {}
         int shortcuts = prefs.getShortcuts().size();
 
-        root.addView(createStatCard(
-                tr("كلمات في النسخة", "Words in your backup"),
-                tr("هذه الكلمات ستُحفظ في الملف", "These words will be saved to the file"),
-                learned, Color.parseColor("#F59E0B"), Color.parseColor("#EA580C"), 0L));
-        root.addView(createStatCard(
-                tr("اختصارات الكلمات", "Word shortcuts"),
-                tr("تُحفظ معها في نفس الملف", "Saved in the same file"),
-                shortcuts, Color.parseColor("#8B5CF6"), Color.parseColor("#6D28D9"), 140L));
+        root.addView(statCardsInRow(
+                createStatCard(
+                        tr("كلمات في النسخة", "Words in your backup"),
+                        tr("هذه الكلمات ستُحفظ في الملف", "These words will be saved to the file"),
+                        learned, Color.parseColor("#F59E0B"), Color.parseColor("#EA580C"), 0L),
+                createStatCard(
+                        tr("اختصارات الكلمات", "Word shortcuts"),
+                        tr("تُحفظ معها في نفس الملف", "Saved in the same file"),
+                        shortcuts, Color.parseColor("#8B5CF6"), Color.parseColor("#6D28D9"), 140L)));
 
         root.addView(createActionCard(ModernIconView.ICON_BACKUP,
                 tr("حفظ نسخة احتياطية", "Back up now"),
@@ -7023,18 +7087,18 @@ public class MainActivity extends Activity {
                 KeyboardPreferences.LANG_HI, KeyboardPreferences.LANG_FR, KeyboardPreferences.LANG_UR,
                 KeyboardPreferences.LANG_ID, KeyboardPreferences.LANG_BN,
                 KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE,
-                KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_CA, KeyboardPreferences.LANG_SV, KeyboardPreferences.LANG_SW, KeyboardPreferences.LANG_EL, KeyboardPreferences.LANG_VI));
+                KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_CA, KeyboardPreferences.LANG_SV, KeyboardPreferences.LANG_SW, KeyboardPreferences.LANG_EL, KeyboardPreferences.LANG_VI, KeyboardPreferences.LANG_HI_LATN));
         java.util.List<String> nameList = new java.util.ArrayList<>(java.util.Arrays.asList(tr(
                 new String[]{"العربية", "الإنجليزية", "الإنجليزية (الهند)", "الإسبانية", "الهندية", "الفرنسية", "الأردية", "الإندونيسية", "البنغالية",
-                        "البرتغالية (البرتغال)", "البرتغالية (البرازيل)", "الروسية", "الألمانية", "الفارسية", "التركية", "الفلبينية", "الإيطالية", "الماليزية", "البولندية", "الهولندية", "الأوكرانية", "الرومانية", "التشيكية", "الكتالونية", "السويدية", "السواحيلية", "اليونانية", "الفيتنامية"},
+                        "البرتغالية (البرتغال)", "البرتغالية (البرازيل)", "الروسية", "الألمانية", "الفارسية", "التركية", "الفلبينية", "الإيطالية", "الماليزية", "البولندية", "الهولندية", "الأوكرانية", "الرومانية", "التشيكية", "الكتالونية", "السويدية", "السواحيلية", "اليونانية", "الفيتنامية", "الهنجلش"},
                 new String[]{"Arabic", "English", "English (India)", "Spanish", "Hindi", "French", "Urdu", "Indonesian", "Bangla",
-                        "Portuguese (Portugal)", "Portuguese (Brazil)", "Russian", "German", "Persian", "Turkish", "Filipino", "Italian", "Malay", "Polish", "Dutch", "Ukrainian", "Romanian", "Czech", "Catalan", "Swedish", "Swahili", "Greek", "Vietnamese"})));
+                        "Portuguese (Portugal)", "Portuguese (Brazil)", "Russian", "German", "Persian", "Turkish", "Filipino", "Italian", "Malay", "Polish", "Dutch", "Ukrainian", "Romanian", "Czech", "Catalan", "Swedish", "Swahili", "Greek", "Vietnamese", "Hinglish"})));
         java.util.List<Integer> colorList = new java.util.ArrayList<>(java.util.Arrays.asList(
                 Color.parseColor("#10B981"), Color.parseColor("#3B82F6"), Color.parseColor("#06B6D4"), Color.parseColor("#F59E0B"),
                 Color.parseColor("#EC4899"), Color.parseColor("#8B5CF6"), Color.parseColor("#14B8A6"),
                 Color.parseColor("#EF4444"), Color.parseColor("#F97316"),
                 Color.parseColor("#0EA5E9"), Color.parseColor("#84CC16"), Color.parseColor("#6366F1"), Color.parseColor("#A16207"),
-                Color.parseColor("#BE185D"), Color.parseColor("#DC2626"), Color.parseColor("#0891B2"), Color.parseColor("#16A34A"), Color.parseColor("#CA8A04"), Color.parseColor("#C026D3"), Color.parseColor("#1E40AF"), Color.parseColor("#0284C7"), Color.parseColor("#B45309"), Color.parseColor("#9333EA"), Color.parseColor("#E11D48"), Color.parseColor("#0F766E"), Color.parseColor("#65A30D"), Color.parseColor("#2563EB"), Color.parseColor("#0D9488")));
+                Color.parseColor("#BE185D"), Color.parseColor("#DC2626"), Color.parseColor("#0891B2"), Color.parseColor("#16A34A"), Color.parseColor("#CA8A04"), Color.parseColor("#C026D3"), Color.parseColor("#1E40AF"), Color.parseColor("#0284C7"), Color.parseColor("#B45309"), Color.parseColor("#9333EA"), Color.parseColor("#E11D48"), Color.parseColor("#0F766E"), Color.parseColor("#65A30D"), Color.parseColor("#2563EB"), Color.parseColor("#0D9488"), Color.parseColor("#EA580C")));
         // New languages get a bar only once enabled or used, so the other languages keep their chart.
         if (!prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_BN)
                 && prefs.getStat("stat_lang_" + KeyboardPreferences.LANG_BN) == 0) {
@@ -7044,7 +7108,7 @@ public class MainActivity extends Activity {
                 && prefs.getStat("stat_lang_" + KeyboardPreferences.LANG_ID) == 0) {
             removeChartLanguage(codeList, nameList, colorList, KeyboardPreferences.LANG_ID);
         }
-        for (String pt : new String[]{KeyboardPreferences.LANG_EN_IN, KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE, KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_CA, KeyboardPreferences.LANG_SV, KeyboardPreferences.LANG_SW, KeyboardPreferences.LANG_EL, KeyboardPreferences.LANG_VI}) {
+        for (String pt : new String[]{KeyboardPreferences.LANG_EN_IN, KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE, KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_CA, KeyboardPreferences.LANG_SV, KeyboardPreferences.LANG_SW, KeyboardPreferences.LANG_EL, KeyboardPreferences.LANG_VI, KeyboardPreferences.LANG_HI_LATN}) {
             if (!prefs.getEnabledLanguages().contains(pt) && prefs.getStat("stat_lang_" + pt) == 0) {
                 removeChartLanguage(codeList, nameList, colorList, pt);
             }
@@ -7626,9 +7690,9 @@ public class MainActivity extends Activity {
                 btn.setText(added ? tr("مضاف", "Added") : tr("إضافة", "Add"));
                 btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
                 btn.setTypeface(Typeface.DEFAULT_BOLD);
-                btn.setTextColor(added ? Color.parseColor(dm("#9CA3AF")) : tealB);
+                btn.setTextColor(added ? Color.parseColor(dm("#7D8492")) : tealB);
                 btn.setPadding(dp(14), dp(6), dp(14), dp(6));
-                btn.setBackground(borderedBox(dm("#F4F6F9"), dm("#E2E8F0"), 16));
+                btn.setBackground(borderedBox(dm("#EDF0F5"), dm("#D2D9E3"), 16));
                 if (!added) {
                     btn.setOnClickListener(v -> {
                         if (token != null) {
@@ -7668,7 +7732,7 @@ public class MainActivity extends Activity {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setBackground(borderedBox(dm("#F4F6F9"), dm("#E2E8F0"), 10));
+            row.setBackground(borderedBox(dm("#EDF0F5"), dm("#D2D9E3"), 10));
             row.setPadding(dp(12), dp(8), dp(12), dp(8));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.bottomMargin = dp(6);
@@ -7688,7 +7752,7 @@ public class MainActivity extends Activity {
             tv.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
             ModernIconView del = new ModernIconView(this, ModernIconView.ICON_TRASH,
-                    Color.parseColor(dm("#9CA3AF")), Color.TRANSPARENT);
+                    Color.parseColor(dm("#7D8492")), Color.TRANSPARENT);
             del.setStyle(0.85f, 1.5f);
             LinearLayout.LayoutParams lpDel = new LinearLayout.LayoutParams(dp(20), dp(20));
             lpDel.leftMargin = dp(16);

@@ -15,11 +15,11 @@
 ![Release](https://img.shields.io/github/v/release/snooptiger9/bkey-keyboard)
 ![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsnooptiger9%2Fbkey-keyboard%2Fmain%2Fstats%2Fdownloads-badge.json)
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-A4C639?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/Languages-English%20%2B27-blueviolet)
+![Languages](https://img.shields.io/badge/Languages-English%20%2B28-blueviolet)
 ![License](https://img.shields.io/github/license/snooptiger9/bkey-keyboard?color=yellow)
 ![Last Commit](https://img.shields.io/github/last-commit/snooptiger9/bkey-keyboard?color=0891B2)
-[![Google Play](https://img.shields.io/badge/Google%20Play-v346.0-01875F?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.snooptiger9.bkey)
-[![APKPure](https://img.shields.io/badge/APKPure-v343.1-orange)](https://apkpure.com/p/com.snooptiger9.bkey)
+[![Google Play](https://img.shields.io/badge/Google%20Play-v347.0-01875F?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.snooptiger9.bkey)
+[![APKPure](https://img.shields.io/badge/APKPure-v346.0-orange)](https://apkpure.com/p/com.snooptiger9.bkey)
 [![IzzyOnDroid](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapt.izzysoft.de%2Ffdroid%2Fapi%2Fv1%2Fshield%2Fcom.snooptiger9.bkey&query=%24.message&prefix=v&label=IzzyOnDroid&color=64748B)](https://apt.izzysoft.de/fdroid/index/apk/com.snooptiger9.bkey)
 [![Sponsor](https://img.shields.io/badge/Sponsor-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/snooptiger)
 
@@ -28,9 +28,9 @@
 &nbsp;
 <a href="https://apt.izzysoft.de/fdroid/index/apk/com.snooptiger9.bkey"><img src="docs/images/badges/izp_bkey.png" alt="bkey को IzzyOnDroid से पाएँ" height="48"></a>
 <br>
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v346.apk"><img src="docs/images/badges/dl_bkey_en.png" alt="bkey (APK) डाउनलोड करें" height="48"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v347.apk"><img src="docs/images/badges/dl_bkey_en.png" alt="bkey (APK) डाउनलोड करें" height="48"></a>
 &nbsp;
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v346.apk"><img src="docs/images/badges/dl_plus_en.png" alt="bkey Plus (APK) डाउनलोड करें" height="48"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v347.apk"><img src="docs/images/badges/dl_plus_en.png" alt="bkey Plus (APK) डाउनलोड करें" height="48"></a>
 </p>
 
 <p align="center"><sub><a href="#hi-download">तीनों संस्करणों की तुलना करें</a></sub></p>
@@ -113,7 +113,7 @@
 
 #### <img src="docs/icons/dot-green.svg" width="16" height="16" align="absmiddle" alt=""> bkey
 
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v346.apk"><img src="docs/images/badges/dl_bkey_en.png" alt="bkey (APK) डाउनलोड करें" height="44"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v347.apk"><img src="docs/images/badges/dl_bkey_en.png" alt="bkey (APK) डाउनलोड करें" height="44"></a>
 &nbsp;
 <a href="https://apt.izzysoft.de/fdroid/index/apk/com.snooptiger9.bkey"><img src="docs/images/badges/izp_bkey.png" alt="bkey को IzzyOnDroid से पाएँ" height="44"></a>
 
@@ -125,7 +125,7 @@
 
 #### <img src="docs/icons/dot-blue.svg" width="16" height="16" align="absmiddle" alt=""> bkey Plus
 
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v346.apk"><img src="docs/images/badges/dl_plus_en.png" alt="bkey Plus (APK) डाउनलोड करें" height="44"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v347.apk"><img src="docs/images/badges/dl_plus_en.png" alt="bkey Plus (APK) डाउनलोड करें" height="44"></a>
 
 > [!NOTE]
 > bkey Plus ऐप के अंदर से भी अपडेट हो सकता है (सेटिंग्स → **ऐप के बारे में और बैकअप** → **ऐप अपडेट करें**)।

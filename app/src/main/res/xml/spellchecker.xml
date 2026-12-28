@@ -115,4 +115,8 @@
         android:label="@string/spell_subtype"
         android:subtypeLocale="vi"
         android:languageTag="vi" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:subtypeLocale="hi"
+        android:languageTag="hi-Latn" />
 </spell-checker>

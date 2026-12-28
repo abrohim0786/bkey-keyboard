@@ -798,7 +798,6 @@ săptămână
 stați
 personal
 agent
-tom
 femeia
 super
 fete
@@ -876,7 +875,6 @@ cere
 carte
 privește
 orașul
-max
 României
 află
 femeile
@@ -1205,7 +1203,6 @@ așteptat
 primesc
 vis
 chemat
-bob
 securitate
 idiot
 recunosc
@@ -1482,7 +1479,6 @@ câinele
 creat
 verde
 scriu
-maria
 profesor
 rezolva
 listă
@@ -1504,7 +1500,6 @@ martin
 fierbinte
 cărți
 animale
-pete
 miroase
 arate
 prezint
@@ -1535,7 +1530,6 @@ roșu
 ridicat
 bunicul
 neagră
-eric
 perioadă
 treacă
 datorită
@@ -1763,7 +1757,6 @@ flori
 mint
 bag
 durează
-lisa
 crește
 grav
 uciderea
@@ -1808,7 +1801,6 @@ oprească
 verifica
 filme
 sune
-alice
 găsește
 scapi
 soră
@@ -1984,7 +1976,6 @@ făcute
 degetul
 slavă
 bombă
-carter
 viețile
 arunc
 deștept
@@ -2003,7 +1994,6 @@ referi
 soarta
 întreabă
 ocupi
-ed
 porc
 recunoscut
 devină
@@ -2134,7 +2124,6 @@ roșie
 vacanță
 citi
 extraordinar
-susan
 găsiți
 bolnavă
 glumesc
@@ -2577,7 +2566,6 @@ acoperiș
 potrivită
 fiicei
 strâns
-nate
 căutam
 sugerez
 destinul
@@ -2737,7 +2725,6 @@ primar
 aparatul
 cumpărături
 brațe
-marie
 privit
 liniștită
 proba
@@ -2786,7 +2773,6 @@ pozele
 ataca
 amprentele
 părinți
-cole
 victorie
 militar
 răzbunare
@@ -2851,7 +2837,6 @@ luptăm
 completă
 mizerie
 anterior
-stan
 imaginat
 contul
 arunce
@@ -2999,7 +2984,6 @@ elena
 declarație
 frați
 cerem
-ian
 dosar
 amenințat
 sinucidere
@@ -3311,7 +3295,6 @@ continuat
 mister
 vârful
 elibera
-rob
 albe
 coleg
 stomacul
@@ -3478,7 +3461,6 @@ pornește
 predau
 conving
 concert
-barbara
 sări
 prietenilor
 dinții
@@ -3665,7 +3647,6 @@ ziceți
 trupa
 tipului
 major
-mason
 re
 miști
 aranja
@@ -3798,7 +3779,6 @@ sar
 fapte
 fericita
 micuța
-marco
 pagină
 ritmul
 reținut
@@ -4248,7 +4228,6 @@ violet
 social
 rezolvi
 autoritatea
-veronica
 păsa
 firește
 adună
@@ -4282,7 +4261,6 @@ temele
 fraier
 insistat
 gradul
-franklin
 spăl
 întoarceți
 unic
@@ -4471,7 +4449,6 @@ sugerat
 monstrul
 febră
 oaspeți
-colin
 preferi
 împărțim
 părțile
@@ -4524,7 +4501,6 @@ blestem
 peștele
 îngrijorează
 acelor
-palmer
 leagă
 asigurăm
 sezon
@@ -4669,7 +4645,6 @@ englez
 doborât
 odihnești
 respectat
-benjamin
 insigna
 strălucitoare
 verificare
@@ -4684,7 +4659,6 @@ superior
 mulțumi
 gratuit
 ziceam
-graham
 tăcut
 aspect
 cur
@@ -4795,7 +4769,6 @@ naturală
 banilor
 semnezi
 penisul
-andrea
 campania
 agățat
 apropiată
@@ -4895,7 +4868,6 @@ femeii
 oricui
 depărtare
 contele
-batman
 pieptul
 simbol
 italian
@@ -5290,7 +5262,6 @@ cobori
 suferință
 otrăvit
 speranțe
-yang
 coreea
 specie
 bătălia
@@ -5364,10 +5335,8 @@ rușii
 conturile
 abilitatea
 naturale
-einstein
 părăsește
 aripile
-sandra
 remarcabil
 solar
 eliberez
@@ -5378,7 +5347,6 @@ fizice
 provin
 avantajul
 zeilor
-ana
 bucurăm
 portbagaj
 calmă
@@ -5978,7 +5946,6 @@ gărzi
 controlat
 scările
 demonstrat
-calvin
 eventual
 grad
 japonez
@@ -6044,7 +6011,6 @@ specialist
 accidental
 formează
 furtul
-merlin
 yoga
 conte
 activat
@@ -6076,7 +6042,6 @@ adolescent
 delicat
 analize
 valori
-bruno
 repare
 grăsime
 minții
@@ -6143,7 +6108,6 @@ garanta
 dramatic
 coborâm
 șocat
-cezar
 preferă
 cardiac
 omenirea
@@ -6191,7 +6155,6 @@ graniță
 evadare
 întind
 demonii
-dexter
 obiceiul
 plângând
 suspendat
@@ -6574,7 +6537,6 @@ francezii
 but
 atingeți
 ling
-marc
 aglomerat
 atlantic
 pasageri
@@ -6893,7 +6855,6 @@ gumă
 ficatul
 verișoara
 judec
-gilbert
 criminală
 hemoragie
 frânt
@@ -7290,7 +7251,6 @@ tun
 așez
 împărtășesc
 jurământul
-milo
 ziduri
 decurs
 accentul
@@ -7513,7 +7473,6 @@ vocile
 excitat
 turneul
 scurta
-franco
 violenta
 englezi
 liderii
@@ -7701,7 +7660,6 @@ cană
 gara
 magazinului
 călare
-henri
 vila
 scutul
 scăpați
@@ -7777,7 +7735,6 @@ completat
 lansarea
 dând
 provocarea
-newton
 vânătorii
 fundația
 domnia
@@ -7805,7 +7762,6 @@ pretins
 fenomen
 comune
 microfonul
-mimi
 studentă
 afacerilor
 bila
@@ -8220,7 +8176,6 @@ lăudat
 păcăli
 jucăriile
 studiezi
-maxwell
 fundal
 duhul
 rezervorul
@@ -8228,7 +8183,6 @@ amiral
 amuzante
 insule
 certificat
-hale
 calde
 acuzați
 regulilor
@@ -8445,7 +8399,6 @@ guma
 suflă
 lămurim
 înregistrează
-mae
 circuit
 won
 etapa
@@ -9210,7 +9163,6 @@ solide
 rareori
 păstrarea
 portocaliu
-leah
 solară
 vulturul
 gelozie
@@ -9444,7 +9396,6 @@ verdict
 obstacole
 mecanism
 volumul
-vito
 cules
 conexiunea
 văr
@@ -9893,7 +9844,6 @@ menționez
 roage
 chirurgicală
 împrăștiat
-lara
 marinari
 gândirea
 primejdie
@@ -10072,7 +10022,6 @@ uneltele
 joia
 declara
 conduceți
-vinci
 furtunii
 laolaltă
 submarinul
@@ -10133,7 +10082,6 @@ aparte
 faimoasă
 comisie
 josul
-clint
 triplu
 anomalie
 dormitoare
@@ -10147,7 +10095,6 @@ cosmic
 antidot
 articolele
 clase
-tesla
 ascultare
 odihnim
 terorism
@@ -10761,7 +10708,6 @@ serviți
 fulgi
 jurămintele
 îndurat
-margo
 tejghea
 însăți
 autorităților
@@ -10863,7 +10809,6 @@ prieteniei
 îngropați
 naziștii
 temea
-lambert
 miracolul
 maximum
 morcovi
@@ -10962,7 +10907,6 @@ răspunderea
 mașinilor
 republican
 terminarea
-delia
 sfaturile
 suspectului
 erori
@@ -11026,7 +10970,6 @@ pensionare
 ghinionul
 neplăcute
 stiloul
-teri
 mat
 beneficia
 ridicarea
@@ -11165,7 +11108,6 @@ justifica
 constatat
 flăcările
 lame
-noe
 explozibili
 informați
 proprietății
@@ -11355,7 +11297,6 @@ cireșe
 tava
 picant
 conacul
-liza
 videoclip
 plictisești
 ficțiune
@@ -11745,7 +11686,6 @@ păzitor
 aranjamentul
 povestiri
 angajare
-matei
 industrial
 vioara
 locuințe
@@ -12351,7 +12291,6 @@ dușul
 concediați
 deveniți
 daunele
-silvia
 provocată
 foloseam
 trădează
@@ -12387,7 +12326,6 @@ adormită
 îngheț
 grei
 glasul
-sabine
 returnat
 miile
 scenarii
@@ -12456,7 +12394,6 @@ proprietara
 topi
 trusă
 lipi
-silva
 interioare
 aerisire
 faptelor
@@ -12551,7 +12488,6 @@ ping
 ratată
 defensivă
 convingerile
-cortez
 americanul
 curățați
 generalii
@@ -12779,8 +12715,6 @@ plută
 judecători
 link
 absurdă
-dorian
-moreno
 asasinii
 înclinat
 domniei
@@ -12894,7 +12828,6 @@ liniilor
 fundație
 lentile
 testeze
-chico
 medalion
 terminase
 candida
@@ -12913,7 +12846,6 @@ dobândă
 cardiacă
 profetul
 întâlneam
-lau
 inundat
 obligatorie
 egiptean
@@ -12963,7 +12895,6 @@ flancul
 schimbate
 turism
 rola
-marsilia
 împingă
 împărtășești
 pășit
@@ -13015,7 +12946,6 @@ insuportabil
 ghida
 autoapărare
 dedicată
-rembrandt
 muzicieni
 ciudățenie
 barbar
@@ -13048,7 +12978,6 @@ inculpatul
 sfătui
 auzea
 înfățișare
-tao
 particulele
 monitorul
 culminant
@@ -13138,7 +13067,6 @@ cifra
 sensibili
 formeze
 imperială
-axel
 munciți
 decolat
 afirma
@@ -13272,7 +13200,6 @@ factori
 descrierii
 murea
 pentagonul
-pascal
 sedus
 primea
 inspirația
@@ -13372,7 +13299,6 @@ erotic
 ultime
 pașapoartele
 însoțească
-dixie
 bono
 ipoteza
 ochiului
@@ -13937,7 +13863,6 @@ miligrame
 diesel
 tuburile
 supună
-dane
 identific
 cuantică
 jojo
@@ -13955,7 +13880,6 @@ separată
 corectată
 încheieturile
 plasează
-ludovic
 sera
 mințim
 scoțian
@@ -14501,7 +14425,6 @@ repetiția
 tâmpite
 oportun
 albume
-dina
 admiri
 conduse
 pulmonar
@@ -15123,7 +15046,6 @@ caselor
 germanilor
 vânzând
 aeroportului
-angelina
 clona
 informăm
 oroare
@@ -15190,7 +15112,6 @@ dezertat
 zdrobită
 zicală
 decesul
-angelica
 contextul
 descarci
 talisman
@@ -15335,7 +15256,6 @@ turcii
 stabilizat
 livre
 incizie
-sandro
 piraților
 creștinii
 auzite
@@ -15608,7 +15528,6 @@ secundul
 cariere
 serverele
 sătulă
-browning
 generala
 încântare
 fermele
@@ -15693,7 +15612,6 @@ rețelele
 iubiri
 pepeni
 azot
-travers
 informată
 revenind
 piesei
@@ -16039,7 +15957,6 @@ pusa
 rușilor
 fildeș
 deranjată
-weber
 fluid
 electrica
 întâmpina
@@ -16119,7 +16036,6 @@ comando
 tactice
 păianjenul
 arm
-morgana
 flacon
 secat
 aicea
@@ -16301,7 +16217,6 @@ eliberate
 marchizul
 domnița
 depășită
-ramos
 sparta
 guste
 emblema
@@ -16632,7 +16547,6 @@ tragedii
 înclin
 descifra
 fixe
-berta
 tipare
 foraj
 coafură
@@ -16959,7 +16873,6 @@ imaginară
 cabine
 nemurirea
 stropit
-elenei
 op
 crape
 culturală
@@ -17141,7 +17054,6 @@ reacționeze
 plutoniu
 îngădui
 muncea
-alamo
 sedative
 lebădă
 vegeta
@@ -17198,7 +17110,6 @@ recompensat
 moleculele
 vizuină
 apropiata
-cicero
 mântuire
 vizionar
 bancnotele
@@ -17328,7 +17239,6 @@ vizorul
 gătitul
 imprimantă
 văduv
-rutherford
 nobilul
 căsniciei
 reușeam
@@ -17997,7 +17907,6 @@ dinamica
 confesiunea
 dezlega
 perceput
-brice
 radiologie
 compensare
 supra
@@ -18007,7 +17916,6 @@ veverițe
 coloniști
 buda
 cârlige
-kelvin
 artistice
 termică
 divina
@@ -18043,7 +17951,6 @@ hipnoză
 rudelor
 nenăscut
 ofensă
-clement
 aleatorii
 ostilitate
 altruist
@@ -18146,7 +18053,6 @@ manifesta
 intriga
 ceremoniei
 remorcă
-moreau
 sprâncene
 fecioare
 mingii
@@ -18175,7 +18081,6 @@ detergent
 rada
 glanda
 strugurii
-raf
 intestin
 volvo
 nedemn
@@ -18185,7 +18090,6 @@ amara
 divulga
 proteză
 habitatul
-irod
 anarhie
 operei
 umilitoare
@@ -19412,7 +19316,6 @@ peisaje
 schimbând
 pântece
 pricepem
-rudi
 împlinești
 medicație
 tranziția
@@ -19549,7 +19452,6 @@ perii
 figurile
 colindat
 ajunsă
-ciobanu
 patinoar
 căilor
 salină
@@ -19611,7 +19513,6 @@ gândeau
 sfărâmat
 cezariană
 vindecător
-augusta
 hibrizi
 circule
 ramurile
@@ -19718,7 +19619,6 @@ contracții
 actrițe
 aparțină
 cauzeze
-dario
 dinamică
 colac
 asaltul

@@ -68,6 +68,7 @@ public class ModernIconView extends View {
     public static final int ICON_CALL = 56;
     public static final int ICON_MAIL = 57;
     public static final int ICON_ADD = 58;
+    public static final int ICON_TRY_KEYBOARD = 59;
 
     private boolean filled = false;
     private boolean bold = false;
@@ -227,6 +228,7 @@ public class ModernIconView extends View {
     static int iconRes(int type, boolean filled) {
         switch (type) {
             case ICON_BACK_KEYBOARD: return R.drawable.ms_keyboard;
+            case ICON_TRY_KEYBOARD: return R.drawable.ms_keyboard_alt;
             case ICON_RESIZE_HEIGHT: return R.drawable.ms_height;
             case ICON_SETTINGS_GEAR: return R.drawable.ms_settings_fill1;
             case ICON_THEME_PALETTE: return R.drawable.ms_palette;

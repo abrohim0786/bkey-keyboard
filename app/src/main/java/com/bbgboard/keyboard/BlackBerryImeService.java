@@ -458,6 +458,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private final StringBuilder clipAddBuilder = new StringBuilder();
 
     private FrameLayout inlineStrip;
+    private HorizontalScrollView inlineStripScroll;
     private LinearLayout inlineStripRow;
     private boolean inlineHasSuggestions = false;
     private int inlineGen = 0;
@@ -877,6 +878,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_SW.equals(code)) return SwahiliUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_EL.equals(code)) return GreekUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_VI.equals(code)) return VietnameseUi.EMOJI_CATEGORIES;
+        if (KeyboardPreferences.LANG_HI_LATN.equals(code)) return HinglishUi.EMOJI_CATEGORIES;
         return EMOJI_CAT_TITLES_EN;
     }
 
@@ -1982,7 +1984,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 : KeyboardPreferences.LANG_SV.equals(voiceLang) ? "sv-SE"
                 : KeyboardPreferences.LANG_SW.equals(voiceLang) ? "sw-KE"
                 : KeyboardPreferences.LANG_EL.equals(voiceLang) ? "el-GR"
-                : KeyboardPreferences.LANG_VI.equals(voiceLang) ? "vi-VN" : "en-US");
+                : KeyboardPreferences.LANG_VI.equals(voiceLang) ? "vi-VN"
+                // Indian English writes Hinglish speech in Latin letters; hi-IN writes Devanagari.
+                : KeyboardPreferences.LANG_HI_LATN.equals(voiceLang) ? "en-IN" : "en-US");
     }
 
     private final ExecutorService predictionExecutor = Executors.newSingleThreadExecutor(r -> {
@@ -2118,7 +2122,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     }
 
     // Once typing pauses, the kept text is compared with the field's real text: if they differ,
-    // it is dropped (and noted in the error log), so a wrong copy never outlives the pause.
+    // it is dropped, so a wrong copy never outlives the pause.
     private static final long TEXT_CACHE_CHECK_MS = 400L;
     private final Runnable textCacheCheck = () -> {
         try {
@@ -2127,8 +2131,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             if (kept == null || ic == null) return;
             String real = readTextBefore90(ic);
             if (!real.endsWith(kept) && !kept.endsWith(real)) {
-                AppLogger.log("BlackBerryImeService", "typing cache differed from the field ("
-                        + kept.length() + " vs " + real.length() + " chars)", null);
                 invalidateTextCache();
                 refreshPredictions();
             }
@@ -2310,6 +2312,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             inlineFieldKey = fieldKey(getCurrentInputEditorInfo());
             final int gen = ++inlineGen;
             inlineStripRow.removeAllViews();
+            inlineStripScroll.scrollTo(0, 0);
             inlineHasSuggestions = false;
             updateInlineStripVisibility();
             if (list == null || list.isEmpty()) return true;
@@ -2328,7 +2331,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             // must not cover the words, so the bar keeps them, as Gboard does.
             boolean anyUnpinned = false;
             for (android.view.inputmethod.InlineSuggestion s : list) {
-                if (s.getInfo() == null || !s.getInfo().isPinned()) { anyUnpinned = true; break; }
+                if (!isPinned(s)) { anyUnpinned = true; break; }
             }
             if (!anyUnpinned) return true;
             String pkg = currentEditorPackage();
@@ -2338,17 +2341,24 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             // A little narrower than before and clear of the bar's top and bottom edges (as on
             // Gboard), never below the smallest size asked for in the request.
             int chipH = Math.max(Math.min(barH, dp(30)), barH - dp(12));
-            final android.util.Size size = new android.util.Size(dp(160), chipH);
-            for (android.view.inputmethod.InlineSuggestion suggestion : list) {
-                suggestion.inflate(this, size, getMainExecutor(), view -> {
+            // The logins and codes first, in the order they were sent; the password manager's own
+            // button ("Passwords", the key) after them and only as wide as it needs.
+            List<android.view.inputmethod.InlineSuggestion> ordered = new ArrayList<>();
+            for (android.view.inputmethod.InlineSuggestion s : list) if (!isPinned(s)) ordered.add(s);
+            for (android.view.inputmethod.InlineSuggestion s : list) if (isPinned(s)) ordered.add(s);
+            int barW = keyboardView != null && keyboardView.getWidth() > 0
+                    ? keyboardView.getWidth() : getResources().getDisplayMetrics().widthPixels;
+            final int chipW = inlineChipWidth(barW, ordered.size());
+            final View[] chips = new View[ordered.size()];
+            for (int i = 0; i < chips.length; i++) {
+                final int slot = i;
+                final boolean pinned = isPinned(ordered.get(i));
+                android.util.Size size = new android.util.Size(
+                        pinned ? ViewGroup.LayoutParams.WRAP_CONTENT : chipW, chipH);
+                ordered.get(i).inflate(this, size, getMainExecutor(), view -> {
                     if (view == null || gen != inlineGen || inlineStripRow == null) return;
-                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size.getWidth(), size.getHeight());
-                    // A small gap on each side so several chips don't touch.
-                    lp.leftMargin = dp(3);
-                    lp.rightMargin = dp(3);
-                    inlineStripRow.addView(view, lp);
-                    inlineHasSuggestions = true;
-                    updateInlineStripVisibility();
+                    int w = pinned && view.getLayoutParams() != null ? view.getLayoutParams().width : chipW;
+                    addInlineChip(chips, slot, view, w, chipH);
                 });
             }
             return true;
@@ -2356,6 +2366,31 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             AppLogger.log("Autofill", "onInlineSuggestionsResponse()", t);
             return false;
         }
+    }
+
+    @TargetApi(Build.VERSION_CODES.R)
+    private static boolean isPinned(android.view.inputmethod.InlineSuggestion s) {
+        return s.getInfo() != null && s.getInfo().isPinned();
+    }
+
+    /** 160dp each, or narrower (never under 110dp) so that all the chips fit the bar. */
+    private int inlineChipWidth(int barWidth, int count) {
+        int share = (barWidth - dp(4)) / Math.max(1, count) - dp(6);
+        return Math.max(dp(110), Math.min(dp(160), share));
+    }
+
+    /** Puts a chip in its own place: they get ready in any order. */
+    private void addInlineChip(View[] chips, int slot, View view, int width, int height) {
+        int at = 0;
+        for (int i = 0; i < slot; i++) if (chips[i] != null) at++;
+        chips[slot] = view;
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(width, height);
+        // A small gap on each side so several chips don't touch.
+        lp.leftMargin = dp(3);
+        lp.rightMargin = dp(3);
+        inlineStripRow.addView(view, at, lp);
+        inlineHasSuggestions = true;
+        updateInlineStripVisibility();
     }
 
     @TargetApi(Build.VERSION_CODES.R)
@@ -2387,6 +2422,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         inlineStrip = new FrameLayout(this);
         inlineStrip.setBackgroundColor(Color.parseColor("#161920"));
         HorizontalScrollView hs = new HorizontalScrollView(this);
+        inlineStripScroll = hs;
+        // On a right-to-left phone too, the first chip is the one in view when some don't fit.
+        hs.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         hs.setHorizontalScrollBarEnabled(false);
         // The row is at least as wide as the strip, so a few chips sit in the middle; more chips
         // than fit still scroll sideways.
@@ -5613,6 +5651,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_SW.equals(code)) return SwahiliUi.get(en);
         if (KeyboardPreferences.LANG_EL.equals(code)) return GreekUi.get(en);
         if (KeyboardPreferences.LANG_VI.equals(code)) return VietnameseUi.get(en);
+        if (KeyboardPreferences.LANG_HI_LATN.equals(code)) return HinglishUi.get(en);
         return en;
     }
 
@@ -6373,6 +6412,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (ic == null) return;
         final String acceptedWord = lastSuggestionWord;
         lastSuggestionWord = null;
+        if (acceptedWord != null) keepSpaceBeforeNextWord(ic, acceptedWord);
+        else if (lastAutoCorrectResult != null && !" ".equals(text)) keepSpaceBeforeNextWord(ic, lastAutoCorrectResult);
         if (hindiTranslitActive()) {
             if (hindiComposer().handleCharacter(text)) {
                 refreshPredictions();
@@ -6562,21 +6603,35 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         String before = cs == null ? "" : cs.toString();
         if (before.endsWith(word)) {
             // This Backspace starts deleting the word itself.
-            final String prev = justLearnedPrev;
-            justLearnedWord = null;
-            try {
-                predictionExecutor.execute(() -> predictionEngine.unlearnWord(word, prev));
-            } catch (java.util.concurrent.RejectedExecutionException e) {
-                predictionEngine.unlearnWord(word, prev);
-            }
+            unlearnJustLearned();
             return;
         }
         // Only the space or punctuation after it goes: keep watching; anything else ends it.
-        String trimmed = before;
-        while (!trimmed.isEmpty() && !Character.isLetterOrDigit(trimmed.charAt(trimmed.length() - 1))) {
-            trimmed = trimmed.substring(0, trimmed.length() - 1);
+        if (!withoutTrailingPunctuation(before).endsWith(word)) justLearnedWord = null;
+    }
+
+    /** The same for a swipe, which deletes the word with the space after it in one go. */
+    private void unlearnIfSwipedAway(String deleted) {
+        if (justLearnedWord == null || predictionEngine == null) return;
+        if (withoutTrailingPunctuation(deleted).endsWith(justLearnedWord)) unlearnJustLearned();
+        else justLearnedWord = null;
+    }
+
+    private void unlearnJustLearned() {
+        final String word = justLearnedWord;
+        final String prev = justLearnedPrev;
+        justLearnedWord = null;
+        try {
+            predictionExecutor.execute(() -> predictionEngine.unlearnWord(word, prev));
+        } catch (java.util.concurrent.RejectedExecutionException e) {
+            predictionEngine.unlearnWord(word, prev);
         }
-        if (!trimmed.endsWith(word)) justLearnedWord = null;
+    }
+
+    private static String withoutTrailingPunctuation(String s) {
+        int end = s.length();
+        while (end > 0 && !Character.isLetterOrDigit(s.charAt(end - 1))) end--;
+        return s.substring(0, end);
     }
 
     @Override
@@ -6819,6 +6874,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                         : (selEt != null && selEt.selectionStart >= 0 ? selEt.startOffset + selEt.selectionStart : cursorNow(ic));
                 recordUndo(before.substring(i), c);
             }
+            unlearnIfSwipedAway(before.substring(i));
             ic.deleteSurroundingText(deleteLength, 0);
             keyboardPrefs.addStat("stat_swipe_deletes", 1);
         }
@@ -7231,6 +7287,18 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private boolean spaceAfterCursor(InputConnection ic, int offset) {
         CharSequence a = ic.getTextAfterCursor(offset + 1, 0);
         return a != null && a.length() > offset && a.charAt(offset) == ' ';
+    }
+
+    /**
+     * Typing on after a word picked or corrected mid-text: its space is the one that was already there
+     * ("water |today"), so the next word gets a space of its own ("water n| today") and never
+     * joins the word after it.
+     */
+    private void keepSpaceBeforeNextWord(InputConnection ic, String word) {
+        CharSequence before = textBefore(ic, word.length() + 1);
+        if (before == null || !(word + " ").contentEquals(before)) return;
+        if (wordTailAfterCursor(ic) == 0) return;
+        ic.commitText(" ", 0);   // 0: the cursor stays before the space
     }
 
     private static boolean containsLetter(String s) {
@@ -9151,24 +9219,38 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         int anchorLeft = anchorOff[0] - rootContainer.getPaddingLeft();
 
         int menuWidth = dp(176);
-        int maxLeft = Math.max(dp(6), rootContentWidth() - menuWidth - dp(6));
-        int clampedLeft = Math.max(dp(6), Math.min(anchorLeft, maxLeft));
-
-        FrameLayout.LayoutParams menuLp = new FrameLayout.LayoutParams(menuWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
-        menuLp.leftMargin = clampedLeft;
-        // Measure the menu now so its final position is known before it is ever shown: flip
-        // above the anchor when it would overflow below, then clamp inside the keyboard so
-        // neither row can be clipped (the post-layout height was unreliable for lower items).
-        menu.measure(View.MeasureSpec.makeMeasureSpec(menuWidth, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        int menuH = menu.getMeasuredHeight();
-        int rootH = rootH0;
         int gap = dp(6);
-        int top = anchorBottom + gap;
-        if (top + menuH > rootH - gap) {
-            top = anchorTop - menuH - gap;
+        int maxLeft = Math.max(gap, rootW - menuWidth - gap);
+        int left = Math.max(gap, Math.min(anchorLeft, maxLeft));
+
+        // Measure the menu now so its final position is known before it is ever shown: below the
+        // anchor, above it when it would overflow below, and beside it when neither has the room.
+        int menuH = measuredMenuHeight(menu, menuWidth);
+        int over = menuH - (rootH0 - 2 * gap);
+        if (over > 0) {
+            // Taller than the smallest keyboards: its rows sit closer together.
+            int rowPad = Math.max(dp(2), dp(12) - (over + 2 * items.length - 1) / (2 * items.length));
+            for (View item : items) item.setPadding(item.getPaddingLeft(), rowPad, item.getPaddingRight(), rowPad);
+            menuH = measuredMenuHeight(menu, menuWidth);
         }
-        top = Math.max(gap, Math.min(top, rootH - menuH - gap));
+        int top = anchorBottom + gap;
+        if (top + menuH > rootH0 - gap) top = anchorTop - menuH - gap;
+        if (top < gap) {
+            int roomLeft = anchorLeft - 2 * gap;
+            int roomRight = rootW - (anchorLeft + anchor.getWidth()) - 2 * gap;
+            int sideWidth = Math.min(menuWidth, Math.max(roomLeft, roomRight));
+            menu.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            if (sideWidth >= menu.getMeasuredWidth()) {
+                menuWidth = sideWidth;
+                left = roomRight >= roomLeft ? anchorLeft + anchor.getWidth() + gap : anchorLeft - gap - menuWidth;
+                top = anchorTop;
+            }
+        }
+        // Clamped inside the keyboard so no row can be clipped.
+        top = Math.max(gap, Math.min(top, rootH0 - menuH - gap));
+        FrameLayout.LayoutParams menuLp = new FrameLayout.LayoutParams(menuWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
+        menuLp.leftMargin = left;
         menuLp.topMargin = top;
         menu.setLayoutParams(menuLp);
 
@@ -9179,9 +9261,15 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         menu.setScaleX(0.92f);
         menu.setScaleY(0.92f);
         menu.setPivotX(menuWidth / 2f);
-        menu.setPivotY(top > anchorTop ? 0f : menuH);
+        menu.setPivotY(top >= anchorTop ? 0f : menuH);
         menu.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(140)
                 .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+    }
+
+    private static int measuredMenuHeight(View menu, int width) {
+        menu.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        return menu.getMeasuredHeight();
     }
 
     private View buildMenuItemView(int iconType, String label, final Runnable action) {

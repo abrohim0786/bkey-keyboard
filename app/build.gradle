@@ -24,7 +24,9 @@ android {
     testOptions {
         unitTests {
             includeAndroidResources = true
+            // All the tests share one process; its default 512 MB filled up near the end of the run.
             all {
+                maxHeapSize = '1536m'
                 systemProperty 'robolectric.dependency.repo.id', 'google-maven-central-mirror'
                 systemProperty 'robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2'
             }
@@ -45,8 +47,8 @@ android {
         // lite and play target 36 (lite mirrors the Play build); full (bkey Plus) stays on 34.
         targetSdk 36
 
-        versionCode 346
-        versionName "346.0"
+        versionCode 347
+        versionName "347.0"
         buildConfigField "int", "BETA_NUMBER", "0"
         ndk {
             abiFilters 'arm64-v8a', 'armeabi-v7a'

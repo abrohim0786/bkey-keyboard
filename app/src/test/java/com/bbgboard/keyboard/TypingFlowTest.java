@@ -42,9 +42,13 @@ public class TypingFlowTest {
 
     @Before
     public void setUp() throws Exception {
+        start(KeyboardPreferences.LANG_EN);
+    }
+
+    private void start(String... langs) throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();
         KeyboardPreferences prefs = new KeyboardPreferences(ctx);
-        prefs.setEnabledLanguages(Arrays.asList(KeyboardPreferences.LANG_EN));
+        prefs.setEnabledLanguages(Arrays.asList(langs));
         // Auto-correct is off by default; these tests check it too.
         ctx.getSharedPreferences("bb_keyboard_settings_v7", Context.MODE_PRIVATE).edit()
                 .putBoolean("auto_correct_enabled", true).commit();
@@ -426,8 +430,8 @@ public class TypingFlowTest {
     @Test
     public void sameSlipWithoutTouchesIsLeftAlone() throws Exception {
         // Typed without touch points (as from a hardware keyboard): too unsure to change.
-        type("ftom ", true);
-        assertEquals("ftom ", text());
+        type("bsll ", true);   // ball, bell or bull
+        assertEquals("bsll ", text());
     }
 
     @Test
@@ -543,6 +547,47 @@ public class TypingFlowTest {
         report();
         settle();
         assertEquals(Integer.valueOf(1), learnedCount("xqzjvk"));
+    }
+
+    @Test
+    public void aWordSwipedAwayRightAfterItIsTypedIsUnlearned() throws Exception {
+        type("xqzjvk ", true);
+        type("xqzjvk ", true);
+        for (int i = 0; i < 50 && learnedCount("xqzjvk") == null; i++) { Thread.sleep(20); settle(); }
+        assertEquals(Integer.valueOf(2), learnedCount("xqzjvk"));
+        ime.onSwipeLeftDeleteWord();
+        report();
+        assertEquals("xqzjvk ", text());
+        assertEquals(Integer.valueOf(1), learnedCount("xqzjvk"));
+        // The word before it was kept when it was typed: swiping it away later changes nothing.
+        ime.onSwipeLeftDeleteWord();
+        report();
+        assertEquals("", text());
+        assertEquals(Integer.valueOf(1), learnedCount("xqzjvk"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void aWordTypedOnceOrTwiceIsForgottenAfterThirtyDays() throws Exception {
+        PredictionEngine engine = new PredictionEngine(RuntimeEnvironment.getApplication(),
+                new KeyboardPreferences(RuntimeEnvironment.getApplication()));
+        for (int i = 0; i < 200 && !engine.learnWordAndTransition("xqzold", "", "", false, true, true); i++) Thread.sleep(20);
+        engine.learnWordAndTransition("xqznew", "", false);
+        for (int i = 0; i < 3; i++) engine.learnWordAndTransition("xqzkept", "", false);
+        Field days = PredictionEngine.class.getDeclaredField("learnedWordDay");
+        days.setAccessible(true);
+        java.util.Map<String, Integer> day = (java.util.Map<String, Integer>) days.get(engine);
+        int today = day.get("xqznew");
+        day.put("xqzold", today - 31);
+        day.put("xqznew", today - 30);
+        day.put("xqzkept", today - 31);
+        java.lang.reflect.Method forget = PredictionEngine.class.getDeclaredMethod("forgetOldOneOffWords");
+        forget.setAccessible(true);
+        forget.invoke(engine);
+        Field words = PredictionEngine.class.getDeclaredField("learnedWords");
+        words.setAccessible(true);
+        java.util.Set<String> left = ((java.util.Map<String, Integer>) words.get(engine)).keySet();
+        assertTrue(left.toString(), !left.contains("xqzold") && left.contains("xqznew") && left.contains("xqzkept"));
     }
 
     @Test
@@ -691,5 +736,149 @@ public class TypingFlowTest {
         useLanguage(KeyboardPreferences.LANG_EN);
         type("as aa dd ow", true);
         assertEquals("as aa dd ow", text());
+    }
+
+    private void putCursorIn(String before, String after) {
+        field.setText(before + after);
+        field.setSelection(before.length());
+        report();
+    }
+
+    private String textWithCursor() {
+        int at = field.getSelectionStart();
+        return text().substring(0, at) + "|" + text().substring(at);
+    }
+
+    /** Picks two words in a row before " {after}": neither joins or deletes the word after them. */
+    private void pickTwoWordsMidText(String before, String after, String first, String second) throws Exception {
+        putCursorIn(before, " " + after);
+        type(first, true);
+        String one = barWords().get(1);
+        ime.onSwipeUpSuggestion(1);
+        report();
+        assertEquals(before + one + " |" + after, textWithCursor());
+        type(second, true);
+        assertEquals(before + one + " " + second + "| " + after, textWithCursor());
+        String two = barWords().get(1);
+        ime.onSwipeUpSuggestion(1);
+        report();
+        assertEquals(before + one + " " + two + " |" + after, textWithCursor());
+    }
+
+    @Test
+    public void picksMidTextKeepTheNextWord() throws Exception {
+        pickTwoWordsMidText("I want ", "today", "wat", "no");
+    }
+
+    @Test
+    public void picksMidTextKeepTheNextWordInBanglaProbhat() throws Exception {
+        ime.onDestroy();
+        new KeyboardPreferences(RuntimeEnvironment.getApplication()).setBanglaLayout(2);
+        start(KeyboardPreferences.LANG_BN);
+        pickTwoWordsMidText("আমি ", "খাই", "ভা", "এ");
+    }
+
+    @Test
+    public void typingAfterAMidTextPickAddsOneSpaceOnly() throws Exception {
+        putCursorIn("I want ", " today");
+        type("wat", true);
+        String word = barWords().get(1);
+        ime.onSwipeUpSuggestion(1);
+        report();
+        type(" ", true);     // the habit of pressing space after a pick
+        type("now", true);
+        assertEquals("I want " + word + " now| today", textWithCursor());
+    }
+
+    @Test
+    public void typingAfterAPickAtTheEndIsUnchanged() throws Exception {
+        type("hel", true);
+        String word = barWords().get(1);
+        ime.onSwipeUpSuggestion(1);
+        report();
+        type("now", true);
+        assertEquals(word + " now|", textWithCursor());
+    }
+
+    @Test
+    public void correctionMidTextKeepsTheNextWord() throws Exception {
+        putCursorIn("I want ", " today");
+        type("agian ", true);
+        assertEquals("I want again |today", textWithCursor());   // one space, not two
+        type("no", true);
+        assertEquals("I want again no| today", textWithCursor());
+        String word = barWords().get(1);
+        ime.onSwipeUpSuggestion(1);
+        report();
+        assertEquals("I want again " + word + " |today", textWithCursor());
+    }
+
+    @Test
+    public void correctionMidTextIsStillUndoneByBackspace() throws Exception {
+        putCursorIn("I want ", " today");
+        type("agian ", true);
+        ime.onBackspaceSingle();
+        report();
+        assertTrue(textWithCursor(), text().startsWith("I want agian") && text().endsWith("today"));
+    }
+
+    @Test
+    public void hinglishIsTypedAsWritten() throws Exception {
+        ime.onDestroy();
+        start(KeyboardPreferences.LANG_HI_LATN);
+        type("nhi yaar kyu krna thik hai ", true);
+        assertEquals("nhi yaar kyu krna thik hai ", text());
+        openField();
+        type("muuhe ", true);
+        assertEquals("mujhe ", text());
+        type("zaroo", true);
+        assertTrue(barWords().toString(), barWords().contains("zaroorat"));
+    }
+
+    /** Both languages in one sentence, auto-correct on, from either keyboard: nothing is changed. */
+    @Test
+    public void hinglishAndEnglishMixedInOneSentence() throws Exception {
+        String hin = KeyboardPreferences.LANG_HI_LATN, en = KeyboardPreferences.LANG_EN;
+        new KeyboardPreferences(RuntimeEnvironment.getApplication()).setMultilingualPair(en, hin);
+        for (String[] langs : new String[][]{{hin, en}, {en, hin}}) {
+            ime.onDestroy();
+            start(langs);
+            for (String s : new String[]{"yaar meeting kitne baje hai ", "mujhe office jana hai please wait ",
+                    "the movie was bahut acchi ", "main theek hoon thanks "}) {
+                openField();
+                for (String w : s.split("(?<= )")) {
+                    type(w, false);
+                    report();
+                }
+                assertEquals(langs[0], s, text());
+            }
+            openField();
+            type("bahut ", true);
+            assertTrue(langs[0] + barWords(), barWords().contains("accha"));
+            type("good ", true);
+            assertTrue(langs[0] + barWords(), barWords().contains("morning"));
+        }
+    }
+
+    @Test
+    public void hinglishPunctuationUndoAndPicks() throws Exception {
+        String hin = KeyboardPreferences.LANG_HI_LATN, en = KeyboardPreferences.LANG_EN;
+        new KeyboardPreferences(RuntimeEnvironment.getApplication()).setMultilingualPair(en, hin);
+        ime.onDestroy();
+        start(hin, en);
+        for (String w : new String[]{"arre", ", ", "kya", "? ", "nhi", "! ", "dhire ", "dhire ", "ok", ". "}) {
+            type(w, false);
+            report();
+        }
+        assertEquals("arre, kya? nhi! dhire dhire ok. ", text());
+        openField();
+        type("muuhe", false);
+        report();
+        type(" ", true);
+        assertEquals("mujhe ", text());
+        ime.onBackspaceSingle();   // undoes the correction
+        report();
+        assertTrue(text(), text().startsWith("muuhe"));
+        pickTwoWordsMidText("aaj ", "karo", "mee", "nah");
     }
 }

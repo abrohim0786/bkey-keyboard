@@ -1465,7 +1465,6 @@ všechna
 jednom
 baru
 dohodu
-tony
 kamarád
 jejím
 starší
@@ -1572,7 +1571,6 @@ pán
 nemusíte
 slyšeli
 zuby
-kate
 ukradl
 skončila
 mí
@@ -2145,7 +2143,6 @@ ptám
 uděláte
 vůdce
 dojem
-nicku
 zjistili
 čistý
 pustit
@@ -2226,8 +2223,6 @@ party
 bomba
 jindy
 smrtí
-frank
-dave
 pomáhá
 letadla
 minulou
@@ -2256,7 +2251,6 @@ polož
 vysoké
 představení
 nohou
-maxi
 rozhodnout
 vtipné
 připravena
@@ -2501,7 +2495,6 @@ kočka
 uklidněte
 strávit
 kosti
-bobe
 zboží
 zle
 skupiny
@@ -2586,7 +2579,6 @@ zatracený
 přinesla
 jinam
 napravit
-molly
 vítr
 napřed
 vyzvednout
@@ -2888,7 +2880,6 @@ závod
 nechtějí
 ohledu
 dostatečně
-bob
 plus
 jed
 prase
@@ -2952,7 +2943,6 @@ nepomůže
 kilometrů
 vybrala
 vůle
-hajzl
 hůř
 zahrát
 stopu
@@ -3223,7 +3213,6 @@ varovat
 snu
 policajti
 promluvil
-liz
 paměti
 federální
 děda
@@ -5800,7 +5789,6 @@ průběhu
 roztomilá
 komplikované
 sanitku
-judy
 učinit
 podělal
 stránka
@@ -6523,7 +6511,6 @@ největším
 vyděšený
 lékaři
 zkontroloval
-nicky
 seriálu
 neslyšeli
 věže
@@ -6607,7 +6594,6 @@ stres
 pochopení
 kšeft
 pořadí
-han
 sekce
 platil
 osamělá
@@ -7018,7 +7004,6 @@ nedivím
 průšvihu
 dodávce
 pršet
-gene
 papírování
 zaútočí
 skvělého
@@ -7092,7 +7077,6 @@ zubní
 spěch
 odjíždíme
 uzavřel
-ethan
 upřímnou
 nadobro
 originální
@@ -7155,7 +7139,6 @@ vnější
 rozejít
 pojistku
 synové
-fu
 udělaly
 mizerný
 dráze
@@ -7307,7 +7290,6 @@ zabezpečení
 promyslet
 rozbít
 lží
-brad
 hádali
 následujte
 základ
@@ -7448,14 +7430,12 @@ vědu
 prokázat
 pozvali
 zavřou
-rocky
 odvážný
 vítěze
 vytáhli
 zbytku
 koulí
 pistolí
-nicka
 hledejte
 ročník
 černoch
@@ -7701,7 +7681,6 @@ studie
 předpokládal
 bavíš
 uniformy
-lori
 stromů
 zamysli
 složil
@@ -8389,7 +8368,6 @@ vystrašený
 pohádky
 přidejte
 díkybohu
-lincoln
 tance
 patřit
 nalezeno
@@ -8520,7 +8498,6 @@ výšku
 zničená
 zlobí
 spěchat
-barbara
 používáme
 ptají
 právníky
@@ -8754,7 +8731,6 @@ projdu
 tajemstvím
 černých
 brilantní
-pat
 časové
 užitečné
 praví
@@ -9222,7 +9198,6 @@ bonus
 dětská
 únosce
 nefér
-kurte
 samého
 masakr
 cenné
@@ -9371,7 +9346,6 @@ hluchý
 hor
 přátelský
 coura
-oz
 nastavit
 povstání
 odpálit
@@ -9750,7 +9724,6 @@ zásilka
 admirále
 pejsek
 odpověděla
-kane
 chaosu
 atmosféru
 minutách
@@ -9791,7 +9764,6 @@ doktorů
 neubližujte
 vinný
 farmy
-graham
 poslužte
 usadit
 odněkud
@@ -10149,7 +10121,6 @@ panenku
 známých
 chytat
 praštila
-brody
 bílým
 nejhorším
 styk
@@ -11521,7 +11492,6 @@ provede
 pustíte
 dospěl
 střelby
-turner
 nežádal
 alias
 projížďku
@@ -11613,7 +11583,6 @@ netvor
 dvojnásobek
 unavení
 připravují
-nora
 žádáte
 hodnost
 rozuměli
@@ -12094,7 +12063,6 @@ mřížemi
 vražedné
 dotkne
 nahou
-kapitánko
 prosíme
 nosíte
 koupi
@@ -12484,7 +12452,6 @@ ztrátě
 jmény
 železnice
 bratranci
-luka
 vybudoval
 stylem
 krabic
@@ -12761,7 +12728,6 @@ komora
 zkontrolovala
 volantem
 potravin
-grahame
 přímé
 motorka
 zvláštních
@@ -12788,7 +12754,6 @@ zlomilo
 použita
 spokojení
 dotáhnout
-jody
 papírů
 štěnice
 zneškodnit
@@ -13676,7 +13641,6 @@ překvapí
 kryt
 dvojice
 občanská
-cary
 sahat
 příliv
 popravu
@@ -14262,7 +14226,6 @@ virtuální
 primární
 lupiči
 navštívili
-anton
 impozantní
 mrchy
 poklop
@@ -14625,7 +14588,6 @@ poučit
 křídle
 neodcházejte
 prohlídky
-amelie
 chlupatý
 vyzkoušíme
 nenosím
@@ -14806,7 +14768,6 @@ zvratky
 cookie
 vzorce
 hostitel
-nepřeložený
 červeným
 svezení
 nejedeš
@@ -15013,7 +14974,6 @@ netvrdím
 znovuzrození
 obranné
 identita
-píchat
 moudrá
 spratek
 vedly
@@ -15332,7 +15292,6 @@ plaza
 dosti
 krční
 překvapením
-robinson
 nepředpokládám
 zuří
 romantika
@@ -15704,14 +15663,12 @@ nedopadlo
 předních
 zavírat
 sprosté
-frankem
 větrem
 čáře
 zázračné
 připomínají
 kartě
 donutilo
-filip
 tiskové
 výstřední
 ústní
@@ -16246,7 +16203,6 @@ vodítka
 totožnosti
 střelu
 překvapila
-praporčíku
 udeř
 káru
 jeptišky
@@ -16337,7 +16293,6 @@ oddělat
 narůst
 finančních
 objektu
-grady
 pátrací
 vycházejí
 okamžiky
@@ -16579,7 +16534,6 @@ zabitím
 sblížit
 pojišťovna
 nezkusil
-roso
 zdrhnul
 tácy
 smetanu
@@ -16610,7 +16564,6 @@ obálky
 tyran
 poměru
 vinny
-filipe
 překvapující
 kapli
 soustředím
@@ -17085,7 +17038,6 @@ samotným
 plicní
 motýl
 pořádám
-antone
 uvažovala
 zahlédla
 španělské
@@ -17381,7 +17333,6 @@ uprchlíka
 opakování
 devatenáct
 molu
-podělaná
 výbuchem
 opouštět
 stanovit
@@ -17425,7 +17376,6 @@ promoci
 zesnulého
 titulu
 fungovala
-newton
 mozkovou
 nene
 poučovat
@@ -17620,7 +17570,6 @@ nelegálně
 případně
 prodiskutovat
 třetinu
-lexie
 považuješ
 telecí
 zahřát
@@ -18072,7 +18021,6 @@ hodněkrát
 mrtvice
 dealeři
 zakázaný
-lino
 podívaná
 příkopu
 dominantní
@@ -18106,7 +18054,6 @@ proklouznout
 plazit
 češtiny
 obranný
-sjetá
 nechová
 mírný
 narozeninové
@@ -18665,7 +18612,6 @@ kupa
 popadnout
 vytváření
 radí
-vito
 ukončím
 divoši
 rota
@@ -18859,7 +18805,6 @@ odstavec
 vynalezli
 zahrává
 lékařů
-bobem
 informovala
 veterinář
 důvěryhodný
@@ -19050,7 +18995,6 @@ nachytal
 nezemřela
 motat
 výstavě
-normo
 shledávám
 propadla
 zatýkání
@@ -19167,7 +19111,6 @@ obsahu
 půlnocí
 tamty
 zákazu
-turku
 zkusíte
 kontrolují
 uklízí
@@ -19285,7 +19228,6 @@ zrychlení
 podniky
 stavěli
 muslimové
-vykuř
 konzervy
 povolal
 zakouřit
@@ -19301,7 +19243,6 @@ vstanu
 mateřská
 sebevíc
 rozšířila
-norma
 poskytli
 uch
 žáci
@@ -19480,7 +19421,6 @@ zbožím
 vznést
 nádrži
 povinné
-silas
 zvracel
 karanténě
 péct
@@ -19669,7 +19609,6 @@ nebrání
 teroristický
 umíráme
 citát
-macku
 zatknul
 připravuji
 prásknul

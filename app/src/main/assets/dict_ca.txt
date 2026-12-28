@@ -1069,7 +1069,6 @@ permetre
 Itàlia
 permís
 sabut
-robin
 tresor
 diferents
 viva
@@ -1370,7 +1369,6 @@ política
 oest
 assassinar
 benvinguda
-sansa
 cotxes
 pols
 caps
@@ -2234,7 +2232,6 @@ mentint
 últimament
 voldrà
 tinguem
-sue
 planta
 jurar
 paquet
@@ -2376,7 +2373,6 @@ haguessin
 imatges
 lladres
 entrevista
-rollo
 escoltant
 pollastre
 sabria
@@ -2686,7 +2682,6 @@ empremtes
 fletxes
 coincidència
 mereixes
-moira
 caiguda
 correcta
 vehicle
@@ -3100,7 +3095,6 @@ primeres
 bàndol
 destrossat
 operacions
-marco
 origen
 febre
 tindran
@@ -3449,7 +3443,6 @@ coneixies
 acostumat
 signatura
 solitari
-ives
 ofendre
 agafes
 murs
@@ -4409,7 +4402,6 @@ escàndol
 fotis
 comptat
 edificis
-bates
 accepta
 ximples
 seguia
@@ -4445,7 +4437,6 @@ succeint
 policial
 construint
 pacte
-drogo
 enxampat
 enverinar
 deuria
@@ -4517,7 +4508,6 @@ ganivets
 dècada
 vestir
 estrangers
-cole
 comerç
 pallissa
 adormit
@@ -4850,7 +4840,6 @@ educat
 medicació
 urpes
 profecia
-lars
 correctes
 desenvolupar
 independent
@@ -4879,7 +4868,6 @@ plantar
 salvarà
 responsabilitats
 revés
-barbara
 actriu
 detectius
 viurà
@@ -4953,7 +4941,6 @@ cirurgia
 calçotets
 full
 pacífic
-tina
 honesta
 dea
 diguessis
@@ -5069,7 +5056,6 @@ breu
 ciutadella
 protegint
 narcòtics
-franklin
 golf
 cambrer
 produeix
@@ -5169,7 +5155,6 @@ desitjat
 prosperitat
 arquers
 conservar
-augusta
 trencats
 cooperació
 matés
@@ -5244,7 +5229,6 @@ ros
 entres
 casaré
 enviï
-gerda
 convida
 lliurement
 escrita
@@ -5422,7 +5406,6 @@ desesperadament
 traurà
 violents
 registrat
-travis
 barrils
 prostituta
 agafarem
@@ -5837,7 +5820,6 @@ títols
 enfeinat
 tresors
 culpables
-amara
 encàrrec
 fetes
 rares
@@ -5900,7 +5882,6 @@ salutacions
 beneit
 jardins
 sortiria
-gray
 tradicional
 acosten
 escric
@@ -5936,7 +5917,6 @@ novetat
 robatoris
 connexions
 clares
-desmond
 recuperarem
 forn
 bol
@@ -6058,7 +6038,6 @@ comparació
 enviem
 suro
 preus
-arnie
 beuen
 ofès
 prendrem
@@ -6220,7 +6199,6 @@ bistec
 secundaris
 relacionats
 enverinada
-atreveixis
 compleix
 viurem
 llimona
@@ -6428,7 +6406,6 @@ insisteix
 quadres
 brindem
 vocal
-llauris
 dormi
 fiable
 voldríem
@@ -6734,7 +6711,6 @@ sales
 forjar
 ofici
 sinceritat
-Vic
 empenyeu
 favorita
 perdudes
@@ -6841,7 +6817,6 @@ enyoro
 abraça
 netejant
 àncora
-einstein
 muralla
 sensors
 jugadors
@@ -7207,11 +7182,9 @@ amagats
 utilitzen
 qüestionar
 llegeixis
-knut
 aixeta
 galàxies
 sabó
-arne
 grandiós
 jueva
 mascota
@@ -7308,7 +7281,6 @@ miler
 temor
 informàtica
 inversors
-iola
 sestercis
 cavalca
 destruiré
@@ -7498,7 +7470,6 @@ kilòmetres
 dinastia
 muntant
 acta
-somers
 redacció
 engegar
 defecte
@@ -7614,7 +7585,6 @@ explicaria
 competir
 perilloses
 acollida
-lasse
 tribunals
 tequila
 tràgic
@@ -7627,7 +7597,6 @@ proposes
 defensat
 adoren
 triada
-ali
 colze
 ovelles
 arregli
@@ -7657,7 +7626,6 @@ esbarjo
 formalment
 intimitat
 complicades
-norris
 bota
 pronunciar
 abusos
@@ -8181,7 +8149,6 @@ tortuga
 prevenir
 utilitzo
 porquet
-delia
 assabenti
 lema
 cabres
@@ -8327,7 +8294,6 @@ marbre
 raptar
 caro
 llegendari
-kat
 cirera
 rigut
 lectual
@@ -8700,7 +8666,6 @@ oblit
 triomf
 avortament
 apocalipsi
-dalton
 descansin
 lligats
 arquitecte
@@ -8927,7 +8892,6 @@ protegiu
 pengis
 victòries
 gàngster
-birdie
 mut
 assetjament
 comprarem
@@ -8961,7 +8925,6 @@ alçades
 fax
 ensurt
 consideri
-bau
 casis
 estricte
 construïda
@@ -9218,7 +9181,6 @@ rivals
 moc
 perles
 ampli
-angelica
 coalició
 jugava
 explorant
@@ -9503,7 +9465,6 @@ vincle
 recoi
 armades
 gestionar
-rudi
 prendràs
 implicació
 creguin
@@ -9695,7 +9656,6 @@ dediques
 sonen
 viuda
 traça
-adonaria
 crueltat
 romandrà
 vomitat
@@ -9751,7 +9711,6 @@ cobrat
 salvats
 carrego
 importes
-aram
 rol
 osca
 freds
@@ -9782,7 +9741,6 @@ contractes
 banquers
 neutralitzar
 persuasió
-pierrot
 durem
 casarem
 europeus
@@ -10260,7 +10218,6 @@ trampós
 decapitar
 fossa
 deliri
-dori
 serenitat
 crisis
 faldilla
@@ -10838,7 +10795,6 @@ calaveres
 centrifugadora
 planeges
 majordoms
-mullin
 arribessin
 eunuc
 reparació
@@ -10909,7 +10865,6 @@ sobreviuen
 preparació
 morí
 doctorat
-empatolles
 fracció
 claveguera
 deixats
@@ -11048,7 +11003,6 @@ brutalitat
 tràgica
 precisa
 sueca
-cabot
 mosso
 solet
 creuada
@@ -11239,7 +11193,6 @@ demanarem
 dada
 sabotejar
 cambodjans
-asseuré
 preliminars
 punys
 vendrem
@@ -11389,7 +11342,6 @@ simpàtics
 prest
 cantem
 coix
-sonia
 tovalloles
 funcionari
 indispensable
@@ -11496,7 +11448,6 @@ flamejant
 parells
 desavantatge
 curare
-ofenguis
 verinós
 emmalaltir
 usurers
@@ -11773,7 +11724,6 @@ forçut
 pròstata
 treballaré
 assajar
-afanyi
 mesquina
 distinció
 miraven
@@ -11821,7 +11771,6 @@ barraca
 paràmetres
 vengut
 omega
-avergonyeixis
 limitadors
 arrossegada
 encadenar
@@ -12220,7 +12169,6 @@ deixà
 matrícules
 petitona
 resistirà
-lutz
 positius
 maleducat
 runa
@@ -12236,7 +12184,6 @@ daltabaix
 delicades
 grassos
 arribà
-randi
 genocidi
 torrades
 afamats
@@ -12553,7 +12500,6 @@ sensacionalista
 celebren
 aptituds
 honora
-bastien
 vesteixi
 reclutat
 fluixa
@@ -12718,7 +12664,6 @@ pera
 cargol
 presumpte
 glàndula
-boren
 tallarà
 dinou
 alegrarà
@@ -12749,7 +12694,6 @@ pinso
 llaurar
 ompli
 especificar
-hartley
 sagals
 desconsiderat
 oferiré
@@ -12797,7 +12741,6 @@ immigrant
 dissentir
 arranjaments
 plogui
-ofego
 interessarà
 impressiona
 relativament
@@ -13087,7 +13030,6 @@ vellesa
 simpàtica
 dipositar
 israelià
-alena
 organitzacions
 sortiries
 rau
@@ -13113,7 +13055,6 @@ lli
 poemes
 urgentment
 beguem
-brando
 renovació
 nocturns
 graó
@@ -13353,7 +13294,6 @@ comodí
 volaré
 acusant
 parteix
-devon
 ajust
 cedit
 reflecteix
@@ -13606,7 +13546,6 @@ arrenco
 plagues
 internes
 aguanten
-emportis
 immobiliària
 exclusivament
 construeixen
@@ -13657,7 +13596,6 @@ organitzada
 foraster
 signada
 intentaven
-atabalis
 contesten
 xancletes
 processant
@@ -13708,7 +13646,6 @@ desfeta
 obtens
 saludi
 seguidor
-afaita
 electorals
 serviu
 tipa
@@ -13961,7 +13898,6 @@ canses
 planxa
 permetés
 silurians
-enfadarà
 esmòquing
 antiterrorista
 extern
@@ -14233,7 +14169,6 @@ penitència
 donacions
 redimonis
 vetllar
-tifa
 ports
 abusiu
 desdejuni
@@ -14358,7 +14293,6 @@ advertit
 quedarien
 cavalcarem
 fongui
-eixuga
 lliuraments
 quedà
 submarina
@@ -14434,7 +14368,6 @@ oblidés
 interpretat
 afectuosa
 mamma
-arrisqui
 superaràs
 encantaven
 contraespionatge
@@ -14459,7 +14392,6 @@ vigilades
 xisclar
 adoptem
 llevarà
-interposés
 proïsme
 inundar
 refugis
@@ -14488,7 +14420,6 @@ neozelandesos
 pervers
 dessagnant
 pendó
-empassarà
 obriran
 caminarem
 presenten
@@ -14580,7 +14511,6 @@ preuada
 intentaràs
 unim
 intervingut
-amotinament
 pressions
 llençant
 laca
@@ -14878,7 +14808,6 @@ brownies
 caminis
 túniques
 durada
-emportaràs
 coets
 llevis
 poltre
@@ -14899,7 +14828,6 @@ estructures
 movien
 supòs
 palplantat
-tanya
 salam
 estampa
 asfalt
@@ -14941,7 +14869,6 @@ aliatge
 suportat
 clavin
 motoristes
-estimaran
 assegurin
 desapercebuts
 captadors

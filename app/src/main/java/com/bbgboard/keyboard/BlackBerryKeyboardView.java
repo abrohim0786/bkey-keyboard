@@ -1896,7 +1896,7 @@ public class BlackBerryKeyboardView extends View {
         float bottom = in[1];
         if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL || keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND) {
             boolean soft = keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND;
-            bottom = materialBottomInsetDp(shapeType(key), soft) * density + tabletKeyGapY + (isNumericFieldMode ? -1.9f * density : 0f);
+            bottom = materialBottomInsetDp(shapeType(key), soft) * density + tabletKeyGapY + numericGapPx();
         }
         out.set(raw.left + in[0], raw.top + in[1], raw.right - in[0], raw.bottom - bottom);
         boolean roundSpecial = pillKey && (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL
@@ -2527,6 +2527,12 @@ public class BlackBerryKeyboardView extends View {
         return Math.max(0f, styleRowGapPx() - LANDSCAPE_ROW_GAP_DP * density);
     }
 
+    /** The number pad's rows sit closer than the letters' upright. Sideways the rows already have
+     *  the small landscape gap, so nothing more is taken off it. */
+    private float numericGapPx() {
+        return isNumericFieldMode && !shortScreenSideways() ? -1.9f * density : 0f;
+    }
+
     /** The gap a letter key's shape leaves between rows upright: the room above it and under it. */
     private float styleRowGapPx() {
         if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL || keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND) {
@@ -2534,7 +2540,7 @@ public class BlackBerryKeyboardView extends View {
             return (materialTopInsetDp(KeyType.CHAR, soft) + materialBottomInsetDp(KeyType.CHAR, soft)) * density;
         }
         // The other shapes leave the same room above and under; the inset less the gap already applied.
-        float applied = tabletKeyGapY + (isNumericFieldMode ? -1.9f * density : 0f);
+        float applied = tabletKeyGapY + numericGapPx();
         return 2f * (keyVisibleInsetTopRight(KeyType.CHAR)[1] - applied);
     }
 
@@ -4335,7 +4341,7 @@ public class BlackBerryKeyboardView extends View {
      */
     private KeyDef currencyKey(boolean arabicEnabled, boolean hindiOn, boolean urduOn) {
         String own = null;
-        if (isHindi || KeyboardPreferences.LANG_EN_IN.equals(currentLangCode)) own = "₹";
+        if (isHindi || KeyboardPreferences.LANG_EN_IN.equals(currentLangCode) || KeyboardPreferences.LANG_HI_LATN.equals(currentLangCode)) own = "₹";
         else if (isBangla) own = "৳";
         else if (isUrdu) own = "₨";
         else if (isRussian) own = "₽";
@@ -4650,7 +4656,8 @@ public class BlackBerryKeyboardView extends View {
             }
             topY += slotPad;
 
-            if (splitActive && rIdx != rows.size() - 1) {
+            // The number pad is never cut in two: its four columns stay whole, the bottom row's too.
+            if (splitActive && !isNumericFieldMode && rIdx != rows.size() - 1) {
 
                 float indent = (rIdx == asdfRow && !isArabic && !isSymbols && row.size() == rows.get(rIdx - 1).size() - 1)
                         ? ENGLISH_ROW2_INDENT_KEYS * halfW / 5.5f : 0f;
@@ -4666,7 +4673,7 @@ public class BlackBerryKeyboardView extends View {
                     rowEdge = sideMarginDp() * density;
                 }
                 float availRowW = w - rowEdge * 2f;
-                boolean bottomRowTablet = splitActive && rIdx == rows.size() - 1;
+                boolean bottomRowTablet = splitActive && !isNumericFieldMode && rIdx == rows.size() - 1;
                 float totalWeight = 0f;
                 for (KeyDef k : row) totalWeight += bottomRowWeight(k, bottomRowTablet);
                 float leftX = rowEdge;
@@ -6437,7 +6444,7 @@ public class BlackBerryKeyboardView extends View {
         boolean pillKey = (key.type == KeyType.SYMBOLS || key.type == KeyType.ENTER);
         final float gx = tabletKeyGapX;
 
-        final float gy = tabletKeyGapY + (isNumericFieldMode ? -1.9f * density : 0f);
+        final float gy = tabletKeyGapY + numericGapPx();
 
         if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL
                 || keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND) {
@@ -6863,6 +6870,8 @@ public class BlackBerryKeyboardView extends View {
     /** "EN", "FR", "PT"... for the spacebar of two languages typed together. */
     private static String shortLangCode(String code) {
         if (code == null) return "";
+        // "HI" is Hindi, so Hinglish is named in full.
+        if (KeyboardPreferences.LANG_HI_LATN.equals(code)) return "Hinglish";
         int u = code.indexOf('_');
         return (u > 0 ? code.substring(0, u) : code).toUpperCase(Locale.ROOT);
     }
@@ -6908,6 +6917,7 @@ public class BlackBerryKeyboardView extends View {
         if (KeyboardPreferences.LANG_EN_IN.equals(code)) return "English (IN)";
         if (KeyboardPreferences.LANG_EL.equals(code)) return "Ελληνικά";
         if (KeyboardPreferences.LANG_VI.equals(code)) return "Tiếng Việt";
+        if (KeyboardPreferences.LANG_HI_LATN.equals(code)) return "Hinglish";
         return "English";
     }
 
@@ -7243,7 +7253,7 @@ public class BlackBerryKeyboardView extends View {
      */
     private float[] keyVisibleInsetTopRight(KeyType type) {
         final float gx = tabletKeyGapX;
-        final float gy = tabletKeyGapY + (isNumericFieldMode ? -1.9f * density : 0f);
+        final float gy = tabletKeyGapY + numericGapPx();
         switch (keyboardStyle) {
             case KeyboardPreferences.STYLE_GBOARD_MATERIAL:
                 return new float[]{MATERIAL_KEY_INSET_X_DP * density + gx, materialTopInsetDp(type, false) * density + gy, 9.5f * density};

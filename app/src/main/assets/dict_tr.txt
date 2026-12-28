@@ -1317,7 +1317,6 @@ korkuyorum
 arkasında
 albay
 düzgün
-mark
 seyirler
 ayağa
 ciddiyim
@@ -1944,7 +1943,6 @@ koruma
 cesaret
 attı
 öldür
-alice
 mutlaka
 saç
 olmanı
@@ -2125,7 +2123,6 @@ pahalı
 getireyim
 sefere
 büyü
-tim
 bil
 fikrini
 yaşıyorum
@@ -2369,7 +2366,6 @@ kaybetti
 karşısında
 üstesinden
 kafanı
-susan
 sadık
 söylemeliyim
 katı
@@ -2515,7 +2511,6 @@ etmedim
 vaktim
 taze
 paramı
-karen
 delik
 kirli
 kafana
@@ -2597,7 +2592,6 @@ elimi
 pazartesi
 haberin
 çalışmıyor
-sara
 ince
 ufaklık
 ölümcül
@@ -2961,7 +2955,6 @@ risk
 fazladan
 maymun
 öyleyim
-amanda
 oydu
 edebiliriz
 savaşa
@@ -3791,7 +3784,6 @@ nadir
 gelişme
 düşüyor
 bitirmek
-ellen
 bağ
 gelmiştim
 dar
@@ -3968,7 +3960,6 @@ aklımdan
 muydunuz
 döndüğünü
 öldürüyor
-barbara
 Kanada
 alması
 verdiniz
@@ -4329,7 +4320,6 @@ gördüğümü
 önünden
 elli
 götürür
-mason
 genetik
 İspanya
 okuma
@@ -4556,7 +4546,6 @@ uğradım
 dahası
 dikkate
 alamam
-tara
 endişeli
 ülkeyi
 biçim
@@ -4910,7 +4899,6 @@ onlarda
 diğerlerine
 edemeyiz
 başladığında
-carla
 surat
 gitmedim
 geleneksel
@@ -4921,7 +4909,6 @@ hastası
 bulmuşlar
 hissetmek
 anlatırım
-lana
 arkanda
 oyna
 ölmedi
@@ -5823,7 +5810,6 @@ dışarısı
 rehin
 yapılıyor
 çıkmıyor
-batman
 atıyorsun
 çaldım
 koyup
@@ -6445,7 +6431,6 @@ anlamam
 kadınlardan
 girmeden
 aptalım
-cal
 ücreti
 almamı
 hızı
@@ -7532,7 +7517,6 @@ yıldızları
 daim
 ilgim
 yaşlarında
-erin
 öl
 sözleşme
 terslik
@@ -8856,7 +8840,6 @@ kokulu
 vesaire
 kalabilirim
 gezisi
-keller
 hayatımızın
 yollarını
 alkolik
@@ -8964,7 +8947,6 @@ odan
 kalbimde
 satıyorum
 verebiliriz
-abe
 görürsünüz
 seviyorsan
 sorunların
@@ -9198,7 +9180,6 @@ sorununuz
 yaklaşıyoruz
 etmezsen
 görüldü
-hart
 etmeleri
 çıktığım
 sattın
@@ -9257,7 +9238,6 @@ dönemem
 hayalim
 aydınlık
 geldiğimizde
-manuel
 salakça
 hissedersin
 aletleri
@@ -10152,7 +10132,6 @@ yaklaştık
 bilmediğimiz
 karnını
 problemim
-bert
 sürüsü
 def
 cesaretini
@@ -10218,7 +10197,6 @@ olmasam
 gölgeler
 sayısını
 yargılama
-marta
 takın
 koştum
 vuruldum
@@ -10602,7 +10580,6 @@ giyiyorum
 saçım
 gerektirecek
 bölük
-holden
 gelecekten
 bağlar
 günlerdeki
@@ -11456,7 +11433,6 @@ sözüne
 yasalar
 karşıyayız
 şeytanlar
-allan
 okuyacak
 çektik
 yoldayım
@@ -11467,7 +11443,6 @@ unutmuştum
 yırtıcı
 kadarmış
 saldırının
-mimi
 yaşlılar
 kartın
 iner
@@ -11708,7 +11683,6 @@ gerekenleri
 eksikliği
 bitirin
 bakmadan
-obama
 güvenliğin
 malzemesi
 pilotu
@@ -13065,7 +13039,6 @@ evdeyim
 yılları
 yumurtalar
 kartlar
-hassan
 umudunu
 düzenlemek
 zırh
@@ -13117,7 +13090,6 @@ zarfında
 avro
 kapısında
 miligram
-bette
 anlıyorsunuz
 protokolü
 kulakları
@@ -13335,7 +13307,6 @@ saçlarımı
 kutusunda
 kendimde
 çıkacaktır
-hara
 sağlayacağız
 bilgisayarına
 hissetme
@@ -13736,7 +13707,6 @@ bayanla
 sütlü
 çalışmıştı
 dokunuyor
-marley
 kısma
 potansiyeli
 kalınca
@@ -13989,7 +13959,6 @@ eğlendik
 dinlenin
 imzası
 istihbaratı
-harlan
 yatırdım
 merhum
 kocasına
@@ -14541,7 +14510,6 @@ yürekten
 düzelir
 gelebileceğini
 polislerden
-edna
 ışıl
 hastalıktan
 çarpma
@@ -15174,7 +15142,6 @@ varır
 plaza
 görüşlü
 ayrılır
-rene
 rahatlayın
 çıkarsak
 sayenizde
@@ -16162,7 +16129,6 @@ arda
 yaptıysam
 göğsünü
 uçmayı
-morton
 dokunulmazlık
 boynundaki
 şefkatli
@@ -16561,7 +16527,6 @@ gücümüzü
 ayağının
 master
 anayasa
-mira
 sese
 tohumu
 geçitten
@@ -16615,7 +16580,6 @@ sürprizlerle
 kilitledi
 görebiliyoruz
 inme
-fay
 boşaltmak
 getirebiliriz
 kaçıracak
@@ -16948,7 +16912,6 @@ kahin
 koleksiyon
 istirahat
 diline
-forman
 telefonunda
 açıyorsun
 çekmedi
@@ -17215,7 +17178,6 @@ düzmece
 liseyi
 örtüsü
 jaguar
-ursula
 yaşardı
 çapta
 senelik
@@ -17645,7 +17607,6 @@ frekans
 katılıp
 sohbeti
 sinirlendim
-emil
 oturarak
 açılması
 kaldırsın
@@ -17931,7 +17892,6 @@ olabileceğinden
 denemesi
 yapısını
 değişiklikleri
-yun
 alacaktı
 karakterini
 gittikleri
@@ -18285,7 +18245,6 @@ dükkandan
 tanımadığı
 edemeyeceği
 tutamadım
-dane
 morg
 boğularak
 kurbanlarının
@@ -18353,7 +18312,6 @@ büyümesini
 yanımdaki
 taviz
 medeniyet
-emile
 eğilimi
 inanmıştım
 arkadaşımdır
@@ -18380,7 +18338,6 @@ içecekler
 aşmış
 faturalar
 bıraktığımız
-sabine
 güvenemem
 koyarsan
 cılız
@@ -19495,7 +19452,6 @@ yerdesin
 edemediği
 çözdü
 duyuyorlar
-toto
 koşa
 öç
 giyerim
@@ -20016,7 +19972,6 @@ tükenmez
 icabı
 çıkmayın
 özlüyorsun
-aryan
 etmemeye
 kalemle
 çizmiş
@@ -20364,7 +20319,6 @@ attan
 ırkçılık
 yakalıyor
 sevişmeye
-cemal
 geldiğinin
 müşterilerle
 halinle
@@ -20475,7 +20429,6 @@ bitkilerin
 ağırlığında
 maaşımı
 anlamadığın
-layla
 bulmuyor
 rastlanan
 kartınız
@@ -21210,7 +21163,6 @@ formunda
 zamansız
 yatalım
 hattında
-martine
 gitmese
 sulara
 dünyasından
@@ -21324,7 +21276,6 @@ yıldızlardan
 geçmemiş
 dışarıyı
 yüzyıldan
-erika
 manşet
 çerçevesinde
 arıyorsanız
@@ -21574,7 +21525,6 @@ dostumun
 temasta
 kaybetmem
 gittiğinizde
-pepe
 mango
 kaydetti
 mesleğin
@@ -22209,7 +22159,6 @@ atılmak
 çabalıyor
 ahlaklı
 rüyam
-yoda
 tanıdınız
 çekildiğini
 görecektir
@@ -23632,7 +23581,6 @@ oğullarının
 anlaşılmıyor
 kralları
 seviş
-yamada
 operasyonda
 halimden
 bihaber
@@ -23912,7 +23860,6 @@ alnına
 tablonun
 donunu
 bulandı
-celine
 balonun
 yumru
 gelsenize
@@ -24361,7 +24308,6 @@ gerekmektedir
 girişimci
 krize
 şehrini
-çingeneler
 pençesi
 inceleyip
 inandığımız
@@ -24468,7 +24414,6 @@ ekibinde
 bizdik
 kaskı
 yel
-travers
 koyamaz
 koçun
 etmemeli
