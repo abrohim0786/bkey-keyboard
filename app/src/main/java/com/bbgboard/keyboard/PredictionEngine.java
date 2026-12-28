@@ -3403,7 +3403,7 @@ public class PredictionEngine {
 
     /**
      * A letter hit instead of the space ("thankbyou"), as LatinIME's space substitution: the two
-     * common words around a letter touched in the bottom third of its key, right above the space key. Only a
+     * common words around a letter touched in the bottom quarter of its key, right above the space key. Only a
      * suggestion. Null when the touches are not known or no letter was touched there.
      */
     private String letterForSpaceSplit(String typedFolded, boolean isArabic) {
@@ -3412,7 +3412,8 @@ public class PredictionEngine {
         // Composed scripts: what is typed is not letter by letter what was touched.
         if (!isArabic && (latinIsHindi || latinIsUrdu || latinIsBangla || latinIsVietnamese)) return null;
         java.util.TreeMap<String, List<String>> byFold = isArabic ? baseArByFold : currentLatinByFold();
-        if (byFold.containsKey(typedFolded) || learnedByFold.containsKey(typedFolded)) return null;
+        if (byFold.containsKey(typedFolded) || learnedByFold.containsKey(typedFolded)
+                || isExtraWord(typedFolded, isArabic)) return null;
         Map<String, Integer> words = isArabic ? baseArWords : currentLatinWords();
         double logSize = Math.log(Math.max(2, words.size()));
         String best = null;

@@ -155,12 +155,12 @@ final class TapProximity {
         return xs.length == letters;
     }
 
-    /** Whether the i-th letter's key sits right above the space key and was touched in its bottom third. */
+    /** Whether the i-th letter's key sits right above the space key and was touched in its bottom quarter. */
     boolean bySpace(int i) {
         float[] key = keys.rects.get(String.valueOf(word.charAt(i))), space = keys.space;
         if (key == null || space == null || Float.isNaN(xs[i])) return false;
         float height = key[3] - key[1];
         return space[1] - key[3] < height / 2 && xs[i] >= space[0] && xs[i] <= space[2]
-                && ys[i] >= key[3] - height / 3;
+                && ys[i] >= key[3] - height / 4;
     }
 }
