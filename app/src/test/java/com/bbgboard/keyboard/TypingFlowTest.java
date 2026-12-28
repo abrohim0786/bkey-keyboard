@@ -656,6 +656,42 @@ public class TypingFlowTest {
         }
     }
 
+    /** Words full of joined letters: each comes out exactly, and backspace undoes one key at a time. */
+    @Test
+    public void banglaJoinedLettersTypeAndDeleteOneByOneOnProbhat() throws Exception {
+        String[] words = {
+                "\u09AC\u09BF\u09B6\u09CD\u09AC\u09AC\u09BF\u09A6\u09CD\u09AF\u09BE\u09B2\u09DF",   // university
+                "\u09B0\u0995\u09CD\u09B7\u09A3\u09BE\u09AC\u09C7\u0995\u09CD\u09B7\u09A3",   // maintenance
+                "\u0985\u09AD\u09BF\u099C\u09CD\u099E",   // experienced
+                "\u09B6\u09CD\u09B0\u09C0\u09AE\u09A4\u09BF"   // a title, Mrs
+        };
+        java.util.Set<String> keys = new java.util.HashSet<>();
+        for (boolean shift : new boolean[]{false, true}) {
+            for (List<BlackBerryKeyboardView.KeyDef> row : ProbhatLayout.rows(shift)) {
+                for (BlackBerryKeyboardView.KeyDef k : row) {
+                    keys.add(k.main);
+                    keys.addAll(k.alts);
+                }
+            }
+        }
+        new KeyboardPreferences(RuntimeEnvironment.getApplication()).setBanglaLayout(2);
+        useLanguage(KeyboardPreferences.LANG_BN);
+        String before = "\u0986\u09AE\u09BF ";   // a word before, which must stay
+        type(before, true);
+        for (String word : words) {
+            for (int i = 0; i < word.length(); i++) {
+                assertTrue(word + " " + i, keys.contains(word.substring(i, i + 1)));
+                type(word.substring(i, i + 1), true);
+                assertEquals(before + word.substring(0, i + 1), text());
+            }
+            for (int i = word.length() - 1; i >= 0; i--) {
+                ime.onBackspaceSingle();
+                report();
+                assertEquals(before + word.substring(0, i), text());
+            }
+        }
+    }
+
     @Test
     public void swahiliFixesACommonMisspellingAndKeepsRealWords() throws Exception {
         useLanguage(KeyboardPreferences.LANG_SW);
