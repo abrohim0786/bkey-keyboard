@@ -2,10 +2,14 @@ package com.bbgboard.keyboard;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -616,12 +620,41 @@ public class KeyboardPreferences {
 
     /** Plain numeric counters for the typing stats page (no text is ever stored). */
     public int getStat(String key) {
-        return prefs.getInt(key, 0);
+        synchronized (pendingStats) {
+            return statPlus(key, pendingStats.getOrDefault(key, 0));
+        }
     }
+
+    // Counts wait here and are saved together once typing pauses, like the learned words, so a
+    // space never waits on them. One list for the whole app: the stats page adds it to the saved counts.
+    private static final Map<String, Integer> pendingStats = new HashMap<>();
+    private static final long STATS_SAVE_DELAY_MS = 8000L, STATS_SAVE_MAX_WAIT_MS = 60000L;
+    private final Handler statsHandler = new Handler(Looper.getMainLooper());
+    private final Runnable statsSave = this::savePendingStats;
+    private long firstPendingStatAt = 0L;
 
     public void addStat(String key, int delta) {
         if (delta <= 0) return;
-        prefs.edit().putInt(key, statPlus(key, delta)).apply();
+        long now = SystemClock.uptimeMillis();
+        synchronized (pendingStats) {
+            if (pendingStats.isEmpty()) firstPendingStatAt = now;
+            pendingStats.merge(key, delta, Integer::sum);
+        }
+        statsHandler.removeCallbacks(statsSave);
+        statsHandler.postDelayed(statsSave,
+                Math.max(0L, Math.min(STATS_SAVE_DELAY_MS, firstPendingStatAt + STATS_SAVE_MAX_WAIT_MS - now)));
+    }
+
+    /** Saves the waiting counts now: typing paused, or the keyboard is closing. */
+    public void savePendingStats() {
+        statsHandler.removeCallbacks(statsSave);
+        synchronized (pendingStats) {
+            if (pendingStats.isEmpty()) return;
+            SharedPreferences.Editor e = prefs.edit();
+            for (Map.Entry<String, Integer> s : pendingStats.entrySet()) e.putInt(s.getKey(), statPlus(s.getKey(), s.getValue()));
+            e.apply();
+            pendingStats.clear();
+        }
     }
 
     private int statPlus(String key, int delta) {
@@ -630,6 +663,9 @@ public class KeyboardPreferences {
 
     /** Zeroes the typing stats page: every counter and the typo list. Learned words are kept. */
     public void resetTypingStats() {
+        synchronized (pendingStats) {
+            pendingStats.clear();
+        }
         SharedPreferences.Editor e = prefs.edit();
         for (String k : prefs.getAll().keySet()) {
             if (k.startsWith("stat_")) e.remove(k);
@@ -640,10 +676,8 @@ public class KeyboardPreferences {
 
     /** One finished word, typed, corrected or picked from the bar, credited to a language. */
     public void recordWord(String langCode) {
-        // Both counts in one save: this runs on every space.
-        SharedPreferences.Editor e = prefs.edit().putInt("stat_words_total", statPlus("stat_words_total", 1));
-        if (langCode != null) e.putInt("stat_lang_" + langCode, statPlus("stat_lang_" + langCode, 1));
-        e.apply();
+        addStat("stat_words_total", 1);
+        if (langCode != null) addStat("stat_lang_" + langCode, 1);
     }
 
     /** The theme the user picked, ignoring "follow system". */

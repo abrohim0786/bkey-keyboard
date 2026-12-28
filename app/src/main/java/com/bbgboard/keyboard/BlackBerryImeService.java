@@ -1099,6 +1099,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (predictionEngine != null) {
             predictionEngine.flushPendingSaveBlocking();
         }
+        if (keyboardPrefs != null) keyboardPrefs.savePendingStats();
         unregisterShotObserver();
         if (phoneDictObserver != null) {
             try { getContentResolver().unregisterContentObserver(phoneDictObserver); } catch (Exception ignored) { }
@@ -2244,6 +2245,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (predictionEngine != null) {
             predictionEngine.flushPendingSave();
         }
+        keyboardPrefs.savePendingStats();
 
         resetEmojiAndGifToFirstTab();
 
