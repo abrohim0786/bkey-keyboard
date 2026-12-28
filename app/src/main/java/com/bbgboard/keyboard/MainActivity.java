@@ -359,24 +359,16 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        setIntent(intent);
-        if (intent != null && intent.getBooleanExtra(EXTRA_OPEN_ADVANCED_SETTINGS, false)) {
-            openAdvancedSettingsScreen();
-        } else if (intent != null && intent.getBooleanExtra(EXTRA_OPEN_THEME_SETTINGS, false)) {
-            openThemeAndStyleScreen();
-        }
-    }
-
     /** The keyboard's tools panel can open a page straight away (Themes, Languages, Preferences). */
     private void openRequestedScreen(Intent intent) {
-        String openScreen = intent != null ? intent.getStringExtra(EXTRA_OPEN_SCREEN) : null;
+        if (intent == null) return;
+        String openScreen = intent.getStringExtra(EXTRA_OPEN_SCREEN);
         if ("themes".equals(openScreen)) openThemeAndStyleScreen();
         else if ("languages".equals(openScreen)) openLanguagesScreen();
         else if ("preferences".equals(openScreen)) openPreferencesScreen();
         else if ("shortcuts".equals(openScreen)) openShortcutsScreen();
+        else if (intent.getBooleanExtra(EXTRA_OPEN_ADVANCED_SETTINGS, false)) openAdvancedSettingsScreen();
+        else if (intent.getBooleanExtra(EXTRA_OPEN_THEME_SETTINGS, false)) openThemeAndStyleScreen();
     }
 
     /** Opening the settings while they are open arrives here instead of adding a second copy
