@@ -1662,7 +1662,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         Thread t = new Thread(r, "bkey-predict");
         t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
         t.setDaemon(true);
-        t.setPriority(Thread.NORM_PRIORITY - 1);
+        // The normal priority, as LatinIME's suggestion thread: one step lower and Android runs it
+        // with the background work, so on a busy phone the words wait for their turn.
+        t.setPriority(Thread.NORM_PRIORITY);
         return t;
     });
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor(r -> {
