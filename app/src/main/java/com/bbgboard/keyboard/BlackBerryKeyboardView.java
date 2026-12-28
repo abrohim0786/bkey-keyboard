@@ -253,6 +253,8 @@ public class BlackBerryKeyboardView extends View {
     private String keyboardScaleMode = null;
     private float keyFontScale = 1.12f;
     private float suggestionBarScale = 0.85f;
+    /** One step of the suggestion text size setting. */
+    private static final float SUG_TEXT_STEP = 0.08f;
     private float sugTextScale = 1f;
     private int themeMode = KeyboardPreferences.THEME_BLACKBERRY_DARK;
     private int keyboardStyle = KeyboardPreferences.STYLE_BLACKBERRY_FRETS;
@@ -849,7 +851,7 @@ public class BlackBerryKeyboardView extends View {
         this.bottomSpaceDp = prefs.getBottomSpaceDp();
         this.keyFontScale = prefs.getKeyFontScale();
         this.suggestionBarScale = prefs.getSuggestionBarScale();
-        this.sugTextScale = 1f + 0.08f * prefs.getSuggestionTextLevel();
+        this.sugTextScale = 1f + SUG_TEXT_STEP * prefs.getSuggestionTextLevel();
         this.themeMode = prefs.getThemeMode();
         this.keyboardStyle = prefs.getKeyboardStyle();
         mainTextPaint.setTypeface(loadKeyTypeface(getContext(), prefs.getKeyFont()));
@@ -2126,7 +2128,7 @@ public class BlackBerryKeyboardView extends View {
         flyingWordText = word;
         flyingWordCenterX = suggestionRects[slotIndex].centerX();
         flyingStartBaselineY = Float.NaN;
-        flyingTextSize = (slotIndex == 1 ? sugPrimaryTextPaint : sugTextPaint).getTextSize();
+        flyingTextSize = barWordSize(word, suggestionRects[slotIndex], sugTextPaint);   // as it shows
         flyingStartTime = SystemClock.uptimeMillis();
         animatingSlotIndex = slotIndex;
 
@@ -3773,7 +3775,7 @@ public class BlackBerryKeyboardView extends View {
                 float prog = (float) (now - flyingStartTime) / (float) FLY_OUTSIDE_DURATION_MS;
                 int prevAlpha = paint.getAlpha();
                 paint.setAlpha((int) (Math.min(1f, 0.35f + prog * 2.2f) * 255f));
-                canvas.drawText(ellipsizeWord(word, r.width() - 10f * density, paint), r.centerX(), textY, paint);
+                drawBarWord(canvas, word, r, textY, paint);
                 paint.setAlpha(prevAlpha);
             } else if (i == undoSideSlot && !word.isEmpty()) {
                 int sideSave = canvas.save();
@@ -3816,7 +3818,7 @@ public class BlackBerryKeyboardView extends View {
                 canvas.drawText(shown, startX + iconW + gap, textY, paint);
                 paint.setTextAlign(prevAlign);
             } else {
-                canvas.drawText(ellipsizeWord(word, r.width() - 10f * density, paint), r.centerX(), textY, paint);
+                drawBarWord(canvas, word, r, textY, paint);
             }
 
         }
@@ -5687,6 +5689,33 @@ public class BlackBerryKeyboardView extends View {
         if (ellipsizeCache.size() > 200) ellipsizeCache.clear();
         ellipsizeCache.put(key, fitted);
         return fitted;
+    }
+
+    /** The size a word shows at in its slot: a step or two smaller when that shows more of a long word. */
+    private float barWordSize(String word, RectF slot, Paint paint) {
+        float normal = paint.getTextSize(), room = slot.width() - 10f * density;
+        String shown = ellipsizeWord(word, room, paint);
+        float best = normal;
+        for (int step = 1; step <= 2 && !shown.equals(word); step++) {
+            float smaller = 14.5f * scaledDensity * (sugTextScale - SUG_TEXT_STEP * step);
+            paint.setTextSize(smaller);
+            String more = ellipsizeWord(word, room, paint);
+            if (more.equals(word) || more.length() > shown.length()) {
+                best = smaller;
+                shown = more;
+            }
+        }
+        paint.setTextSize(normal);
+        return best;
+    }
+
+    /** A suggestion in its slot; what still doesn't fit at the smaller size ends in "…". */
+    private void drawBarWord(Canvas canvas, String word, RectF slot, float textY, Paint paint) {
+        if (word == null || word.isEmpty()) return;
+        float size = paint.getTextSize();
+        paint.setTextSize(barWordSize(word, slot, paint));
+        canvas.drawText(ellipsizeWord(word, slot.width() - 10f * density, paint), slot.centerX(), textY, paint);
+        paint.setTextSize(size);
     }
 
     private String ellipsizeWordMeasured(String text, float maxWidth, Paint paint) {
