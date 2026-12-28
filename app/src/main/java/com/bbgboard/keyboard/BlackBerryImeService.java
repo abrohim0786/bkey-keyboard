@@ -5152,6 +5152,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (before == null || !expected.equals(before.toString())) return false;
         replaceAroundCursor(ic, expected.length(), 0, lastAutoCorrectOriginal);
         rejectedAutoCorrectWord = lastAutoCorrectOriginal;
+        // The word put in was not wanted, so it no longer counts as typed (LatinIME's revert).
+        if (lastAutoCorrectResult.equals(justLearnedWord)) unlearnJustLearned();
         // Remember it for good (not just until the next correction), unless nothing is being saved.
         // It only becomes permanent after the 2nd reversal of the same word.
         if (!keyboardPrefs.isIncognitoMode()) {
