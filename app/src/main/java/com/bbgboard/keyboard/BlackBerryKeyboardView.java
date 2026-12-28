@@ -4568,7 +4568,7 @@ public class BlackBerryKeyboardView extends View {
         if (left + bubbleW > getWidth() - 4f * density) left = getWidth() - 4f * density - bubbleW;
         // Close above the key as drawn (5dp, as Gboard places it), not above its touch area.
         float top = keyVisibleTop - bubbleH - 5f * density;
-        if (top < 2f * density) top = 2f * density;
+        if (top < 0.5f * density) top = 0.5f * density;
         RectF bubbleRect = drawRectA;
         bubbleRect.set(left, top, left + bubbleW, top + bubbleH);
 
