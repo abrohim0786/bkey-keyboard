@@ -1,8 +1,8 @@
-# Privacy Policy — bkey (GitHub and IzzyOnDroid)
+# Privacy Policy — bkey (GitHub, F-Droid and IzzyOnDroid)
 
 **Last updated:** 24 December 2026
 
-This policy covers bkey as downloaded from GitHub and IzzyOnDroid. bkey is a keyboard, so it handles what you type. This page explains what it does with that.
+This policy covers bkey as downloaded from GitHub, F-Droid and IzzyOnDroid. bkey is a keyboard, so it handles what you type. This page explains what it does with that.
 
 ## What bkey collects
 

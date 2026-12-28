@@ -27,6 +27,8 @@
 <p align="center">
 <a href="https://play.google.com/store/apps/details?id=com.snooptiger9.bkey"><img src="docs/images/badges/gp_bkey.png" alt="Google Play पर bkey पाएं" height="48"></a>
 &nbsp;
+<a href="https://f-droid.org/packages/com.snooptiger9.bkey/"><img src="docs/images/badges/fd_bkey.png" alt="bkey को F-Droid से पाएँ" height="48"></a>
+<br>
 <a href="https://apt.izzysoft.de/fdroid/index/apk/com.snooptiger9.bkey"><img src="docs/images/badges/izp_bkey.png" alt="bkey को IzzyOnDroid से पाएँ" height="48"></a>
 <br>
 <a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v347.apk"><img src="docs/images/badges/dl_bkey_en.png" alt="bkey (APK) डाउनलोड करें" height="48"></a>
@@ -100,7 +102,7 @@
 
 ### डाउनलोड <img src="docs/icons/download.svg" width="24" height="24" align="absmiddle" alt="">
 
-> **केवल आधिकारिक स्रोत:** bkey केवल इस रिपॉज़िटरी के Releases, Google Play, IzzyOnDroid और APKPure पर प्रकाशित होता है। कहीं और की कॉपी, जिसमें fork से बने बदले हुए संस्करण भी शामिल हैं, आधिकारिक नहीं हैं और असुरक्षित हो सकती हैं।
+> **केवल आधिकारिक स्रोत:** bkey केवल इस रिपॉज़िटरी के Releases, Google Play, F-Droid, IzzyOnDroid और APKPure पर प्रकाशित होता है। कहीं और की कॉपी, जिसमें fork से बने बदले हुए संस्करण भी शामिल हैं, आधिकारिक नहीं हैं और असुरक्षित हो सकती हैं।
 
 तीन संस्करण: जो आपके लिए बेहतर हो वह चुनें:
 
@@ -115,6 +117,8 @@
 #### <img src="docs/icons/dot-green.svg" width="16" height="16" align="absmiddle" alt=""> bkey
 
 <a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v347.apk"><img src="docs/images/badges/dl_bkey_en.png" alt="bkey (APK) डाउनलोड करें" height="44"></a>
+&nbsp;
+<a href="https://f-droid.org/packages/com.snooptiger9.bkey/"><img src="docs/images/badges/fd_bkey.png" alt="bkey को F-Droid से पाएँ" height="44"></a>
 &nbsp;
 <a href="https://apt.izzysoft.de/fdroid/index/apk/com.snooptiger9.bkey"><img src="docs/images/badges/izp_bkey.png" alt="bkey को IzzyOnDroid से पाएँ" height="44"></a>
 

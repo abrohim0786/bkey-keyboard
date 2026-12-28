@@ -27,6 +27,8 @@
 <p align="center">
 <a href="https://play.google.com/store/apps/details?id=com.snooptiger9.bkey"><img src="docs/images/badges/gp_bkey.png" alt="Obtenir bkey sur Google Play" height="48"></a>
 &nbsp;
+<a href="https://f-droid.org/packages/com.snooptiger9.bkey/"><img src="docs/images/badges/fd_bkey.png" alt="Obtenir bkey sur F-Droid" height="48"></a>
+<br>
 <a href="https://apt.izzysoft.de/fdroid/index/apk/com.snooptiger9.bkey"><img src="docs/images/badges/izp_bkey.png" alt="Obtenir bkey sur IzzyOnDroid" height="48"></a>
 <br>
 <a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v347.apk"><img src="docs/images/badges/dl_bkey_fr.png" alt="Télécharger bkey (APK)" height="48"></a>
@@ -101,7 +103,7 @@ Politiques de confidentialité complètes : [bkey](PRIVACY-LITE.md) · [Google P
 
 ### Téléchargement <img src="docs/icons/download.svg" width="24" height="24" align="absmiddle" alt="">
 
-> **Sources officielles uniquement :** bkey est publié uniquement dans les Releases de ce dépôt, sur Google Play, sur IzzyOnDroid et sur APKPure. Les copies provenant d'ailleurs, y compris les versions modifiées issues de forks, ne sont pas officielles et peuvent être dangereuses.
+> **Sources officielles uniquement :** bkey est publié uniquement dans les Releases de ce dépôt, sur Google Play, sur F-Droid, sur IzzyOnDroid et sur APKPure. Les copies provenant d'ailleurs, y compris les versions modifiées issues de forks, ne sont pas officielles et peuvent être dangereuses.
 
 Trois versions, choisissez celle qui vous convient :
 
@@ -116,6 +118,8 @@ Trois versions, choisissez celle qui vous convient :
 #### <img src="docs/icons/dot-green.svg" width="16" height="16" align="absmiddle" alt=""> bkey
 
 <a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v347.apk"><img src="docs/images/badges/dl_bkey_fr.png" alt="Télécharger bkey (APK)" height="44"></a>
+&nbsp;
+<a href="https://f-droid.org/packages/com.snooptiger9.bkey/"><img src="docs/images/badges/fd_bkey.png" alt="Obtenir bkey sur F-Droid" height="44"></a>
 &nbsp;
 <a href="https://apt.izzysoft.de/fdroid/index/apk/com.snooptiger9.bkey"><img src="docs/images/badges/izp_bkey.png" alt="Obtenir bkey sur IzzyOnDroid" height="44"></a>
 

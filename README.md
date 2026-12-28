@@ -31,6 +31,8 @@
 <p align="center">
 <a href="https://play.google.com/store/apps/details?id=com.snooptiger9.bkey"><img src="docs/images/badges/gp_bkey.png" alt="Get bkey on Google Play" height="48"></a>
 &nbsp;
+<a href="https://f-droid.org/packages/com.snooptiger9.bkey/"><img src="docs/images/badges/fd_bkey.png" alt="Get bkey on F-Droid" height="48"></a>
+<br>
 <a href="https://apt.izzysoft.de/fdroid/index/apk/com.snooptiger9.bkey"><img src="docs/images/badges/izp_bkey.png" alt="Get bkey on IzzyOnDroid" height="48"></a>
 <br>
 <a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v347.apk"><img src="docs/images/badges/dl_bkey_en.png" alt="Download bkey (APK)" height="48"></a>
@@ -108,7 +110,7 @@ Full privacy policies: [bkey](PRIVACY-LITE.md) · [Google Play](PRIVACY.md) · [
 
 ### Download <img src="docs/icons/download.svg" width="24" height="24" align="absmiddle" alt="">
 
-> **Official sources only:** bkey is published only on this repository's Releases, Google Play, IzzyOnDroid and APKPure. Copies anywhere else, including modified versions from forks, are not official and may be unsafe.
+> **Official sources only:** bkey is published only on this repository's Releases, Google Play, F-Droid, IzzyOnDroid and APKPure. Copies anywhere else, including modified versions from forks, are not official and may be unsafe.
 
 Three builds — pick the one that fits you:
 
@@ -123,6 +125,8 @@ Three builds — pick the one that fits you:
 #### <img src="docs/icons/dot-green.svg" width="16" height="16" align="absmiddle" alt=""> bkey
 
 <a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v347.apk"><img src="docs/images/badges/dl_bkey_en.png" alt="Download bkey (APK)" height="44"></a>
+&nbsp;
+<a href="https://f-droid.org/packages/com.snooptiger9.bkey/"><img src="docs/images/badges/fd_bkey.png" alt="Get bkey on F-Droid" height="44"></a>
 &nbsp;
 <a href="https://apt.izzysoft.de/fdroid/index/apk/com.snooptiger9.bkey"><img src="docs/images/badges/izp_bkey.png" alt="Get bkey on IzzyOnDroid" height="44"></a>
 
