@@ -1634,7 +1634,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (voiceToolbarView != null) rootContainer.removeView(voiceToolbarView);
         if (quickEmojiStripView != null) rootContainer.removeView(quickEmojiStripView);
         if (floatingHandleBar != null) rootContainer.removeView(floatingHandleBar);
-        rootContainer.removeView(toolsPanelView);
+        if (toolsPanelView != null) rootContainer.removeView(toolsPanelView);
         clipboardDrawerView = buildClipboardAndResizeDrawer();
         quickToolsDrawerView = buildQuickToolsDrawer();
         fontPickerDrawerView = buildFontPickerDrawer();
@@ -1654,8 +1654,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         refreshQuickEmojiStrip();
         updateQuickEmojiStripVisibility();
         toolsPanelView = buildToolsPanel();
-        rootContainer.addView(clipboardDrawerView);
-        rootContainer.addView(emojiDrawerView);
         rootContainer.addView(toolsPanelView);
         refreshGifSearchBarColors();
     }

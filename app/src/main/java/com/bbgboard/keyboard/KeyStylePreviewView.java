@@ -96,6 +96,7 @@ final class KeyStylePreviewView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         float w = getWidth(), h = getHeight();
+        if (w <= 0f || h <= 0f) return;
         if (rgbLed && (rgbShader == null || rgbShaderW != w)) {
             rgbShaderW = w;
             rgbShader = new android.graphics.LinearGradient(0, 0, w, 0,

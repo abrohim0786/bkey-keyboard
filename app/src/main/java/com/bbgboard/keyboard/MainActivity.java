@@ -3590,9 +3590,10 @@ public class MainActivity extends Activity {
                     prefs.getRawThemeMode() == i,
                     v -> {
                         prefs.setThemeMode(idx);
-                        // Gradient, Neon and Dynamic come with their own Enter color; the other
-                        // themes use the usual blue unless another color was picked.
+                        // Gradient, Neon, Neo RGB LED and Dynamic come with their own Enter color;
+                        // the other themes use the usual blue unless another color was picked.
                         if (idx == KeyboardPreferences.THEME_GRADIENT || idx == KeyboardPreferences.THEME_NEO
+                                || idx == KeyboardPreferences.THEME_NEO_RGB_LED
                                 || idx == KeyboardPreferences.THEME_DYNAMIC) {
                             prefs.setEnterColor(0);
                         } else if (prefs.getEnterColor() == 0) {
@@ -5055,6 +5056,7 @@ public class MainActivity extends Activity {
             @Override
             protected void onDraw(android.graphics.Canvas c) {
                 float w = getWidth(), h = getHeight(), r = dp(13);
+                if (w <= 0f || h <= 0f) return;
                 // Space bar and Enter grow with the tile (sizes below are for the small 68dp tile).
                 float k = w / dp(68);
                 if (rgbLed && (rgbShader == null || rgbShaderW != w)) {
