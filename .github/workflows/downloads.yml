@@ -84,7 +84,41 @@ jobs:
           print("Google Play installs:", max(now, last))
           PY
           PLAY=$(jq -r '.installs // 0' stats/play.json 2>/dev/null || echo 0)
-          SHOWN=$((TOTAL + IZZY + PLAY))
+
+          # F-Droid publishes weekly reports for each of its download servers (only files with 100
+          # downloads or more in the week are listed). A week is added once, after it has ended; a
+          # server that can't be read keeps what was counted and is caught up next time.
+          python3 -I - <<'PY' || echo "::warning::F-Droid stats not reachable, keeping the last count"
+          import datetime, json, re, urllib.request
+          base = "https://fdroid.gitlab.io/metrics/"
+          path = "stats/fdroid.json"
+          first = "2026-12-28"   # the week bkey was published there
+          try:
+              state = json.load(open(path))
+          except Exception:
+              state = {"total": 0, "weeks": {}}
+          apk = re.compile(r"/(repo|archive)/com\.snooptiger9\.bkey_\d+\.apk")
+          get = lambda f: json.load(urllib.request.urlopen(base + f, timeout=60))
+          for server in ("http01.fdroid.net", "http02.fdroid.net", "http03.fdroid.net", "http04.fdroid.net"):
+              try:
+                  weeks = sorted(f[:-5] for f in get(server + "/index.json"))
+                  for week in weeks:
+                      if week < first or week <= state["weeks"].get(server, ""):
+                          continue
+                      report = get(f"{server}/{week}.json")
+                      last_day = datetime.date.fromisoformat(week) + datetime.timedelta(days=6)
+                      if report["lastProcessedDate"][:10] < last_day.isoformat():
+                          break   # this week is still being counted
+                      state["total"] += sum(v["hits"] for k, v in report["paths"].items() if apk.fullmatch(k))
+                      state["weeks"][server] = week
+              except Exception as e:
+                  print("::warning::F-Droid", server, "not read:", e)
+          json.dump(state, open(path, "w"), indent=2)
+          open(path, "a").write("\n")
+          print("F-Droid total:", state["total"], state["weeks"])
+          PY
+          FDROID=$(jq -r '.total // 0' stats/fdroid.json 2>/dev/null || echo 0)
+          SHOWN=$((TOTAL + IZZY + PLAY + FDROID))
 
           if [ "$SHOWN" -ge 1000000 ]; then
             MSG=$(awk -v t="$SHOWN" 'BEGIN{printf "%.1fM", t/1000000}')
@@ -96,7 +130,7 @@ jobs:
 
           printf '{\n  "total": %s,\n  "last": %s\n}\n' "$TOTAL" "$NOW" > stats/downloads.json
           printf '{"schemaVersion":1,"label":"downloads","message":"%s","color":"brightgreen"}\n' "$MSG" > stats/downloads-badge.json
-          echo "GitHub: $TOTAL, IzzyOnDroid: $IZZY, Google Play: $PLAY, shown: $MSG"
+          echo "GitHub: $TOTAL, IzzyOnDroid: $IZZY, Google Play: $PLAY, F-Droid: $FDROID, shown: $MSG"
 
       - name: Commit
         run: |
