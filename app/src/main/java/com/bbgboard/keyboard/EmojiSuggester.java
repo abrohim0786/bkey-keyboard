@@ -614,6 +614,32 @@ final class EmojiSuggester {
             else if (c == 'ń') c = 'n';
             else if (c == 'ś') c = 's';
             else if (c == 'ź' || c == 'ż') c = 'z';
+            // Turkish.
+            else if (c == 'ı') c = 'i';
+            else if (c == 'ğ') c = 'g';
+            else if (c == 'ş') c = 's';
+            else if (c == 'ö') c = 'o';
+            // Czech.
+            else if (c == 'č') c = 'c';
+            else if (c == 'ď') c = 'd';
+            else if (c == 'ě') c = 'e';
+            else if (c == 'ň') c = 'n';
+            else if (c == 'ř') c = 'r';
+            else if (c == 'š') c = 's';
+            else if (c == 'ť') c = 't';
+            else if (c == 'ů') c = 'u';
+            else if (c == 'ž') c = 'z';
+            // Romanian.
+            else if (c == 'ă') c = 'a';
+            else if (c == 'ș') c = 's';
+            else if (c == 'ț') c = 't';
+            // Swedish.
+            else if (c == 'å' || c == 'ä') c = 'a';
+            // Vietnamese.
+            else if (c == 'đ') c = 'd';
+            // Farsi / Urdu.
+            else if (c == 'ی') c = 'ي';
+            else if (c == 'ک') c = 'ك';
             else if (c == 'œ') c = 'o';
             else if (c == 'ё') c = 'е';
             // Greek: the tonos and dialytika, and a final ς (no other language's words use them).

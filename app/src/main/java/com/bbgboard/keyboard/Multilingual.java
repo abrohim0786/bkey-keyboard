@@ -107,7 +107,12 @@ final class Multilingual {
         StringBuilder sb = new StringBuilder(d.length());
         for (int i = 0; i < d.length(); i++) {
             char c = d.charAt(i);
-            if (Character.getType(c) != Character.NON_SPACING_MARK) sb.append(c);
+            if (Character.getType(c) == Character.NON_SPACING_MARK) continue;
+            if (c == 'ł') sb.append('l');
+            else if (c == 'ı') sb.append('i');
+            else if (c == 'đ') sb.append('d');
+            else if (c == 'ß') sb.append("ss");
+            else sb.append(c);
         }
         return sb.toString();
     }

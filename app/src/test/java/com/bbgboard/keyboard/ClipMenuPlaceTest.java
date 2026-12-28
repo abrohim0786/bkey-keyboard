@@ -78,7 +78,9 @@ public class ClipMenuPlaceTest {
             ime.onLanguageChanged(true);
         }
         settle();
-        ime.onToggleClipboardMenu();
+        Method openClip = BlackBerryImeService.class.getDeclaredMethod("openClipboardDrawer");
+        openClip.setAccessible(true);
+        openClip.invoke(ime);
         settle();
         String where = "scale " + scale + (arabic ? " ar" : " en") + (oneHanded > 0 ? " one-handed " + oneHanded : "");
         ScrollView scroll = (ScrollView) get("clipScroll");
@@ -116,11 +118,19 @@ public class ClipMenuPlaceTest {
     }
 
     private List<LinearLayout> cards() throws Exception {
-        ViewGroup cols = (ViewGroup) ((ViewGroup) get("clipsListContainer")).getChildAt(0);
+        ViewGroup list = (ViewGroup) get("clipsListContainer");
         List<LinearLayout> out = new ArrayList<>();
-        for (int i = 0; i < cols.getChildCount(); i++) {
-            ViewGroup col = (ViewGroup) cols.getChildAt(i);
-            for (int j = 0; j < col.getChildCount(); j++) out.add((LinearLayout) col.getChildAt(j));
+        for (int s = 0; s < list.getChildCount(); s++) {
+            View section = list.getChildAt(s);
+            if (!(section instanceof LinearLayout)) continue;
+            ViewGroup cols = (ViewGroup) section;
+            for (int i = 0; i < cols.getChildCount(); i++) {
+                ViewGroup col = (ViewGroup) cols.getChildAt(i);
+                for (int j = 0; j < col.getChildCount(); j++) {
+                    View card = col.getChildAt(j);
+                    if (card instanceof LinearLayout) out.add((LinearLayout) card);
+                }
+            }
         }
         return out;
     }
