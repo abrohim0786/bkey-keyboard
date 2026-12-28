@@ -2498,6 +2498,7 @@ kosti
 zboží
 zle
 skupiny
+Praha
 tvému
 třikrát
 okno
@@ -19917,7 +19918,6 @@ mocného
 zkáza
 Polsko
 Prahy
-Praha
 Rakousko
 česky
 Česká

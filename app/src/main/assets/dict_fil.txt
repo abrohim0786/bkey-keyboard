@@ -150,6 +150,7 @@ puso
 matapos
 tungkol
 gawin
+iba't
 kaibigan
 sino
 aking
@@ -484,6 +485,7 @@ bansang
 bigla
 labis
 nagawa
+ako'y
 negosyo
 ukol
 amin
@@ -504,6 +506,7 @@ artista
 gamot
 internet
 itaas
+kaya't
 kababaihan
 kamatayan
 kasalukuyan
@@ -530,6 +533,7 @@ akala
 kabataan
 kabila
 labanan
+ha
 laman
 listahan
 malaki
@@ -602,6 +606,8 @@ bundok
 ikalawang
 kasing
 kinuha
+isa't
+ito'y
 likas
 malawak
 mangyayari
@@ -1016,6 +1022,7 @@ batayan
 biktima
 espiritu
 hehehe
+siya'y
 hugis
 kagaya
 karaniwan
@@ -1186,6 +1193,8 @@ isla
 kalalakihan
 kampanya
 kongreso
+hangga't
+uusapan
 kunin
 kurso
 malalim
@@ -1282,6 +1291,7 @@ karagdagan
 kinabukasan
 mahanap
 marso
+ba't
 matuto
 merkado
 nasaan
@@ -1607,6 +1617,7 @@ kalsada
 kinakain
 liham
 magbasa
+bagama't
 munang
 nagdala
 nahulog
@@ -1652,6 +1663,7 @@ magagandang
 mainam
 maniwala
 matalino
+ika'y
 nagpunta
 pisngi
 prinsesa
@@ -1741,6 +1753,7 @@ ngalan
 pagbagsak
 pagkakakilanlan
 paglilingkod
+tayo'y
 pamayanan
 problemang
 puntos
@@ -1869,6 +1882,7 @@ nararapat
 pagpapatupad
 pagsasalin
 pagsasalita
+aaralan
 pansamantalang
 pook
 salaysay
@@ -1900,6 +1914,8 @@ napatay
 nayon
 pagpupulong
 pagtingin
+sila'y
+aalala
 pagtulog
 paksang
 patungong
@@ -1974,6 +1990,7 @@ magbabago
 magsimula
 makapal
 mataba
+sana'y
 nagdadala
 nakikilala
 napunta
@@ -2012,6 +2029,7 @@ nangungunang
 paalala
 pababa
 pagsunod
+uusap
 paki
 pasa
 patunayan
@@ -2175,6 +2193,7 @@ pwersa
 pwesto
 saserdote
 sumigaw
+ngayo'y
 telepono
 tigil
 tinukoy
@@ -2260,6 +2279,7 @@ pahayagan
 pinagdaanan
 pinayagan
 porsyento
+na't
 puwang
 sanggunian
 taunang
@@ -2377,6 +2397,7 @@ napapanood
 natawa
 nilagyan
 nyan
+mapapanood
 paggalaw
 pandaigdig
 pasasalamat
@@ -2637,6 +2658,7 @@ swerte
 tadhana
 tinapos
 turo
+pilosopiya
 umiikot
 akalain
 binata
@@ -2810,6 +2832,7 @@ pakikipagtulungan
 pangkalusugan
 payak
 proteksiyon
+diskarte
 rosas
 sinaktan
 sona
@@ -2865,6 +2888,7 @@ pagtatanggol
 pakpak
 pantig
 papayag
+nawa'y
 patakarang
 pinagmumulan
 pinanganak
@@ -2925,6 +2949,7 @@ benepisyo
 bumabalik
 ganoong
 hanapbuhay
+kaya'y
 kamalian
 kambing
 lobo
@@ -2968,6 +2993,7 @@ kuta
 laganap
 lumilikha
 magising
+nguni't
 magpasalamat
 mahuli
 makabayan
@@ -2996,6 +3022,7 @@ basang
 batong
 birhen
 eksperto
+karelasyon
 eleksiyon
 gumaling
 hatol
@@ -3042,6 +3069,7 @@ inilaan
 kapareha
 katanungan
 katungkulan
+pinagdadaanan
 konektado
 kumpetisyon
 laway
@@ -3184,6 +3212,7 @@ titig
 uhaw
 batayang
 bongga
+byahe
 ebolusyon
 grado
 gumising
@@ -3238,6 +3267,7 @@ sipon
 sugo
 tandang
 tatakbo
+aawit
 titigil
 tres
 trigo
@@ -3304,6 +3334,7 @@ bisyo
 bunganga
 direksiyon
 dugong
+sa'kin
 eleksyon
 gumastos
 ilarawan
@@ -3579,6 +3610,7 @@ mabibigat
 maglakbay
 maglingkod
 masalimuot
+kapulisan
 masang
 matangkad
 matuklasan
@@ -3630,6 +3662,8 @@ liwayway
 madre
 maga
 makabili
+noo'y
+makakalimutan
 makumpleto
 nagkasakit
 naiinis
@@ -3732,6 +3766,8 @@ intensyon
 kabaitan
 kadalas
 kakainin
+sapagka't
+pinaghirapan
 kalabaw
 kalinisan
 kapiling
@@ -3857,6 +3893,7 @@ kautusang
 kinasasangkutan
 komportable
 kontrolado
+dalawampu't
 lapit
 linaw
 lumalaking
@@ -4008,6 +4045,7 @@ marating
 nagpapaliwanag
 nagreresulta
 nakatali
+pinapalabas
 nakatutulong
 naliligo
 napagod
@@ -4323,6 +4361,7 @@ sagana
 sagradong
 sawang
 siko
+bawa't
 sinasagot
 sinusulat
 sumangguni
@@ -4541,6 +4580,8 @@ pagtatanong
 pagtrato
 palit
 palo
+kontrobersiyal
+iibigan
 pamamahayag
 pananampalatayang
 panlasa
@@ -5545,6 +5586,7 @@ nalalabing
 napakahirap
 nasangkot
 nasundan
+samu't
 niyon
 pabilog
 pagkamit
@@ -5635,6 +5677,7 @@ naitatag
 nakakaloka
 napakahalagang
 natututunan
+uulit
 org
 pagdalo
 pagdinig
@@ -5717,6 +5760,7 @@ nagtangkang
 nagtipon
 nahati
 naitulong
+aakyat
 nakikipaglaban
 nakipaglaban
 napakabait
@@ -5987,6 +6031,7 @@ umayos
 adhikain
 akalaing
 apdo
+aabangan
 berso
 binabayaran
 binigkas
@@ -6061,6 +6106,7 @@ espada
 hamak
 haplos
 hayagang
+kayo'y
 humanga
 iingatan
 ikinulong
@@ -6659,6 +6705,7 @@ matitira
 medyas
 naalis
 nagbanta
+tatlumpu't
 nagbasa
 nagpasyang
 naisakatuparan
@@ -8092,6 +8139,8 @@ makakakain
 makalikom
 makamundong
 makapagpahinga
+kami'y
+niya'y
 makatayo
 makaya
 makipagkaibigan
@@ -8319,6 +8368,8 @@ tutulan
 ulirang
 alingawngaw
 baduy
+dito'y
+pa't
 binihag
 dumaong
 enerhiyang
@@ -8506,6 +8557,7 @@ nanghina
 nilagang
 nuno
 opensiba
+apatnapu't
 pagbilang
 pagdama
 pagkopya
@@ -8950,6 +9002,7 @@ ginugulo
 henerasyong
 inampon
 inilagak
+puso'y
 kakapal
 kalusugang
 kasangguni
@@ -9600,6 +9653,7 @@ pagkauhaw
 paglagda
 paglilimbag
 pagpapasok
+uulan
 pagsanib
 pagtagal
 pagtuturong
@@ -9747,6 +9801,7 @@ pagyamanin
 pakikibakang
 palalampasin
 palikpik
+una'y
 pampalakas
 pampanguluhan
 pandak
@@ -9989,6 +10044,7 @@ pagsusumite
 pagtahak
 pagturo
 palaisdaan
+isa'y
 paloob
 pananghalian
 panggugulo
@@ -10312,6 +10368,7 @@ pagkakalikha
 pagkaroon
 pagpapakitang
 pagsisikip
+huli'y
 pamaraan
 pampasigla
 panlupa
@@ -11181,6 +11238,10 @@ kahalong
 kahangalan
 kahatulan
 kamunduhan
+pala'y
+datapwa't
+sa'tin
+sa'n
 kaparaanang
 kapurihan
 kasakdalan
@@ -11229,6 +11290,7 @@ nagkukuwento
 nagkuwento
 nagpapakumbaba
 nakagisnan
+limampu't
 nakakontrata
 nakalulungkot
 nakaratay
@@ -11525,6 +11587,7 @@ magsampa
 mahihiwalay
 mailalagay
 maisusulat
+sa'min
 maitaboy
 makahikayat
 makakamtan
@@ -12725,6 +12788,7 @@ tropeo
 nasusuka
 atlantiko
 hingal
+uutusan
 dalian
 pinagaralan
 iwa
@@ -16958,3 +17022,6 @@ pinangangambahang
 sinasampalatayanan
 pinagsasamantalahan
 pakikipagtransaksyon
+gayo'y
+byernes
+sa'yo

@@ -2498,6 +2498,7 @@ pemerintah
 penulis
 renang
 penggera
+kuala
 realiti
 tumpukan
 kirim
@@ -11693,7 +11694,6 @@ kehormatannya
 pandir
 terendam
 jaminannya
-kuala
 komposer
 kebendaan
 termaktub

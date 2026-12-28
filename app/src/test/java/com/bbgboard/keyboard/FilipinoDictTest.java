@@ -40,7 +40,8 @@ public class FilipinoDictTest {
             assertTrue(w, w.length() >= 2 && w.length() <= 20);
             for (int i = 0; i < w.length(); i++) {
                 char c = w.charAt(i);
-                assertTrue(w, (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == 'ñ' || c == 'Ñ');
+                assertTrue(w, (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == 'ñ' || c == 'Ñ'
+                        || (c == '\'' && i > 0 && i < w.length() - 1));   // iba't
             }
         }
         assertTrue(set.contains("salamat"));

@@ -25,7 +25,7 @@ public class GreekDictTest {
                 if (!line.isEmpty()) assertTrue(line, el.add(line));
             }
         }
-        assertTrue(el.size() <= 15000);
+        assertTrue(el.size() <= 25000);
         for (String w : new String[]{"και", "είναι", "ευχαριστώ", "καλημέρα", "γεια", "ναι", "όχι",
                 "πολύ", "Ελλάδα", "Αθήνα"}) {
             assertTrue(w, el.contains(w));

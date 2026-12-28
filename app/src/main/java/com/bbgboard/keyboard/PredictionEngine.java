@@ -3137,11 +3137,9 @@ public class PredictionEngine {
         }
         // Hindi, Urdu, Bangla and Indonesian: their bundled lists leave out many real words, so a
         // real word they don't know must never be silently swapped for a "close" one. Only the
-        // certain-typo map above corrects them on its own; everything else stays a suggestion.
+        // certain-typo map above and a plain slip correct them; everything else stays a suggestion.
         if ((latinIsHindi || latinIsUrdu || latinIsBangla || latinIsIndonesian || latinIsPortugal || latinIsBrazil || latinIsRussian || latinIsGerman || latinIsFarsi || latinIsTurkish || latinIsFilipino || latinIsItalian || latinIsMalay || latinIsPolish || latinIsDutch || latinIsUkrainian || latinIsRomanian || latinIsCzech || latinIsCatalan || latinIsSwedish || latinIsSwahili || latinIsGreek || latinIsVietnamese || latinIsHinglish) && !isArabic) {
-            // Hindi, Urdu and Bangla are typed through their own composers: nothing more here.
-            if (latinIsHindi || latinIsUrdu || latinIsBangla) return null;
-            String slip = touchConfirmedSlip(wordLower);
+            String slip = plainSlip(wordLower);
             return slip == null ? null : latinIsTurkish ? matchCaseTurkish(word, slip) : matchCase(word, slip);
         }
         if (!isArabic) {
@@ -3278,20 +3276,45 @@ public class PredictionEngine {
 
     /**
      * Languages whose word lists are too small for corrections by likelihood alone: a word is
-     * changed only for a plain slip the touch itself shows, a single letter whose touch landed
-     * at the edge of the intended key's neighbour, to one of the language's common words, with
-     * no other near word in contention.
+     * changed only for a plain slip, to one of the language's common words, with no other near
+     * word in contention. A plain slip is a letter pressed twice, two letters swapped, or a single
+     * letter whose touch landed at the edge of the intended key's neighbour.
      */
-    private String touchConfirmedSlip(String wordLower) {
-        if (wordLower.length() < 4 || taps == null || !wordLower.equals(tapsWord)) return null;
+    private String plainSlip(String wordLower) {
+        if (wordLower.length() < 4) return null;
         List<NearMiss> ranked = nearMisses(wordLower);
         if (ranked.isEmpty()) return null;
         NearMiss top = ranked.get(0);
-        if (top.dist != 1 || !isOneLetterChanged(wordLower, fold(top.word))) return null;
-        float d = tapSlip(wordLower, fold(top.word));
-        if (Float.isNaN(d) || d > EDGE_SLIP) return null;
-        if (top.prior < COMMON_PRIOR) return null;
+        if (top.dist != 1 || top.prior < COMMON_PRIOR) return null;
+        String meant = fold(top.word);
+        if (!isLetterOrderSlip(wordLower, meant)) {
+            // Hindi, Urdu and Bangla: their lists lack too many words for a changed letter.
+            if (latinIsHindi || latinIsUrdu || latinIsBangla) return null;
+            if (taps == null || !wordLower.equals(tapsWord) || !isOneLetterChanged(wordLower, meant)) return null;
+            float d = tapSlip(wordLower, meant);
+            if (Float.isNaN(d) || d > EDGE_SLIP) return null;
+        }
         return confidence(ranked) >= CAREFUL_CONFIDENCE ? top.word : null;
+    }
+
+    /** A letter pressed twice or two letters swapped, in a language where that is never a spelling. */
+    private boolean isLetterOrderSlip(String typed, String word) {
+        // Vietnamese types its marks with double letters, Hinglish has no fixed spelling, and
+        // Filipino doubles the first letters of its verbs ("uusap") and mixes in English.
+        if (latinIsVietnamese || latinIsHinglish || latinIsFilipino) return false;
+        if (isAdjacentSwap(typed, word)) return true;
+        if (!isLetterTypedTwice(typed, word)) return false;
+        // Persian endings double the last letter ("\u062E\u0648\u062F\u0645\u0645"), Swahili verbs double a vowel ("kuuangalia").
+        if (latinIsFarsi) return typed.charAt(typed.length() - 1) != typed.charAt(typed.length() - 2);
+        return !latinIsSwahili || !typed.matches(".*(aa|ee|ii|oo|uu).*") || word.matches(".*(aa|ee|ii|oo|uu).*");
+    }
+
+    /** Whether typed is word with one of its letters pressed twice ("helllo", "tabble"). */
+    private static boolean isLetterTypedTwice(String typed, String word) {
+        if (typed.length() != word.length() + 1) return false;
+        int i = 0;
+        while (i < word.length() && typed.charAt(i) == word.charAt(i)) i++;
+        return i > 0 && typed.charAt(i) == typed.charAt(i - 1) && typed.substring(i + 1).equals(word.substring(i));
     }
 
     /** The touch was within this many key widths of the intended key (the near half of its neighbour). */
