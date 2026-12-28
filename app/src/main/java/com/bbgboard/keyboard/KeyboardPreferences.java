@@ -621,8 +621,11 @@ public class KeyboardPreferences {
 
     public void addStat(String key, int delta) {
         if (delta <= 0) return;
-        long v = (long) prefs.getInt(key, 0) + delta;
-        prefs.edit().putInt(key, (int) Math.min(v, 2_000_000_000L)).apply();
+        prefs.edit().putInt(key, statPlus(key, delta)).apply();
+    }
+
+    private int statPlus(String key, int delta) {
+        return (int) Math.min((long) prefs.getInt(key, 0) + delta, 2_000_000_000L);
     }
 
     /** Zeroes the typing stats page: every counter and the typo list. Learned words are kept. */
@@ -637,8 +640,10 @@ public class KeyboardPreferences {
 
     /** One finished word, typed, corrected or picked from the bar, credited to a language. */
     public void recordWord(String langCode) {
-        addStat("stat_words_total", 1);
-        if (langCode != null) addStat("stat_lang_" + langCode, 1);
+        // Both counts in one save: this runs on every space.
+        SharedPreferences.Editor e = prefs.edit().putInt("stat_words_total", statPlus("stat_words_total", 1));
+        if (langCode != null) e.putInt("stat_lang_" + langCode, statPlus("stat_lang_" + langCode, 1));
+        e.apply();
     }
 
     /** The theme the user picked, ignoring "follow system". */
