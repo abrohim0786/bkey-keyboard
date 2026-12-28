@@ -2830,7 +2830,7 @@ public class PredictionEngine {
             }
 
             boolean hadCompletions = !scored.isEmpty();
-            if (!isArabic && exactShortcutExpansion == null && prefixLower.length() >= 5) {
+            if (!hadCompletions && !isArabic && exactShortcutExpansion == null && prefixLower.length() >= 5) {
                 String compound = WordSplit.splitCompoundWord(prefix, w -> {
                     Integer baseScore = baseWords.get(w);
                     if (baseScore != null && baseScore > 0) return baseScore;

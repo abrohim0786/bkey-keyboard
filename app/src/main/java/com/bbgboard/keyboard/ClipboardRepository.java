@@ -43,7 +43,8 @@ public class ClipboardRepository {
     private final SharedPreferences prefs;
     private final KeyboardPreferences keyboardPrefs;
     private final List<ClipEntry> items = new ArrayList<>();
-    private boolean memoryOnlyFallback = false;
+    private static final List<ClipEntry> memoryFallbackItems = new ArrayList<>();
+    private static volatile boolean memoryFallbackActive = false;
 
     private static volatile SecretKey cachedKey;
 
@@ -246,7 +247,13 @@ public class ClipboardRepository {
             String json = arr.toString();
             String enc = encrypt(json);
             if (enc == null) {
-                memoryOnlyFallback = true;
+                synchronized (memoryFallbackItems) {
+                    memoryFallbackItems.clear();
+                    for (ClipEntry item : items) {
+                        memoryFallbackItems.add(new ClipEntry(item.text, item.pinned, item.time));
+                    }
+                    memoryFallbackActive = true;
+                }
                 AppLogger.log("ClipboardRepository", "save() encryption failed; keeping clipboard in memory only", null);
                 return;
             }
@@ -254,14 +261,25 @@ public class ClipboardRepository {
             ed.putString(KEY_ENC, enc);
             ed.remove(KEY_PLAIN);
             ed.apply();
-            memoryOnlyFallback = false;
+            synchronized (memoryFallbackItems) {
+                memoryFallbackItems.clear();
+                memoryFallbackActive = false;
+            }
         } catch (Exception e) {
             AppLogger.log("ClipboardRepository", "save()", e);
         }
     }
 
     private void load() {
-        if (memoryOnlyFallback) return;
+        if (memoryFallbackActive) {
+            synchronized (memoryFallbackItems) {
+                items.clear();
+                for (ClipEntry item : memoryFallbackItems) {
+                    items.add(new ClipEntry(item.text, item.pinned, item.time));
+                }
+            }
+            return;
+        }
         try {
             String json = null;
             String enc = prefs.getString(KEY_ENC, null);
