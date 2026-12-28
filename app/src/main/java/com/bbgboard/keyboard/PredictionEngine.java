@@ -3945,8 +3945,15 @@ public class PredictionEngine {
         // depend on the order they are visited in. Learned words (a short list) are scanned.
         LengthIndex li = lengthIndex.get(byFold);
         if (li != null && li.count == byFold.size()) {
+            final long typed = lettersOf(prefixLower);
             for (int len = Math.max(1, plen - maxDist); len <= plen + maxDist && len < li.byLength.size(); len++) {
-                for (String key : li.byLength.get(len)) {
+                List<String> keys = li.byLength.get(len);
+                long[] letters = li.letters.get(len);
+                for (int i = 0; i < letters.length; i++) {
+                    // An edit brings in at most one new letter and drops at most one, so a word with
+                    // more letters of its own than the edits allowed can't be near: skipped here.
+                    if (Long.bitCount(typed & ~letters[i]) > maxDist || Long.bitCount(letters[i] & ~typed) > maxDist) continue;
+                    String key = keys.get(i);
                     List<String> words = byFold.get(key);
                     if (words != null) nearMissKey(prefixLower, plen, maxDist, key, words, wordCounts, mode, sink);
                 }
@@ -3994,9 +4001,18 @@ public class PredictionEngine {
         }
     }
 
+    /** Which letters a word has, one bit each (letters that share a bit only make it less strict). */
+    static long lettersOf(String w) {
+        long bits = 0;
+        for (int i = 0; i < w.length(); i++) bits |= 1L << (w.charAt(i) & 63);
+        return bits;
+    }
+
     /** Keys of one bundled dictionary's fold index, grouped by length (built once per load). */
     private static final class LengthIndex {
         final List<List<String>> byLength;
+        /** The letters of each key (lettersOf), in the same places as byLength. */
+        final List<long[]> letters = new ArrayList<>();
         final int count;
 
         LengthIndex(java.util.Collection<String> keys) {
@@ -4008,6 +4024,11 @@ public class PredictionEngine {
             }
             byLength = lists;
             count = keys.size();
+            for (List<String> l : lists) {
+                long[] bits = new long[l.size()];
+                for (int i = 0; i < bits.length; i++) bits[i] = lettersOf(l.get(i));
+                letters.add(bits);
+            }
         }
     }
 

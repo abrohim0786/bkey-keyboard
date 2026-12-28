@@ -96,4 +96,29 @@ public class SpellNearTest {
     public void threeInARowIsMarkedOnce() {
         assertEquals(1, SpellNear.repeats("the the the").size());
     }
+
+    /** The quick letter check before a full comparison never drops a word that is near. */
+    @Test
+    public void theLetterCheckKeepsEveryNearWord() {
+        java.util.Random r = new java.util.Random(3);
+        String letters = "abcdefgilmnorstuyéñضظسشابتيةжяв";
+        for (int n = 0; n < 20000; n++) {
+            StringBuilder a = new StringBuilder();
+            for (int i = 0; i < 3 + r.nextInt(9); i++) a.append(letters.charAt(r.nextInt(letters.length())));
+            StringBuilder b = new StringBuilder(a);
+            for (int edit = 0; edit < 2; edit++) {
+                int at = r.nextInt(b.length());
+                char c = letters.charAt(r.nextInt(letters.length()));
+                switch (r.nextInt(4)) {
+                    case 0: b.insert(at, c); break;
+                    case 1: if (b.length() > 1) b.deleteCharAt(at); break;
+                    case 2: b.setCharAt(at, c); break;
+                    default: b.append(b.charAt(at)).deleteCharAt(at);   // moved to the end: may be further
+                }
+            }
+            if (!SpellNear.withinTwoEdits(a.toString(), b.toString())) continue;
+            long x = PredictionEngine.lettersOf(a.toString()), y = PredictionEngine.lettersOf(b.toString());
+            org.junit.Assert.assertTrue(a + " " + b, Long.bitCount(x & ~y) <= 2 && Long.bitCount(y & ~x) <= 2);
+        }
+    }
 }
