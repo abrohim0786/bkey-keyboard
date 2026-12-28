@@ -33,7 +33,7 @@ public class LearnedLimitTest {
         JSONObject words = new JSONObject(), days = new JSONObject();
         for (int i = 0; i < 10000; i++) {
             words.put(word(i), i < 3000 ? 9 : 1);
-            days.put(word(i), i % 2 == 0 ? today - 20 : today - 1);   // every other word is old
+            days.put(word(i), i % 2 == 0 ? today - 10 : today - 1);   // every other word is old
         }
         ctx.getSharedPreferences("bb_keyboard_learned_prefs", Context.MODE_PRIVATE).edit()
                 .putString("words_v1", words.toString()).putString("word_day_v1", days.toString()).commit();

@@ -332,8 +332,9 @@ public class PredictionEngine {
     private final Map<String, int[]> learnedWordCase = new HashMap<>();
     /** The day (since 1970) each learned word was last typed, so old one-off words fade away. */
     private final Map<String, Integer> learnedWordDay = new HashMap<>();
-    /** As LatinIME's user history: a word typed only once or twice and not again for this many days is forgotten. */
-    private static final int FORGET_AFTER_DAYS = 30;
+    /** As LatinIME's user history: a word typed only once, or twice, and not again for this many days is forgotten. */
+    private static final int FORGET_ONCE_AFTER_DAYS = 14;   // typed once: not suggested yet
+    private static final int FORGET_TWICE_AFTER_DAYS = 30;
 
     private static int today() {
         return (int) (System.currentTimeMillis() / 86400000L);
@@ -4382,8 +4383,8 @@ public class PredictionEngine {
     }
 
     /**
-     * As LatinIME's user history decays: a word typed only once or twice and not used for
-     * FORGET_AFTER_DAYS days is dropped (often a slip). Words without a day yet start from today.
+     * As LatinIME's user history decays: a word typed only once and not used for
+     * FORGET_ONCE_AFTER_DAYS days, or twice and FORGET_TWICE_AFTER_DAYS, is dropped (often a slip). Words without a day yet start from today.
      */
     private void forgetOldOneOffWords() {
         int now = today();
@@ -4394,7 +4395,8 @@ public class PredictionEngine {
             Integer day = learnedWordDay.get(e.getKey());
             if (day == null) {
                 learnedWordDay.put(e.getKey(), now);
-            } else if (e.getValue() <= 2 && now - day > FORGET_AFTER_DAYS) {
+            } else if (e.getValue() <= 2
+                    && now - day > (e.getValue() <= 1 ? FORGET_ONCE_AFTER_DAYS : FORGET_TWICE_AFTER_DAYS)) {
                 learnedWordLatinTag.remove(e.getKey());
                 learnedWordCase.remove(e.getKey());
                 learnedWordDay.remove(e.getKey());

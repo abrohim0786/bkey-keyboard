@@ -568,7 +568,7 @@ public class TypingFlowTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    public void aWordTypedOnceOrTwiceIsForgottenAfterThirtyDays() throws Exception {
+    public void aWordTypedOnceIsForgottenAfterTwoWeeks() throws Exception {
         PredictionEngine engine = new PredictionEngine(RuntimeEnvironment.getApplication(),
                 new KeyboardPreferences(RuntimeEnvironment.getApplication()));
         for (int i = 0; i < 200 && !engine.learnWordAndTransition("xqzold", "", "", false, true, true); i++) Thread.sleep(20);
@@ -578,8 +578,8 @@ public class TypingFlowTest {
         days.setAccessible(true);
         java.util.Map<String, Integer> day = (java.util.Map<String, Integer>) days.get(engine);
         int today = day.get("xqznew");
-        day.put("xqzold", today - 31);
-        day.put("xqznew", today - 30);
+        day.put("xqzold", today - 15);
+        day.put("xqznew", today - 14);
         day.put("xqzkept", today - 31);
         java.lang.reflect.Method forget = PredictionEngine.class.getDeclaredMethod("forgetOldOneOffWords");
         forget.setAccessible(true);
