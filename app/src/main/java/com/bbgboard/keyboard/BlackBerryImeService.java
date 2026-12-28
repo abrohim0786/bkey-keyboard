@@ -1914,7 +1914,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                         fbBg = dc[DynamicTheme.KEY]; fbText = dc[DynamicTheme.LABEL]; break;
                     }
                     default:
-                        fbBg = Color.parseColor("#303030"); fbText = Color.WHITE;
+                        fbBg = Color.parseColor("#313131"); fbText = Color.WHITE;
                 }
                 androidx.autofill.inline.common.ViewStyle fallbackChip =
                         new androidx.autofill.inline.common.ViewStyle.Builder()
@@ -5764,7 +5764,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         boolean light = keyboardView != null && keyboardView.isLightTheme();
         return androidx.core.graphics.ColorUtils.blendARGB(bar, labelC(), light ? 0.06f : 0.2f);
     }
-    private int keyBgC()      { return keyboardView != null ? keyboardView.getKeyBgColor() : Color.parseColor("#303030"); }
+    private int keyBgC()      { return keyboardView != null ? keyboardView.getKeyBgColor() : Color.parseColor("#313131"); }
     private int labelC()     { return keyboardView != null ? keyboardView.getKeyLabelColor() : Color.WHITE; }
     private int subC()       { return (labelC() & 0x00FFFFFF) | 0xA0000000; }
     private int pillC()      { return (labelC() & 0x00FFFFFF) | 0x33000000; }
