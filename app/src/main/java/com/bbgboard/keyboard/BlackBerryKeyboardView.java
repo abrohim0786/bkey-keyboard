@@ -5776,18 +5776,44 @@ public class BlackBerryKeyboardView extends View {
 
     /** How narrow a word shows in its slot: 1 when it fits as it is. */
     private float barWordScaleX(String word, RectF slot, Paint paint) {
-        float room = slot.width() - 10f * density;
+        return barWordScaleX(word, slot.width() - 10f * density, paint);
+    }
+
+    private float barWordScaleX(String word, float room, Paint paint) {
         if (ellipsizeWord(word, room, paint).equals(word)) return 1f;
         return Math.max(MIN_BAR_WORD_SCALE_X, room / paint.measureText(word));
     }
 
-    /** A suggestion in its slot; what still doesn't fit at its narrowest ends in "…". */
+    /** A suggestion in its slot. An email address takes two lines, the name above its "@…". */
     private void drawBarWord(Canvas canvas, String word, RectF slot, float textY, Paint paint) {
         if (word == null || word.isEmpty()) return;
-        float scaleX = barWordScaleX(word, slot, paint);
+        float room = slot.width() - 10f * density;
+        int at = word.indexOf('@');
+        if (at <= 0 || !PredictionEngine.looksLikeEmail(word)) {
+            drawFitted(canvas, word, room, slot.centerX(), textY, paint);
+            return;
+        }
+        float size = paint.getTextSize();
+        // Both lines together get smaller only where the bar is too low for them.
+        float line = paint.descent() - paint.ascent(), lines = line * (1f + EMAIL_SECOND_LINE);
+        float name = size * Math.min(1f, (slot.height() - 2f * density) / lines);
+        float top = slot.centerY() - lines * name / size / 2f;
+        paint.setTextSize(name);
+        drawFitted(canvas, word.substring(0, at), room, slot.centerX(), top - paint.ascent(), paint);
+        top += paint.descent() - paint.ascent();
+        paint.setTextSize(name * EMAIL_SECOND_LINE);
+        drawFitted(canvas, word.substring(at), room, slot.centerX(), top - paint.ascent(), paint);
+        paint.setTextSize(size);
+    }
+
+    private static final float EMAIL_SECOND_LINE = 0.78f;
+
+    /** Narrowed to fit if need be; what still doesn't fit at its narrowest ends in "…". */
+    private void drawFitted(Canvas canvas, String text, float room, float centerX, float y, Paint paint) {
+        float scaleX = barWordScaleX(text, room, paint);
         paint.setTextScaleX(scaleX);
-        String shown = scaleX > MIN_BAR_WORD_SCALE_X ? word : ellipsizeWord(word, slot.width() - 10f * density, paint);
-        canvas.drawText(shown, slot.centerX(), textY, paint);
+        String shown = scaleX > MIN_BAR_WORD_SCALE_X ? text : ellipsizeWord(text, room, paint);
+        canvas.drawText(shown, centerX, y, paint);
         paint.setTextScaleX(1f);
     }
 
