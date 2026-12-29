@@ -1447,8 +1447,31 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
     }
 
+    /** The main thread's priority while the keyboard shows (the one Android gives the app on screen). */
+    private static final int TYPING_PRIORITY = -10;
+    private Integer priorityBefore = null;
+
+    /** While the keyboard shows, the letters and their drawing go before the suggestions. */
+    private void typingFirst(boolean on) {
+        try {
+            int tid = android.os.Process.myTid();
+            if (on && priorityBefore == null) {
+                int now = android.os.Process.getThreadPriority(tid);
+                if (now <= TYPING_PRIORITY) return;
+                android.os.Process.setThreadPriority(tid, TYPING_PRIORITY);
+                priorityBefore = now;
+            } else if (!on && priorityBefore != null) {
+                android.os.Process.setThreadPriority(tid, priorityBefore);
+                priorityBefore = null;
+            }
+        } catch (RuntimeException e) {
+            AppLogger.log("BlackBerryImeService", "typingFirst()", e);
+        }
+    }
+
     @Override
     public void onStartInputView(EditorInfo info, boolean restarting) {
+        typingFirst(true);
         justLearnedWord = null;
         super.onStartInputView(info, restarting);
         if (!subtypeSelected && keyboardView != null) {
@@ -2202,6 +2225,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public void onFinishInputView(boolean finishingInput) {
+        typingFirst(false);
         finishRomanComposing();
         dismissClipMenu();
         clearUndo();
