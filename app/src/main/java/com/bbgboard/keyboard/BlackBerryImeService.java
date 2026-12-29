@@ -2011,12 +2011,16 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 updateInlineStripVisibility();
                 return true;
             }
-            inlineFieldKey = fieldKey(getCurrentInputEditorInfo());
+            // The autofill service answers again after each letter typed or deleted. In the same
+            // field the chips on show stay until the new ones are all ready, and an empty answer
+            // clears them after a moment, as in Android's own sample: the bar doesn't blink.
+            String fieldNow = fieldKey(getCurrentInputEditorInfo());
+            final boolean replace = inlineHasSuggestions && !fieldNow.isEmpty() && fieldNow.equals(inlineFieldKey);
+            inlineFieldKey = fieldNow;
             final int gen = ++inlineGen;
-            inlineStripRow.removeAllViews();
-            inlineStripScroll.scrollTo(0, 0);
-            inlineHasSuggestions = false;
-            updateInlineStripVisibility();
+            uiHandler.removeCallbacks(clearInlineLater);
+            if (!replace) clearInlineChips();
+            else uiHandler.postDelayed(clearInlineLater, INLINE_CLEAR_DELAY_MS);
             if (list == null || list.isEmpty()) return true;
             // The autofill service offers passwords here: treat the box as a password field
             // even when the app shows it as plain text, so nothing typed is suggested or learned.
@@ -2036,6 +2040,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 if (!isPinned(s)) { anyUnpinned = true; break; }
             }
             if (!anyUnpinned) return true;
+            uiHandler.removeCallbacks(clearInlineLater);
             String pkg = currentEditorPackage();
             if (inlineOwnerPackage == null || !isAutofillServicePackage(pkg)) inlineOwnerPackage = pkg;
             int barH = keyboardView != null ? Math.round(keyboardView.getSuggestionBarHeightPx()) : dp(40);
@@ -2050,16 +2055,26 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             for (android.view.inputmethod.InlineSuggestion s : list) if (isPinned(s)) ordered.add(s);
             int barW = keyboardLayoutWidth();
             final int chipW = inlineChipWidth(inlineStripRight(barW) - inlineStripLeft(barW), ordered.size());
-            final View[] chips = new View[ordered.size()];
+            final View[] chips = new View[ordered.size()], ready = new View[ordered.size()];
+            final int[] waiting = {ordered.size()};
             for (int i = 0; i < chips.length; i++) {
                 final int slot = i;
                 final boolean pinned = isPinned(ordered.get(i));
                 android.util.Size size = new android.util.Size(
                         pinned ? ViewGroup.LayoutParams.WRAP_CONTENT : chipW, chipH);
                 ordered.get(i).inflate(this, size, getMainExecutor(), view -> {
-                    if (view == null || gen != inlineGen || inlineStripRow == null) return;
-                    int w = pinned && view.getLayoutParams() != null ? view.getLayoutParams().width : chipW;
-                    addInlineChip(chips, slot, view, w, chipH);
+                    if (gen != inlineGen || inlineStripRow == null) return;
+                    if (view != null && !replace) {
+                        addInlineChip(chips, slot, view, inlineChipWidth(view, pinned, chipW), chipH);
+                    }
+                    ready[slot] = view;
+                    if (--waiting[0] > 0 || !replace) return;
+                    clearInlineChips();
+                    for (int k = 0; k < ready.length; k++) {
+                        if (ready[k] != null) {
+                            addInlineChip(chips, k, ready[k], inlineChipWidth(ready[k], isPinned(ordered.get(k)), chipW), chipH);
+                        }
+                    }
                 });
             }
             return true;
@@ -2087,6 +2102,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private int inlineChipWidth(int room, int count) {
         int share = (room - dp(4)) / Math.max(1, count) - dp(6);
         return Math.max(dp(110), Math.min(dp(160), share));
+    }
+
+    /** The password manager's own button is only as wide as it needs. */
+    private static int inlineChipWidth(View chip, boolean pinned, int width) {
+        return pinned && chip.getLayoutParams() != null ? chip.getLayoutParams().width : width;
     }
 
     /** Puts a chip in its own place: they get ready in any order. */
@@ -2217,10 +2237,21 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
     }
 
+    private static final long INLINE_CLEAR_DELAY_MS = 200L;
+    private final Runnable clearInlineLater = this::clearInlineSuggestions;
+
     private void clearInlineSuggestions() {
         inlineGen++;
+        uiHandler.removeCallbacks(clearInlineLater);
+        clearInlineChips();
+    }
+
+    private void clearInlineChips() {
         inlineHasSuggestions = false;
-        if (inlineStripRow != null) inlineStripRow.removeAllViews();
+        if (inlineStripRow != null) {
+            inlineStripRow.removeAllViews();
+            inlineStripScroll.scrollTo(0, 0);
+        }
         updateInlineStripVisibility();
     }
 
@@ -4597,8 +4628,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     Math.max(30L, UNDO_CHIP_DELAY_MS - (SystemClock.uptimeMillis() - undoRecordTime) + 20L));
             // The field was emptied: stay on the plain bar until the Undo card comes in, rather
             // than starting the toolbar only for the card to replace it a moment later.
+            // A bar that already shows its tools (a number pad) keeps them until then.
             if (ctx[0].isEmpty() && (ctx[1] == null || ctx[1].isEmpty()) && waitingChip(chipIc, ctx[0]) == null) {
-                keyboardView.setToolbarIdleMode(false);
+                if (!keyboardView.toolsOnShow()) keyboardView.setToolbarIdleMode(false);
                 keyboardView.setSuggestions(java.util.Collections.<String>emptyList());
                 keyboardView.setEmojiKeySuggestion(null);
                 keyboardView.clearKeyWords();

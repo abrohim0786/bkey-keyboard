@@ -142,4 +142,36 @@ public class AutofillStripTest {
         }
         assertEquals(View.VISIBLE, ((View) field("toolsPanelView")).getVisibility());
     }
+
+    private void answer(String field) throws Exception {
+        android.view.inputmethod.EditorInfo ei = new android.view.inputmethod.EditorInfo();
+        ei.packageName = "app";
+        ei.fieldId = field.hashCode();
+        Field f = android.inputmethodservice.InputMethodService.class.getDeclaredField("mInputEditorInfo");
+        f.setAccessible(true);
+        f.set(ime, ei);
+        java.lang.reflect.Constructor<?> c = android.view.inputmethod.InlineSuggestionsResponse.class
+                .getDeclaredConstructor(java.util.List.class);
+        c.setAccessible(true);
+        ime.onInlineSuggestionsResponse((android.view.inputmethod.InlineSuggestionsResponse) c.newInstance(new java.util.ArrayList<>()));
+    }
+
+    /** The service answers after each letter: the chips don't go and come back in the same field. */
+    @Test
+    public void chipsStayWhileTheFieldIsAnsweredAgain() throws Exception {
+        org.robolectric.shadows.ShadowLooper main = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper());
+        answer("name");
+        add(new View[1], 0, 320);
+        answer("name");
+        assertEquals(1, row.getChildCount());
+        main.idleFor(100, java.util.concurrent.TimeUnit.MILLISECONDS);
+        answer("name");
+        main.idleFor(150, java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertEquals(1, row.getChildCount());
+        main.idleFor(100, java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertEquals("nothing left to offer", 0, row.getChildCount());
+        add(new View[1], 0, 320);
+        answer("another field");
+        assertEquals("never shown in another field", 0, row.getChildCount());
+    }
 }

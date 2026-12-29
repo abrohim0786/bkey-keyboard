@@ -1821,8 +1821,12 @@ public class BlackBerryKeyboardView extends View {
     public void setToolbarIdleMode(boolean idle) {
         if (this.toolbarIdleMode == idle) return;
         this.toolbarIdleMode = idle;
+        heldWords = null;
         if (idle) {
             showStripToolsWhenSettled();
+            // Deleting past a number or a mark has no words for a moment: the last ones stay in
+            // view (they can't be tapped) until others come or the tools do, with no empty blink.
+            if (!stripToolsShown && deleting && middleIconType == 0) heldWords = suggestions;
         } else {
             handler.removeCallbacks(showStripToolsRunnable);
             if (stripToolsShown) animateStripTools(0f);
@@ -1830,6 +1834,16 @@ public class BlackBerryKeyboardView extends View {
             stripToolPressed = -1;
         }
         invalidate();
+    }
+
+    /** The last words, still drawn while the bar waits for deleting to settle; else null. */
+    private List<String> heldWords;
+    /** The last key touched is Backspace. */
+    private boolean deleting;
+
+    /** The bar shows its tools now. */
+    boolean toolsOnShow() {
+        return stripToolsShowing();
     }
 
     private float stripToolsAnim(long now) {
@@ -1931,6 +1945,7 @@ public class BlackBerryKeyboardView extends View {
             return;
         }
         stripToolsShown = true;
+        heldWords = null;
         animateStripTools(1f);
         invalidate();
     }
@@ -3777,7 +3792,8 @@ public class BlackBerryKeyboardView extends View {
                 canvas.drawLine(r.right, sugTop + 5f * density, r.right, sugBottom - 5f * density, keyDividerPaint);
             }
 
-            String word = (!toolbarIdleMode && i < suggestions.size()) ? suggestions.get(i) : "";
+            List<String> words = heldWords != null ? heldWords : suggestions;
+            String word = (!toolbarIdleMode || heldWords != null) && i < words.size() ? words.get(i) : "";
             Paint paint = sugTextPaint;
             float textY = r.centerY() - (paint.descent() + paint.ascent()) / 2f;
 
@@ -6188,6 +6204,7 @@ public class BlackBerryKeyboardView extends View {
                 if (touchDownKey != null && touchDownKey.type == KeyType.EMOJI && voiceEmojiDisabled) {
                     touchDownKey = null;
                 }
+                deleting = touchDownKey != null && touchDownKey.type == KeyType.BACKSPACE;
                 if (touchDownKey != null) {
                     visualPressedKey = touchDownKey;
                     if (prefs.isKeyBounceAnimationEnabled()) {
