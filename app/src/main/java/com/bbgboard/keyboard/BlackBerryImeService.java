@@ -1397,6 +1397,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         imeFrame.addView(rootContainer, lpRoot);
         imeFrame.addView(keyboardView.flyingWordLayer(), new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        imeFrame.addView(keyboardView.keyPreviewLayer(), new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT));
         imeFrame.addView(keyboardView.resizeLayer(), new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         return imeFrame;

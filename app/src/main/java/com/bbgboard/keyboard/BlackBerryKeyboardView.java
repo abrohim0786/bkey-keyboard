@@ -278,7 +278,9 @@ public class BlackBerryKeyboardView extends View {
 
     private final Paint popupEdgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     /** The key preview bubble's fill, with its shadow. */
-    private final Paint previewBubblePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF previewRect = new RectF();
+    private KeyPreviewView keyPreview;
+    private final int[] previewAt = new int[2], previewFrameAt = new int[2];
     private final Paint popupHighlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint popupTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final android.graphics.Rect previewTextBounds = new android.graphics.Rect();
@@ -312,7 +314,7 @@ public class BlackBerryKeyboardView extends View {
             longPressConsumed = true;
             touchDownKey = null;
             visualPressedKey = null;
-            activePreviewKey = null;
+            showPreview(null);
             vibrateTap(true);
             invalidate();
             if (listener != null) listener.onShowKeyboardPicker();
@@ -383,7 +385,7 @@ public class BlackBerryKeyboardView extends View {
             if (touchDownKey != null && !isDragging) {
                 if (touchDownKey.type == KeyType.SHIFT) {
                     longPressConsumed = true;
-                    activePreviewKey = null;
+                    showPreview(null);
                     isCapsLock = !isCapsLock;
                     isShift = isCapsLock;
                     vibrateTap(true);
@@ -396,7 +398,7 @@ public class BlackBerryKeyboardView extends View {
                     // reach the full picker while a suggestion is showing. A long-press
                     // opens the drawer instead, so a different emoji is always reachable.
                     longPressConsumed = true;
-                    activePreviewKey = null;
+                    showPreview(null);
                     // The key already vibrated when pressed: no second vibration for the pop-up.
                     soundController.playKeyClick();
                     // A one-button emoji pop-up; lifting the finger opens the emoji panel.
@@ -412,7 +414,7 @@ public class BlackBerryKeyboardView extends View {
                 if ((touchDownKey.type == KeyType.CHAR || touchDownKey.type == KeyType.PERIOD || touchDownKey.type == KeyType.LANGUAGE)
                         && !touchDownKey.alts.isEmpty() && !emojiOff) {
                     longPressConsumed = true;
-                    activePreviewKey = null;
+                    showPreview(null);
                     // The key already vibrated when pressed: the long-press pop-up opens without another one.
                     soundController.playKeyClick();
                     openLongPressPopupForKey(touchDownKey);
@@ -781,6 +783,7 @@ public class BlackBerryKeyboardView extends View {
         // tools waiting for the keys to go quiet come in when the keyboard shows again.
         if (visibility != View.VISIBLE) {
             fingerOnKeys = false;
+            showPreview(null);
         } else if (toolbarIdleMode && !stripToolsShown) {
             showStripToolsWhenSettled();
         }
@@ -816,7 +819,7 @@ public class BlackBerryKeyboardView extends View {
     public void dismissFlyingPopup() {
         isLongPressPopupVisible = false;
         longPressAwaitingTap = false;
-        activePreviewKey = null;
+        showPreview(null);
         flyingWordText = null;
         animatingSlotIndex = -1;
         if (topOverlayView != null) topOverlayView.invalidate();
@@ -831,6 +834,12 @@ public class BlackBerryKeyboardView extends View {
     public View flyingWordLayer() {
         if (topOverlayView == null) topOverlayView = new TopOverlayCanvasView(getContext());
         return topOverlayView;
+    }
+
+    /** The letter shown above a pressed key; the keyboard service puts it above the keys. */
+    public View keyPreviewLayer() {
+        if (keyPreview == null) keyPreview = new KeyPreviewView(getContext());
+        return keyPreview;
     }
 
     /** The layer that frames the keyboard while it is being resized (see ResizeLayer). */
@@ -3862,10 +3871,6 @@ public class BlackBerryKeyboardView extends View {
             mainTextPaint.setTextScaleX(1f);
         }
 
-        if (activePreviewKey != null) {
-            drawKeyPreviewBubble(canvas, activePreviewKey);
-        }
-
         if (isLongPressPopupVisible && !longPressOptions.isEmpty()) {
             fadeKeyboard(canvas);
             drawLongPressPopupMenu(canvas);
@@ -4538,6 +4543,9 @@ public class BlackBerryKeyboardView extends View {
         return y;
     }
 
+    /** The letter preview against its key. */
+    private static final float PREVIEW_SCALE = 1.15f;
+
     /** Where a key's pop-ups end: close above the key as drawn, not above its touch area. */
     private float popupBottom(KeyDef key) {
         float drawnTop;
@@ -4552,9 +4560,19 @@ public class BlackBerryKeyboardView extends View {
         return drawnTop - gap * density;
     }
 
-    private void drawKeyPreviewBubble(Canvas canvas, KeyDef key) {
-        // As big as the key drawn in the chosen key shape, with the same corners (a circle on the
-        // round keys), so the top row has room for it above its keys too.
+    /** Shows the preview of a key as it is touched, or hides it (null), in the same frame as the
+     *  key's own pressed look. */
+    private void showPreview(KeyDef key) {
+        activePreviewKey = key;
+        if (keyPreview == null) return;
+        View frame = keyPreview.getParent() instanceof View ? (View) keyPreview.getParent() : null;
+        if (key == null || frame == null || frame.getHeight() == 0) keyPreview.hide();
+        else placePreview(key, frame);
+    }
+
+    private void placePreview(KeyDef key, View frame) {
+        // A little bigger than the key drawn in the chosen key shape, with the same corners (a
+        // circle on the round keys).
         float bubbleW, bubbleH, bubbleR;
         if (keyboardStyle == KeyboardPreferences.STYLE_CIRCLES) {
             float d = Math.max(1f, Math.min(key.rect.width(), key.rect.height()) - 6f * density);
@@ -4571,31 +4589,27 @@ public class BlackBerryKeyboardView extends View {
             bubbleH = Math.max(1f, key.rect.height() - 2f * iy);
             bubbleR = Math.min(inset[2], Math.min(bubbleW, bubbleH) / 2f);
         }
+        bubbleW *= PREVIEW_SCALE;
+        bubbleH *= PREVIEW_SCALE;
+        bubbleR *= PREVIEW_SCALE;
+        // It may rise above the keyboard, up to the top of the window's own space.
+        getLocationInWindow(previewAt);
+        frame.getLocationInWindow(previewFrameAt);
+        float dx = previewAt[0] - previewFrameAt[0], dy = previewAt[1] - previewFrameAt[1];
         float cx = key.rect.centerX();
         float left = cx - bubbleW / 2f;
         if (left < 4f * density) left = 4f * density;
         if (left + bubbleW > getWidth() - 4f * density) left = getWidth() - 4f * density - bubbleW;
-        float bottom = popupBottom(key), highest = 0.5f * density;
+        float bottom = popupBottom(key), highest = 0.5f * density - dy;
         if (bottom - bubbleH < highest) {
-            // Above the top row a tall bubble has no room: it is made shorter (never below a
+            // On a screen too short for a tall bubble it is made shorter (never below a
             // square), rather than coming down over its key.
             bubbleH = Math.max(Math.min(bubbleW, bubbleH), bottom - highest);
             bubbleR = Math.min(bubbleR, bubbleH / 2f);
         }
         float top = Math.max(highest, bottom - bubbleH);
-        RectF bubbleRect = drawRectA;
+        RectF bubbleRect = previewRect;
         bubbleRect.set(left, top, left + bubbleW, top + bubbleH);
-
-        // It floats on a soft shadow, as Gboard's preview does: one blurred shadow drawn with
-        // the bubble (Android 9+ draws it on the GPU; earlier versions keep the thin outline).
-        if (android.os.Build.VERSION.SDK_INT >= 28) {
-            previewBubblePaint.setColor(popupCardBgPaint.getColor());
-            previewBubblePaint.setShadowLayer(8f * density, 0f, 2f * density, Color.argb(46, 15, 23, 42));
-            canvas.drawRoundRect(bubbleRect, bubbleR, bubbleR, previewBubblePaint);
-        } else {
-            canvas.drawRoundRect(bubbleRect, bubbleR, bubbleR, popupCardBgPaint);
-            canvas.drawRoundRect(bubbleRect, bubbleR, bubbleR, popupEdgePaint);
-        }
 
         // The letter is 20% bigger than the same letter on the keys (it follows the letter-size
         // setting) as long as the bubble has room. A letter too wide for that is never made smaller
@@ -4624,7 +4638,10 @@ public class BlackBerryKeyboardView extends View {
         pad = bubbleW * 0.07f;
         float tx = nudgeInside(bubbleRect.centerX(), previewTextBounds.left - half, previewTextBounds.right - half,
                 bubbleRect.left + pad, bubbleRect.right - pad);
-        canvas.drawText(label, tx, ty, popupTextPaint);
+        tx -= left;
+        ty -= top;
+        bubbleRect.offset(dx, dy);
+        keyPreview.show(label, bubbleRect, bubbleR, popupCardBgPaint.getColor(), popupTextPaint, tx, ty);
         popupTextPaint.setTextSize(prevSize);
         popupTextPaint.setTextScaleX(1f);
     }
@@ -6116,7 +6133,7 @@ public class BlackBerryKeyboardView extends View {
                 stripToolPressed = -1;
                 touchDownKey = null;
                 visualPressedKey = null;
-                activePreviewKey = null;
+                showPreview(null);
                 spaceCursorModeActive = false;
                 handler.removeCallbacks(spaceCursorHoldRunnable);
                 handler.removeCallbacks(spacePickerRunnable);
@@ -6181,7 +6198,7 @@ public class BlackBerryKeyboardView extends View {
                     if (prefs.isKeyPreviewPopupEnabled() && !isNumericFieldMode
                             && (touchDownKey.type == KeyType.CHAR || touchDownKey.type == KeyType.PERIOD)) {
 
-                        activePreviewKey = touchDownKey;
+                        showPreview(touchDownKey);
                     }
                     invalidate();
                     // Vibration and click the moment the finger lands, like other keyboards;
@@ -6262,7 +6279,7 @@ public class BlackBerryKeyboardView extends View {
 
                 touchDownKey = null;
                 visualPressedKey = null;
-                activePreviewKey = null;
+                showPreview(null);
                 isDragging = false;
                 spaceCursorModeActive = false;
 
@@ -6329,7 +6346,7 @@ public class BlackBerryKeyboardView extends View {
                     handler.removeCallbacks(suggestionLongPressRunnable);
                     if (visualPressedKey != null || activePreviewKey != null) {
                         visualPressedKey = null;
-                        activePreviewKey = null;
+                        showPreview(null);
                         invalidate();
                     }
                 }
@@ -6414,7 +6431,7 @@ public class BlackBerryKeyboardView extends View {
                     multiTouchResolved = false;
                     touchDownKey = null;
                     visualPressedKey = null;
-                    activePreviewKey = null;
+                    showPreview(null);
                     isDragging = false;
                     spaceCursorModeActive = false;
                     invalidate();
@@ -6435,7 +6452,7 @@ public class BlackBerryKeyboardView extends View {
                     spaceCursorModeActive = false;
                     touchDownKey = null;
                     visualPressedKey = null;
-                    activePreviewKey = null;
+                    showPreview(null);
                     menuButtonPressed = false;
                     micButtonPressed = false;
                     stripToolPressed = -1;
@@ -6450,7 +6467,7 @@ public class BlackBerryKeyboardView extends View {
                     spaceCursorModeActive = false;
                     touchDownKey = null;
                     visualPressedKey = null;
-                    activePreviewKey = null;
+                    showPreview(null);
                     isDragging = false;
                     invalidate();
                     return true;
@@ -6463,7 +6480,7 @@ public class BlackBerryKeyboardView extends View {
                         longPressAwaitingTap = false;
                         touchDownKey = null;
                         visualPressedKey = null;
-                        activePreviewKey = null;
+                        showPreview(null);
                         vibrateTap(false);
                         soundController.playKeyClick();
                         commitLongPressChoice(chosen);
@@ -6474,7 +6491,7 @@ public class BlackBerryKeyboardView extends View {
                         longPressAwaitingTap = true;
                         touchDownKey = null;
                         visualPressedKey = null;
-                        activePreviewKey = null;
+                        showPreview(null);
                         invalidate();
                         return true;
                     }
@@ -6505,7 +6522,7 @@ public class BlackBerryKeyboardView extends View {
 
                 touchDownKey = null;
                 visualPressedKey = null;
-                activePreviewKey = null;
+                showPreview(null);
                 menuButtonPressed = false;
                 micButtonPressed = false;
                 stripToolPressed = -1;
