@@ -31,6 +31,7 @@ import org.robolectric.annotation.Config;
 @Config(sdk = 34)
 public class DeleteFlowTest {
 
+    private String opened;
     private BlackBerryImeService ime;
     private EditText field;
     private int reported;
@@ -39,8 +40,16 @@ public class DeleteFlowTest {
     private void open(String lang, String text) throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();
         new KeyboardPreferences(ctx).setEnabledLanguages(Arrays.asList(lang));
-        ime = Robolectric.buildService(BlackBerryImeService.class).create().get();
-        ime.onCreateInputView();
+        KeyboardPreferences p = new KeyboardPreferences(ctx);
+        String wanted = lang + p.getBanglaLayout() + p.getHindiLayout();
+        if (!wanted.equals(opened)) {   // each keyboard holds its word lists: one for all the texts of a language
+            ime = Robolectric.buildService(BlackBerryImeService.class).create().get();
+            ime.onCreateInputView();
+            opened = wanted;
+        } else {
+            ime.onFinishInputView(true);
+            ime.onFinishInput();
+        }
         field = new EditText(ctx);
         field.setText(text);
         field.setSelection(text.length());
