@@ -4538,10 +4538,9 @@ public class BlackBerryKeyboardView extends View {
         return y;
     }
 
-    private static final float PREVIEW_BUBBLE_SCALE = 1.15f;
-
     private void drawKeyPreviewBubble(Canvas canvas, KeyDef key) {
-        // The key as drawn in the chosen key shape, with the same corners (a circle on the round keys).
+        // As big as the key drawn in the chosen key shape, with the same corners (a circle on the
+        // round keys), so the top row has room for it above its keys too.
         float bubbleW, bubbleH, bubbleR, keyVisibleTop;
         if (keyboardStyle == KeyboardPreferences.STYLE_CIRCLES) {
             float d = Math.max(1f, Math.min(key.rect.width(), key.rect.height()) - 6f * density);
@@ -4560,16 +4559,13 @@ public class BlackBerryKeyboardView extends View {
             bubbleR = Math.min(inset[2], Math.min(bubbleW, bubbleH) / 2f);
             keyVisibleTop = key.rect.top + iy;
         }
-        // A little bigger than the key (15%), in the same shape, so it reads clearly above the finger.
-        bubbleW *= PREVIEW_BUBBLE_SCALE;
-        bubbleH *= PREVIEW_BUBBLE_SCALE;
-        bubbleR *= PREVIEW_BUBBLE_SCALE;
         float cx = key.rect.centerX();
         float left = cx - bubbleW / 2f;
         if (left < 4f * density) left = 4f * density;
         if (left + bubbleW > getWidth() - 4f * density) left = getWidth() - 4f * density - bubbleW;
-        // Close above the key as drawn (5dp, as Gboard places it), not above its touch area.
-        float top = keyVisibleTop - bubbleH - 5f * density;
+        // Close above the key as drawn, not above its touch area.
+        float gap = !rows.isEmpty() && rows.get(0).contains(key) ? 5f : 5.5f;
+        float top = keyVisibleTop - bubbleH - gap * density;
         if (top < 0.5f * density) top = 0.5f * density;
         RectF bubbleRect = drawRectA;
         bubbleRect.set(left, top, left + bubbleW, top + bubbleH);
@@ -4585,29 +4581,36 @@ public class BlackBerryKeyboardView extends View {
             canvas.drawRoundRect(bubbleRect, bubbleR, bubbleR, popupEdgePaint);
         }
 
-        // The letter is 15% bigger than the same letter on the keys (it follows the letter-size
-        // setting), and never bigger than the bubble, so no letter of any language sticks out
-        // at the largest sizes.
+        // The letter is 20% bigger than the same letter on the keys (it follows the letter-size
+        // setting) as long as the bubble has room. A letter too wide for that is never made smaller
+        // than on its key: from there it is narrowed, as the keys do.
         String label = hindiDisplay(key.main);
         float prevSize = popupTextPaint.getTextSize();
         float keySize = mainTextPaint.getTextSize();
-        float size = keySize * 1.15f;
+        float size = keySize * 1.2f;
         popupTextPaint.setTextSize(size);
         popupTextPaint.getTextBounds(label, 0, label.length(), previewTextBounds);
         float maxW = bubbleW * 0.86f, maxH = bubbleH * 0.86f;
-        float fit = 1f;
-        if (previewTextBounds.width() > maxW) fit = maxW / previewTextBounds.width();
-        if (previewTextBounds.height() > maxH) fit = Math.min(fit, maxH / previewTextBounds.height());
+        float fitW = maxW / Math.max(1f, previewTextBounds.width());
+        float fitH = maxH / Math.max(1f, previewTextBounds.height());
+        float fit = Math.min(1f, Math.min(fitH, Math.max(fitW, keySize / size)));
         if (fit < 1f) {
             popupTextPaint.setTextSize(size * fit);
+            if (fitW < fit) popupTextPaint.setTextScaleX(fitW / fit);
             popupTextPaint.getTextBounds(label, 0, label.length(), previewTextBounds);
         }
         float ty = bubbleRect.centerY() - (popupTextPaint.descent() + popupTextPaint.ascent()) / 2f;
         // Tall or low letters (Hindi, Bangla, q, y) are moved just enough to stay inside.
         float pad = bubbleH * 0.07f;
         ty = nudgeInside(ty, previewTextBounds.top, previewTextBounds.bottom, bubbleRect.top + pad, bubbleRect.bottom - pad);
-        canvas.drawText(label, bubbleRect.centerX(), ty, popupTextPaint);
+        // The same sideways, for a sign drawn beside its place (Bangla ূ).
+        float half = popupTextPaint.measureText(label) / 2f;
+        pad = bubbleW * 0.07f;
+        float tx = nudgeInside(bubbleRect.centerX(), previewTextBounds.left - half, previewTextBounds.right - half,
+                bubbleRect.left + pad, bubbleRect.right - pad);
+        canvas.drawText(label, tx, ty, popupTextPaint);
         popupTextPaint.setTextSize(prevSize);
+        popupTextPaint.setTextScaleX(1f);
     }
 
     private void drawLongPressPopupMenu(Canvas canvas) {
