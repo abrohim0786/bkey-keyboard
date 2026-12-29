@@ -2478,6 +2478,13 @@ public class PredictionEngine {
     private List<String> lastExtras = Collections.emptyList();
     private static final int MAX_EXTRAS = 14;
 
+    /** The field asks for an email address. */
+    private volatile boolean emailField = false;
+
+    public void setEmailField(boolean email) {
+        emailField = email;
+    }
+
     private void keepExtras(List<String> ranked) {
         lastExtras = ranked == null ? Collections.<String>emptyList()
                 : new ArrayList<>(ranked.subList(0, Math.min(MAX_EXTRAS, ranked.size())));
@@ -2753,6 +2760,16 @@ public class PredictionEngine {
             List<String> sorted = sortKeysByScoreDesc(scored);
             keepExtras(sorted);
 
+            // "good" is a word of its own: a saved address that starts with it waits at the side,
+            // and takes the middle once the letters are no word ("goodm") or in an email field.
+            String sideEmail = null;
+            if (!emailField && !sorted.isEmpty() && sorted.get(0).indexOf('@') > 0 && baseWords.containsKey(prefixLower)) {
+                sideEmail = sorted.get(0);
+                List<String> words = new ArrayList<>();
+                for (String w : sorted) if (w.indexOf('@') < 0) words.add(w);
+                sorted = words;
+            }
+
             List<String> ordered = new ArrayList<>();
             String prefixFolded = isArabic ? fold(prefix) : foldTyped(prefix);
             if (!sorted.isEmpty()) ordered.add(sorted.get(0));
@@ -2801,6 +2818,7 @@ public class PredictionEngine {
             // only a suggestion: findAutoCorrection never picks it, so space keeps what was typed.
             String target = phoneShortcutTarget(prefix);
             if (target != null && !ordered.contains(target)) ordered.add(Math.min(1, ordered.size()), target);
+            if (sideEmail != null) ordered.add(Math.min(2, ordered.size()), sideEmail);
             return formatToThreeSlots(ordered, isArabic);
         } else if (!lastWord.isEmpty() && keyboardPrefs.isNextWordPredictionEnabled()) {
             String prevKey = fold(lastWord);

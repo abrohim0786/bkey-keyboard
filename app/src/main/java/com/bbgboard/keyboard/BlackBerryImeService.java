@@ -2805,6 +2805,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         autoSpaceBlockedField = !allowed || emailField || numericOnly;
         // A name typed into an email field before the @ must never be changed into another word.
         if (emailField) autoCorrectBlocked = true;
+        if (predictionEngine != null) predictionEngine.setEmailField(emailField);
         fieldAllowsLearning = allowed;
         updatePrivacyIndicator();
         numericFieldActive = numericOnly;
