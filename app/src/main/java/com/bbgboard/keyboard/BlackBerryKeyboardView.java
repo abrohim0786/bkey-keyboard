@@ -233,10 +233,6 @@ public class BlackBerryKeyboardView extends View {
     private final RectF drawRectC = new RectF();
     private int longPressHighlightedIndex = 0;
 
-    private float longPressCellW = 44f;
-    private float longPressDragBaseX = 0f;
-    private int longPressBaseIndex = 0;
-
     private final List<List<KeyDef>> rows = new ArrayList<>();
 
     private final List<KeyDef> splitDuplicateKeys = new ArrayList<>();
@@ -2171,59 +2167,55 @@ public class BlackBerryKeyboardView extends View {
         longPressHighlightedIndex = 0;
 
         int count = longPressOptions.size();
-        float cellW = Math.max(38f * density, Math.min(48f * density, (getWidth() - 20f * density) / count));
-        float cellH = 44f * density;
-        float pad = 4f * density;
+        // Low enough for the top row, narrower with many options (a shorter slide), and never wider
+        // than the keyboard (nine options on a small phone).
+        float cellH = 40f * density;
+        float pad = 3f * density;
+        float cellW = Math.min((count > 5 ? 40f : 48f) * density, (getWidth() - 12f * density - pad * 2f) / count);
         float totalW = count * cellW + pad * 2f;
         float totalH = cellH + pad * 2f;
 
-        float left = key.rect.centerX() - totalW / 2f;
-        if (left < 6f * density) left = 6f * density;
-        // A key at the right edge (")" on the symbols page) leaves no room to slide right, so its
-        // options run the other way: the first one under the finger, the next ones to the left.
-        longPressMirror = count > 1
-                && getWidth() - 24f * density - startX < (count - 1) * longPressMinStepPx();
-        if (left + totalW > getWidth() - 6f * density) left = getWidth() - 6f * density - totalW;
+        // The first option sits above the key, the next ones by turns to its right and left (the
+        // whole pop-up moves over when one side has no room), as Gboard places them.
+        float cx = key.rect.centerX();
+        float edge = 6f * density;
+        int roomLeft = Math.max(0, (int) ((cx - edge - pad) / cellW - 0.5f));
+        int roomRight = Math.max(0, (int) ((getWidth() - edge - pad - cx) / cellW - 0.5f));
+        int firstSlot = Math.min((count - 1) / 2, roomLeft);
+        firstSlot = Math.max(firstSlot, count - 1 - roomRight);
+        float left = cx - pad - (firstSlot + 0.5f) * cellW;
+        left = Math.max(edge, Math.min(left, getWidth() - edge - totalW));
+        // Moved in from the edge: the first option takes the place that is above the key now.
+        firstSlot = Math.max(0, Math.min(count - 1, (int) ((cx - left - pad) / cellW)));
 
-        float top = key.rect.top - totalH - 4f * density;
-        if (top < 2f * density) {
-            top = 2f * density;
-        }
+        float top = Math.max(1f * density, popupBottom(key) - totalH);
 
         longPressPopupBoxRect.set(left, top, left + totalW, top + totalH);
         for (int i = 0; i < count; i++) {
-            int slot = longPressMirror ? count - 1 - i : i;
+            int slot = longPressSlot(i, firstSlot, count);
             float cl = left + pad + slot * cellW;
             RectF cellRect = new RectF(cl, top + pad, cl + cellW, top + pad + cellH);
             longPressCellRects.add(cellRect);
         }
 
-        longPressCellW = cellW;
-        // Drag is measured from where the finger is now, starting at the highlighted (first)
-        // option, so sliding steps through the options one by one. Starting from the cell under
-        // the key's centre while the highlight sat on the first one made the first move skip ahead.
-        longPressHighlightedIndex = 0;
-        longPressBaseIndex = 0;
-        longPressDragBaseX = startX;
         invalidate();
     }
 
-    private boolean longPressMirror = false;
-
-    private float longPressMinStepPx() {
-        return 20f * density;
+    /** The place, from the left, of option i when the first option is at firstSlot. */
+    private static int longPressSlot(int i, int firstSlot, int count) {
+        int bothSides = 2 * Math.min(firstSlot, count - 1 - firstSlot);
+        if (i <= bothSides) return i % 2 == 1 ? firstSlot + (i + 1) / 2 : firstSlot - i / 2;
+        return firstSlot < count - 1 - firstSlot ? i : count - 1 - i;
     }
 
+    /** The option under the finger, or the nearest one when the finger is past either end. */
     private int findLongPressOptionIndexAtX(float x) {
-        if (longPressCellRects.isEmpty()) return -1;
+        int nearest = -1;
         for (int i = 0; i < longPressCellRects.size(); i++) {
-            RectF r = longPressCellRects.get(i);
-            if (x >= r.left && x <= r.right) {
-                return i;
-            }
+            if (nearest < 0 || Math.abs(x - longPressCellRects.get(i).centerX())
+                    < Math.abs(x - longPressCellRects.get(nearest).centerX())) nearest = i;
         }
-        if (x < longPressCellRects.get(0).left) return 0;
-        return longPressCellRects.size() - 1;
+        return nearest;
     }
 
     private int lastRowCount = 0;
@@ -4538,16 +4530,29 @@ public class BlackBerryKeyboardView extends View {
         return y;
     }
 
+    /** Where a key's pop-ups end: close above the key as drawn, not above its touch area. */
+    private float popupBottom(KeyDef key) {
+        float drawnTop;
+        if (keyboardStyle == KeyboardPreferences.STYLE_CIRCLES) {
+            drawnTop = key.rect.centerY() - Math.max(1f, Math.min(key.rect.width(), key.rect.height()) - 6f * density) / 2f;
+        } else {
+            float[] inset = keyVisibleInsetTopRight(shapeType(key));
+            boolean flat = inset[0] == 0f && inset[1] == 0f;
+            drawnTop = key.rect.top + (flat ? 4.2f * density + tabletKeyGapY : inset[1]);
+        }
+        float gap = !rows.isEmpty() && rows.get(0).contains(key) ? 5f : 5.5f;
+        return drawnTop - gap * density;
+    }
+
     private void drawKeyPreviewBubble(Canvas canvas, KeyDef key) {
         // As big as the key drawn in the chosen key shape, with the same corners (a circle on the
         // round keys), so the top row has room for it above its keys too.
-        float bubbleW, bubbleH, bubbleR, keyVisibleTop;
+        float bubbleW, bubbleH, bubbleR;
         if (keyboardStyle == KeyboardPreferences.STYLE_CIRCLES) {
             float d = Math.max(1f, Math.min(key.rect.width(), key.rect.height()) - 6f * density);
             bubbleW = d;
             bubbleH = d;
             bubbleR = d / 2f;
-            keyVisibleTop = key.rect.centerY() - d / 2f;
         } else {
             float[] inset = keyVisibleInsetTopRight(shapeType(key));
             boolean flat = inset[0] == 0f && inset[1] == 0f;
@@ -4557,15 +4562,12 @@ public class BlackBerryKeyboardView extends View {
             bubbleW = Math.max(1f, key.rect.width() - 2f * ix);
             bubbleH = Math.max(1f, key.rect.height() - 2f * iy);
             bubbleR = Math.min(inset[2], Math.min(bubbleW, bubbleH) / 2f);
-            keyVisibleTop = key.rect.top + iy;
         }
         float cx = key.rect.centerX();
         float left = cx - bubbleW / 2f;
         if (left < 4f * density) left = 4f * density;
         if (left + bubbleW > getWidth() - 4f * density) left = getWidth() - 4f * density - bubbleW;
-        // Close above the key as drawn, not above its touch area.
-        float gap = !rows.isEmpty() && rows.get(0).contains(key) ? 5f : 5.5f;
-        float top = keyVisibleTop - bubbleH - gap * density;
+        float top = popupBottom(key) - bubbleH;
         if (top < 0.5f * density) top = 0.5f * density;
         RectF bubbleRect = drawRectA;
         bubbleRect.set(left, top, left + bubbleW, top + bubbleH);
@@ -4613,25 +4615,41 @@ public class BlackBerryKeyboardView extends View {
         popupTextPaint.setTextScaleX(1f);
     }
 
+    private String longPressLabel(int i) {
+        String option = longPressOptions.get(i);
+        return isHindi || isUrdu || isBangla ? hindiDisplay(option) : option;
+    }
+
     private void drawLongPressPopupMenu(Canvas canvas) {
         canvas.drawRoundRect(longPressPopupBoxRect, 12f * density, 12f * density, popupCardBgPaint);
         canvas.drawRoundRect(longPressPopupBoxRect, 12f * density, 12f * density, popupEdgePaint);
 
-        popupTextPaint.setTextSize(19.5f * scaledDensity);
-        int normalTextColor = popupTextPaint.getColor();
+        // As big as the letters on the keys (never under 19.5sp), one size for all the options:
+        // smaller together when one of them needs it to stay inside its cell.
+        float prevSize = popupTextPaint.getTextSize();
+        float size = Math.max(19.5f * scaledDensity, mainTextPaint.getTextSize());
+        popupTextPaint.setTextSize(size);
+        float fit = 1f;
+        for (int i = 0; i < longPressOptions.size() && i < longPressCellRects.size(); i++) {
+            RectF cell = longPressCellRects.get(i);
+            String label = longPressLabel(i);
+            popupTextPaint.getTextBounds(label, 0, label.length(), previewTextBounds);
+            fit = Math.min(fit, Math.min(cell.width() * 0.86f / Math.max(1f, previewTextBounds.width()),
+                    cell.height() * 0.86f / Math.max(1f, previewTextBounds.height())));
+        }
+        popupTextPaint.setTextSize(size * fit);
 
         for (int i = 0; i < longPressOptions.size() && i < longPressCellRects.size(); i++) {
             RectF cell = longPressCellRects.get(i);
-            String opt = longPressOptions.get(i);
-            if (i == longPressHighlightedIndex) {
-                canvas.drawRoundRect(cell, 8f * density, 8f * density, keyPressedPaint);
-            } else {
-                popupTextPaint.setColor(normalTextColor);
-            }
+            String label = longPressLabel(i);
+            if (i == longPressHighlightedIndex) canvas.drawRoundRect(cell, 8f * density, 8f * density, keyPressedPaint);
+            popupTextPaint.getTextBounds(label, 0, label.length(), previewTextBounds);
+            float inset = cell.height() * 0.07f;
             float ty = cell.centerY() - (popupTextPaint.descent() + popupTextPaint.ascent()) / 2f;
-            canvas.drawText(isHindi || isUrdu || isBangla ? hindiDisplay(opt) : opt, cell.centerX(), ty, popupTextPaint);
+            ty = nudgeInside(ty, previewTextBounds.top, previewTextBounds.bottom, cell.top + inset, cell.bottom - inset);
+            canvas.drawText(label, cell.centerX(), ty, popupTextPaint);
         }
-        popupTextPaint.setColor(normalTextColor);
+        popupTextPaint.setTextSize(prevSize);
     }
 
     private final Paint outlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -6264,24 +6282,9 @@ public class BlackBerryKeyboardView extends View {
                 float dyMove = y - startY;
 
                 if (isLongPressPopupVisible && !longPressAwaitingTap) {
-                    if (Math.abs(dxMove) > 8f * density || longPressPopupBoxRect.contains(x, y)) {
+                    if (hasSlidDuringLongPress || Math.abs(dxMove) > 8f * density || longPressPopupBoxRect.contains(x, y)) {
                         hasSlidDuringLongPress = true;
-
-                        // One option per ~0.8 cell of finger travel, shrunk when needed so the last
-                        // option is always reachable before the screen edge (either side).
-                        int last = Math.max(1, longPressOptions.size() - 1);
-                        float stepW = longPressCellW * 0.8f;
-                        // Mirrored (right-edge key): sliding left moves to the next option.
-                        float dir = longPressMirror ? -1f : 1f;
-                        float d = (x - longPressDragBaseX) * dir;
-                        boolean towardRight = (x >= longPressDragBaseX);
-                        float room = towardRight
-                                ? (getWidth() - 24f * density - longPressDragBaseX)
-                                : (longPressDragBaseX - 24f * density);
-                        if (room > 0f) stepW = Math.min(stepW, room / last);
-                        stepW = Math.max(stepW, 8f * density);
-                        int steps = Math.round(d / stepW);
-                        int newIdx = Math.max(0, Math.min(longPressOptions.size() - 1, longPressBaseIndex + steps));
+                        int newIdx = findLongPressOptionIndexAtX(x);
                         if (newIdx != longPressHighlightedIndex) {
                             longPressHighlightedIndex = newIdx;
                             vibrateTap(false);
