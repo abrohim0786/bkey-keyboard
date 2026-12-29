@@ -18,7 +18,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
-/** A suggestion too long for its slot shows a step or two smaller when more of it fits. */
+/** A suggestion too long for its slot is narrowed by up to 20%, its height kept, before it is cut. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w390dp-h800dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -31,13 +31,22 @@ public class BarWordSizeTest {
     }
 
     @Test
-    public void onlyLongWordsShrinkAndNoneOverflows() throws Exception {
+    public void onlyLongWordsAreNarrowedAndNoneOverflows() throws Exception {
         String[] words = {"the", "hello", "من", "responsibility", "internationalization", "والاستراتيجيات",
                 "فسيكفيكهموهاوالاستراتيجيات", "Donaudampfschifffahrtsgesellschaft"};
-        Method size = BlackBerryKeyboardView.class.getDeclaredMethod("barWordSize", String.class, RectF.class, Paint.class);
-        size.setAccessible(true);
-        Method cut = BlackBerryKeyboardView.class.getDeclaredMethod("ellipsizeWord", String.class, float.class, Paint.class);
-        cut.setAccessible(true);
+        Method draw = BlackBerryKeyboardView.class.getDeclaredMethod("drawBarWord",
+                Canvas.class, String.class, RectF.class, float.class, Paint.class);
+        draw.setAccessible(true);
+        String[] shown = {null};
+        float[] at = new float[3];
+        Canvas canvas = new Canvas(Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)) {
+            @Override public void drawText(String t, float x, float y, Paint p) {
+                shown[0] = t;
+                at[0] = p.getTextScaleX();
+                at[1] = p.getTextSize();
+                at[2] = p.measureText(t);
+            }
+        };
         for (int level = 0; level <= 5; level++) {
             for (int width : new int[]{480, 780, 1600}) {
                 KeyboardPreferences prefs = new KeyboardPreferences(RuntimeEnvironment.getApplication());
@@ -55,23 +64,21 @@ public class BarWordSizeTest {
                 for (RectF slot : (RectF[]) get(v, "suggestionRects")) {
                     float room = slot.width() - 10f * density;
                     for (String w : words) {
-                        float s = (Float) size.invoke(v, w, slot, paint);
-                        int before = ((String) cut.invoke(v, w, room, paint)).length();
-                        if (paint.measureText(w) <= room) {
-                            assertEquals(w, normal, s, 0f);
-                            continue;
+                        draw.invoke(v, canvas, w, slot, 0f, paint);
+                        float natural = paint.measureText(w);
+                        assertEquals(w, normal, at[1], 0f);
+                        assertEquals(w, 1f, paint.getTextScaleX(), 0f);
+                        if (natural <= room) {
+                            assertEquals(w, 1f, at[0], 0f);
+                            assertEquals(w, shown[0]);
+                        } else if (natural * 0.8f < room) {
+                            assertEquals(w, room / natural, at[0], 0.001f);
+                            assertEquals(w, shown[0]);
+                        } else {
+                            assertEquals(w, 0.8f, at[0], 0f);
                         }
-                        float unit = normal / (1f + 0.08f * level) * 0.08f;
-                        assertTrue(w, s == normal || Math.abs(normal - unit - s) < 0.01f || Math.abs(normal - 2 * unit - s) < 0.01f);
-                        // Two steps only when one is not enough.
-                        paint.setTextSize(normal - unit);
-                        assertTrue(w, paint.measureText(w) > room || Math.abs(normal - unit - s) < 0.01f);
-                        paint.setTextSize(s);
-                        String shown = (String) cut.invoke(v, w, room, paint);
-                        // Smaller only when that shows more letters of the word.
-                        assertTrue(w, s == normal || shown.equals(w) || shown.length() > before);
-                        assertTrue(w, shown.length() <= 2 || paint.measureText(shown) <= room);
-                        paint.setTextSize(normal);
+                        assertTrue(w + " " + shown[0] + " " + at[2] + " in " + room + " at " + at[0], shown[0].length() <= 2
+                                || at[2] <= room + (at[0] == 0.8f ? 0f : 3f * density));   // letters are placed on whole pixels
                     }
                 }
             }
