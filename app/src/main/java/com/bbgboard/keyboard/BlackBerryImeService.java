@@ -2048,9 +2048,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             List<android.view.inputmethod.InlineSuggestion> ordered = new ArrayList<>();
             for (android.view.inputmethod.InlineSuggestion s : list) if (!isPinned(s)) ordered.add(s);
             for (android.view.inputmethod.InlineSuggestion s : list) if (isPinned(s)) ordered.add(s);
-            int barW = keyboardView != null && keyboardView.getWidth() > 0
-                    ? keyboardView.getWidth() : getResources().getDisplayMetrics().widthPixels;
-            final int chipW = inlineChipWidth(barW, ordered.size());
+            int barW = keyboardLayoutWidth();
+            final int chipW = inlineChipWidth(inlineStripRight(barW) - inlineStripLeft(barW), ordered.size());
             final View[] chips = new View[ordered.size()];
             for (int i = 0; i < chips.length; i++) {
                 final int slot = i;
@@ -2075,9 +2074,18 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         return s.getInfo() != null && s.getInfo().isPinned();
     }
 
-    /** 160dp each, or narrower (never under 110dp) so that all the chips fit the bar. */
-    private int inlineChipWidth(int barWidth, int count) {
-        int share = (barWidth - dp(4)) / Math.max(1, count) - dp(6);
+    /** The chips sit between the tools button and the mic, which stay in view and in use. */
+    private int inlineStripLeft(int barWidth) {
+        return keyboardView == null ? 0 : Math.round(keyboardView.stripToolsLeft(barWidth));
+    }
+
+    private int inlineStripRight(int barWidth) {
+        return keyboardView == null ? barWidth : Math.round(keyboardView.stripToolsRight(barWidth));
+    }
+
+    /** 160dp each, or narrower (never under 110dp) so that the chips fit the room they have. */
+    private int inlineChipWidth(int room, int count) {
+        int share = (room - dp(4)) / Math.max(1, count) - dp(6);
         return Math.max(dp(110), Math.min(dp(160), share));
     }
 
@@ -2122,7 +2130,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             return;
         }
         inlineStrip = new FrameLayout(this);
-        inlineStrip.setBackgroundColor(Color.parseColor("#161920"));
         HorizontalScrollView hs = new HorizontalScrollView(this);
         inlineStripScroll = hs;
         // On a right-to-left phone too, the first chip is the one in view when some don't fit.
@@ -2139,8 +2146,21 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         inlineStrip.addView(hs, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        // The chips are drawn by the system on surfaces of their own, above the keyboard: scrolled
+        // ones are clipped to the strip by hand, so they never cover the tools button or the mic.
+        hs.setOnScrollChangeListener((v, x, y, oldX, oldY) -> clipInlineChips());
+        inlineStripRow.addOnLayoutChangeListener((v, l, tp, rt, b, ol, ot, or, ob) -> clipInlineChips());
         inlineStrip.setVisibility(View.GONE);
         rootContainer.addView(inlineStrip);
+    }
+
+    private void clipInlineChips() {
+        int from = inlineStripScroll.getScrollX(), to = from + inlineStripScroll.getWidth();
+        for (int i = 0; i < inlineStripRow.getChildCount(); i++) {
+            View chip = inlineStripRow.getChildAt(i);
+            int left = Math.max(0, from - chip.getLeft()), right = Math.min(chip.getWidth(), to - chip.getLeft());
+            chip.setClipBounds(new android.graphics.Rect(left, 0, Math.max(left, right), chip.getHeight()));
+        }
     }
 
     private void updateInlineStripVisibility() {
@@ -2153,7 +2173,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         // starts, so they go with the first letter, without waiting for the autofill service.
         if (show && passwordFieldActive && !fieldIsEmpty(getCurrentInputConnection())) show = false;
         if (show) {
-            inlineStrip.setBackgroundColor(keyboardView.getSuggestionBarColor());
+            inlineStripScroll.setBackgroundColor(keyboardView.getSuggestionBarColor());
             int barH = Math.round(keyboardView.getSuggestionBarHeightPx());
             if (barH <= 0) barH = dp(40);
             ViewGroup.LayoutParams kbLp = keyboardView.getLayoutParams();
@@ -2168,6 +2188,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             lp.topMargin = Math.round(keyboardView.getSuggestionBarTopPx());
             lp.gravity = Gravity.TOP | hGravity;
             inlineStrip.setLayoutParams(lp);
+            // The bar's own line under it stays in one piece, below the icons and the chips alike.
+            int barW = keyboardLayoutWidth();
+            inlineStrip.setPadding(inlineStripLeft(barW), dp(2), barW - inlineStripRight(barW), dp(2));
         }
         inlineStrip.setVisibility(show ? View.VISIBLE : View.GONE);
     }

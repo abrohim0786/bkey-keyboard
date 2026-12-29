@@ -71,15 +71,37 @@ public class AutofillStripTest {
     }
 
     @Test
-    public void threeChipsAreAllInView() throws Exception {
+    public void theToolsButtonAndTheMicStayClear() throws Exception {
+        BlackBerryKeyboardView kv = (BlackBerryKeyboardView) field("keyboardView");
         for (int bar : new int[]{720, 780, 824}) {   // 360, 390 and 412dp phones
-            row.removeAllViews();
-            View[] chips = new View[3];
-            int w = width(bar, 3);
-            for (int i = 0; i < 3; i++) add(chips, i, w);
-            layoutStrip(bar);
-            assertTrue(chips[0].getLeft() >= 0);
-            assertTrue("bar " + bar, chips[2].getRight() <= bar);
+            kv.measure(View.MeasureSpec.makeMeasureSpec(bar, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.AT_MOST));
+            kv.layout(0, 0, bar, kv.getMeasuredHeight());
+            for (int count = 1; count <= 6; count++) {
+                row.removeAllViews();
+                View[] chips = new View[count];
+                int w = width(Math.round(kv.stripToolsRight(bar) - kv.stripToolsLeft(bar)), count);
+                for (int i = 0; i < count; i++) add(chips, i, w);
+                call("updateInlineStripVisibility", new Class<?>[0]);
+                FrameLayout strip = (FrameLayout) field("inlineStrip");
+                strip.setPadding(Math.round(kv.stripToolsLeft(bar)), 4, bar - Math.round(kv.stripToolsRight(bar)), 4);
+                layoutStrip(bar);
+                View scroll = (View) field("inlineStripScroll");
+                assertTrue(scroll.getLeft() >= Math.round(kv.stripToolsLeft(bar)) && scroll.getRight() <= Math.round(kv.stripToolsRight(bar)));
+                if (count <= 2) {
+                    assertTrue(chips[0].getLeft() >= 0);
+                    assertTrue("bar " + bar + " chips " + count, chips[count - 1].getRight() <= scroll.getWidth());
+                }
+                // Chips draw above the keyboard: what is past the strip is clipped, at any scroll.
+                for (int x : new int[]{0, 60, 5000}) {
+                    scroll.scrollTo(x, 0);
+                    for (View chip : chips) {
+                        android.graphics.Rect c = chip.getClipBounds();
+                        assertTrue(c.isEmpty() || (chip.getLeft() + c.left >= scroll.getScrollX()
+                                && chip.getLeft() + c.right <= scroll.getScrollX() + scroll.getWidth()));
+                    }
+                }
+            }
         }
     }
 
@@ -99,5 +121,25 @@ public class AutofillStripTest {
     public void oneOrTwoChipsKeepTheirSize() throws Exception {
         assertEquals(320, width(780, 1));
         assertEquals(320, width(780, 2));
+    }
+
+    /** A tap on the tools button goes past the chips and opens the tools. */
+    @Test
+    public void theToolsButtonWorksBesideTheChips() throws Exception {
+        BlackBerryKeyboardView kv = (BlackBerryKeyboardView) field("keyboardView");
+        ViewGroup root = (ViewGroup) field("rootContainer");
+        root.measure(View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.AT_MOST));
+        root.layout(0, 0, 780, root.getMeasuredHeight());
+        FrameLayout strip = (FrameLayout) field("inlineStrip");
+        strip.setPadding(Math.round(kv.stripToolsLeft(780)), 4, 780 - Math.round(kv.stripToolsRight(780)), 4);
+        add(new View[1], 0, 320);
+        layoutStrip(780);
+        float x = kv.stripToolsLeft(780) / 2f, y = kv.getSuggestionBarHeightPx() / 2f;
+        for (int action : new int[]{android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP}) {
+            long now = android.os.SystemClock.uptimeMillis();
+            root.dispatchTouchEvent(android.view.MotionEvent.obtain(now, now, action, x, y, 0));
+        }
+        assertEquals(View.VISIBLE, ((View) field("toolsPanelView")).getVisibility());
     }
 }
