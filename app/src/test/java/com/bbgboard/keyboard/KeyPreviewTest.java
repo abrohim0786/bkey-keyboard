@@ -58,6 +58,11 @@ public class KeyPreviewTest {
         Method draw = BlackBerryKeyboardView.class.getDeclaredMethod("drawKeyPreviewBubble",
                 Canvas.class, BlackBerryKeyboardView.KeyDef.class);
         draw.setAccessible(true);
+        Method shape = BlackBerryKeyboardView.class.getDeclaredMethod("neoKeyShape",
+                BlackBerryKeyboardView.KeyDef.class, RectF.class);
+        shape.setAccessible(true);
+        RectF key = new RectF();
+        for (float size : new float[]{0.8f, KeyboardPreferences.DEFAULT_KEYBOARD_SCALE, 1.45f})
         for (String lang : KeyboardPreferences.ALL_LANGUAGES) {
             for (float text : new float[]{0.5f, KeyboardPreferences.DEFAULT_KEY_FONT_SCALE, KeyboardPreferences.MAX_KEY_FONT_SCALE}) {
                 KeyboardPreferences prefs = new KeyboardPreferences(ctx);
@@ -65,6 +70,7 @@ public class KeyPreviewTest {
                 prefs.setBanglaLayout(2);
                 prefs.setHindiLayout(1);
                 prefs.setKeyFontScale(text);
+                prefs.setKeyboardScale("", size);
                 BlackBerryKeyboardView v = new BlackBerryKeyboardView(ctx, prefs, null);
                 v.switchToLanguage(lang);
                 v.measure(View.MeasureSpec.makeMeasureSpec(1170, View.MeasureSpec.EXACTLY),
@@ -80,9 +86,10 @@ public class KeyPreviewTest {
                         if (k.type != BlackBerryKeyboardView.KeyType.CHAR || k.main.trim().isEmpty()) continue;
                         Seen seen = new Seen(b);
                         draw.invoke(v, seen, k);
-                        String id = lang + " " + k.main + " at " + text;
-                        float inset = (k.rect.height() - seen.bubble.height()) / 2f;   // the key as drawn
-                        assertEquals(id, (r == 0 ? 5f : 5.5f) * dp, k.rect.top + inset - seen.bubble.bottom, 0.5f);
+                        String id = lang + " " + k.main + " at " + text + " size " + size;
+                        shape.invoke(v, k, key);   // the key as drawn
+                        assertEquals(id, (r == 0 ? 5f : 5.5f) * dp, key.top - seen.bubble.bottom, 0.5f);
+                        if (r > 0) assertEquals(id, key.height(), seen.bubble.height(), 0.5f);
                         RectF room = new RectF(seen.bubble);
                         room.inset(-0.5f, -0.5f);
                         assertTrue(id + " " + seen.ink + " in " + room, room.contains(seen.ink));

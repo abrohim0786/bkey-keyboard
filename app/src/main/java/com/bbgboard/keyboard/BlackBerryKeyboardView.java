@@ -1502,7 +1502,8 @@ public class BlackBerryKeyboardView extends View {
     /** The number pad's rows sit closer than the letters' upright. Sideways the rows already have
      *  the small landscape gap, so nothing more is taken off it. */
     private float numericGapPx() {
-        return isNumericFieldMode && !shortScreenSideways() ? -1.9f * density : 0f;
+        if (!isNumericFieldMode || shortScreenSideways()) return 0f;
+        return (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL ? -1.4f : -1.9f) * density;
     }
 
     /** The gap a letter key's shape leaves between rows upright: the room above it and under it. */
@@ -1545,8 +1546,9 @@ public class BlackBerryKeyboardView extends View {
      *  little over half a row, the rest of the number row's room coming from slightly shorter rows. */
     private static final float NUMBER_ROW_GROWTH = 0.6f;
 
-    /** How much of the gap between rows goes with the number row on: the default 11dp becomes
+    /** How much of the gap between rows goes with the number row on: the default 10dp becomes
      *  7dp, the same under every row (the number row's included), so the rows are evenly spaced. */
+    private static final float MATERIAL_NUMBER_ROW_GAP_SHRINK = 3f / 10f;
     private static final float NUMBER_ROW_GAP_SHRINK = 4f / 11f;
 
     /** The number row keeps its room on every page (the symbols pages included) while it is on:
@@ -1746,7 +1748,7 @@ public class BlackBerryKeyboardView extends View {
     }
 
     /** Half the gap between two Material keys. */
-    private static final float MATERIAL_KEY_INSET_X_DP = 2.75f;
+    private static final float MATERIAL_KEY_INSET_X_DP = 2.5f;
     /** Screen edge to the first key's visible edge, the same for every key style. */
     private static final float SCREEN_EDGE_TO_KEY_DP = 4.6f;
     private static final float BKEY_SIDE_MARGIN_DP = 1.7f;
@@ -3512,12 +3514,14 @@ public class BlackBerryKeyboardView extends View {
         tabletKeyGapX = splitActive ? 2.2f * density : 0f;
         // Half of the landscape cut comes off the space above each key, half off the space below.
         tabletKeyGapY = (splitActive ? 0.8f * density : 0f) - landscapeGapCutPx() / 2f;
-        // With the number row the gaps between rows get smaller (11dp to 7dp by default), the same
+        // With the number row the gaps between rows get smaller (10dp to 7dp by default), the same
         // between every row, so the keys keep nearly their size and the rows' shared room comes
         // mostly from the gaps.
         if (numberRowShown && keyboardStyle != KeyboardPreferences.STYLE_BLACKBERRY_FRETS
                 && keyboardStyle != KeyboardPreferences.STYLE_CIRCLES) {
-            tabletKeyGapY -= NUMBER_ROW_GAP_SHRINK * (styleRowGapPx() - landscapeGapCutPx()) / 2f;
+            float shrink = keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL
+                    ? MATERIAL_NUMBER_ROW_GAP_SHRINK : NUMBER_ROW_GAP_SHRINK;
+            tabletKeyGapY -= shrink * (styleRowGapPx() - landscapeGapCutPx()) / 2f;
         }
         splitDuplicateKeys.clear();
 
@@ -4569,8 +4573,14 @@ public class BlackBerryKeyboardView extends View {
         float left = cx - bubbleW / 2f;
         if (left < 4f * density) left = 4f * density;
         if (left + bubbleW > getWidth() - 4f * density) left = getWidth() - 4f * density - bubbleW;
-        float top = popupBottom(key) - bubbleH;
-        if (top < 0.5f * density) top = 0.5f * density;
+        float bottom = popupBottom(key), highest = 0.5f * density;
+        if (bottom - bubbleH < highest) {
+            // Above the top row a tall bubble has no room: it is made shorter (never below a
+            // square), rather than coming down over its key.
+            bubbleH = Math.max(Math.min(bubbleW, bubbleH), bottom - highest);
+            bubbleR = Math.min(bubbleR, bubbleH / 2f);
+        }
+        float top = Math.max(highest, bottom - bubbleH);
         RectF bubbleRect = drawRectA;
         bubbleRect.set(left, top, left + bubbleW, top + bubbleH);
 
@@ -5381,8 +5391,8 @@ public class BlackBerryKeyboardView extends View {
         boolean bottomRowKey = type == KeyType.SYMBOLS || type == KeyType.EMOJI || type == KeyType.LANGUAGE
                 || type == KeyType.SPACE || type == KeyType.PERIOD || type == KeyType.ENTER;
 
-        if (letterRowKey) return 5.5f;
-        if (bottomRowKey) return 5.5f;
+        if (letterRowKey) return 5.0f;
+        if (bottomRowKey) return 5.0f;
         return 4.0f;
     }
 
@@ -5390,7 +5400,7 @@ public class BlackBerryKeyboardView extends View {
         if (soft) return 4.0f;
         boolean letterRowKey = type == KeyType.CHAR || type == KeyType.SHIFT || type == KeyType.BACKSPACE
                 || type == KeyType.SYMBOLS_PAGE;
-        return letterRowKey ? 5.5f : 4.0f;
+        return letterRowKey ? 5.0f : 4.0f;
     }
 
     /**
