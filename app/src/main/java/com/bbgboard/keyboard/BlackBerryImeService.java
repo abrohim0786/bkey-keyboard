@@ -3077,13 +3077,19 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     /** How wide the bar's delete icon is drawn. */
     private static final int EMOJI_BAR_DELETE_INK_DP = 22;
 
+    /** On a phone held upright the panel is this much taller still, while the app above keeps
+     *  EMOJI_PANEL_APP_ROOM_DP for its text. */
+    private static final int EMOJI_PANEL_APP_ROOM_DP = 150;
+    private static final float EMOJI_PANEL_EXTRA = 0.03f;
+
     /** How much taller than the keyboard the emoji, sticker and GIF panel opens: 25% at the
-     *  default keyboard height, easing to 20% toward the shortest and the tallest keyboard. */
+     *  default keyboard height, easing to 20% toward the shortest and the tallest keyboard, and
+     *  EMOJI_PANEL_EXTRA more on a phone held upright. */
     private float emojiDrawerRatio() {
         float p = (keyboardView != null ? keyboardView.userScale() : keyboardPrefs.getKeyboardScale())
                 / KeyboardPreferences.DEFAULT_KEYBOARD_SCALE;
         float t = p <= 1f ? (1f - p) / 0.38f : (p - 1f) / 0.27f;
-        return 1.25f - 0.05f * Math.max(0f, Math.min(1f, t));
+        return 1.25f + (phoneUpright() ? EMOJI_PANEL_EXTRA : 0f) - 0.05f * Math.max(0f, Math.min(1f, t));
     }
 
     /** The emoji (and GIF) panel opens taller than the keyboard, as on Gboard (see emojiDrawerRatio). */
@@ -3096,7 +3102,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         ViewGroup.LayoutParams lp = emojiDrawerView.getLayoutParams();
         // Taller than the keys, but never past the screen's room (a phone on its side), where
         // its bottom bar would be pushed out of sight.
-        int tall = Math.min(Math.round(h * emojiDrawerRatio()), Math.max(h, roomAboveKeysPx()));
+        float ratio = emojiDrawerRatio();
+        int room = roomAboveKeysPx();
+        int tall = Math.round(h * ratio);
+        if (phoneUpright()) {
+            tall = Math.min(tall, Math.max(Math.round(h * (ratio - EMOJI_PANEL_EXTRA)), room - dp(EMOJI_PANEL_APP_ROOM_DP)));
+        }
+        tall = Math.min(tall, Math.max(h, room));
         if (lp != null && lp.height != tall) {
             lp.height = tall;
             emojiDrawerView.setLayoutParams(lp);
@@ -3180,6 +3192,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
      *  the keys are already within reach, so the keyboard is full width and the tool is grey.
      *  The chosen side comes back when the phone is upright again. */
     private boolean oneHandedAvailable() {
+        return phoneUpright();
+    }
+
+    /** A phone-sized screen (a foldable's outer one too) held upright. */
+    private boolean phoneUpright() {
         Configuration c = getResources().getConfiguration();
         return c.smallestScreenWidthDp < 600 && c.orientation != Configuration.ORIENTATION_LANDSCAPE;
     }
