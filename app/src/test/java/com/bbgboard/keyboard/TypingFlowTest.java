@@ -96,11 +96,7 @@ public class TypingFlowTest {
 
     /** Lets the background word lists finish and the main thread show their results. */
     private void settle() {
-        for (int i = 0; i < 40; i++) {
-            shadowOf(Looper.getMainLooper()).idle();
-            try { Thread.sleep(15); } catch (InterruptedException ignored) { }
-        }
-        shadowOf(Looper.getMainLooper()).idle();
+        Settle.now(ime);
     }
 
     private void type(String s, boolean reportEach) {

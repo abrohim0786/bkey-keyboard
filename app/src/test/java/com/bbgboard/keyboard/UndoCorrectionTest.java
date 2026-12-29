@@ -4,11 +4,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
-import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
 import android.inputmethodservice.InputMethodService;
-import android.os.Looper;
 import android.text.InputType;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
@@ -92,11 +90,7 @@ public class UndoCorrectionTest {
 
     /** Lets the background word lists finish and the main thread show their results. */
     private void settle() {
-        for (int i = 0; i < 40; i++) {
-            shadowOf(Looper.getMainLooper()).idle();
-            try { Thread.sleep(15); } catch (InterruptedException ignored) { }
-        }
-        shadowOf(Looper.getMainLooper()).idle();
+        Settle.now(ime);
     }
 
     private void type(String s, boolean reportEach) {
