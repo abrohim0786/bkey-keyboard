@@ -1790,9 +1790,19 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     /** A commit at the cursor: the known text before it is kept up to date (see TypingTextCache). */
     private void noteCommit(CharSequence text, int newCursorPosition) {
         commitCount++;
-        boolean composing = (banglaComposer != null && banglaComposer.isComposing())
+        textCache.onCommit(text, newCursorPosition, romanComposing(), SystemClock.uptimeMillis());
+    }
+
+    /** The same for a delete next to the cursor. */
+    private void noteDelete(int before, int after) {
+        commitCount++;
+        textCache.onDelete(before, after, romanComposing(), SystemClock.uptimeMillis());
+    }
+
+    /** A Bangla or Hindi word is being typed in English letters. */
+    private boolean romanComposing() {
+        return (banglaComposer != null && banglaComposer.isComposing())
                 || (hindiComposer != null && hindiComposer.isComposing());
-        textCache.onCommit(text, newCursorPosition, composing, SystemClock.uptimeMillis());
     }
 
     private String textBefore90(InputConnection ic) {
@@ -1848,13 +1858,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private final class CacheInvalidatingConnection extends InputConnectionWrapper {
         CacheInvalidatingConnection(InputConnection target) { super(target, true); }
         @Override public boolean commitText(CharSequence text, int newCursorPosition) { noteCommit(text, newCursorPosition); return super.commitText(text, newCursorPosition); }
-        @Override public boolean deleteSurroundingText(int before, int after) { invalidateTextCache(); return super.deleteSurroundingText(before, after); }
+        @Override public boolean deleteSurroundingText(int before, int after) { noteDelete(before, after); return super.deleteSurroundingText(before, after); }
         @Override public boolean deleteSurroundingTextInCodePoints(int before, int after) { invalidateTextCache(); return super.deleteSurroundingTextInCodePoints(before, after); }
         @Override public boolean setComposingText(CharSequence text, int newCursorPosition) { invalidateTextCache(); return super.setComposingText(text, newCursorPosition); }
         @Override public boolean setComposingRegion(int start, int end) { invalidateTextCache(); return super.setComposingRegion(start, end); }
         @Override public boolean finishComposingText() { invalidateTextCache(); return super.finishComposingText(); }
         @Override public boolean setSelection(int start, int end) { invalidateTextCache(); return super.setSelection(start, end); }
         @Override public boolean sendKeyEvent(KeyEvent event) { invalidateTextCache(); return super.sendKeyEvent(event); }
+        @Override public boolean performContextMenuAction(int id) { invalidateTextCache(); return super.performContextMenuAction(id); }
         @Override public boolean performEditorAction(int editorAction) { invalidateTextCache(); return super.performEditorAction(editorAction); }
 
         @Override public boolean commitCompletion(android.view.inputmethod.CompletionInfo text) { invalidateTextCache(); return super.commitCompletion(text); }
@@ -5114,7 +5125,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             refreshPredictions();
             return true;
         }
-        CharSequence selected = ic.getSelectedText(0);
+        // While typing or deleting it is already known that nothing is selected.
+        CharSequence selected = textCache.nothingSelected(SystemClock.uptimeMillis()) ? null : ic.getSelectedText(0);
         boolean deleted;
         if (selected != null && selected.length() > 0) {
             if (undoAllowed()) {
