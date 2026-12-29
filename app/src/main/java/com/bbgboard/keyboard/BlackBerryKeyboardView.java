@@ -2200,7 +2200,9 @@ public class BlackBerryKeyboardView extends View {
         // Moved in from the edge: the first option takes the place that is above the key now.
         firstSlot = Math.max(0, Math.min(count - 1, (int) ((cx - left - pad) / cellW)));
 
-        float top = Math.max(1f * density, popupBottom(key) - totalH);
+        // Inside the keyboard, so a little closer over the top row, where there is less room.
+        float gapDp = !rows.isEmpty() && rows.get(0).contains(key) ? 5f : 5.5f;
+        float top = Math.max(1f * density, popupBottom(key, gapDp) - totalH);
 
         longPressPopupBoxRect.set(left, top, left + totalW, top + totalH);
         for (int i = 0; i < count; i++) {
@@ -4547,7 +4549,7 @@ public class BlackBerryKeyboardView extends View {
     private static final float PREVIEW_SCALE = 1.15f;
 
     /** Where a key's pop-ups end: close above the key as drawn, not above its touch area. */
-    private float popupBottom(KeyDef key) {
+    private float popupBottom(KeyDef key, float gapDp) {
         float drawnTop;
         if (keyboardStyle == KeyboardPreferences.STYLE_CIRCLES) {
             drawnTop = key.rect.centerY() - Math.max(1f, Math.min(key.rect.width(), key.rect.height()) - 6f * density) / 2f;
@@ -4556,8 +4558,7 @@ public class BlackBerryKeyboardView extends View {
             boolean flat = inset[0] == 0f && inset[1] == 0f;
             drawnTop = key.rect.top + (flat ? 4.2f * density + tabletKeyGapY : inset[1]);
         }
-        float gap = !rows.isEmpty() && rows.get(0).contains(key) ? 5f : 5.5f;
-        return drawnTop - gap * density;
+        return drawnTop - gapDp * density;
     }
 
     /** Shows the preview of a key as it is touched, or hides it (null), in the same frame as the
@@ -4600,7 +4601,7 @@ public class BlackBerryKeyboardView extends View {
         float left = cx - bubbleW / 2f;
         if (left < 4f * density) left = 4f * density;
         if (left + bubbleW > getWidth() - 4f * density) left = getWidth() - 4f * density - bubbleW;
-        float bottom = popupBottom(key), highest = 0.5f * density - dy;
+        float bottom = popupBottom(key, 5.5f), highest = 0.5f * density - dy;
         if (bottom - bubbleH < highest) {
             // On a screen too short for a tall bubble it is made shorter (never below a
             // square), rather than coming down over its key.

@@ -100,7 +100,7 @@ public class KeyPreviewTest {
                         String id = lang + " " + k.main + " at " + text + " size " + size;
                         RectF box = bubble(v);
                         shape.invoke(v, k, key);   // the key as drawn
-                        assertEquals(id, (r == 0 ? 5f : 5.5f) * dp, key.top - box.bottom, 1.6f);
+                        assertEquals(id, 5.5f * dp, key.top - box.bottom, 1.1f);
                         assertEquals(id, key.height() * 1.15f, box.height(), 1.1f);
                         assertEquals(id, key.width() * 1.15f, box.width(), 1.1f);
                         View layer = v.keyPreviewLayer();
