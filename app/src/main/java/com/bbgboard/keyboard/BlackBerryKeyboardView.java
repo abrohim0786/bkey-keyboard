@@ -820,6 +820,7 @@ public class BlackBerryKeyboardView extends View {
         flyingWordText = null;
         animatingSlotIndex = -1;
         if (topOverlayView != null) topOverlayView.invalidate();
+        invalidate();   // never comes back still faded
     }
 
     /**
@@ -3866,6 +3867,7 @@ public class BlackBerryKeyboardView extends View {
         }
 
         if (isLongPressPopupVisible && !longPressOptions.isEmpty()) {
+            fadeKeyboard(canvas);
             drawLongPressPopupMenu(canvas);
         }
 
@@ -4630,6 +4632,16 @@ public class BlackBerryKeyboardView extends View {
     private String longPressLabel(int i) {
         String option = longPressOptions.get(i);
         return isHindi || isUrdu || isBangla ? hindiDisplay(option) : option;
+    }
+
+    /** How much of the keyboard still shows while the long-press options are open. */
+    private static final float KEYS_SHOWN_UNDER_OPTIONS = 0.55f;
+
+    /** The theme's own background, see-through, over the bar and the keys: the options stand out. */
+    private void fadeKeyboard(Canvas canvas) {
+        int save = canvas.saveLayerAlpha(0f, 0f, getWidth(), getHeight(), Math.round(255f * (1f - KEYS_SHOWN_UNDER_OPTIONS)));
+        drawShellBackground(canvas);
+        canvas.restoreToCount(save);
     }
 
     private void drawLongPressPopupMenu(Canvas canvas) {
