@@ -120,7 +120,7 @@ public class DeleteFlowTest {
 
     @Test
     public void emojiGoWhole() throws Exception {
-        open(KeyboardPreferences.LANG_EN, "a\uD83D\uDE00\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67b");
+        open(KeyboardPreferences.LANG_EN, "a\uD83D\uDE00\u2764\uFE0Fb");
         ime.onBackspaceSingle(); report();
         ime.onBackspaceSingle(); report();
         assertEquals("a\uD83D\uDE00", text());
