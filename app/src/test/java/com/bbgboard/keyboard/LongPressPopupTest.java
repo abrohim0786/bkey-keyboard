@@ -107,4 +107,13 @@ public class LongPressPopupTest {
         check("vi", "a");   // eight options at the left edge
         check("es", ".");   // eight options, almost the whole width
     }
+
+    @Test
+    public void frenchELongPressStartsWithItsAccent() throws Exception {
+        open("fr");
+        assertEquals(Arrays.asList("é", "3", "è", "ê", "ë", "E"), key("e").alts);
+        assertEquals("1", key("a").alts.get(0));   // the other letters keep their digit first
+        open("pt");
+        assertEquals("3", key("e").alts.get(0));
+    }
 }

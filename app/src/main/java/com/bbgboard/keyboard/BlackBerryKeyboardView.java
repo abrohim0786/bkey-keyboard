@@ -2608,6 +2608,8 @@ public class BlackBerryKeyboardView extends View {
                 for (String f : fr.split(",")) out.add(up ? f.toUpperCase(Locale.ROOT) : f);
             }
         }
+        // French é is typed far more often than 3: it comes first, the digit next to it.
+        if (french && "E".equalsIgnoreCase(letter) && out.size() > 1) Collections.swap(out, 0, 1);
         if (!isShift && !isCapsLock) out.add(letter.toUpperCase(Locale.ROOT));
         return out;
     }
