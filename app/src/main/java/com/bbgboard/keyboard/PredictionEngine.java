@@ -3,7 +3,6 @@ package com.bbgboard.keyboard;
 import android.content.Context;
 import android.content.SharedPreferences;
 import org.json.JSONObject;
-import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -465,9 +464,12 @@ public class PredictionEngine {
                 folded.add(f);
             }
         }
-        phoneWords = words;
-        phoneFolded = folded;
-        phoneShortcuts = shortcuts;
+        synchronized (this) {
+            phoneWords = words;
+            phoneFolded = folded;
+            phoneShortcuts = shortcuts;
+            offeredByLanguage.clear();
+        }
     }
 
     private volatile Map<String, String> phoneShortcuts = Collections.emptyMap();
@@ -504,22 +506,27 @@ public class PredictionEngine {
     }
 
     private volatile boolean learningAllowed = true;
-    private volatile boolean dirty = true;
-    private volatile String lastSavedWords = "";
-    private volatile String lastSavedBigrams = "";
-    private volatile String lastSavedTrigrams = "";
+    private LearnedStore store;
+    /** The store's revision that the learned words here match; a higher one means someone else saved. */
+    private volatile int seenRevision = 0;
+    // What changed since the last save (word before → next words): only these rows are written.
+    private final java.util.Set<String> changedWords = new java.util.HashSet<>();
+    private final java.util.Set<String> changedNext = new java.util.HashSet<>();
+    private final java.util.Set<String> changedNextAfterTwo = new java.util.HashSet<>();
+    private boolean changedAll = false;
+    private int snapshotSeq = 0;
+    private int savedSeq = 0;   // guarded by the store
 
     private volatile boolean ready = false;
     private volatile Runnable onReadyListener;
 
     private static final ExecutorService SAVE_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "bkey-prefs-save");
+        Thread t = new Thread(r, "bkey-learned-save");
         t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
         t.setDaemon(true);
         t.setPriority(Thread.NORM_PRIORITY - 1);
         return t;
     });
-    private static final Object SAVE_LOCK = new Object();
     private static final int BASE_TOP_K = 14;
     private static final int VI_SAME_LETTERS_BONUS = 5;
     private static final Pattern EMAIL_EDGE_PUNCT = Pattern.compile("^[،.؟!؛:\\\",()।॥]+|[،.؟!؛:\\\",()।॥]+$");
@@ -528,19 +535,12 @@ public class PredictionEngine {
     private boolean saveScheduled = false;
     private final Runnable saveRunnable = this::performScheduledSave;
 
-    private final OnSharedPreferenceChangeListener prefListener = (sp, key) -> {
-        String w = sp.getString("words_v1", "");
-        String b = sp.getString("bigrams_v1", "");
-        String t = sp.getString("trigrams_v1", "");
-        if (!w.equals(lastSavedWords) || !b.equals(lastSavedBigrams) || !t.equals(lastSavedTrigrams)) dirty = true;
-    };
-
     public PredictionEngine(Context context, KeyboardPreferences keyboardPrefs) {
         this(context, keyboardPrefs, false);
     }
 
     public PredictionEngine(Context context, KeyboardPreferences keyboardPrefs, boolean asyncInit) {
-        this.prefs = context.getSharedPreferences("bb_keyboard_learned_prefs", Context.MODE_PRIVATE);
+        this.prefs = context.getSharedPreferences(LearnedStore.OLD_PREFS, Context.MODE_PRIVATE);
         this.keyboardPrefs = keyboardPrefs;
         final Context appCtx = context.getApplicationContext();
         // The one-time retag of old words runs only in the keyboard's engine, which starts on a
@@ -563,12 +563,11 @@ public class PredictionEngine {
         String act = activeLangCode;
         if (act != null) loadLanguage(act);
         synchronized (this) {
-            loadFromPrefs();
-            dirty = false;
+            store = LearnedStore.of(context);
+            loadLearned();
             cleanupOldLearnedDataOnce();
             if (runRetag) retagLegacyWordsOnce(context);
         }
-        prefs.registerOnSharedPreferenceChangeListener(prefListener);
         ready = true;
         Runnable l = onReadyListener;
         if (l != null) l.run();
@@ -724,6 +723,7 @@ public class PredictionEngine {
                     baseEnByNoApostrophe.clear();
                     baseEnByNoApostrophe.putAll(tmpNoApos);
                 }
+                offeredByLanguage.clear();
                 words.putAll(copy);
                 idx.clear();
                 idx.putAll(tmpIdx);
@@ -886,7 +886,7 @@ public class PredictionEngine {
                         : inEs ? KeyboardPreferences.LANG_ES : KeyboardPreferences.LANG_FR);
                 changed = true;
             }
-            if (changed) saveToPrefs();
+            if (changed) saveAllLearned();
             prefs.edit().putBoolean("retag_v1_done", true).apply();
         } catch (Exception e) {
             AppLogger.log("PredictionEngine", "retagLegacyWordsOnce()", e);
@@ -911,7 +911,7 @@ public class PredictionEngine {
                 if (e.getValue().isEmpty()) bi.remove();
             }
             rebuildLearnedIndex();
-            saveToPrefs();
+            saveAllLearned();
         } catch (Exception e) {
             AppLogger.log("PredictionEngine", "cleanupOldLearnedDataOnce()", e);
         }
@@ -933,6 +933,26 @@ public class PredictionEngine {
         // A new word one letter away from a very common word is usually a slip: it needs a
         // third typing before it is trusted.
         return c >= 3 || !looksLikeSlipOfCommon(w);
+    }
+
+    /**
+     * Whether each learned word may be offered, by language: worked out once and
+     * not at every letter. A word's answer is dropped when it is typed again, and all of them when
+     * the word lists change.
+     */
+    private final Map<String, Map<String, Boolean>> offeredByLanguage = new HashMap<>();
+
+    private Map<String, Boolean> offeredIn(boolean isArabic) {
+        return offeredByLanguage.computeIfAbsent(isArabic + activeLatinTag(), k -> new HashMap<>());
+    }
+
+    private boolean mayOffer(Map<String, Boolean> offered, String w, boolean isArabic) {
+        Boolean known = offered.get(w);
+        if (known == null) {
+            known = isTrustedWord(w) && learnedAllowed(w, isArabic);
+            offered.put(w, known);
+        }
+        return known;
     }
 
     /** Typed this often, a learned word is sure: it is suggested, and saved in a backup. */
@@ -1339,6 +1359,7 @@ public class PredictionEngine {
     }
 
     private void rebuildLearnedIndex() {
+        offeredByLanguage.clear();
         learnedByFold.clear();
         for (String w : learnedWords.keySet()) {
             String f = fold(w);
@@ -2169,8 +2190,7 @@ public class PredictionEngine {
 
     public synchronized void reloadFromStorage() {
         if (!ready) return;
-        loadFromPrefs();
-        dirty = false;
+        loadLearned();
     }
 
     public void learnWordAndTransition(String currentWordRaw, String previousWordRaw, boolean isArabic) {
@@ -2207,6 +2227,8 @@ public class PredictionEngine {
         int oldCount = wasKnown ? learnedWords.get(key) : 0;
         learnedWords.put(key, oldCount + 1);
         learnedWordDay.put(key, today());
+        changedWords.add(key);
+        for (Map<String, Boolean> offered : offeredByLanguage.values()) offered.remove(key);
         tagLatinWord(key, isArabic, wasKnown);
         if (!sentenceStart && !isArabic) {
             int[] c = LearnedCase.count(learnedWordCase.get(key), curr);
@@ -2238,6 +2260,7 @@ public class PredictionEngine {
             int oldTrans = transitions.containsKey(nextKey) ? transitions.get(nextKey) : 0;
             transitions.put(nextKey, oldTrans + 1);
             pruneTransitions(transitions);
+            changedNext.add(prevKey);
 
             String prev2 = normalize(previousWord2Raw);
             if (isLearnable(prev2)) {
@@ -2255,6 +2278,7 @@ public class PredictionEngine {
                 int oldTri = triTransitions.containsKey(triNextKey) ? triTransitions.get(triNextKey) : 0;
                 triTransitions.put(triNextKey, oldTri + 1);
                 pruneTransitions(triTransitions);
+                changedNextAfterTwo.add(triKey);
             }
         }
         pruneWords();
@@ -2274,7 +2298,9 @@ public class PredictionEngine {
                 weakestKey = e.getKey();
             }
         }
-        if (weakestKey != null) learnedTrigrams.remove(weakestKey);
+        if (weakestKey == null) return;
+        learnedTrigrams.remove(weakestKey);
+        changedNextAfterTwo.add(weakestKey);
     }
 
     private void pruneTransitions(Map<String, Integer> t) {
@@ -2305,7 +2331,10 @@ public class PredictionEngine {
         }
         List<String> keys = new ArrayList<>(totals.keySet());
         Collections.sort(keys, (x, y) -> Integer.compare(totals.get(y), totals.get(x)));
-        for (int i = TRIM_BIGRAM_WORDS_TO; i < keys.size(); i++) learnedBigrams.remove(keys.get(i));
+        for (int i = TRIM_BIGRAM_WORDS_TO; i < keys.size(); i++) {
+            learnedBigrams.remove(keys.get(i));
+            changedNext.add(keys.get(i));
+        }
     }
 
     private void pruneWords() {
@@ -2318,6 +2347,7 @@ public class PredictionEngine {
         });
         Map<String, Integer> keep = new HashMap<>();
         for (int i = 0; i < TRIM_LEARNED_WORDS_TO && i < list.size(); i++) keep.put(list.get(i).getKey(), list.get(i).getValue());
+        for (int i = TRIM_LEARNED_WORDS_TO; i < list.size(); i++) changedWords.add(list.get(i).getKey());
         learnedWords.clear();
         learnedWords.putAll(keep);
         learnedWordLatinTag.keySet().retainAll(keep.keySet());
@@ -2557,7 +2587,7 @@ public class PredictionEngine {
 
     private List<String> singleLanguageSuggestions(String currentPrefixRaw, String lastCompletedWordRaw, String lastCompletedWord2Raw, boolean isArabic) {
         if (!ready) return placeholderSlots(isArabic);
-        if (dirty) { loadFromPrefs(); dirty = false; }
+        if (store.revision() > seenRevision) loadLearned();   // saved elsewhere (the settings screen)
         String prefix = normalize(currentPrefixRaw);
         String lastWord = normalize(lastCompletedWordRaw);
         // A pasted link, a number or a run of symbols is not a word to complete or to offer back
@@ -2628,10 +2658,10 @@ public class PredictionEngine {
             }
 
             String prefixUpperBound = prefixLower + "￿";
+            final Map<String, Boolean> offered = offeredIn(isArabic);
             for (List<String> candidates : (personalOff() ? java.util.Collections.<List<String>>emptyList() : learnedByFold.subMap(prefixLower, prefixUpperBound).values())) {
                 for (String w : candidates) {
-                    if (!isTrustedWord(w)) continue;
-                    if (!learnedAllowed(w, isArabic)) continue;
+                    if (!mayOffer(offered, w, isArabic)) continue;
                     if (prefixLower.length() < EMAIL_AFTER_CHARS && w.indexOf('@') >= 0) continue;
                     Integer cnt = learnedWords.get(w);
                     if (cnt == null) continue;
@@ -4317,8 +4347,7 @@ public class PredictionEngine {
 
     /** The words of {@link #isShownWord}, most typed first. */
     public synchronized List<LearnedEntry> getLearnedEntries() {
-        loadFromPrefs();
-        dirty = false;
+        loadLearned();
         List<LearnedEntry> out = new ArrayList<>();
         for (Map.Entry<String, Integer> e : learnedWords.entrySet()) {
             if (!isShownWord(e.getKey(), e.getValue())) continue;
@@ -4339,12 +4368,6 @@ public class PredictionEngine {
         }
         Collections.sort(out, (x, y) -> Integer.compare(y.count, x.count));
         return out;
-    }
-
-    private Map<String, int[]> caseSnapshot() {
-        Map<String, int[]> copy = new HashMap<>();
-        for (Map.Entry<String, int[]> e : learnedWordCase.entrySet()) copy.put(e.getKey(), e.getValue().clone());
-        return copy;
     }
 
     /** A suggestion with its first letter in the case the saved word is usually typed with
@@ -4370,11 +4393,13 @@ public class PredictionEngine {
             Integer day = learnedWordDay.get(e.getKey());
             if (day == null) {
                 learnedWordDay.put(e.getKey(), now);
+                changedWords.add(e.getKey());
             } else if (e.getValue() <= 2
                     && now - day > (e.getValue() <= 1 ? FORGET_ONCE_AFTER_DAYS : FORGET_TWICE_AFTER_DAYS)) {
                 learnedWordLatinTag.remove(e.getKey());
                 learnedWordCase.remove(e.getKey());
                 learnedWordDay.remove(e.getKey());
+                changedWords.add(e.getKey());
                 it.remove();
                 removed = true;
             }
@@ -4392,6 +4417,7 @@ public class PredictionEngine {
         if (key == null) return;
         Integer c = learnedWords.get(key);
         if (c == null) return;
+        changedWords.add(key);
         if (c <= 1) {
             learnedWords.remove(key);
             learnedWordLatinTag.remove(key);
@@ -4412,9 +4438,11 @@ public class PredictionEngine {
                     if (t <= 0) transitions.remove(k); else transitions.put(k, t);
                 }
                 if (transitions.isEmpty()) learnedBigrams.remove(fold(prev));
+                changedNext.add(fold(prev));
             }
         }
         slipOfCommon.clear();
+        for (Map<String, Boolean> offered : offeredByLanguage.values()) offered.remove(key);
         scheduleSave();
     }
 
@@ -4426,21 +4454,26 @@ public class PredictionEngine {
         learnedWordDay.remove(word);
         learnedBigrams.remove(f);
         learnedBigrams.remove(word);
-        for (Map<String, Integer> t : learnedBigrams.values()) {
-            Iterator<String> it = t.keySet().iterator();
+        changedWords.add(word);
+        changedNext.add(f);
+        changedNext.add(word);
+        for (Map.Entry<String, Map<String, Integer>> e : learnedBigrams.entrySet()) {
+            Iterator<String> it = e.getValue().keySet().iterator();
             while (it.hasNext()) {
                 String k = it.next();
-                if (k.equals(word) || fold(k).equals(f)) it.remove();
+                if (k.equals(word) || fold(k).equals(f)) {
+                    it.remove();
+                    changedNext.add(e.getKey());
+                }
             }
         }
         rebuildLearnedIndex();
-        saveToPrefs();
+        saveLearned();
     }
 
     /** What the keyboard surely learned (words, next-word links, language tags) as JSON, for backup. */
     public synchronized JSONObject exportBackup() {
-        loadFromPrefs();
-        dirty = false;
+        loadLearned();
         JSONObject out = new JSONObject();
         try {
             JSONObject words = new JSONObject();
@@ -4501,7 +4534,7 @@ public class PredictionEngine {
      */
     public synchronized int importBackup(JSONObject backup) {
         if (backup == null) return 0;
-        loadFromPrefs();
+        loadLearned();
         int seen = 0, shown = 0;
         JSONObject words = backup.optJSONObject("words");
         if (words != null) {
@@ -4529,9 +4562,8 @@ public class PredictionEngine {
                 if (okKey(k) && v != null && v.length() <= 24 && !learnedWordLatinTag.containsKey(k)) learnedWordLatinTag.put(k, v);
             }
         }
-        saveToPrefs();
-        loadFromPrefs();
-        dirty = false;
+        saveAllLearned();
+        loadLearned();
         return shown;
     }
 
@@ -4546,23 +4578,79 @@ public class PredictionEngine {
         saveHandler.removeCallbacks(saveRunnable);
         saveScheduled = false;
         prefs.edit().clear().apply();
+        saveAllLearned();
     }
 
-    private void saveToPrefs() {
-        writeSnapshotToPrefs(new HashMap<>(learnedWords), deepCopyBigrams(learnedBigrams), deepCopyBigrams(learnedTrigrams),
-                new HashMap<>(learnedWordLatinTag), caseSnapshot(), new HashMap<>(learnedWordDay));
+    /** Saves every learned word, after a change that touched the whole list. */
+    private void saveAllLearned() {
+        changedAll = true;
+        saveLearned();
     }
 
-    private Map<String, Map<String, Integer>> deepCopyBigrams(Map<String, Map<String, Integer>> source) {
-        Map<String, Map<String, Integer>> copy = new HashMap<>();
-        for (Map.Entry<String, Map<String, Integer>> e : source.entrySet()) {
-            copy.put(e.getKey(), new HashMap<>(e.getValue()));
+    private void saveLearned() {
+        writeChanges(takeChanges(), snapshotSeq);
+    }
+
+    /** A copy of what changed since the last save, or null when nothing did. */
+    private LearnedStore.Data takeChanges() {
+        if (!changedAll && changedWords.isEmpty() && changedNext.isEmpty() && changedNextAfterTwo.isEmpty()) return null;
+        LearnedStore.Data d = new LearnedStore.Data();
+        d.whole = changedAll;
+        for (String w : changedAll ? learnedWords.keySet() : changedWords) {
+            d.words.put(w, learnedWords.get(w));
+            String languages = learnedWordLatinTag.get(w);
+            if (languages != null) d.languages.put(w, languages);
+            int[] letterCase = learnedWordCase.get(w);
+            if (letterCase != null) d.cases.put(w, letterCase.clone());
+            Integer day = learnedWordDay.get(w);
+            if (day != null) d.days.put(w, day);
         }
-        return copy;
+        copyRows(learnedBigrams, changedNext, d.next);
+        copyRows(learnedTrigrams, changedNextAfterTwo, d.nextAfterTwo);
+        clearChanges();
+        snapshotSeq++;
+        return d;
     }
 
-    // The keyboard saves what it learned once typing pauses (not after every word): writing the
-    // whole learned list costs battery, and hiding the keyboard flushes it anyway. Settings keep
+    private void copyRows(Map<String, Map<String, Integer>> from, java.util.Set<String> changed, Map<String, Map<String, Integer>> to) {
+        for (String k : changedAll ? from.keySet() : changed) {
+            Map<String, Integer> row = from.get(k);
+            to.put(k, row == null ? null : new HashMap<>(row));
+        }
+    }
+
+    private void clearChanges() {
+        changedAll = false;
+        changedWords.clear();
+        changedNext.clear();
+        changedNextAfterTwo.clear();
+    }
+
+    private void writeChanges(LearnedStore.Data d, int seq) {
+        if (d == null) return;
+        boolean late, saved = false;
+        synchronized (store) {
+            late = seq < savedSeq;   // a newer copy was written first: these rows are saved again from it
+            if (!late) {
+                boolean upToDate = store.revision() == seenRevision;
+                if (upToDate) seenRevision++;   // our own save is nothing new to us
+                saved = store.save(d);
+                if (saved) savedSeq = seq;
+                else if (upToDate) seenRevision--;
+            }
+        }
+        if (saved) return;
+        synchronized (this) {
+            changedAll |= d.whole;
+            changedWords.addAll(d.words.keySet());
+            changedNext.addAll(d.next.keySet());
+            changedNextAfterTwo.addAll(d.nextAfterTwo.keySet());
+            if (late) scheduleSave();
+        }
+    }
+
+    // The keyboard saves what it learned once typing pauses (not after every word): each save
+    // costs battery, and hiding the keyboard flushes it anyway. Settings keep
     // the short delay so an edit there reaches the keyboard right away.
     private volatile boolean idleSave = false;
     private long firstPendingSaveAt = 0L;
@@ -4596,26 +4684,18 @@ public class PredictionEngine {
 
     private void performScheduledSave() {
         saveScheduled = false;
-        saveToPrefsAsync();
+        saveLearnedAsync();
     }
 
-    private void saveToPrefsAsync() {
+    private void saveLearnedAsync() {
         SAVE_EXECUTOR.execute(() -> {
-            final Map<String, Integer> wordsSnapshot;
-            final Map<String, Map<String, Integer>> bigramsSnapshot;
-            final Map<String, Map<String, Integer>> trigramsSnapshot;
-            final Map<String, String> tagsSnapshot;
-            final Map<String, int[]> caseSnap;
-            final Map<String, Integer> daySnap;
+            LearnedStore.Data d;
+            int seq;
             synchronized (PredictionEngine.this) {
-                wordsSnapshot = new HashMap<>(learnedWords);
-                bigramsSnapshot = deepCopyBigrams(learnedBigrams);
-                trigramsSnapshot = deepCopyBigrams(learnedTrigrams);
-                tagsSnapshot = new HashMap<>(learnedWordLatinTag);
-                caseSnap = caseSnapshot();
-                daySnap = new HashMap<>(learnedWordDay);
+                d = takeChanges();
+                seq = snapshotSeq;
             }
-            writeSnapshotToPrefs(wordsSnapshot, bigramsSnapshot, trigramsSnapshot, tagsSnapshot, caseSnap, daySnap);
+            writeChanges(d, seq);
         });
     }
 
@@ -4631,60 +4711,21 @@ public class PredictionEngine {
         return json;
     }
 
-    private void writeSnapshotToPrefs(Map<String, Integer> words, Map<String, Map<String, Integer>> bigrams,
-                                       Map<String, Map<String, Integer>> trigrams, Map<String, String> wordLangTags,
-                                       Map<String, int[]> wordCase, Map<String, Integer> wordDays) {
-        synchronized (SAVE_LOCK) {
-        try {
-            JSONObject wordsJson = new JSONObject();
-            for (Map.Entry<String, Integer> e : words.entrySet()) {
-                wordsJson.put(e.getKey(), e.getValue());
-            }
-            JSONObject tagsJson = new JSONObject();
-            for (Map.Entry<String, String> e : wordLangTags.entrySet()) {
-                tagsJson.put(e.getKey(), e.getValue());
-            }
-
-            String ws = wordsJson.toString();
-            String bs = bigramsToJson(bigrams).toString();
-            String ts = bigramsToJson(trigrams).toString();
-            String tgs = tagsJson.toString();
-            JSONObject caseJson = new JSONObject();
-            for (Map.Entry<String, int[]> e : wordCase.entrySet()) {
-                caseJson.put(e.getKey(), e.getValue()[0] + "," + e.getValue()[1]);
-            }
-            lastSavedWords = ws;
-            lastSavedBigrams = bs;
-            lastSavedTrigrams = ts;
-            prefs.edit()
-                    .putString("words_v1", ws)
-                    .putString("bigrams_v1", bs)
-                    .putString("trigrams_v1", ts)
-                    .putString("word_lang_v1", tgs)
-                    .putString("word_case_v1", caseJson.toString())
-                    .putString("word_day_v1", new JSONObject(wordDays).toString())
-                    .apply();
-        } catch (Exception e) {
-            AppLogger.log("PredictionEngine", "writeSnapshotToPrefs()", e);
-        }
-        }
-    }
-
     public synchronized void flushPendingSave() {
         if (!saveScheduled) return;
         saveHandler.removeCallbacks(saveRunnable);
         saveScheduled = false;
-        saveToPrefsAsync();
+        saveLearnedAsync();
     }
 
     public synchronized void flushPendingSaveBlocking() {
         if (!saveScheduled) return;
         saveHandler.removeCallbacks(saveRunnable);
         saveScheduled = false;
-        saveToPrefs();
+        saveLearned();
     }
 
-    private void loadFromPrefs() {
+    private void loadLearned() {
         try {
             learnedWords.clear();
             learnedBigrams.clear();
@@ -4692,87 +4733,18 @@ public class PredictionEngine {
             learnedWordLatinTag.clear();
             learnedWordCase.clear();
             learnedWordDay.clear();
-            String wordsStr = prefs.getString("words_v1", null);
-            if (wordsStr != null && !wordsStr.isEmpty()) {
-                JSONObject obj = new JSONObject(wordsStr);
-                Iterator<String> keys = obj.keys();
-                while (keys.hasNext()) {
-                    String k = keys.next();
-                    learnedWords.put(k, obj.optInt(k, 1));
-                }
-            }
-            String bigramsStr = prefs.getString("bigrams_v1", null);
-            if (bigramsStr != null && !bigramsStr.isEmpty()) {
-                JSONObject obj = new JSONObject(bigramsStr);
-                Iterator<String> keys = obj.keys();
-                while (keys.hasNext()) {
-                    String prev = keys.next();
-                    JSONObject inner = obj.optJSONObject(prev);
-                    if (inner != null) {
-                        Map<String, Integer> map = new HashMap<>();
-                        Iterator<String> nKeys = inner.keys();
-                        while (nKeys.hasNext()) {
-                            String nw = nKeys.next();
-                            map.put(nw, inner.optInt(nw, 1));
-                        }
-                        learnedBigrams.put(prev, map);
-                    }
-                }
-            }
-            String trigramsStr = prefs.getString("trigrams_v1", null);
-            if (trigramsStr != null && !trigramsStr.isEmpty()) {
-                JSONObject obj = new JSONObject(trigramsStr);
-                Iterator<String> keys = obj.keys();
-                while (keys.hasNext()) {
-                    String triKey = keys.next();
-                    JSONObject inner = obj.optJSONObject(triKey);
-                    if (inner != null) {
-                        Map<String, Integer> map = new HashMap<>();
-                        Iterator<String> nKeys = inner.keys();
-                        while (nKeys.hasNext()) {
-                            String nw = nKeys.next();
-                            map.put(nw, inner.optInt(nw, 1));
-                        }
-                        learnedTrigrams.put(triKey, map);
-                    }
-                }
-            }
-            String tagsStr = prefs.getString("word_lang_v1", null);
-            if (tagsStr != null && !tagsStr.isEmpty()) {
-                JSONObject obj = new JSONObject(tagsStr);
-                Iterator<String> keys = obj.keys();
-                while (keys.hasNext()) {
-                    String k = keys.next();
-                    String v = obj.optString(k, null);
-                    if (v != null) learnedWordLatinTag.put(k, v);
-                }
-            }
-            String caseStr = prefs.getString("word_case_v1", null);
-            if (caseStr != null && !caseStr.isEmpty()) {
-                JSONObject obj = new JSONObject(caseStr);
-                Iterator<String> keys = obj.keys();
-                while (keys.hasNext()) {
-                    String k = keys.next();
-                    String[] v = obj.optString(k, "").split(",");
-                    if (v.length != 2 || !learnedWords.containsKey(k)) continue;
-                    try {
-                        learnedWordCase.put(k, new int[]{Integer.parseInt(v[0]), Integer.parseInt(v[1])});
-                    } catch (NumberFormatException ignored) {
-                    }
-                }
-            }
-            String dayStr = prefs.getString("word_day_v1", null);
-            if (dayStr != null && !dayStr.isEmpty()) {
-                JSONObject obj = new JSONObject(dayStr);
-                Iterator<String> keys = obj.keys();
-                while (keys.hasNext()) {
-                    String k = keys.next();
-                    if (learnedWords.containsKey(k)) learnedWordDay.put(k, obj.optInt(k, today()));
-                }
-            }
+            clearChanges();
+            LearnedStore.Data d = store.load();
+            seenRevision = d.revision;
+            learnedWords.putAll(d.words);
+            learnedBigrams.putAll(d.next);
+            learnedTrigrams.putAll(d.nextAfterTwo);
+            learnedWordLatinTag.putAll(d.languages);
+            learnedWordCase.putAll(d.cases);
+            learnedWordDay.putAll(d.days);
             forgetOldOneOffWords();
         } catch (Exception e) {
-            AppLogger.log("PredictionEngine", "loadFromPrefs()", e);
+            AppLogger.log("PredictionEngine", "loadLearned()", e);
         }
         rebuildLearnedIndex();
     }

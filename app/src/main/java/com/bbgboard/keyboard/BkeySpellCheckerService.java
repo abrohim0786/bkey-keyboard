@@ -1,18 +1,15 @@
 package com.bbgboard.keyboard;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.service.textservice.SpellCheckerService;
 import android.view.textservice.SuggestionsInfo;
 import android.view.textservice.TextInfo;
 
-import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -28,18 +25,10 @@ public class BkeySpellCheckerService extends SpellCheckerService {
     /** Words the user added to the phone's dictionary ("Add to dictionary"): never marked. */
     private static volatile java.util.Set<String> userWords = java.util.Collections.emptySet();
     private android.database.ContentObserver userDictObserver;
-    // Kept in a field: the preferences hold their listeners weakly.
-    private final SharedPreferences.OnSharedPreferenceChangeListener learnedListener = (sp, key) -> {
-        if (key == null || "words_v1".equals(key)) learned = null;
-        if (key == null || "bigrams_v1".equals(key)) learnedPairs = null;
-    };
-
     @Override
     public void onCreate() {
         super.onCreate();
         learned = null;
-        learnedPairs = null;
-        learnedPrefs(this).registerOnSharedPreferenceChangeListener(learnedListener);
         reloadUserWords();
         try {
             userDictObserver = new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
@@ -56,7 +45,7 @@ public class BkeySpellCheckerService extends SpellCheckerService {
 
     @Override
     public void onDestroy() {
-        learnedPrefs(this).unregisterOnSharedPreferenceChangeListener(learnedListener);
+
         if (userDictObserver != null) {
             try {
                 getContentResolver().unregisterContentObserver(userDictObserver);
@@ -210,27 +199,20 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         return out;
     }
 
-    private static SharedPreferences learnedPrefs(Context ctx) {
-        return ctx.getSharedPreferences("bb_keyboard_learned_prefs", Context.MODE_PRIVATE);
-    }
-
-    /**
-     * The words the keyboard learned (lower case) and how often each was typed. Read again when
-     * they change (null), on the spell checker's own thread.
-     */
+    /** The words the keyboard learned (lower case) and how often each was typed. */
     private static volatile Map<String, Integer> learned;
+    /** The {@link LearnedStore#revision} they were read at: read again when it has moved on. */
+    private static volatile int learnedRevision;
 
     private static int timesTyped(Context ctx, String lower) {
+        LearnedStore store = LearnedStore.of(ctx);
         Map<String, Integer> m = learned;
-        if (m == null) {
+        if (m == null || learnedRevision != store.revision()) {
             m = new java.util.HashMap<>();
             try {
-                String w = learnedPrefs(ctx).getString("words_v1", null);
-                JSONObject obj = new JSONObject(w == null || w.isEmpty() ? "{}" : w);
-                Iterator<String> keys = obj.keys();
-                while (keys.hasNext()) {
-                    String k = keys.next();
-                    m.merge(k.toLowerCase(java.util.Locale.ROOT), obj.optInt(k, 1), Integer::sum);
+                learnedRevision = store.revision();
+                for (Map.Entry<String, Integer> e : store.wordCounts().entrySet()) {
+                    m.merge(e.getKey().toLowerCase(java.util.Locale.ROOT), e.getValue(), Integer::sum);
                 }
             } catch (Exception e) {
                 AppLogger.log("BkeySpellChecker", "timesTyped()", e);
@@ -241,8 +223,6 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         return c == null ? 0 : c;
     }
 
-    /** What the user usually types after each word, as the keyboard learned it (null: read again). */
-    private static volatile JSONObject learnedPairs;
     /** The bundled next words of each language: word before → {word after → weight}, folded. */
     private static final Map<String, Map<String, Map<String, Integer>>> bundledPairs = new java.util.concurrent.ConcurrentHashMap<>();
     /** A learned pair counts as much as the strongest bundled one, and more each time it is typed. */
@@ -255,22 +235,9 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         Map<String, Integer> next = pairs.get(b);
         Integer weight = next == null ? null : next.get(w);
         int out = weight == null ? 0 : weight;
-        JSONObject all = learnedPairs;
-        if (all == null) {
-            try {
-                String j = learnedPrefs(ctx).getString("bigrams_v1", null);
-                all = new JSONObject(j == null || j.isEmpty() ? "{}" : j);
-            } catch (Exception e) {
-                all = new JSONObject();
-            }
-            learnedPairs = all;
-        }
-        JSONObject mine = all.optJSONObject(b);
-        if (mine != null) {
-            for (Iterator<String> it = mine.keys(); it.hasNext(); ) {
-                String k = it.next();
-                if (PredictionEngine.fold(k).equals(w)) out = Math.max(out, LEARNED_PAIR_WEIGHT + mine.optInt(k, 1));
-            }
+        // What the user usually types after that word, as the keyboard learned it.
+        for (Map.Entry<String, Integer> e : LearnedStore.of(ctx).nextWords(b).entrySet()) {
+            if (PredictionEngine.fold(e.getKey()).equals(w)) out = Math.max(out, LEARNED_PAIR_WEIGHT + e.getValue());
         }
         return out;
     }

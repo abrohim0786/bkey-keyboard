@@ -125,6 +125,7 @@ public class SpellCheckerServiceTest {
     private static void learnedStore(String words, String pairs) {
         RuntimeEnvironment.getApplication().getSharedPreferences("bb_keyboard_learned_prefs", Context.MODE_PRIVATE)
                 .edit().putString("words_v1", words).putString("bigrams_v1", pairs).commit();
+        LearnedStore.of(RuntimeEnvironment.getApplication()).load();   // moves them to where they are kept now
         org.robolectric.shadows.ShadowLooper.idleMainLooper();
     }
 
