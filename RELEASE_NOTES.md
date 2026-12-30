@@ -1,31 +1,44 @@
-<!-- versionCode: 347 -->
-### Release v347.0
+<!-- versionCode: 348 -->
+### Release v348.0
 
 #### What's New
 
-- **Vietnamese:** New language with Telex typing, suggestions, next words and fixes for common typos.
-- **Hinglish:** New language: Hindi in English letters, with suggestions and next words. Works together with English in Multilingual typing ([#23](https://github.com/snooptiger9/bkey-keyboard/issues/23)).
-- **Space below keyboard:** Raise the keys by adding empty space under them. Off by default ([#22](https://github.com/snooptiger9/bkey-keyboard/issues/22)).
-- **Emoji:** More than 700 added, flags included.
+- **Missed space:** Hit a letter just above the space key by mistake ("thankbyou") and the bar offers the two words.
+- **Everyday Arabic:** The spell checker now knows hundreds of common spoken words, and no longer marks them as mistakes.
+- **Long press:** The keyboard fades behind the options, and the first one sits right above your finger.
+- **Email suggestions:** Shown on two lines, the name above and the domain below, so you can tell your addresses apart.
+
+#### Speed
+
+- **Letters first:** While the keyboard is open, the phone handles your key presses before other work, so typing stays smooth even when it is busy.
+- **Suggestions:** Worked out much faster after each letter. The biggest gain is in words with a typo, which used to take the longest.
+- **Auto-correct:** The right word is found faster, so a correction adds less wait when you press space.
+- **Space:** No longer stops to save your typing stats, or to ask the app for its text.
+- **Delete:** The keyboard remembers what you just typed instead of asking the app for it at every step. Tapping or holding delete is lighter, and so is the next letter.
+- **Key preview:** Drawn once and reused, so showing it takes less work on each key.
+- **First use (Google Play):** Android now prepares the typing parts during the install, instead of learning them while you type.
 
 #### Improvements
 
-- **Next word:** Suggested in every language. With two languages on, it follows the language of the sentence.
-- **More words:** Bangla, Filipino and Malay.
-- **Cleaner suggestions:** People's names and odd words are out of the dictionaries.
-- **Learned words:** A word you swipe away is not learned. Words typed only once or twice fade after 30 days.
-- **Resizing:** The keyboard changes live as you resize it.
-- **Autofill:** Logins and codes share the bar and come before the "Passwords" button.
-- **Key vibration:** Starts at 25 ms.
-- **Suggestion text size:** "Default" now goes back to +3.
-- **Settings:** Warmer background, softer cards, clearer lines and a new try-it button.
-- **Support page (Google Play):** New look.
+- **Key preview:** A little bigger, with a bigger letter. It now shows in full above the top row too, without covering the key.
+- **Emoji and sticker panel:** A little taller on phones held upright, so you see more at once.
+- **Autofill:** The tools button and the mic stay in place beside autofill suggestions.
+- **Long suggestions:** Letters get narrower to show more of the word, without getting smaller.
+- **Dictionaries:** Rare words no longer crowd the suggestions in English, Arabic, Spanish, French and Russian. Thousands of new words in Greek and Ukrainian, and small fixes in most languages.
+- **Spell checker:** Its suggestions follow the word before. It now checks the first word of a sentence, and long words with two mistakes ("beatifull").
+- **Keys:** Slightly bigger, with smaller gaps. The keyboard's height is the same.
+- **Learned words:** A word typed only once fades after 14 days. When the list is full, your recent words stay.
+- **French:** é comes first when you hold E.
+- **Key vibration:** Starts as your phone's own.
+- **White theme:** Softer white keys, easier on the eyes.
+- **Matte black:** Keys are a touch lighter.
 
 #### Fixes
 
-- Picking a suggestion mid-sentence no longer removes the space or the next word. The same goes for corrected words ([#13](https://github.com/snooptiger9/bkey-keyboard/discussions/13)).
-- With two languages on, a slip is no longer corrected into the wrong language.
-- Back leaves settings without going through repeated pages.
-- The clipboard menu no longer covers its card or changes the keyboard's height.
-- The number pad keeps four columns on large screens, and its rows no longer touch in landscape.
-- Empty GIF and text-face tabs show a message.
+- The suggestion bar no longer blinks while you delete quickly.
+- A correction you undo no longer counts as a word you typed.
+- The same word no longer shows twice in the suggestions.
+
+**bkey Plus only**
+
+- **First use:** Typing is prepared during the install here too.

@@ -44,8 +44,8 @@ android {
         // lite and play target 36 (lite mirrors the Play build); full (bkey Plus) stays on 34.
         targetSdk 36
 
-        versionCode 347
-        versionName "347.0"
+        versionCode 348
+        versionName "348.0"
         buildConfigField "int", "BETA_NUMBER", "0"
     }
 
