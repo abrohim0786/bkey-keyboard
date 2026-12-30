@@ -1735,7 +1735,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS)) != 0) return true;
             InputConnection ic = getCurrentInputConnection();
             if (ic == null) return true;
-            CharSequence cs = textBefore(ic, 200);
+            CharSequence cs = textBefore(ic, 90);   // what is kept already: a space asks the app nothing
             if (cs == null) return true;
             return LearnedCase.startsSentence(cs.toString(), word);
         } catch (Exception e) {

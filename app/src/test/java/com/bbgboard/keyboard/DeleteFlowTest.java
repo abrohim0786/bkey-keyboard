@@ -101,6 +101,26 @@ public class DeleteFlowTest {
     }
 
     @Test
+    public void aSpaceAsksTheAppNothing() throws Exception {
+        Method start = BlackBerryImeService.class.getDeclaredMethod("learnedWordAtSentenceStart", String.class);
+        start.setAccessible(true);
+        StringBuilder s = new StringBuilder();
+        for (int i = 0; i < 30; i++) s.append("some words ");
+        for (String lang : new String[]{KeyboardPreferences.LANG_EN, KeyboardPreferences.LANG_FR}) {
+            open(lang, s + "end. ");
+            ime.onCharacterTyped("t"); report();
+            asked = 0;
+            for (char c : "his is good and long ".toCharArray()) {
+                ime.onCharacterTyped("" + c); report();
+                if (text().endsWith("end. this ")) assertEquals(true, start.invoke(ime, "this"));
+                if (text().endsWith(" good ")) assertEquals(false, start.invoke(ime, "good"));
+            }
+            assertEquals(s + "end. this is good and long ", text());
+            assertEquals(lang, 0, asked);
+        }
+    }
+
+    @Test
     public void aHeldDeleteEmptiesALongField() throws Exception {
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < 60; i++) s.append("word").append(i).append(' ');
