@@ -42,6 +42,8 @@ final class FilipinoUi {
         TEXT.put("Couldn't load the sticker", "Hindi ma-load ang sticker");
         TEXT.put("Microphone permission is needed", "Kailangan ang pahintulot sa mikropono");
         TEXT.put("No internet connection for voice typing", "Walang koneksyon sa internet para sa voice typing");
+        TEXT.put("Listening… tap to pause", "Nakikinig… i-tap para i-pause");
+        TEXT.put("Paused. Tap to continue", "Naka-pause. I-tap para magpatuloy");
         TEXT.put("Voice typing failed", "Hindi gumana ang voice typing");
         TEXT.put("Voice typing isn't available on this device", "Hindi available ang voice typing sa device na ito");
         TEXT.put("GIF copied — paste it here", "Nakopya ang GIF — i-paste dito");

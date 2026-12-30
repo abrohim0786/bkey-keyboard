@@ -44,6 +44,8 @@ final class BanglaUi {
         TEXT.put("Couldn't load the sticker", "স্টিকার লোড করা যায়নি");
         TEXT.put("Microphone permission is needed", "মাইক্রোফোনের অনুমতি প্রয়োজন");
         TEXT.put("No internet connection for voice typing", "ভয়েস টাইপিংয়ের জন্য ইন্টারনেট সংযোগ নেই");
+        TEXT.put("Listening… tap to pause", "শুনছি… থামাতে ট্যাপ করুন");
+        TEXT.put("Paused. Tap to continue", "থামানো আছে। চালিয়ে যেতে ট্যাপ করুন");
         TEXT.put("Voice typing failed", "ভয়েস টাইপিং ব্যর্থ হয়েছে");
         TEXT.put("Voice typing isn't available on this device", "এই ডিভাইসে ভয়েস টাইপিং উপলব্ধ নয়");
         TEXT.put("GIF copied — paste it here", "GIF কপি হয়েছে — এখানে পেস্ট করুন");

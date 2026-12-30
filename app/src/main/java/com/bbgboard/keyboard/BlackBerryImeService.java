@@ -1158,6 +1158,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     @Override
     public View onCreateInputView() {
+        stopVoice();   // the new view starts on its keys
         rootContainer = new FrameLayout(this);
         rootContainer.setClipChildren(false);
         rootContainer.setClipToPadding(false);
@@ -1482,6 +1483,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         typingFirst(true);
         justLearnedWord = null;
         super.onStartInputView(info, restarting);
+        if (!restarting) onListenClose();
         if (!subtypeSelected && keyboardView != null) {
             subtypeSelected = true;
             ImeSubtypes.select(this, keyboardView.getActiveLanguageCode());
@@ -1630,6 +1632,13 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     if (!listening) {
                         InputConnection ic = getCurrentInputConnection();
                         if (ic != null) ic.finishComposingText();
+                        voicePausing = false;
+                        if (voiceGoOnAfterPause) {
+                            voiceGoOnAfterPause = false;
+                            uiHandler.post(() -> {
+                                if (keyboardView != null && keyboardView.isListenScreenOpen() && !voice().isListening()) onListenMic();
+                            });
+                        }
                     }
                 }
                 @Override public void onError(String message) {
@@ -1660,8 +1669,51 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             showKbToast(voiceText("Voice typing isn't available on this device"));
             return;
         }
+        keyboardView.openListenScreen(
+                uiText("أسمعك… اضغط للإيقاف المؤقت", "Listening… tap to pause", "Escuchando… toca para pausar"),
+                uiText("متوقف مؤقتاً، اضغط للمتابعة", "Paused. Tap to continue", "En pausa. Toca para continuar"));
+        onListenMic();
+    }
+
+    /** The mic was tapped to pause: the last words heard are still coming. */
+    private boolean voicePausing;
+    /** ... and tapped again before they came: listening goes on right after. */
+    private boolean voiceGoOnAfterPause;
+
+    @Override
+    public void onListenMic() {
+        if (!voice().isListening()) {
+            voice().toggle(voiceLanguageTag());
+        } else if (voicePausing) {
+            voiceGoOnAfterPause = !voiceGoOnAfterPause;
+            keyboardView.setVoiceListening(voiceGoOnAfterPause);
+        } else {
+            voicePausing = true;
+            keyboardView.setVoiceListening(false);
+            voice().toggle(voiceLanguageTag());
+        }
+    }
+
+    @Override
+    public void onListenKey() {
+        stopVoice();
+    }
+
+    @Override
+    public void onListenClose() {
+        stopVoice();
+        if (keyboardView != null) keyboardView.closeListenScreen();
+    }
+
+    /** Ends listening at once; the words heard so far stay in the field. */
+    private void stopVoice() {
+        voiceGoOnAfterPause = false;
+        if (voiceController != null && voiceController.isListening()) voiceController.cancel();
+    }
+
+    private String voiceLanguageTag() {
         String voiceLang = keyboardView != null ? keyboardView.getActiveLanguageCode() : KeyboardPreferences.LANG_EN;
-        voice().toggle(KeyboardPreferences.LANG_AR.equals(voiceLang) ? "ar-SA"
+        return KeyboardPreferences.LANG_AR.equals(voiceLang) ? "ar-SA"
                 : KeyboardPreferences.LANG_ES.equals(voiceLang) ? "es-ES"
                 : KeyboardPreferences.LANG_FR.equals(voiceLang) ? "fr-FR"
                 : KeyboardPreferences.LANG_HI.equals(voiceLang) ? "hi-IN"
@@ -1688,7 +1740,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 : KeyboardPreferences.LANG_EL.equals(voiceLang) ? "el-GR"
                 : KeyboardPreferences.LANG_VI.equals(voiceLang) ? "vi-VN"
                 // Indian English writes Hinglish speech in Latin letters; hi-IN writes Devanagari.
-                : KeyboardPreferences.LANG_HI_LATN.equals(voiceLang) ? "en-IN" : "en-US");
+                : KeyboardPreferences.LANG_HI_LATN.equals(voiceLang) ? "en-IN" : "en-US";
     }
 
     private final ExecutorService predictionExecutor = Executors.newSingleThreadExecutor(r -> {
@@ -2338,7 +2390,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             inlineStrip.setVisibility(View.GONE);
         }
         unregisterShotObserver();
-        if (voiceController != null) voiceController.cancel();
+        onListenClose();
         invalidateTextCache();
         if (predictionEngine != null) {
             predictionEngine.flushPendingSave();
@@ -5785,7 +5837,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     public void onEnterKey() {
         // Enter ends voice typing: the words heard so far stay in the field, then Enter
         // does what it normally does there (send, search, new line...).
-        if (voiceController != null && voiceController.isListening()) voiceController.cancel();
+        stopVoice();
         finishRomanComposing();
         if (gifSearchFocused) {
             closeGifSearchKeyboard(true);

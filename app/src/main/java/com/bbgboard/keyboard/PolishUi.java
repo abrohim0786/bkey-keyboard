@@ -42,6 +42,8 @@ final class PolishUi {
         TEXT.put("Couldn't load the sticker", "Nie udało się wczytać naklejki");
         TEXT.put("Microphone permission is needed", "Potrzebne jest uprawnienie do mikrofonu");
         TEXT.put("No internet connection for voice typing", "Brak połączenia z internetem do pisania głosowego");
+        TEXT.put("Listening… tap to pause", "Słucham… dotknij, aby wstrzymać");
+        TEXT.put("Paused. Tap to continue", "Wstrzymano. Dotknij, aby kontynuować");
         TEXT.put("Voice typing failed", "Pisanie głosowe nie powiodło się");
         TEXT.put("Voice typing isn't available on this device", "Pisanie głosowe nie jest dostępne na tym urządzeniu");
         TEXT.put("GIF copied — paste it here", "GIF skopiowany — wklej go tutaj");

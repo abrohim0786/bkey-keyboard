@@ -43,6 +43,8 @@ final class ItalianUi {
         TEXT.put("Couldn't load the sticker", "Impossibile caricare lo sticker");
         TEXT.put("Microphone permission is needed", "È necessaria l'autorizzazione per il microfono");
         TEXT.put("No internet connection for voice typing", "Nessuna connessione a Internet per la digitazione vocale");
+        TEXT.put("Listening… tap to pause", "Ti ascolto… tocca per mettere in pausa");
+        TEXT.put("Paused. Tap to continue", "In pausa. Tocca per continuare");
         TEXT.put("Voice typing failed", "Digitazione vocale non riuscita");
         TEXT.put("Voice typing isn't available on this device", "La digitazione vocale non è disponibile su questo dispositivo");
         TEXT.put("GIF copied — paste it here", "GIF copiata — incollala qui");

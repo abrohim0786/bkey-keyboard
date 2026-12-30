@@ -33,7 +33,9 @@ public class BlackBerryKeyboardView extends View {
     public enum KeyType {
         CHAR, BACKSPACE, SHIFT, SYMBOLS, EMOJI, LANGUAGE, SPACE, PERIOD, ENTER,
         /** "=\<" / "?123" on the symbols pages: flips between the first and second page. */
-        SYMBOLS_PAGE
+        SYMBOLS_PAGE,
+        /** On the listening screen: back to the keys. */
+        KEYBOARD
     }
 
     public static class KeyDef {
@@ -45,6 +47,8 @@ public class BlackBerryKeyboardView extends View {
         public final RectF rect = new RectF();
         /** True for the comma key that takes the emoji key's place (long-press opens emoji). */
         public boolean emojiHost = false;
+        /** A key that is usually on a letter row, here on the bottom row (the listening screen's Backspace). */
+        public boolean bottomRow = false;
 
         public KeyDef(String main, String sub, List<String> alts, KeyType type, float weight) {
             this.main = main;
@@ -93,6 +97,10 @@ public class BlackBerryKeyboardView extends View {
         default void onStripTool(String tool) {}
 
         void onVoiceInputRequested();
+        /** On the listening screen: the big mic (pause or go on), any other key as it is pressed, and back to the keys. */
+        default void onListenMic() {}
+        default void onListenKey() {}
+        default void onListenClose() {}
         void onToggleEmoji();
         void onLanguageChanged(boolean isArabic);
         void onSuggestionLongPress(int slotIndex, String word);
@@ -1021,7 +1029,7 @@ public class BlackBerryKeyboardView extends View {
     /** The key's visible shape in the current key style, as drawStyledKeyCell() draws it; returns its corner radius. */
     private float neoKeyShape(KeyDef key, RectF out) {
         RectF raw = key.rect;
-        boolean pillKey = key.type == KeyType.SYMBOLS || key.type == KeyType.ENTER;
+        boolean pillKey = key.type == KeyType.SYMBOLS || key.type == KeyType.KEYBOARD || key.type == KeyType.ENTER;
         if (keyboardStyle == KeyboardPreferences.STYLE_CIRCLES) {
             float[] v = visibleKeyBox(raw);
             out.set(v[0], v[1], v[2], v[3]);
@@ -2381,6 +2389,11 @@ public class BlackBerryKeyboardView extends View {
                 rows.add(0, buildNumberRow());
             }
             rows.add(buildBottomRow());
+            // The listening screen keeps every row's room, so the keyboard's height stays the same.
+            if (listenScreen) {
+                for (int i = 0; i < rows.size() - 1; i++) rows.set(i, Collections.<KeyDef>emptyList());
+                rows.set(rows.size() - 1, listenBottomRow(rows.get(rows.size() - 1)));
+            }
         }
         if (rows.size() != lastRowCount || numberRowAdded != numberRowShown) {
             lastRowCount = rows.size();
@@ -3686,11 +3699,11 @@ public class BlackBerryKeyboardView extends View {
     private static float bottomRowWeight(KeyDef k, boolean tablet) {
         if (!tablet) return k.weight;
         // The comma key in the emoji key's place is as wide as the emoji key.
-        if (k.emojiHost) return 0.80f;
+        if (k.emojiHost || k.bottomRow) return 0.80f;
         // if/else rather than a switch on the enum: javac 17 and 21 compile an enum switch
         // differently, which would stop F-Droid's build matching ours byte for byte.
         KeyType t = k.type;
-        if (t == KeyType.SYMBOLS) return 1.05f;
+        if (t == KeyType.SYMBOLS || t == KeyType.KEYBOARD) return 1.05f;
         if (t == KeyType.EMOJI) return 0.80f;
         if (t == KeyType.LANGUAGE) return 0.80f;
         if (t == KeyType.SPACE) return 6.10f;
@@ -3804,6 +3817,11 @@ public class BlackBerryKeyboardView extends View {
         // The middle word's size: a word picked from it flies up at the size it shows in the bar.
         sugPrimaryTextPaint.setTextSize(14.5f * scaledDensity * sugTextScale);
 
+        if (listenScreen) {
+            drawListenScreen(canvas);
+            return;
+        }
+
         float sugTop = 0f;
         float sugBottom = sugTop + getSuggestionBarHeight();
         // The strip sits on the keyboard's own background (drawn above), as on Gboard.
@@ -3909,16 +3927,7 @@ public class BlackBerryKeyboardView extends View {
         }
         if (stripAnimStart >= 0) postInvalidateOnAnimation();
 
-        // A faint hairline under the strip, much softer than the theme's line color, drawn 0.5dp up
-        // into the strip (only the line moves; the strip and the keys keep their places).
-        int fretAlpha = fretLinePaint.getAlpha();
-        float fretWidth = fretLinePaint.getStrokeWidth();
-        fretLinePaint.setAlpha(Math.round(fretAlpha * 0.25f));
-        fretLinePaint.setStrokeWidth(1.2f * density);
-        float lineY = sugBottom - 0.5f * density;
-        canvas.drawLine(0f, lineY, getWidth(), lineY, fretLinePaint);
-        fretLinePaint.setAlpha(fretAlpha);
-        fretLinePaint.setStrokeWidth(fretWidth);
+        drawBarLine(canvas, sugBottom);
 
         drawKeyRows(canvas, now);
         if (bounceKey != null && now - bounceStartTime < KEY_BOUNCE_MS) {
@@ -3965,6 +3974,198 @@ public class BlackBerryKeyboardView extends View {
         // here at all -- it is drawn by the separate ResizePreviewOverlayView riding in
         // its own popup window above this one, so this view's own onDraw has nothing
         // left to do for resize-drag mode.
+    }
+
+    /** A faint hairline under the strip, much softer than the theme's line color, drawn 0.5dp up
+     *  into the strip (only the line moves; the strip and the keys keep their places). */
+    private void drawBarLine(Canvas canvas, float sugBottom) {
+        int fretAlpha = fretLinePaint.getAlpha();
+        float fretWidth = fretLinePaint.getStrokeWidth();
+        fretLinePaint.setAlpha(Math.round(fretAlpha * 0.25f));
+        fretLinePaint.setStrokeWidth(1.2f * density);
+        float lineY = sugBottom - 0.5f * density;
+        canvas.drawLine(0f, lineY, getWidth(), lineY, fretLinePaint);
+        fretLinePaint.setAlpha(fretAlpha);
+        fretLinePaint.setStrokeWidth(fretWidth);
+    }
+
+    // ---- The listening screen (voice typing) -------------------------------------------------
+    // A big mic in the letters' place: a tap pauses or goes on. The bottom row keeps what is needed
+    // while speaking: back to the keys, a question mark, space, Backspace and Enter.
+
+    private boolean listenScreen;
+    private String listenOnText = "", listenPausedText = "";
+    private boolean listenMicPressed;
+    private final Paint listenTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint listenFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    /** Opens the listening screen, with the line under the mic while it listens and while it is paused. */
+    public void openListenScreen(String onText, String pausedText) {
+        listenOnText = onText;
+        listenPausedText = pausedText;
+        if (listenScreen) return;
+        listenScreen = true;
+        isSymbols = false;
+        listenMicPressed = false;
+        cancelPress();
+        rebuildKeys();
+    }
+
+    public void closeListenScreen() {
+        if (!listenScreen) return;
+        listenScreen = false;
+        cancelPress();
+        rebuildKeys();
+    }
+
+    public boolean isListenScreenOpen() {
+        return listenScreen;
+    }
+
+    private void cancelPress() {
+        handler.removeCallbacks(longPressRunnable);
+        handler.removeCallbacks(repeatBackspaceRunnable);
+        handler.removeCallbacks(suggestionLongPressRunnable);
+        handler.removeCallbacks(spaceCursorHoldRunnable);
+        handler.removeCallbacks(spacePickerRunnable);
+        isLongPressPopupVisible = false;
+        longPressAwaitingTap = false;
+        touchDownKey = null;
+        visualPressedKey = null;
+        backspaceHeld = false;
+        showPreview(null);
+    }
+
+    /** The bottom row of the listening screen, its keys as wide as the ones they stand for. */
+    private List<KeyDef> listenBottomRow(List<KeyDef> usual) {
+        List<String> none = Collections.emptyList();
+        float total = 0f, small = 0.8f;
+        for (KeyDef k : usual) {
+            total += k.weight;
+            if (k.type == KeyType.PERIOD) small = k.weight;
+        }
+        float back = usual.get(0).weight, enter = usual.get(usual.size() - 1).weight;
+        KeyDef delete = new KeyDef("⌫", "", none, KeyType.BACKSPACE, small);
+        delete.bottomRow = true;
+        return new ArrayList<>(Arrays.asList(
+                new KeyDef("", "", none, KeyType.KEYBOARD, back),
+                new KeyDef(isRtlScript() ? "؟" : "?", "", none, KeyType.PERIOD, small),
+                new KeyDef("", "", none, KeyType.SPACE, total - back - enter - 2f * small),
+                delete,
+                new KeyDef("↵", "", none, KeyType.ENTER, enter)));
+    }
+
+    /** The mic's place on the listening screen: {centre x, centre y, radius, the text's baseline}. */
+    private float[] listenMicPlace() {
+        float top = getSuggestionBarHeight(), bottom = rows.get(rows.size() - 1).get(0).rect.top;
+        listenTextPaint.setTextSize(15f * scaledDensity);
+        float text = listenTextPaint.descent() - listenTextPaint.ascent();
+        float room = bottom - top - text - 12f * density;
+        float radius = Math.min(38f * density, room / 2f / LISTEN_RING);
+        float used = radius * 2f * LISTEN_RING + 4f * density + text;
+        float y = top + (bottom - top - used) / 2f;
+        return new float[]{getWidth() / 2f, y + radius * LISTEN_RING, radius,
+                y + radius * 2f * LISTEN_RING + 4f * density - listenTextPaint.ascent()};
+    }
+
+    /** The outer ring at its widest, against the mic's circle. */
+    private static final float LISTEN_RING = 1.7f;
+
+    private void drawListenScreen(Canvas canvas) {
+        long now = SystemClock.uptimeMillis();
+        float bar = getSuggestionBarHeight();
+        int ink = mainTextPaint.getColor();
+        listenTextPaint.setTextAlign(Paint.Align.CENTER);
+        listenTextPaint.setTypeface(sugTextPaint.getTypeface());
+        listenTextPaint.setTextSize(14f * scaledDensity);
+        listenTextPaint.setColor((ink & 0x00FFFFFF) | 0xA0000000);
+        canvas.drawText(languageDisplayName(currentLangCode), getWidth() / 2f,
+                bar / 2f - (listenTextPaint.descent() + listenTextPaint.ascent()) / 2f, listenTextPaint);
+        drawBarLine(canvas, bar);
+        drawKeyRows(canvas, now);
+        if (bounceKey != null && now - bounceStartTime < KEY_BOUNCE_MS) postInvalidateOnAnimation();
+        else bounceKey = null;
+
+        float[] p = listenMicPlace();
+        float cx = p[0], cy = p[1], r = p[2];
+        int accent = voiceBarColor() | 0xFF000000;
+        if (voiceListening) {
+            // The rings grow with the voice, and breathe a little while it is quiet.
+            voiceLevelShown += (voiceLevelTarget - voiceLevelShown) * 0.25f;
+            float breath = (float) (0.5 + 0.5 * Math.sin((now - voiceStartTime) / 1000d * 3d));
+            float size = Math.min(1f, 0.3f + 0.12f * breath + 0.7f * voiceLevelShown);
+            listenFillPaint.setColor((accent & 0x00FFFFFF) | 0x1C000000);
+            canvas.drawCircle(cx, cy, r * (1f + (LISTEN_RING - 1f) * size), listenFillPaint);
+            listenFillPaint.setColor((accent & 0x00FFFFFF) | 0x30000000);
+            canvas.drawCircle(cx, cy, r * (1f + (LISTEN_RING - 1f) * size * 0.5f), listenFillPaint);
+            postInvalidateOnAnimation();
+        }
+        listenFillPaint.setColor(voiceListening ? accent : listenMicPressed ? keyPressedPaint.getColor() : keySpecialBgPaint.getColor());
+        canvas.drawCircle(cx, cy, r, listenFillPaint);
+        int icon = !voiceListening ? ink
+                : androidx.core.graphics.ColorUtils.calculateLuminance(accent) > 0.4 ? 0xFF111827 : Color.WHITE;
+        msMicBig.draw(canvas, cx, cy, r * 0.95f, icon, false);
+
+        String text = voiceListening ? listenOnText : listenPausedText;
+        listenTextPaint.setColor(ink);
+        listenTextPaint.setTextSize(15f * scaledDensity);
+        float wide = listenTextPaint.measureText(text), room = getWidth() - 32f * density;
+        if (wide > room) listenTextPaint.setTextSize(15f * scaledDensity * room / wide);
+        canvas.drawText(text, cx, p[3], listenTextPaint);
+    }
+
+    private boolean onListenTouch(MotionEvent event) {
+        float x = event.getX(), y = event.getY();
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN: {
+                cancelPress();
+                isDragging = false;
+                float[] p = listenMicPlace();
+                listenMicPressed = Math.hypot(x - p[0], y - p[1]) <= p[2] * LISTEN_RING;
+                if (!listenMicPressed) {
+                    KeyDef k = y >= rows.get(rows.size() - 1).get(0).rect.top ? findKeyAt(x, y) : null;
+                    if (k == null) return true;
+                    touchDownKey = visualPressedKey = k;
+                    if (prefs.isKeyBounceAnimationEnabled()) {
+                        bounceKey = k;
+                        bounceStartTime = SystemClock.uptimeMillis();
+                    }
+                    // Typing by hand pauses the listening: the words heard so far stay in the field.
+                    if (k.type != KeyType.KEYBOARD && listener != null) listener.onListenKey();
+                    if (k.type == KeyType.BACKSPACE) {
+                        backspaceRepeatStartUptime = SystemClock.uptimeMillis();
+                        backspaceRepeatDelayMs = BACKSPACE_REPEAT_BASE_MS;
+                        handler.postDelayed(repeatBackspaceRunnable, 380L);
+                    }
+                }
+                vibrateTap(false);
+                if (touchDownKey != null && touchDownKey.type == KeyType.BACKSPACE) soundController.playBackspaceClick();
+                else soundController.playKeyClick();
+                invalidate();
+                return true;
+            }
+            case MotionEvent.ACTION_UP: {
+                KeyDef k = touchDownKey;
+                boolean mic = listenMicPressed, held = backspaceHeld;
+                listenMicPressed = false;
+                cancelPress();
+                invalidate();
+                if (listener == null) return true;
+                if (mic) listener.onListenMic();
+                else if (k == null || held) return true;
+                else if (k.type == KeyType.KEYBOARD) listener.onListenClose();
+                else if (k.type == KeyType.PERIOD) listener.onCharacterTyped(k.main);
+                else handleKeyTap(k);
+                return true;
+            }
+            case MotionEvent.ACTION_CANCEL:
+                listenMicPressed = false;
+                cancelPress();
+                invalidate();
+                return true;
+            default:
+                return true;
+        }
     }
 
     // ---- The keys, drawn every frame or kept as a ready picture ------------------------------
@@ -4398,6 +4599,8 @@ public class BlackBerryKeyboardView extends View {
             drawLargeEnterIcon(canvas, k.rect, keyBodyCenterY(k));
         } else if (k.type == KeyType.SHIFT) {
             drawShiftKeyIcon(canvas, k, iconSizeFor(k));
+        } else if (k.type == KeyType.KEYBOARD) {
+            msKeyboard.draw(canvas, k.rect.centerX(), keyBodyCenterY(k), iconSizeFor(k) * 0.85f, mainTextPaint.getColor(), false);
         } else if (k.type == KeyType.LANGUAGE) {
             drawGlobeIcon(canvas, k);
         } else if (k.type == KeyType.EMOJI && emojiKeySuggestion == null) {
@@ -4861,7 +5064,7 @@ public class BlackBerryKeyboardView extends View {
         RectF rawRect = key.rect;
         boolean pressed = (fillPaint == keyPressedPaint);
         boolean isSpecialKey = (key.type != KeyType.CHAR && key.type != KeyType.SPACE);
-        boolean pillKey = (key.type == KeyType.SYMBOLS || key.type == KeyType.ENTER);
+        boolean pillKey = (key.type == KeyType.SYMBOLS || key.type == KeyType.KEYBOARD || key.type == KeyType.ENTER);
         final float gx = tabletKeyGapX;
 
         final float gy = tabletKeyGapY + numericGapPx();
@@ -5497,7 +5700,8 @@ public class BlackBerryKeyboardView extends View {
         // the letters do, instead of filling it.
         if (k.rect.height() <= 0f) return size;
         neoKeyShape(k, iconKeyShape);
-        return Math.min(size, iconKeyShape.height() * MAX_ICON_TO_KEY_HEIGHT);
+        size = Math.min(size, iconKeyShape.height() * MAX_ICON_TO_KEY_HEIGHT);
+        return k.bottomRow || k.type == KeyType.KEYBOARD ? Math.min(size, iconKeyShape.width()) : size;
     }
 
     /** How far above its centre the Shift arrow reaches, as a share of the icon's size. */
@@ -5554,7 +5758,8 @@ public class BlackBerryKeyboardView extends View {
     /** The type a key is shaped as: the comma key in the emoji key's place sits in the bottom
      *  row, so it takes the bottom row's gaps (as the period key), not a letter key's. */
     private static KeyType shapeType(KeyDef k) {
-        return k.emojiHost ? KeyType.PERIOD : k.type;
+        if (k.type == KeyType.KEYBOARD) return KeyType.SYMBOLS;
+        return k.emojiHost || k.bottomRow ? KeyType.PERIOD : k.type;
     }
 
     private float materialTopInsetDp(KeyType type, boolean soft) {
@@ -5824,6 +6029,8 @@ public class BlackBerryKeyboardView extends View {
     private final KeyIcon msMenu = new KeyIcon(getContext(), R.drawable.ms_widgets_fill1);
     private final KeyIcon msIncognito = new KeyIcon(getContext(), R.drawable.ms_verified_user_w400);
     private final KeyIcon msMic = new KeyIcon(getContext(), R.drawable.ms_mic_w400);
+    private final KeyIcon msMicBig = new KeyIcon(getContext(), R.drawable.ms_mic);
+    private final KeyIcon msKeyboard = new KeyIcon(getContext(), R.drawable.ms_keyboard);
 
     /** One vector icon, drawn centred and square at a given size, tinted only when its color changes. */
     private static final class KeyIcon {
@@ -6240,6 +6447,7 @@ public class BlackBerryKeyboardView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+        if (listenScreen && !isResizeDragMode) return onListenTouch(event);
         float x = event.getX();
         float y = event.getY();
         float sugBottom = getSuggestionBarHeight();

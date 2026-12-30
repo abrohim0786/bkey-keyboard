@@ -43,6 +43,8 @@ final class UrduUi {
         TEXT.put("Couldn't load the sticker", "اسٹیکر لوڈ نہیں ہو سکا");
         TEXT.put("Microphone permission is needed", "مائیکروفون کی اجازت درکار ہے");
         TEXT.put("No internet connection for voice typing", "وائس ٹائپنگ کے لیے انٹرنیٹ کنکشن نہیں ہے");
+        TEXT.put("Listening… tap to pause", "سن رہا ہے… روکنے کے لیے تھپتھپائیں");
+        TEXT.put("Paused. Tap to continue", "رکا ہوا ہے۔ جاری رکھنے کے لیے تھپتھپائیں");
         TEXT.put("Voice typing failed", "وائس ٹائپنگ نہیں ہو سکی");
         TEXT.put("Voice typing isn't available on this device", "اس ڈیوائس پر وائس ٹائپنگ دستیاب نہیں ہے");
         TEXT.put("GIF copied — paste it here", "GIF کاپی ہو گیا — یہاں پیسٹ کریں");

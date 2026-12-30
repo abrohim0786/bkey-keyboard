@@ -42,6 +42,8 @@ final class GermanUi {
         TEXT.put("Couldn't load the sticker", "Sticker konnte nicht geladen werden");
         TEXT.put("Microphone permission is needed", "Mikrofonberechtigung erforderlich");
         TEXT.put("No internet connection for voice typing", "Keine Internetverbindung für die Spracheingabe");
+        TEXT.put("Listening… tap to pause", "Ich höre zu… zum Pausieren tippen");
+        TEXT.put("Paused. Tap to continue", "Pausiert. Zum Fortfahren tippen");
         TEXT.put("Voice typing failed", "Spracheingabe fehlgeschlagen");
         TEXT.put("Voice typing isn't available on this device", "Spracheingabe ist auf diesem Gerät nicht verfügbar");
         TEXT.put("GIF copied — paste it here", "GIF kopiert – hier einfügen");

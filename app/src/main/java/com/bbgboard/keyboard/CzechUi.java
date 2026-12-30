@@ -42,6 +42,8 @@ final class CzechUi {
         TEXT.put("Couldn't load the sticker", "Nálepku nelze načíst");
         TEXT.put("Microphone permission is needed", "Je potřeba oprávnění k mikrofonu");
         TEXT.put("No internet connection for voice typing", "Pro hlasové zadávání chybí připojení k internetu");
+        TEXT.put("Listening… tap to pause", "Poslouchám… klepnutím pozastavíte");
+        TEXT.put("Paused. Tap to continue", "Pozastaveno. Klepnutím pokračujte");
         TEXT.put("Voice typing failed", "Hlasové zadávání selhalo");
         TEXT.put("Voice typing isn't available on this device", "Hlasové zadávání není na tomto zařízení dostupné");
         TEXT.put("GIF copied — paste it here", "GIF zkopírován — vložte ho sem");

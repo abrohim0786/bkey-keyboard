@@ -44,6 +44,8 @@ final class HindiUi {
         TEXT.put("Couldn't load the sticker", "स्टिकर लोड नहीं हो सका");
         TEXT.put("Microphone permission is needed", "माइक्रोफ़ोन की अनुमति चाहिए");
         TEXT.put("No internet connection for voice typing", "वॉइस टाइपिंग के लिए इंटरनेट कनेक्शन नहीं है");
+        TEXT.put("Listening… tap to pause", "सुन रहा है… रोकने के लिए टैप करें");
+        TEXT.put("Paused. Tap to continue", "रुका हुआ है। जारी रखने के लिए टैप करें");
         TEXT.put("Voice typing failed", "वॉइस टाइपिंग नहीं हो सकी");
         TEXT.put("Voice typing isn't available on this device", "इस डिवाइस पर वॉइस टाइपिंग उपलब्ध नहीं है");
         TEXT.put("GIF copied — paste it here", "GIF कॉपी हो गया — यहाँ पेस्ट करें");

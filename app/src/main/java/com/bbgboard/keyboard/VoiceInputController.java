@@ -171,7 +171,7 @@ final class VoiceInputController {
 
         @Override
         public void onPartialResults(Bundle partialResults) {
-            String text = firstResult(partialResults);
+            String text = listening ? firstResult(partialResults) : null;   // none after a cancel
             if (text != null && !text.isEmpty()) {
                 lastSpeechTime = SystemClock.uptimeMillis();
                 callback.onPartial(text);
@@ -181,7 +181,7 @@ final class VoiceInputController {
         // Continuous session: one finished sentence; listening goes on.
         @Override
         public void onSegmentResults(Bundle segmentResults) {
-            String text = firstResult(segmentResults);
+            String text = listening ? firstResult(segmentResults) : null;
             if (text != null && !text.isEmpty()) {
                 lastSpeechTime = SystemClock.uptimeMillis();
                 callback.onResult(text);
@@ -196,7 +196,7 @@ final class VoiceInputController {
         // A normal (not continuous) session: the engine didn't support it, so it ends here.
         @Override
         public void onResults(Bundle results) {
-            String text = firstResult(results);
+            String text = listening ? firstResult(results) : null;
             // Deliver the final text first: it replaces the partial text still being composed.
             // Stopping first would lock the partial text into the field and the final text
             // would then be added a second time ("hello hello").

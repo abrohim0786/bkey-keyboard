@@ -42,6 +42,8 @@ final class GreekUi {
         TEXT.put("Couldn't load the sticker", "Δεν ήταν δυνατή η φόρτωση του αυτοκόλλητου");
         TEXT.put("Microphone permission is needed", "Απαιτείται άδεια για το μικρόφωνο");
         TEXT.put("No internet connection for voice typing", "Δεν υπάρχει σύνδεση στο διαδίκτυο για φωνητική πληκτρολόγηση");
+        TEXT.put("Listening… tap to pause", "Σας ακούω… πατήστε για παύση");
+        TEXT.put("Paused. Tap to continue", "Σε παύση. Πατήστε για συνέχεια");
         TEXT.put("Voice typing failed", "Η φωνητική πληκτρολόγηση απέτυχε");
         TEXT.put("Voice typing isn't available on this device", "Η φωνητική πληκτρολόγηση δεν είναι διαθέσιμη σε αυτήν τη συσκευή");
         TEXT.put("GIF copied — paste it here", "Το GIF αντιγράφηκε — επικολλήστε το εδώ");

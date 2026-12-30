@@ -42,6 +42,8 @@ final class CatalanUi {
         TEXT.put("Couldn't load the sticker", "No s'ha pogut carregar l'adhesiu");
         TEXT.put("Microphone permission is needed", "Cal el permís del micròfon");
         TEXT.put("No internet connection for voice typing", "No hi ha connexió a internet per a l'escriptura per veu");
+        TEXT.put("Listening… tap to pause", "Escoltant… toca per posar en pausa");
+        TEXT.put("Paused. Tap to continue", "En pausa. Toca per continuar");
         TEXT.put("Voice typing failed", "L'escriptura per veu ha fallat");
         TEXT.put("Voice typing isn't available on this device", "L'escriptura per veu no està disponible en aquest dispositiu");
         TEXT.put("GIF copied — paste it here", "GIF copiat — enganxa'l aquí");

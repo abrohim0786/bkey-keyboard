@@ -43,6 +43,8 @@ final class TurkishUi {
         TEXT.put("Couldn't load the sticker", "Çıkartma yüklenemedi");
         TEXT.put("Microphone permission is needed", "Mikrofon izni gerekiyor");
         TEXT.put("No internet connection for voice typing", "Sesle yazma için internet bağlantısı yok");
+        TEXT.put("Listening… tap to pause", "Dinliyorum… duraklatmak için dokunun");
+        TEXT.put("Paused. Tap to continue", "Duraklatıldı. Devam etmek için dokunun");
         TEXT.put("Voice typing failed", "Sesle yazma başarısız oldu");
         TEXT.put("Voice typing isn't available on this device", "Sesle yazma bu cihazda kullanılamıyor");
         TEXT.put("GIF copied — paste it here", "GIF kopyalandı — buraya yapıştırın");

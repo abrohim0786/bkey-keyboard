@@ -42,6 +42,8 @@ final class SwahiliUi {
         TEXT.put("Couldn't load the sticker", "Imeshindwa kupakia kibandiko");
         TEXT.put("Microphone permission is needed", "Ruhusa ya maikrofoni inahitajika");
         TEXT.put("No internet connection for voice typing", "Hakuna intaneti kwa kuandika kwa sauti");
+        TEXT.put("Listening… tap to pause", "Ninasikiliza… gusa kusitisha");
+        TEXT.put("Paused. Tap to continue", "Imesitishwa. Gusa kuendelea");
         TEXT.put("Voice typing failed", "Kuandika kwa sauti kumeshindikana");
         TEXT.put("Voice typing isn't available on this device", "Kuandika kwa sauti hakupatikani kwenye kifaa hiki");
         TEXT.put("GIF copied — paste it here", "GIF imenakiliwa — ibandike hapa");
