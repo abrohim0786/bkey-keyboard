@@ -2474,6 +2474,20 @@ public class BlackBerryKeyboardView extends View {
      * are dropped; accented letters only appear on the Spanish layout; and while Shift/Caps is
      * off, the capital version of the letter is offered (so it never conflicts with Shift).
      */
+    /** English, with "Symbols on long-press" on: the common accents, four a letter at most, so the
+     *  options stay in one row. */
+    private static final Map<String, String> ENGLISH_ALTS = new HashMap<>();
+    static {
+        ENGLISH_ALTS.put("a", "á,à,â,ä");
+        ENGLISH_ALTS.put("e", "é,è,ê,ë");
+        ENGLISH_ALTS.put("i", "í,ì,î,ï");
+        ENGLISH_ALTS.put("o", "ó,ò,ô,ö");
+        ENGLISH_ALTS.put("u", "ú,ù,û,ü");
+        ENGLISH_ALTS.put("n", "ñ");
+        ENGLISH_ALTS.put("c", "ç");
+        ENGLISH_ALTS.put("s", "ß");
+    }
+
     private static final Map<String, String> FRENCH_ALTS = new HashMap<>();
     static {
         FRENCH_ALTS.put("a", "à,â,æ");
@@ -2614,6 +2628,15 @@ public class BlackBerryKeyboardView extends View {
             if (acc != null) for (String a : acc.split(",")) it.add(shifted ? a.toUpperCase(Locale.ROOT) : a);
             if (!shifted) it.add(letter.toUpperCase(Locale.ROOT));
             return it;
+        }
+        if (KeyboardPreferences.LANG_EN.equals(currentLangCode) && prefs.isLetterSymbolsEnabled()) {
+            // Its symbol goes first (withLetterSymbols), then these, then the capital.
+            List<String> en = new ArrayList<>();
+            String acc = ENGLISH_ALTS.get(letter.toLowerCase(Locale.ROOT));
+            // ß has no one-letter capital in everyday use, so it stays ß with Shift on.
+            if (acc != null) for (String a : acc.split(",")) en.add(shifted && !"ß".equals(a) ? a.toUpperCase(Locale.ROOT) : a);
+            if (!shifted) en.add(letter.toUpperCase(Locale.ROOT));
+            return en;
         }
         // English: lowercase keys long-press to their capital only; the numbers show up only
         // while Shift/Caps is on.

@@ -24,6 +24,8 @@ public class LetterSymbolsTest {
 
     private final KeyboardPreferences prefs = new KeyboardPreferences(RuntimeEnvironment.getApplication());
 
+    private boolean shift;
+
     @SuppressWarnings("unchecked")
     private Map<String, BlackBerryKeyboardView.KeyDef> letters(String lang) throws Exception {
         Context c = RuntimeEnvironment.getApplication();
@@ -33,6 +35,14 @@ public class LetterSymbolsTest {
         v.measure(View.MeasureSpec.makeMeasureSpec(1170, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.AT_MOST));
         v.layout(0, 0, 1170, v.getMeasuredHeight());
+        if (shift) {
+            Field s = BlackBerryKeyboardView.class.getDeclaredField("isShift");
+            s.setAccessible(true);
+            s.set(v, true);
+            java.lang.reflect.Method rebuild = BlackBerryKeyboardView.class.getDeclaredMethod("rebuildKeys");
+            rebuild.setAccessible(true);
+            rebuild.invoke(v);
+        }
         Field f = BlackBerryKeyboardView.class.getDeclaredField("rows");
         f.setAccessible(true);
         Map<String, BlackBerryKeyboardView.KeyDef> out = new HashMap<>();
@@ -72,13 +82,26 @@ public class LetterSymbolsTest {
     @Test
     public void whereTheyAre() throws Exception {
         prefs.setLetterSymbolsEnabled(true);
-        assertEquals(Arrays.asList("!", "N"), letters("en").get("n").alts);
+        assertEquals(Arrays.asList("!", "ñ", "N"), letters("en").get("n").alts);
+        assertEquals(Arrays.asList("3", "é", "è", "ê", "ë", "E"), letters("en").get("e").alts);
+        assertEquals(Arrays.asList("#", "ß", "S"), letters("en").get("s").alts);
+        assertEquals(Arrays.asList("4", "R"), letters("en").get("r").alts);
+        for (BlackBerryKeyboardView.KeyDef k : letters("en").values()) assertTrue(k.main, k.alts.size() <= 6);
+        assertEquals(Arrays.asList("!", "N"), letters("id").get("n").alts);
         assertEquals(Arrays.asList("3", "é", "E"), letters("es").get("e").alts);
         assertEquals(Arrays.asList("#", "ś", "S"), letters("pl").get("s").alts);
         assertTrue(letters("ar").get("س").alts.isEmpty());
         prefs.setNumberRowEnabled(true);
         assertEquals(Arrays.asList("Q"), letters("en").get("q").alts);
-        assertEquals(Arrays.asList("@", "A"), letters("en").get("a").alts);
+        assertEquals(Arrays.asList("@", "á", "à", "â", "ä", "A"), letters("en").get("a").alts);
+    }
+
+    @Test
+    public void englishWithShift() throws Exception {
+        prefs.setLetterSymbolsEnabled(true);
+        shift = true;
+        assertEquals(Arrays.asList("3", "É", "È", "Ê", "Ë"), letters("en").get("E").alts);
+        assertEquals(Arrays.asList("#", "ß"), letters("en").get("S").alts);
     }
 
     @Test
