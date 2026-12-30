@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.BooleanSupplier;
 
 /**
  * Talks to KLIPY's GIF API (klipy.com) — a single app-wide key, used for every user, so no
@@ -74,6 +75,16 @@ final class KlipyClient {
         fetch(BASE + "search?per_page=" + PER_PAGE + "&page=" + page + "&rating=" + RATING + "&q=" + enc(query), cb);
     }
 
+    /** The first few GIFs for words still being typed; skipped when they have changed by its turn. */
+    static void searchFew(String query, int count, BooleanSupplier wanted, Callback cb) {
+        fetchJson(BASE + "search?per_page=" + count + "&page=1&rating=" + RATING + "&q=" + enc(query), KlipyClient::parse, wanted, cb::onResult);
+    }
+
+    /** The same for stickers. */
+    static void searchFewStickers(String query, int count, BooleanSupplier wanted, StickerCallback cb) {
+        fetchJson(STICKERS + "search?per_page=" + count + "&page=1&rating=" + RATING + "&q=" + enc(query), KlipyClient::parseStickers, wanted, cb::onResult);
+    }
+
     /** A KLIPY sticker: an animated preview for the grid, and the files it can be sent as. */
     static final class StickerResult {
         final String previewUrl;
@@ -125,7 +136,12 @@ final class KlipyClient {
     }
 
     private static <T> void fetchJson(String urlStr, Parser<T> parser, Done<T> cb) {
+        fetchJson(urlStr, parser, () -> true, cb);
+    }
+
+    private static <T> void fetchJson(String urlStr, Parser<T> parser, BooleanSupplier wanted, Done<T> cb) {
         EXECUTOR.execute(() -> {
+            if (!wanted.getAsBoolean()) return;
             HttpURLConnection conn = null;
             try {
                 conn = (HttpURLConnection) new URL(urlStr).openConnection();

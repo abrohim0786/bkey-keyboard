@@ -371,7 +371,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     /** The emoji search's results above its field. */
     /** The box above the fields is at least this tall (its margins included). */
     private static final int SEARCH_TOP_BOX_MIN_DP = 50;
-    private FrameLayout searchBoxCredit;
+    /** KLIPY's credit inside the field that searches it. */
+    private View searchFieldCredit;
     private TextView gifCancelBtnView;
     // Emoji search reuses the GIF search bar above the keyboard: the typed words sit at the
     // start of the bar and the matching emoji scroll beside them, so the emoji grid loses no space.
@@ -1266,7 +1267,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         emojiSearchResultsScroll.setVisibility(View.GONE);
 
         // Above every field, a box like the field: the sticker's live preview (a tap changes its
-        // color), the emoji found, or KLIPY's credit over its GIF and sticker search.
+        // color), the emoji found, or the first GIFs and stickers found (no box around those).
         stickerMakeRow = new LinearLayout(this);
         stickerMakeRow.setOrientation(LinearLayout.VERTICAL);
         stickerMakeRow.setGravity(Gravity.CENTER);
@@ -1305,10 +1306,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         stickerMakeRow.addView(emojiSearchResultsScroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (BuildConfig.GIF_ENABLED) {
-            searchBoxCredit = new FrameLayout(this);
-            searchBoxCredit.addView(buildKlipyCredit(), new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
-            stickerMakeRow.addView(searchBoxCredit, new LinearLayout.LayoutParams(
+            stickerMakeRow.addView(buildSearchStrip(), new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
         LinearLayout.LayoutParams lpMakeRow = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(STICKER_MAKE_ROW_DP - 10));
@@ -1353,6 +1351,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         gifQueryDisplay.setEllipsize(android.text.TextUtils.TruncateAt.START);
         gifQueryDisplay.setPadding(dp(14), 0, dp(6), 0);
         gifBarRow.addView(gifQueryDisplay, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+
+        if (BuildConfig.GIF_ENABLED) {
+            searchFieldCredit = buildKlipyCredit();
+            LinearLayout.LayoutParams lpCredit = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lpCredit.leftMargin = dp(8);
+            gifBarRow.addView(searchFieldCredit, lpCredit);
+        }
 
         searchFieldIcon = new ModernIconView(this, ModernIconView.ICON_SEARCH, labelC(), Color.TRANSPARENT);
         searchFieldIcon.setStyle(0.9f, 1.7f);
@@ -1524,6 +1530,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             klipyStickerSearchMode = false;
             applySearchBarMode();
             if (gifSearchBar != null) gifSearchBar.setVisibility(View.GONE);
+            closeSearchStrip();
             if (keyboardView != null) {
                 ViewGroup.LayoutParams lp = keyboardView.getLayoutParams();
                 if (lp instanceof FrameLayout.LayoutParams) {
@@ -2363,6 +2370,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         applyNavigationBarColor();
         gifQueryBuilder.setLength(0);
         gifLastQuery = null;
+        closeSearchStrip();
         updateGifSearchBoxDisplay(null);
         suppressEmojiTabScrollSync = true;
         if (gifPanel != null) gifPanel.setVisibility(View.GONE);
@@ -2551,9 +2559,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private void fitSearchTopBox() {
         if (stickerMakeRow == null || stickerMakeStage == null) return;
         int box = searchTopBoxPx() - dp(10);   // less its 8dp margin above and 2dp below
-        ViewGroup.LayoutParams lr = stickerMakeRow.getLayoutParams();
-        if (lr.height != box) {
+        LinearLayout.LayoutParams lr = (LinearLayout.LayoutParams) stickerMakeRow.getLayoutParams();
+        // The GIFs and stickers found run off the screen's edge, as they scroll that way.
+        int right = searchingKlipy() ? 0 : dp(10);
+        if (lr.height != box || lr.rightMargin != right) {
             lr.height = box;
+            lr.rightMargin = right;
             stickerMakeRow.setLayoutParams(lr);
         }
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) stickerMakeStage.getLayoutParams();
@@ -8664,7 +8675,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (searchFieldIcon != null) searchFieldIcon.setColors(labelC(), Color.TRANSPARENT);
         if (stickerSaveBtn != null) stickerSaveBtn.setColors(labelC(), Color.TRANSPARENT);
         if (stickerMakeHint != null) stickerMakeHint.setTextColor(subC());
-        if (stickerMakeRow != null) stickerMakeRow.setBackground(gifFloatingPillBg());
+        if (stickerMakeRow != null) stickerMakeRow.setBackground(searchingKlipy() ? null : gifFloatingPillBg());
         if (gifCancelBtnView != null) {
             gifCancelBtnView.setTextColor(labelC());
             gifCancelBtnView.setBackground(cancelBtnBg());
@@ -8790,6 +8801,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         applyNavigationBarColor();
         String typed = gifQueryBuilder.toString().trim();
         if (gifSearchBar != null) gifSearchBar.setVisibility(View.GONE);
+        closeSearchStrip();
         if (keyboardView != null) {
             ViewGroup.LayoutParams lp = keyboardView.getLayoutParams();
             if (lp instanceof FrameLayout.LayoutParams) {
@@ -8847,6 +8859,169 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
         if (emojiSearchMode) refreshEmojiSearchResults();
         if (stickerMakeMode) refreshStickerMakePreview();
+        if (gifSearchFocused && searchingKlipy()) refreshSearchStrip();
+    }
+
+    // ---- The first GIFs or stickers found, over the field while its words are typed. ----
+
+    /** At most this many are shown there; Enter opens the panel with all of them. */
+    private static final int SEARCH_STRIP_MAX = 20;
+    /** The words are looked up once typing pauses this long, not at every letter. */
+    private static final long SEARCH_STRIP_PAUSE_MS = 350L;
+    private HorizontalScrollView searchStrip;
+    private LinearLayout searchStripRow;
+    /** What the strip shows or is loading ("g" or "s" and the words), null when nothing. */
+    private String searchStripFor;
+    private volatile int searchStripGen = 0;
+    private Runnable searchStripLoad;
+
+    /** The open field searches KLIPY's GIFs or stickers. */
+    private boolean searchingKlipy() {
+        return BuildConfig.GIF_ENABLED && !emojiSearchMode && !stickerMakeMode;
+    }
+
+    private View buildSearchStrip() {
+        searchStrip = new HorizontalScrollView(this);
+        searchStrip.setHorizontalScrollBarEnabled(false);
+        searchStrip.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        searchStrip.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        searchStripRow = new LinearLayout(this);
+        searchStripRow.setOrientation(LinearLayout.HORIZONTAL);
+        searchStripRow.setPadding(0, 0, dp(10), 0);
+        searchStrip.addView(searchStripRow, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        searchStrip.setOnScrollChangeListener((v, x, y, ox, oy) -> loadNearStripTiles());
+        searchStripRow.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> loadNearStripTiles());
+        return searchStrip;
+    }
+
+    /** Looks up the typed words once typing pauses; what is trending while there are none. */
+    private void refreshSearchStrip() {
+        if (searchStripRow == null) return;
+        final boolean stickers = klipyStickerSearchMode;
+        final String q = gifQueryBuilder.toString().trim();
+        String key = (stickers ? "s" : "g") + q;
+        if (key.equals(searchStripFor)) return;
+        boolean otherKind = searchStripFor == null || searchStripFor.charAt(0) != key.charAt(0);
+        searchStripFor = key;
+        final int gen = ++searchStripGen;
+        uiHandler.removeCallbacks(searchStripLoad);
+        // Until the new ones come, the last ones stay; plain tiles when there are none.
+        if (otherKind) fillSearchStrip(null, null, stickers);
+        KlipyClient.Callback gifs = (results, error) -> {
+            if (gen != searchStripGen) return;
+            if (error != null) searchStripFailed();
+            else fillSearchStrip(results, null, false);
+        };
+        KlipyClient.StickerCallback found = (results, error) -> {
+            if (gen != searchStripGen) return;
+            if (error != null) searchStripFailed();
+            else fillSearchStrip(null, results, true);
+        };
+        if (q.isEmpty()) {
+            if (stickers) {
+                if (klipyStickerResults != null && "".equals(klipyStickerResultsFor)) found.onResult(klipyStickerResults, null);
+                else KlipyClient.trendingStickers(1, found);
+            } else {
+                loadTrendingGifs(gifs);
+            }
+            return;
+        }
+        searchStripLoad = () -> {
+            if (stickers) KlipyClient.searchFewStickers(q, SEARCH_STRIP_MAX, () -> gen == searchStripGen, found);
+            else KlipyClient.searchFew(q, SEARCH_STRIP_MAX, () -> gen == searchStripGen, gifs);
+        };
+        uiHandler.postDelayed(searchStripLoad, otherKind ? 0L : SEARCH_STRIP_PAUSE_MS);
+    }
+
+    /** Shows what was found, plain tiles while both lists are null, or that there is nothing. */
+    private void fillSearchStrip(List<KlipyClient.GifResult> gifs, List<KlipyClient.StickerResult> stickers, boolean ofStickers) {
+        clearSearchStripTiles();
+        int h = searchTopBoxPx() - dp(10);
+        if (gifs == null && stickers == null) {
+            for (int i = 0; i < 6; i++) addStripTile(ofStickers ? h : Math.round(h * (i % 2 == 0 ? 1.3f : 1f)), h, true);
+        } else if (ofStickers) {
+            for (final KlipyClient.StickerResult st : stickers.subList(0, Math.min(SEARCH_STRIP_MAX, stickers.size()))) {
+                ImageView iv = addStripTile(h, h, false);
+                iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                iv.setPadding(dp(4), dp(4), dp(4), dp(4));
+                iv.setTag(new MovingTile(st.previewUrl));
+                iv.setContentDescription("Sticker");
+                iv.setOnClickListener(v -> sendKlipySticker(st));
+            }
+        } else {
+            for (final KlipyClient.GifResult gif : gifs.subList(0, Math.min(SEARCH_STRIP_MAX, gifs.size()))) {
+                // Its own shape, kept between 2:3 and 2:1 so none is a sliver or takes the whole strip.
+                float shape = gif.width > 0 && gif.height > 0 ? gif.width / (float) gif.height : 1f;
+                ImageView iv = addStripTile(Math.round(h * Math.max(0.67f, Math.min(2f, shape))), h, true);
+                iv.setTag(new MovingTile(gif.previewUrl));
+                iv.setContentDescription("GIF");
+                iv.setOnClickListener(v -> {
+                    keyboardPrefs.recordUsedGif(gif.previewUrl, gif.fullUrl, gif.width, gif.height);
+                    sendGif(gif.fullUrl);
+                });
+            }
+        }
+        if (searchStripRow.getChildCount() == 0) searchStripSays(uiText("ما فيه نتائج", "No results", "Sin resultados"));
+        searchStrip.scrollTo(0, 0);
+    }
+
+    /** No connection: it says so, and the next letter tries again. */
+    private void searchStripFailed() {
+        clearSearchStripTiles();
+        searchStripSays(uiText("تعذّر التحميل", "Couldn't load", "No se pudo cargar"));
+        searchStripFor = null;
+    }
+
+    private void searchStripSays(String words) {
+        TextView says = new TextView(this);
+        says.setText(words);
+        says.setTextColor(subC());
+        says.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        says.setGravity(Gravity.CENTER_VERTICAL);
+        says.setPadding(dp(8), 0, dp(8), 0);
+        searchStripRow.addView(says, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private ImageView addStripTile(int w, int h, boolean filled) {
+        ImageView iv = new ImageView(this);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        if (filled) {
+            iv.setBackground(roundedBg(panelButtonC(), 10));
+            iv.setClipToOutline(true);
+        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, h);
+        lp.leftMargin = searchStripRow.getChildCount() == 0 ? 0 : dp(6);
+        searchStripRow.addView(iv, lp);
+        return iv;
+    }
+
+    /** Only the pictures on the strip's screen and one beside it play; the rest are let go. */
+    private void loadNearStripTiles() {
+        int w = searchStrip.getWidth(), x = searchStrip.getScrollX();
+        if (w == 0) return;
+        for (int i = 0; i < searchStripRow.getChildCount(); i++) {
+            View v = searchStripRow.getChildAt(i);
+            if (v.getTag() instanceof MovingTile) showTile((ImageView) v, v.getRight() > x - w && v.getLeft() < x + 2 * w);
+        }
+    }
+
+    private void clearSearchStripTiles() {
+        for (int i = 0; i < searchStripRow.getChildCount(); i++) {
+            View v = searchStripRow.getChildAt(i);
+            if (v.getTag() instanceof MovingTile) showTile((ImageView) v, false);
+        }
+        searchStripRow.removeAllViews();
+    }
+
+    /** The field closed: nothing more is looked up, and its pictures stop. */
+    private void closeSearchStrip() {
+        if (searchStripRow == null) return;
+        searchStripFor = null;
+        searchStripGen++;
+        uiHandler.removeCallbacks(searchStripLoad);
+        clearSearchStripTiles();
     }
 
     private void openEmojiSearchKeyboard() {
@@ -8870,7 +9045,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
         if (!emojiSearchMode && emojiSearchResultsRow != null) emojiSearchResultsRow.removeAllViews();
         if (stickerMakeStage != null) stickerMakeStage.setVisibility(stickerMakeMode ? View.VISIBLE : View.GONE);
-        if (searchBoxCredit != null) searchBoxCredit.setVisibility(!stickerMakeMode && !emojiSearchMode ? View.VISIBLE : View.GONE);
+        if (searchFieldCredit != null) searchFieldCredit.setVisibility(searchingKlipy() ? View.VISIBLE : View.GONE);
+        if (searchStrip != null) searchStrip.setVisibility(searchingKlipy() ? View.VISIBLE : View.GONE);
         if (searchFieldIcon != null) {
             searchFieldIcon.setVisibility(stickerMakeMode ? View.GONE : View.VISIBLE);
             boolean searches = !emojiSearchMode && !stickerMakeMode;
@@ -9063,13 +9239,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         gifHasMore = false;
         gifLoadingMore = false;
         gifMainGrid = null;
-        final boolean kept = isTrending && gifTrending != null
-                && SystemClock.elapsedRealtime() - gifTrendingAt < GIF_TRENDING_KEEP_MS;
         KlipyClient.Callback cb = (results, error) -> {
-            if (isTrending && !kept && error == null && !results.isEmpty()) {
-                gifTrending = results;
-                gifTrendingAt = SystemClock.elapsedRealtime();
-            }
             if (gifGrid == null || gifStatusText == null || gen != gifGen) return;
             if (error != null) {
                 gifStatusText.setText(uiText("تعذّر التحميل: ", "Couldn't load: ", "No se pudo cargar: ") + error);
@@ -9087,13 +9257,23 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             gifHasMore = true;
             fillGifSections(new ArrayList<>(), results, !isTrending);
         };
-        if (kept) {
+        if (isTrending) loadTrendingGifs(cb);
+        else KlipyClient.search(query, 1, cb);
+    }
+
+    /** The trending GIFs: the kept ones while they are fresh. */
+    private void loadTrendingGifs(KlipyClient.Callback cb) {
+        if (gifTrending != null && SystemClock.elapsedRealtime() - gifTrendingAt < GIF_TRENDING_KEEP_MS) {
             cb.onResult(gifTrending, null);
-        } else if (isTrending) {
-            KlipyClient.trending(1, cb);
-        } else {
-            KlipyClient.search(query, 1, cb);
+            return;
         }
+        KlipyClient.trending(1, (results, error) -> {
+            if (error == null && !results.isEmpty()) {
+                gifTrending = results;
+                gifTrendingAt = SystemClock.elapsedRealtime();
+            }
+            cb.onResult(results, error);
+        });
     }
 
     // ---- More GIFs as the grid is scrolled near its end, a page at a time, as GIF pickers do. ----
@@ -9125,21 +9305,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private void loadNearTiles(View v, int y, int from, int to) {
         Object tag = v.getTag();
         if (tag instanceof MovingTile) {
-            MovingTile tile = (MovingTile) tag;
-            boolean near = y + v.getHeight() > from && y < to;
-            if (near == tile.loaded) return;
-            tile.loaded = near;
-            try {
-                if (near) {
-                    Glide.with(this).load(tile.url)
-                            .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(160))
-                            .into((ImageView) v);
-                } else {
-                    Glide.with(this).clear(v);
-                }
-            } catch (Exception e) {
-                AppLogger.log("BlackBerryImeService", "loadNearTiles()", e);
-            }
+            showTile((ImageView) v, y + v.getHeight() > from && y < to);
             return;
         }
         if (v instanceof ViewGroup) {
@@ -9148,6 +9314,25 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 View c = g.getChildAt(i);
                 loadNearTiles(c, y + c.getTop(), from, to);
             }
+        }
+    }
+
+    /** Loads a tile's picture, or lets go of it. */
+    private void showTile(ImageView v, boolean near) {
+        MovingTile tile = (MovingTile) v.getTag();
+        if (near == tile.loaded) return;
+        tile.loaded = near;
+        try {
+            if (near) {
+                Glide.with(this).load(tile.url)
+                        .disallowHardwareConfig()   // the search field's strip is drawn into a picture as it closes
+                        .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(160))
+                        .into(v);
+            } else {
+                Glide.with(this).clear(v);
+            }
+        } catch (Exception e) {
+            AppLogger.log("BlackBerryImeService", "showTile()", e);
         }
     }
 
