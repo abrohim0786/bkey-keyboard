@@ -59,6 +59,8 @@ charge l'arabe, l'anglais, l'espagnol, le français, l'hindi, l'ourdou, le portu
 
 ### Fonctionnalités <img src="docs/icons/rocket.svg" width="24" height="24" align="absmiddle" alt="">
 
+<p align="center"><a href="https://youtu.be/Pky9FMUrWlQ"><img src="docs/images/video.jpg" alt="Vidéo de bkey" width="100%"></a></p>
+
 <table>
 <tr>
 <td width="50%"><img src="docs/gifs/swipe_up_suggestion.gif?v=4" alt="Glisser vers le haut pour accepter une suggestion" width="100%"><br><sub><b>Glissez vers le haut</b> sur une suggestion pour l'accepter</sub></td>

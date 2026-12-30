@@ -60,6 +60,8 @@
 
 <div dir="rtl">
 
+<p align="center"><a href="https://youtu.be/Pky9FMUrWlQ"><img src="docs/images/video.jpg" alt="فيديو bkey" width="100%"></a></p>
+
 <table>
 <tr>
 <td width="50%"><img src="docs/gifs/swipe_up_suggestion.gif?v=4" alt="سحب للأعلى لقبول الاقتراح" width="100%"><br><sub><b>اسحب للأعلى</b> على الاقتراح لقبوله</sub></td>

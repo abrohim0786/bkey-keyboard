@@ -66,6 +66,8 @@ tailored experience for each.
 
 ### Features <img src="docs/icons/rocket.svg" width="24" height="24" align="absmiddle" alt="">
 
+<p align="center"><a href="https://youtu.be/Pky9FMUrWlQ"><img src="docs/images/video.jpg" alt="bkey video" width="100%"></a></p>
+
 <table>
 <tr>
 <td width="50%"><img src="docs/gifs/swipe_up_suggestion.gif?v=4" alt="Swipe up to accept a suggestion" width="100%"><br><sub><b>Swipe up</b> on a suggestion to accept it</sub></td>

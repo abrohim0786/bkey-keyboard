@@ -59,6 +59,8 @@ totalmente compatible con árabe, inglés, español, francés, hindi, urdu, port
 
 ### Funciones <img src="docs/icons/rocket.svg" width="24" height="24" align="absmiddle" alt="">
 
+<p align="center"><a href="https://youtu.be/Pky9FMUrWlQ"><img src="docs/images/video.jpg" alt="Vídeo de bkey" width="100%"></a></p>
+
 <table>
 <tr>
 <td width="50%"><img src="docs/gifs/swipe_up_suggestion.gif?v=4" alt="Desliza hacia arriba para aceptar una sugerencia" width="100%"><br><sub><b>Desliza hacia arriba</b> sobre una sugerencia para aceptarla</sub></td>
