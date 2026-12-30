@@ -2,8 +2,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/banner-light.png?v=14">
-    <img src="docs/images/banner.png?v=14" alt="bkey — a classic-style Android keyboard, swipe up to accept a suggestion and swipe sideways to delete" width="100%">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/banner-light.png?v=15">
+    <img src="docs/images/banner.png?v=15" alt="bkey — a classic-style Android keyboard, swipe up to accept a suggestion and swipe sideways to delete" width="100%">
   </picture>
 </p>
 
