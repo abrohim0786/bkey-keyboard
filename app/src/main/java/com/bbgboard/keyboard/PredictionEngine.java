@@ -2487,6 +2487,9 @@ public class PredictionEngine {
     private List<String> lastExtras = Collections.emptyList();
     private static final int MAX_EXTRAS = 14;
 
+    /** A saved email address shows once this many characters are typed. */
+    private static final int EMAIL_AFTER_CHARS = 5;
+
     /** The field asks for an email address. */
     private volatile boolean emailField = false;
 
@@ -2700,8 +2703,7 @@ public class PredictionEngine {
                 for (String w : candidates) {
                     if (!isTrustedWord(w)) continue;
                     if (!learnedAllowed(w, isArabic)) continue;
-                    // Saved email addresses only show once at least three characters are typed (a two-letter name plus "@" counts).
-                    if (prefixLower.length() < 3 && w.indexOf('@') >= 0) continue;
+                    if (prefixLower.length() < EMAIL_AFTER_CHARS && w.indexOf('@') >= 0) continue;
                     Integer cnt = learnedWords.get(w);
                     if (cnt == null) continue;
                     int cur = scored.containsKey(w) ? scored.get(w) : 0;
@@ -2769,8 +2771,8 @@ public class PredictionEngine {
             List<String> sorted = sortKeysByScoreDesc(scored);
             keepExtras(sorted);
 
-            // "good" is a word of its own: a saved address that starts with it waits at the side,
-            // and takes the middle once the letters are no word ("goodm") or in an email field.
+            // "snoop" is a word of its own: a saved address that starts with it waits at the side,
+            // and takes the middle once the letters are no word ("snoopt") or in an email field.
             String sideEmail = null;
             if (!emailField && !sorted.isEmpty() && sorted.get(0).indexOf('@') > 0 && baseWords.containsKey(prefixLower)) {
                 sideEmail = sorted.get(0);

@@ -45,26 +45,36 @@ public class EmailPlaceTest {
         PredictionEngine e = engine("goodman77@hotmail.com", "snooptiger4@gmail.com");
         for (boolean both : new boolean[]{false, true}) {
             e.setPartnerLanguage(both ? "fr" : null);
-            check(e, "good", "goodman77@hotmail.com", false);
-            check(e, "Good", "goodman77@hotmail.com", false);
+            check(e, "snoop", "snooptiger4@gmail.com", false);
+            check(e, "Snoop", "snooptiger4@gmail.com", false);
             check(e, "goodm", "goodman77@hotmail.com", true);
             check(e, "goodman7", "goodman77@hotmail.com", true);
-            check(e, "sno", "snooptiger4@gmail.com", true);
             check(e, "snoopt", "snooptiger4@gmail.com", true);
         }
         e.setPartnerLanguage(null);
         e.setEmailField(true);
-        check(e, "good", "goodman77@hotmail.com", true);
-        e.setEmailField(false);
-        assertFalse(e.getThreeSuggestions("go", "", "", false).contains("goodman77@hotmail.com"));
+        check(e, "snoop", "snooptiger4@gmail.com", true);
+    }
+
+    @Test
+    public void anAddressWaitsForFiveLetters() throws Exception {
+        PredictionEngine e = engine("goodman77@hotmail.com", "snooptiger4@gmail.com", "ab@mail.com");
+        for (boolean field : new boolean[]{false, true}) {
+            e.setEmailField(field);
+            for (String typed : new String[]{"s", "sn", "sno", "snoo", "goo", "good", "Good", "ab@", "ab@m"}) {
+                String bar = e.getThreeSuggestions(typed, "", "", false).toString();
+                assertFalse(typed + " " + bar, bar.contains("@") && bar.contains(".com"));
+            }
+            check(e, "ab@ma", "ab@mail.com", true);
+        }
     }
 
     @Test
     public void twoAddressesThatStartAlike() throws Exception {
-        PredictionEngine e = engine("goodman77@hotmail.com", "goodman77@gmail.com");
-        List<String> bar = e.getThreeSuggestions("good", "", "", false);
+        PredictionEngine e = engine("snooptiger4@hotmail.com", "snooptiger4@gmail.com");
+        List<String> bar = e.getThreeSuggestions("snoop", "", "", false);
         assertTrue(bar + "", bar.get(1).indexOf('@') < 0 && (bar.get(0) + bar.get(2)).indexOf('@') > 0);
-        bar = e.getThreeSuggestions("goodm", "", "", false);
+        bar = e.getThreeSuggestions("snoopt", "", "", false);
         assertTrue(bar + "", bar.get(1).indexOf('@') > 0);
     }
 }
