@@ -35,9 +35,9 @@
 <br>
 <a href="https://apt.izzysoft.de/fdroid/index/apk/com.snooptiger9.bkey"><img src="docs/images/badges/izp_bkey.png" alt="Get bkey on IzzyOnDroid" height="48"></a>
 <br>
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v347.apk"><img src="docs/images/badges/dl_bkey_en.png" alt="Download bkey (APK)" height="48"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v348.apk"><img src="docs/images/badges/dl_bkey_en.png" alt="Download bkey (APK)" height="48"></a>
 &nbsp;
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v347.apk"><img src="docs/images/badges/dl_plus_en.png" alt="Download bkey Plus (APK)" height="48"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v348.apk"><img src="docs/images/badges/dl_plus_en.png" alt="Download bkey Plus (APK)" height="48"></a>
 </p>
 
 <p align="center"><sub><a href="#en-download">Compare the three builds</a></sub></p>
@@ -124,7 +124,7 @@ Three builds — pick the one that fits you:
 
 #### <img src="docs/icons/dot-green.svg" width="16" height="16" align="absmiddle" alt=""> bkey
 
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v347.apk"><img src="docs/images/badges/dl_bkey_en.png" alt="Download bkey (APK)" height="44"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v348.apk"><img src="docs/images/badges/dl_bkey_en.png" alt="Download bkey (APK)" height="44"></a>
 &nbsp;
 <a href="https://f-droid.org/packages/com.snooptiger9.bkey/"><img src="docs/images/badges/fd_bkey.png" alt="Get bkey on F-Droid" height="44"></a>
 &nbsp;
@@ -138,7 +138,7 @@ Three builds — pick the one that fits you:
 
 #### <img src="docs/icons/dot-blue.svg" width="16" height="16" align="absmiddle" alt=""> bkey Plus
 
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v347.apk"><img src="docs/images/badges/dl_plus_en.png" alt="Download bkey Plus (APK)" height="44"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v348.apk"><img src="docs/images/badges/dl_plus_en.png" alt="Download bkey Plus (APK)" height="44"></a>
 
 > [!NOTE]
 > bkey Plus can also update from inside the app (Settings → **About & backup** → **Update the app**).
