@@ -64,6 +64,8 @@ public class EmojiPanelHeightTest {
     /** mode: 0 plain, 1 number row, 2 one hand, 3 small bar, 4 large bar, 5 room below. */
     private void check(float size, int mode, boolean roomy) throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();
+        // What the last panel left waiting runs first, or every panel opened stays in memory.
+        if (ime != null) Settle.now(ime);
         KeyboardPreferences p = new KeyboardPreferences(ctx);
         for (String s : new String[]{"", "_land", "_wide", "_wide_land"}) p.setKeyboardScale(s, size);
         p.setEnabledLanguages(Arrays.asList(KeyboardPreferences.LANG_AR));
