@@ -844,12 +844,16 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("show_number_hints", enabled).apply();
     }
 
+    static final int DEFAULT_LONG_PRESS_DELAY_MS = 260;
+    static final int MIN_LONG_PRESS_DELAY_MS = 200;
+    static final int MAX_LONG_PRESS_DELAY_MS = 700;
+
     public int getLongPressDelayMs() {
-        return prefs.getInt("long_press_delay_ms", 260);
+        return prefs.getInt("long_press_delay_ms", DEFAULT_LONG_PRESS_DELAY_MS);
     }
 
     public void setLongPressDelayMs(int delayMs) {
-        int clamped = Math.max(200, Math.min(700, delayMs));
+        int clamped = Math.max(MIN_LONG_PRESS_DELAY_MS, Math.min(MAX_LONG_PRESS_DELAY_MS, delayMs));
         prefs.edit().putInt("long_press_delay_ms", clamped).apply();
     }
 
@@ -1122,6 +1126,15 @@ public class KeyboardPreferences {
     }
 
     /** Symbols page: each key's first long-press symbol shown small in its corner. */
+    /** The long-press of a Latin letter starts with a symbol. */
+    public boolean isLetterSymbolsEnabled() {
+        return prefs.getBoolean("letter_symbols", false);
+    }
+
+    public void setLetterSymbolsEnabled(boolean enabled) {
+        prefs.edit().putBoolean("letter_symbols", enabled).apply();
+    }
+
     public boolean isSymbolHintsEnabled() {
         return prefs.getBoolean("symbol_hints", false);
     }

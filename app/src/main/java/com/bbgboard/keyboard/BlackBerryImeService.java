@@ -197,7 +197,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             "key_font_scale", "keyboard_scale", "bottom_space_dp", "suggestion_bar_scale", "suggestion_text_level"));
     /** Settings that change which keys, tabs or buttons the keyboard is built with. */
     private static final java.util.Set<String> RELOAD_VIEW_PREF_KEYS = new java.util.HashSet<>(java.util.Arrays.asList(
-            "number_row_enabled", "number_row_for_passwords", "symbol_hints", "show_number_hints",
+            "number_row_enabled", "number_row_for_passwords", "symbol_hints", "letter_symbols", "show_number_hints",
             "words_on_keys", "always_uppercase_keycaps_en", "arabic_indic_digits", "voice_button_enabled",
             "gif_tab_enabled", "sticker_tab_enabled", "clip_chip_enabled", "clip_mail_button",
             "clip_phone_button", "screenshot_clip_enabled"));

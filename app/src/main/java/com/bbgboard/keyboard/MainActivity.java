@@ -3252,14 +3252,29 @@ public class MainActivity extends Activity {
                 checked -> prefs.setSymbolHintsEnabled(checked)
         ));
 
+        prefTiles.add(createSwitchTile(
+                tr("رموز بالضغط المطوّل", "Symbols on long-press"),
+                tr("ضغطة مطوّلة على الحرف تعطي رقماً أو رمزاً (للحروف اللاتينية)",
+                        "Long-press a Latin letter for a number or symbol"),
+                prefs.isLetterSymbolsEnabled(),
+                checked -> prefs.setLetterSymbolsEnabled(checked)
+        ));
+
+        View longPressDelay = buildSizerCard(
+                tr("مدة الضغط المطوّل", "Long-press delay"),
+                prefs.getLongPressDelayMs() / 10, KeyboardPreferences.DEFAULT_LONG_PRESS_DELAY_MS / 10,
+                KeyboardPreferences.MIN_LONG_PRESS_DELAY_MS / 10, KeyboardPreferences.MAX_LONG_PRESS_DELAY_MS / 10,
+                v -> prefs.setLongPressDelayMs(v * 10),
+                v -> v * 10 + " ms");
+
         // 0 auto-capitalize, 1 uppercase keycaps, 2 double-space period, 3 apostrophe switch,
         // 4 space after ? !, 5 no space before . , ?, 6 undo after deleting, 7 number row,
-        // 8 number row for passwords, 9 Arabic-Indic digits, 10 symbol hints.
+        // 8 number row for passwords, 9 Arabic-Indic digits, 10 symbol hints, 11 symbols on long-press.
         addGroup(root, tr("الكتابة", "Typing"),
                 prefTiles.get(0), prefTiles.get(2), prefTiles.get(4), prefTiles.get(5), prefTiles.get(6), prefTiles.get(3));
         addGroup(root, tr("الأزرار والأرقام", "Keys & numbers"),
                 prefTiles.get(1), createCommaIconTile(), prefTiles.get(7), prefTiles.get(8), prefTiles.get(9),
-                prefTiles.get(10));
+                prefTiles.get(10), prefTiles.get(11), longPressDelay);
 
         addFoldSection(root, tr("وضع التخفي", "Incognito mode"),
                 createSwitchTile(

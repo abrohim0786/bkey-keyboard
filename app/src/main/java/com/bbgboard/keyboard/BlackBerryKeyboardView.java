@@ -2361,20 +2361,20 @@ public class BlackBerryKeyboardView extends View {
             } else if (isGreek) {
                 rows.addAll(buildGreekRows());
             } else if (isGerman) {
-                rows.addAll(buildGermanRows());
+                rows.addAll(withLetterSymbols(buildGermanRows()));
             } else if (KeyboardPreferences.LANG_SV.equals(currentLangCode)) {
-                rows.addAll(buildSwedishRows());
+                rows.addAll(withLetterSymbols(buildSwedishRows()));
             } else if (isTurkish) {
-                rows.addAll(prefs.getTurkishLayout() == 1 ? buildTurkishQRows() : buildTurkishQwertyRows());
+                rows.addAll(withLetterSymbols(prefs.getTurkishLayout() == 1 ? buildTurkishQRows() : buildTurkishQwertyRows()));
             } else if (KeyboardPreferences.LANG_FR.equals(currentLangCode) && prefs.isFrenchAzerty()) {
-                rows.addAll(buildFrenchAzertyRows());
+                rows.addAll(withLetterSymbols(buildFrenchAzertyRows()));
             } else if (KeyboardPreferences.LANG_NL.equals(currentLangCode) && prefs.isDutchAzerty()) {
                 // Dutch AZERTY (Belgium): the same keys as the French AZERTY, with Dutch accents.
-                rows.addAll(buildFrenchAzertyRows());
+                rows.addAll(withLetterSymbols(buildFrenchAzertyRows()));
             } else {
                 // English, Spanish, Bangla and Hindi share the plain Latin QWERTY -- Bangla and
                 // Hindi ("abc → हिन्दी") are typed in Latin and the service turns them into their script.
-                rows.addAll(buildEnglishQwertyRows());
+                rows.addAll(withLetterSymbols(buildEnglishQwertyRows()));
             }
             numberRowAdded = isNumberRowActive() && !isSymbols;
             if (numberRowAdded) {
@@ -3155,6 +3155,37 @@ public class BlackBerryKeyboardView extends View {
         row3.add(new KeyDef("'", "", Arrays.asList("’", "\"")));
         row3.add(new KeyDef("⌫", "", Collections.<String>emptyList(), KeyType.BACKSPACE, 1.5f));
         return Arrays.asList(row1, row2, row3);
+    }
+
+    /** The symbols of the three letter rows, by the key's place in its row. */
+    private static final String[] LETTER_SYMBOLS = {"1234567890", "@#$%&-+()", "*\"':;!?"};
+
+    /**
+     * With "Symbols on long-press" on, a Latin letter's long-press starts with its symbol, before
+     * the language's own letters and the capital. The digits are left out while the number row is
+     * shown.
+     */
+    private List<List<KeyDef>> withLetterSymbols(List<List<KeyDef>> rows) {
+        if (!prefs.isLetterSymbolsEnabled()) return rows;
+        List<List<KeyDef>> out = new ArrayList<>(rows.size());
+        for (int r = 0; r < rows.size(); r++) {
+            String symbols = r == 0 && isNumberRowActive() ? "" : LETTER_SYMBOLS[r];
+            List<KeyDef> row = new ArrayList<>(rows.get(r).size());
+            int i = 0;
+            for (KeyDef k : rows.get(r)) {
+                boolean letter = k.type == KeyType.CHAR && Character.isLetter(k.main.charAt(0));
+                if (letter && i < symbols.length()) {
+                    String symbol = String.valueOf(symbols.charAt(i++));
+                    List<String> alts = new ArrayList<>(k.alts);
+                    alts.remove(symbol);
+                    alts.add(0, symbol);
+                    k = new KeyDef(k.main, k.sub, alts, k.type, k.weight);
+                }
+                row.add(k);
+            }
+            out.add(row);
+        }
+        return out;
     }
 
     private List<List<KeyDef>> buildSymbolsRows() {
