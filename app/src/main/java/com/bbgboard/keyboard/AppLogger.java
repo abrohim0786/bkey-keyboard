@@ -105,7 +105,8 @@ public final class AppLogger {
             int n;
             while ((n = fis.read(buf)) != -1) bos.write(buf, 0, n);
             fis.close();
-            return new String(bos.toByteArray(), StandardCharsets.UTF_8);
+            // Shown and shared with short class names: ImeService, KeyboardView.
+            return new String(bos.toByteArray(), StandardCharsets.UTF_8).replace("BlackBerry", "");
         } catch (IOException e) {
             return "";
         }
