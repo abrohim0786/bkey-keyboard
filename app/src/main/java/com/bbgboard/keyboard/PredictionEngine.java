@@ -543,6 +543,12 @@ public class PredictionEngine {
     // Same for Greek.
     private final java.util.Set<String> knownFoldedEl =
             java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
+    /** The dictionaries above, each filled only while its language is on. */
+    private final List<java.util.Set<String>> knownInAnyLanguage = Arrays.asList(
+            knownFolded, knownFoldedId, knownFoldedPt, knownFoldedPtBr, knownFoldedDe, knownFoldedFa,
+            knownFoldedTr, knownFoldedFil, knownFoldedIt, knownFoldedMs, knownFoldedPl, knownFoldedUk,
+            knownFoldedNl, knownFoldedRo, knownFoldedCs, knownFoldedCa, knownFoldedSv, knownFoldedSw,
+            knownFoldedVi, knownFoldedHiLatn, knownFoldedEl);
     private volatile boolean learningAllowed = true;
     private volatile boolean dirty = true;
     private volatile String lastSavedWords = "";
@@ -1006,11 +1012,14 @@ public class PredictionEngine {
         if (latinIsHinglish && knownFoldedHiLatn.contains(fold(w))) return true;
         if (isPhoneWord(w)) return true;
         Integer c = learnedWords.get(w);
-        if (c == null || c < 2) return false;
+        if (c == null || c < SURE_AFTER) return false;
         // A new word one letter away from a very common word is usually a slip: it needs a
         // third typing before it is trusted.
         return c >= 3 || !looksLikeSlipOfCommon(w);
     }
+
+    /** Typed this often, a learned word is sure: it is suggested, and saved in a backup. */
+    private static final int SURE_AFTER = 2;
 
     /** Learned words found to be one letter from a very common word, by language (cached). */
     private final Map<String, Boolean> slipOfCommon = new HashMap<>();
@@ -4318,9 +4327,27 @@ public class PredictionEngine {
         return Arrays.asList(leftSlot, primaryCenter, rightSlot);
     }
 
+    /**
+     * The learned words the settings show: sure ones (a word typed once may be a slip) that are the
+     * user's own. An everyday word of a language that is on is learned too, to be suggested sooner,
+     * but it is not a new word.
+     */
+    private boolean isShownWord(String word, int count) {
+        if (count < SURE_AFTER) return false;
+        String f = fold(word);
+        // "اجازه" is the dictionary's "إجازة", as people write it.
+        String withTa = f.endsWith("\u0647") ? f.substring(0, f.length() - 1) + "\u0629" : f;
+        for (java.util.Set<String> known : knownInAnyLanguage) {
+            if (known.contains(f) || known.contains(withTa)) return false;
+        }
+        return true;
+    }
+
     public synchronized int getLearnedWordCount() {
         reloadFromStorage();
-        return learnedWords.size();
+        int n = 0;
+        for (Map.Entry<String, Integer> e : learnedWords.entrySet()) if (isShownWord(e.getKey(), e.getValue())) n++;
+        return n;
     }
 
     public synchronized List<Map.Entry<String, Integer>> getLearnedWordsSorted() {
@@ -4360,11 +4387,13 @@ public class PredictionEngine {
         }
     }
 
+    /** The words of {@link #isShownWord}, most typed first. */
     public synchronized List<LearnedEntry> getLearnedEntries() {
         loadFromPrefs();
         dirty = false;
         List<LearnedEntry> out = new ArrayList<>();
         for (Map.Entry<String, Integer> e : learnedWords.entrySet()) {
+            if (!isShownWord(e.getKey(), e.getValue())) continue;
             Map<String, Integer> nexts = learnedBigrams.get(fold(e.getKey()));
             if (nexts == null) nexts = learnedBigrams.get(e.getKey());
             String summary = "";
@@ -4480,16 +4509,20 @@ public class PredictionEngine {
         saveToPrefs();
     }
 
-    /** Everything the keyboard learned (words, next-word links, language tags) as JSON, for backup. */
+    /** What the keyboard surely learned (words, next-word links, language tags) as JSON, for backup. */
     public synchronized JSONObject exportBackup() {
         loadFromPrefs();
         dirty = false;
         JSONObject out = new JSONObject();
         try {
             JSONObject words = new JSONObject();
-            for (Map.Entry<String, Integer> e : learnedWords.entrySet()) words.put(e.getKey(), e.getValue());
+            for (Map.Entry<String, Integer> e : learnedWords.entrySet()) {
+                if (e.getValue() >= SURE_AFTER) words.put(e.getKey(), e.getValue());
+            }
             JSONObject tags = new JSONObject();
-            for (Map.Entry<String, String> e : learnedWordLatinTag.entrySet()) tags.put(e.getKey(), e.getValue());
+            for (Map.Entry<String, String> e : learnedWordLatinTag.entrySet()) {
+                if (words.has(e.getKey())) tags.put(e.getKey(), e.getValue());
+            }
             out.put("words", words);
             out.put("bigrams", bigramsToJson(learnedBigrams));
             out.put("trigrams", bigramsToJson(learnedTrigrams));
@@ -4541,7 +4574,7 @@ public class PredictionEngine {
     public synchronized int importBackup(JSONObject backup) {
         if (backup == null) return 0;
         loadFromPrefs();
-        int seen = 0;
+        int seen = 0, shown = 0;
         JSONObject words = backup.optJSONObject("words");
         if (words != null) {
             Iterator<String> keys = words.keys();
@@ -4553,6 +4586,7 @@ public class PredictionEngine {
                 Integer old = learnedWords.get(k);
                 learnedWords.put(k, old == null ? c : Math.max(old, c));
                 seen++;
+                if (isShownWord(k, c)) shown++;
             }
         }
         mergeNested(backup.optJSONObject("bigrams"), learnedBigrams);
@@ -4570,7 +4604,7 @@ public class PredictionEngine {
         saveToPrefs();
         loadFromPrefs();
         dirty = false;
-        return seen;
+        return shown;
     }
 
     public synchronized void clearAllLearnedData() {

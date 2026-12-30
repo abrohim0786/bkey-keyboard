@@ -27,6 +27,43 @@ public class LearnedLimitTest {
     }
 
     @Test
+    public void onlyTheUsersOwnSureWordsAreShown() throws Exception {
+        Context ctx = RuntimeEnvironment.getApplication();
+        JSONObject words = new JSONObject().put("oncewordx", 1).put("twicewordx", 2).put("oftenwordx", 7)
+                .put("house", 40).put("هذا", 60).put("اجازه", 9).put("ناشي", 8).put("عشان", 5).put("شوي", 1);
+        ctx.getSharedPreferences("bb_keyboard_learned_prefs", Context.MODE_PRIVATE).edit()
+                .putString("words_v1", words.toString()).commit();
+        KeyboardPreferences prefs = new KeyboardPreferences(ctx);
+        prefs.setEnabledLanguages(Arrays.asList("en", "ar"));
+        PredictionEngine e = new PredictionEngine(ctx, prefs);
+        e.setActiveLatinLanguage("en");
+        assertEquals(Arrays.asList("oftenwordx", "عشان", "twicewordx"), shown(e, "ناشي"));
+        assertEquals(e.getLearnedEntries().size(), e.getLearnedWordCount());
+
+        // A backup keeps how often everyday words are used, and leaves out what was typed once.
+        JSONObject backup = e.exportBackup(), saved = backup.getJSONObject("words");
+        assertEquals(60, saved.getInt("هذا"));
+        assertEquals(7, saved.getInt("oftenwordx"));
+        assertTrue(!saved.has("oncewordx") && !saved.has("شوي"));
+        int before = e.getLearnedWordCount();
+        e.clearAllLearnedData();
+        assertEquals(0, e.getLearnedWordCount());
+        assertEquals(before, e.importBackup(backup));
+        assertEquals(before, e.getLearnedWordCount());
+
+        e.learnFullSentence("oncewordx");
+        e.learnFullSentence("oncewordx");   // typed twice: sure now
+        e.flushPendingSaveBlocking();
+        assertTrue(shown(e, "").contains("oncewordx"));
+    }
+
+    private static java.util.List<String> shown(PredictionEngine e, String but) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (PredictionEngine.LearnedEntry w : e.getLearnedEntries()) if (!w.word.equals(but)) out.add(w.word);
+        return out;
+    }
+
+    @Test
     public void newWordsStayAndOldOnesGo() throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();
         int today = (int) (System.currentTimeMillis() / 86400000L);
@@ -41,13 +78,14 @@ public class LearnedLimitTest {
         prefs.setEnabledLanguages(Arrays.asList("en"));
         PredictionEngine e = new PredictionEngine(ctx, prefs);
         e.setActiveLatinLanguage("en");
-        assertEquals(10000, e.getLearnedWordCount());   // full, and nothing dropped yet
+
+        java.lang.reflect.Field kept = PredictionEngine.class.getDeclaredField("learnedWords");
+        kept.setAccessible(true);
+        assertEquals(10000, ((Map<?, ?>) kept.get(e)).size());   // full, and nothing dropped yet
 
         e.learnFullSentence("brandnewword");
         Set<String> left = new HashSet<>();
         int old = 0, recent = 0;
-        java.lang.reflect.Field kept = PredictionEngine.class.getDeclaredField("learnedWords");
-        kept.setAccessible(true);
         for (Object w : ((Map<?, ?>) kept.get(e)).keySet()) left.add((String) w);
         assertEquals(9000, left.size());
         assertTrue("the word just typed", left.contains("brandnewword"));
