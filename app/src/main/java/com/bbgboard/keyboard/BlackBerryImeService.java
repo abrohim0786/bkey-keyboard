@@ -4424,6 +4424,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             return new String[]{"", lastCompleted, beforeLast};
         } else {
             String currentPrefix = parts.length > 0 ? parts[parts.length - 1] : "";
+            // An opening bracket or quote stays when the word after it is picked or corrected.
+            int start = WordSplit.wordStart(currentPrefix);
+            if (start > 0 && keyboardPrefs.findShortcutExpansion(currentPrefix) == null) {
+                currentPrefix = currentPrefix.substring(start);
+            }
             String prevCompleted = parts.length >= 2 ? parts[parts.length - 2] : "";
             String prevCompleted2 = parts.length >= 3 ? parts[parts.length - 3] : "";
             return new String[]{currentPrefix, prevCompleted, prevCompleted2};
@@ -4453,8 +4458,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
     }
 
-    private static final String LEAD_PUNCT = "¿¡«(\"'“‘[";
-    private static final String TRAIL_PUNCT = ".,!?;:؟،؛۔)»\"”…।॥]";
+    private static final String LEAD_PUNCT = "¿¡«(\"'“‘[{<";
+    private static final String TRAIL_PUNCT = ".,!?;:؟،؛۔)»\"”…।॥]}>";
 
     static String keepEdgePunctuation(String typed, String correction) {
         if (typed == null || correction == null) return correction;
@@ -5645,6 +5650,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             // reuses a space that already follows it instead of adding a second one.
             int tail = wordTailAfterCursor(ic);
             int afterLen = tail + (spaceAfterCursor(ic, tail) ? 1 : 0);
+            chosen = keepEdgePunctuation(currentPrefix, chosen);   // "wat)": the bracket stays
             replaceAroundCursor(ic, currentPrefix.length(), afterLen, chosen + spaceAfter(chosen));
             if (learnableChoice) learnInBackground(learnAs, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
             keyboardPrefs.incrementFlickWordCount();
@@ -5653,7 +5659,11 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         } else {
             CharSequence beforeCs = textBefore(ic, 2);
             String before = beforeCs != null ? beforeCs.toString() : "";
-            String prefixSpace = (!before.isEmpty() && !Character.isWhitespace(before.charAt(before.length() - 1))) ? " " : "";
+            char last = before.isEmpty() ? ' ' : before.charAt(before.length() - 1);
+            // "word." needs a space before the next word; "word (" does not.
+            boolean opened = WordSplit.isOpening(last)
+                    && (before.length() < 2 || Character.isWhitespace(before.charAt(0)) || WordSplit.isOpening(before.charAt(0)));
+            String prefixSpace = Character.isWhitespace(last) || opened ? "" : " ";
             if (spaceAfterCursor(ic, 0)) ic.deleteSurroundingText(0, 1);
             ic.commitText(prefixSpace + chosen + spaceAfter(chosen), 1);
             if (learnableChoice) learnInBackground(learnAs, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());

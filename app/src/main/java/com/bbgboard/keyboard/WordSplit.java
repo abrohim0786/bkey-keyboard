@@ -1,11 +1,42 @@
 package com.bbgboard.keyboard;
 
-/** Splits a token like "French,indoi" (no space after the comma) into "French" and "indoi". */
+/**
+ * Finds the word in what is typed between two spaces: "French,indoi" (no space after the comma) is
+ * "French" and "indoi", and the word of "(wat" is "wat".
+ */
 final class WordSplit {
     private WordSplit() {}
 
+    /** Brackets and quotes that open before a word and are not part of it. */
+    private static final String BRACKETS = "([{<«‹“„";
+    private static final String OPENING = BRACKETS + "\"'‘¿¡";
+
     private static boolean isSoft(char c) {
-        return c == ',' || c == ';' || c == ':' || c == '،' || c == '؛';
+        return c == ',' || c == ';' || c == ':' || c == '،' || c == '؛' || BRACKETS.indexOf(c) >= 0;
+    }
+
+    /** Where the word of the token starts: after its opening marks when a letter follows them, or
+     *  when there is nothing else; otherwise 0 ("(5", "<3"). A word in single quotes keeps both:
+     *  the one that closes it looks like an apostrophe. */
+    static int wordStart(String token) {
+        int n = token.length(), i = 0;
+        boolean quoted = n > 1 && isSingleQuote(token.charAt(n - 1));
+        while (i < n && OPENING.indexOf(token.charAt(i)) >= 0 && !(quoted && isSingleQuote(token.charAt(i)))) i++;
+        return i == n || Character.isLetter(token.charAt(i)) || isSingleQuote(token.charAt(i)) ? i : 0;
+    }
+
+    private static boolean isSingleQuote(char c) {
+        return c == '\'' || c == '‘' || c == '’';
+    }
+
+    /** A letter, or a vowel sign after it (Bangla, Hindi, Arabic). */
+    private static boolean endsWord(char c) {
+        int t = Character.getType(c);
+        return Character.isLetter(c) || t == Character.NON_SPACING_MARK || t == Character.COMBINING_SPACING_MARK;
+    }
+
+    static boolean isOpening(char c) {
+        return OPENING.indexOf(c) >= 0;
     }
 
     /** Returns {head, tail} when the token is letters + separator + letters, otherwise null. */
@@ -24,7 +55,7 @@ final class WordSplit {
         while (end > 0 && isSoft(token.charAt(end - 1))) end--;
         int start = cut + 1;
         if (end <= 0 || start >= token.length()) return null;
-        if (!Character.isLetter(token.charAt(end - 1)) || !Character.isLetter(token.charAt(start))) return null;
+        if (!endsWord(token.charAt(end - 1)) || !Character.isLetter(token.charAt(start))) return null;
         return new String[]{token.substring(0, end), token.substring(start)};
     }
 }

@@ -810,6 +810,47 @@ public class TypingFlowTest {
         pickTwoWordsMidText("আমি ", "খাই", "ভা", "এ");
     }
 
+    /** Brackets and quotes around a word stay when it is picked from the bar, in every language. */
+    @Test
+    public void bracketsAroundAPickedWordStay() throws Exception {
+        String[][] langs = {{"bn", "ভা"}, {"en", "wat"}, {"ar", "كيف"}, {"fr", "bonj"}, {"hi", "नम"}, {"fa", "سلا"}, {"ru", "прив"}};
+        String[][] marks = {{"(", ")"}, {"[", "]"}, {"{", "}"}, {"<", ">"}, {"\"", "\""}, {"“", "”"}, {"«", "»"}, {"(\"", "\")"}};
+        for (String[] l : langs) {
+            ime.onDestroy();
+            new KeyboardPreferences(RuntimeEnvironment.getApplication()).setBanglaLayout(2);
+            start(l[0]);
+            for (String[] m : marks) {
+                pickAfter(l[1] + " " + m[0], l[1], "");
+                pickAfter(l[1] + " " + m[0], l[1], m[1]);
+                openField();   // the bracket alone: the next word goes right after it
+                type(l[1] + " " + m[0], true);
+                ime.onSwipeUpSuggestion(1);
+                report();
+                assertTrue(text(), text().startsWith(l[1] + " " + m[0]) && text().charAt(l[1].length() + 1 + m[0].length()) != ' ');
+            }
+            pickAfter(l[1] + "(", l[1], "");
+        }
+    }
+
+    @Test
+    public void quotesAroundACorrectedWordStay() throws Exception {
+        for (String[] q : new String[][]{{"(teh", "(the "}, {"\"teh\"", "\"the\" "}, {"'teh'", "'teh' "}, {"<3", "<3 "}, {":(", ":( "}}) {
+            openField();
+            type(q[0] + " ", true);
+            assertEquals(q[1], text().toLowerCase());
+        }
+    }
+
+    private void pickAfter(String before, String typed, String after) throws Exception {
+        openField();
+        type(before + typed + after, true);
+        String word = barWords().get(1);
+        assertTrue(word, !word.isEmpty() && Character.isLetter(word.charAt(0)));
+        ime.onSwipeUpSuggestion(1);
+        report();
+        assertEquals(before + (word.endsWith(after) ? word : word + after) + " ", text());
+    }
+
     @Test
     public void typingAfterAMidTextPickAddsOneSpaceOnly() throws Exception {
         putCursorIn("I want ", " today");

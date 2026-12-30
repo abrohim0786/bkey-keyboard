@@ -1,6 +1,7 @@
 package com.bbgboard.keyboard;
 
 import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 import org.junit.Test;
@@ -18,6 +19,22 @@ public class WordSplitTest {
     @Test
     public void usesLastSeparator() {
         assertArrayEquals(new String[]{"a,b", "c"}, WordSplit.splitAtSoftPunct("a,b,c"));
+    }
+
+    @Test
+    public void openingMarksAreNotPartOfTheWord() {
+        assertArrayEquals(new String[]{"word", "in"}, WordSplit.splitAtSoftPunct("word(in"));
+        assertArrayEquals(new String[]{"ভা", "ভা"}, WordSplit.splitAtSoftPunct("ভা(ভা"));
+        assertEquals(1, WordSplit.wordStart("(word"));
+        assertEquals(2, WordSplit.wordStart("(\"ভাল"));
+        assertEquals(1, WordSplit.wordStart("("));
+        assertEquals(1, WordSplit.wordStart("'tis"));
+        assertEquals(0, WordSplit.wordStart("'word'"));
+        assertEquals(1, WordSplit.wordStart("('word'"));
+        assertEquals(0, WordSplit.wordStart("word"));
+        assertEquals(0, WordSplit.wordStart("(5"));
+        assertEquals(0, WordSplit.wordStart("<3"));
+        assertEquals(0, WordSplit.wordStart(""));
     }
 
     @Test
