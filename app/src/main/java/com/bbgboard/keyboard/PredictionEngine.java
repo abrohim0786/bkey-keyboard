@@ -482,73 +482,27 @@ public class PredictionEngine {
         return w != null && !phoneFolded.isEmpty() && phoneFolded.contains(fold(w));
     }
     private Context appContext;
-    private final java.util.Set<String> knownFolded =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Indonesian words count as known only while Indonesian is active, so turning Indonesian on
-    // never stops an English/Spanish/French typo from being fixed just because it is an Indonesian word.
-    private final java.util.Set<String> knownFoldedId =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Portuguese (Portugal) and Portuguese (Brazil): known only while that one is active.
-    private final java.util.Set<String> knownFoldedPt =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    private final java.util.Set<String> knownFoldedPtBr =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for German: its words never stop an English/Spanish/French typo from being fixed.
-    private final java.util.Set<String> knownFoldedDe =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Persian: its words never stop an Arabic or Urdu typo from being fixed.
-    private final java.util.Set<String> knownFoldedFa =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Turkish: its words never stop an English/Spanish/French typo from being fixed.
-    private final java.util.Set<String> knownFoldedTr =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Filipino.
-    private final java.util.Set<String> knownFoldedFil =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Italian.
-    private final java.util.Set<String> knownFoldedIt =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Malay.
-    private final java.util.Set<String> knownFoldedMs =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Polish.
-    private final java.util.Set<String> knownFoldedPl =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Dutch.
-    private final java.util.Set<String> knownFoldedUk =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    private final java.util.Set<String> knownFoldedNl =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Romanian.
-    private final java.util.Set<String> knownFoldedRo =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Czech.
-    private final java.util.Set<String> knownFoldedCs =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Catalan.
-    private final java.util.Set<String> knownFoldedCa =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Swedish.
-    private final java.util.Set<String> knownFoldedSv =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Swahili.
-    private final java.util.Set<String> knownFoldedSw =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Vietnamese.
-    private final java.util.Set<String> knownFoldedVi =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Hinglish.
-    private final java.util.Set<String> knownFoldedHiLatn =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Greek.
-    private final java.util.Set<String> knownFoldedEl =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    /** The dictionaries above, each filled only while its language is on. */
-    private final List<java.util.Set<String>> knownInAnyLanguage = Arrays.asList(
-            knownFolded, knownFoldedId, knownFoldedPt, knownFoldedPtBr, knownFoldedDe, knownFoldedFa,
-            knownFoldedTr, knownFoldedFil, knownFoldedIt, knownFoldedMs, knownFoldedPl, knownFoldedUk,
-            knownFoldedNl, knownFoldedRo, knownFoldedCs, knownFoldedCa, knownFoldedSv, knownFoldedSw,
-            knownFoldedVi, knownFoldedHiLatn, knownFoldedEl);
+    /**
+     * The word indexes that count as known words in every language. The other languages count only
+     * while they are active, so turning one on never stops another language's typo from being fixed
+     * just because it is a word there.
+     */
+    private final List<java.util.TreeMap<String, List<String>>> knownAlways = Arrays.asList(
+            baseArByFold, baseEnByFold, baseEsByFold, baseFrByFold, baseHiByFold, baseBnByFold, baseUrByFold, baseRuByFold);
+    /** Every language's word index, each filled only once its language is on. */
+    private final List<java.util.TreeMap<String, List<String>>> knownInAnyLanguage = Arrays.asList(
+            baseArByFold, baseEnByFold, baseEsByFold, baseFrByFold, baseHiByFold, baseBnByFold, baseUrByFold, baseRuByFold,
+            baseIdByFold, basePtByFold, basePtBrByFold, baseDeByFold, baseFaByFold, baseTrByFold, baseFilByFold,
+            baseItByFold, baseMsByFold, basePlByFold, baseUkByFold, baseNlByFold, baseRoByFold, baseCsByFold,
+            baseCaByFold, baseSvByFold, baseSwByFold, baseViByFold, baseHiLatnByFold, baseElByFold);
+
+    private static boolean inAny(List<java.util.TreeMap<String, List<String>>> indexes, String folded) {
+        for (java.util.TreeMap<String, List<String>> index : indexes) {
+            if (!index.isEmpty() && index.containsKey(folded)) return true;
+        }
+        return false;
+    }
+
     private volatile boolean learningAllowed = true;
     private volatile boolean dirty = true;
     private volatile String lastSavedWords = "";
@@ -757,6 +711,9 @@ public class PredictionEngine {
                     l.addAll(e.getValue());
                 }
             }
+            packLists(tmpBare);
+            packLists(tmpNoApos);
+            packLists(tmpToneless);
             LengthIndex tmpLen = new LengthIndex(tmpIdx.keySet());
             synchronized (this) {
                 if (vietnameseBare) {
@@ -776,27 +733,6 @@ public class PredictionEngine {
                     bareIdx.putAll(tmpBare);
                 }
             }
-            if (KeyboardPreferences.LANG_ID.equals(lang)) knownFoldedId.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_PT.equals(lang)) knownFoldedPt.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_PT_BR.equals(lang)) knownFoldedPtBr.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_DE.equals(lang)) knownFoldedDe.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_FA.equals(lang)) knownFoldedFa.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_TR.equals(lang)) knownFoldedTr.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_FIL.equals(lang)) knownFoldedFil.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_IT.equals(lang)) knownFoldedIt.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_MS.equals(lang)) knownFoldedMs.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_PL.equals(lang)) knownFoldedPl.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_NL.equals(lang)) knownFoldedNl.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_RO.equals(lang)) knownFoldedRo.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_CS.equals(lang)) knownFoldedCs.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_CA.equals(lang)) knownFoldedCa.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_SV.equals(lang)) knownFoldedSv.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_SW.equals(lang)) knownFoldedSw.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_UK.equals(lang)) knownFoldedUk.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_EL.equals(lang)) knownFoldedEl.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_VI.equals(lang)) knownFoldedVi.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_HI_LATN.equals(lang)) knownFoldedHiLatn.addAll(tmpIdx.keySet());
-            else knownFolded.addAll(tmpIdx.keySet());
         } catch (Throwable t) {
             loadedLangs.remove(lang);
             AppLogger.log("PredictionEngine", "loadLanguage(" + lang + ")", t instanceof Exception ? (Exception) t : new Exception(t));
@@ -989,27 +925,8 @@ public class PredictionEngine {
 
     private boolean isTrustedWord(String w) {
         if (looksLikeEmail(w)) return true;
-        if (knownFolded.contains(fold(w))) return true;
-        if (latinIsIndonesian && knownFoldedId.contains(fold(w))) return true;
-        if (latinIsPortugal && knownFoldedPt.contains(fold(w))) return true;
-        if (latinIsBrazil && knownFoldedPtBr.contains(fold(w))) return true;
-        if (latinIsGerman && knownFoldedDe.contains(fold(w))) return true;
-        if (latinIsFarsi && knownFoldedFa.contains(fold(w))) return true;
-        if (latinIsTurkish && knownFoldedTr.contains(fold(TurkishCase.lowerIs(w)))) return true;
-        if (latinIsFilipino && knownFoldedFil.contains(fold(w))) return true;
-        if (latinIsItalian && knownFoldedIt.contains(fold(w))) return true;
-        if (latinIsMalay && knownFoldedMs.contains(fold(w))) return true;
-        if (latinIsPolish && knownFoldedPl.contains(fold(w))) return true;
-        if (latinIsDutch && knownFoldedNl.contains(fold(w))) return true;
-        if (latinIsRomanian && knownFoldedRo.contains(fold(w))) return true;
-        if (latinIsCzech && knownFoldedCs.contains(fold(w))) return true;
-        if (latinIsCatalan && knownFoldedCa.contains(fold(w))) return true;
-        if (latinIsSwedish && knownFoldedSv.contains(fold(w))) return true;
-        if (latinIsSwahili && knownFoldedSw.contains(fold(w))) return true;
-        if (latinIsUkrainian && knownFoldedUk.contains(fold(w))) return true;
-        if (latinIsGreek && knownFoldedEl.contains(fold(w))) return true;
-        if (latinIsVietnamese && knownFoldedVi.contains(fold(w))) return true;
-        if (latinIsHinglish && knownFoldedHiLatn.contains(fold(w))) return true;
+        if (inAny(knownAlways, fold(w))) return true;
+        if (currentLatinByFold().containsKey(latinIsTurkish ? fold(TurkishCase.lowerIs(w)) : fold(w))) return true;
         if (isPhoneWord(w)) return true;
         Integer c = learnedWords.get(w);
         if (c == null || c < SURE_AFTER) return false;
@@ -1134,7 +1051,9 @@ public class PredictionEngine {
                 default: sb.append(Character.toLowerCase(c));
             }
         }
-        return sb.toString();
+        // Most words fold to themselves: the same string is kept, not a copy of it.
+        String folded = sb.toString();
+        return folded.equals(w) ? w : folded;
     }
 
     /** Latin accents dropped (á→a, ç→c, œ stays); ñ is a letter of its own and is kept. */
@@ -1406,6 +1325,16 @@ public class PredictionEngine {
                 index.put(f, list);
             }
             list.add(w);
+        }
+        packLists(index);
+    }
+
+    /** Most keys of a bundled index have one word: no spare room is kept in their lists. */
+    private static void packLists(Map<String, List<String>> index) {
+        for (Map.Entry<String, List<String>> e : index.entrySet()) {
+            List<String> l = e.getValue();
+            if (l.size() == 1) e.setValue(Collections.singletonList(l.get(0)));
+            else ((ArrayList<String>) l).trimToSize();
         }
     }
 
@@ -2589,7 +2518,7 @@ public class PredictionEngine {
 
     /**
      * How well the active language knows a word: 2 in its main list, 1 only among its extra words,
-     * 0 not at all (knownFolded cannot tell, it is shared by several languages).
+     * 0 not at all (isTrustedWord cannot tell: some languages count as known in every other).
      */
     private int ownLevel(String w) {
         if (w.isEmpty()) return 0;
@@ -4178,15 +4107,15 @@ public class PredictionEngine {
     }
 
     private List<String> sortKeysByScoreDesc(final Map<String, Integer> scored) {
-        List<String> keys = new ArrayList<>(scored.keySet());
-        Collections.sort(keys, (a, b) -> {
-            int sa = scored.containsKey(a) ? scored.get(a) : 0;
-            int sb = scored.containsKey(b) ? scored.get(b) : 0;
-            if (sa != sb) return Integer.compare(sb, sa);
-
-            if (a.length() != b.length()) return Integer.compare(a.length(), b.length());
-            return a.compareTo(b);
+        List<Map.Entry<String, Integer>> byScore = new ArrayList<>(scored.entrySet());
+        Collections.sort(byScore, (a, b) -> {
+            int c = Integer.compare(b.getValue(), a.getValue());
+            if (c != 0) return c;
+            c = Integer.compare(a.getKey().length(), b.getKey().length());
+            return c != 0 ? c : a.getKey().compareTo(b.getKey());
         });
+        List<String> keys = new ArrayList<>(byScore.size());
+        for (Map.Entry<String, Integer> e : byScore) keys.add(e.getKey());
         return keys;
     }
 
@@ -4339,10 +4268,7 @@ public class PredictionEngine {
         String f = fold(word);
         // "اجازه" is the dictionary's "إجازة", as people write it.
         String withTa = f.endsWith("\u0647") ? f.substring(0, f.length() - 1) + "\u0629" : f;
-        for (java.util.Set<String> known : knownInAnyLanguage) {
-            if (known.contains(f) || known.contains(withTa)) return false;
-        }
-        return true;
+        return !inAny(knownInAnyLanguage, f) && !inAny(knownInAnyLanguage, withTa);
     }
 
     public synchronized int getLearnedWordCount() {
