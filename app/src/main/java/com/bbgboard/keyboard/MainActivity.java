@@ -3563,7 +3563,7 @@ public class MainActivity extends Activity {
 
         root.addView(buildSizerCard(
                 tr("حجم الحروف داخل المربعات", "Key letter size"),
-                Math.round(prefs.getKeyFontScale() / KeyboardPreferences.DEFAULT_KEY_FONT_SCALE * 100), 100, 50, 130,
+                Math.round(prefs.getKeyFontScale() / KeyboardPreferences.DEFAULT_KEY_FONT_SCALE * 100), 100, 50, KeyboardPreferences.MAX_KEY_FONT_PERCENT,
                 pct -> prefs.setKeyFontScale(pct / 100f * KeyboardPreferences.DEFAULT_KEY_FONT_SCALE),
                 pct -> pct + "%"));
 

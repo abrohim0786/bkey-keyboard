@@ -537,14 +537,18 @@ public class KeyboardPreferences {
     }
 
     /** Key letter size shown as 100%. */
-    public static final float DEFAULT_KEY_FONT_SCALE = 1.03f;
-    public static final float MAX_KEY_FONT_SCALE = DEFAULT_KEY_FONT_SCALE * 1.30f;
+    public static final float DEFAULT_KEY_FONT_SCALE = 1.0609f;
+    public static final int MAX_KEY_FONT_PERCENT = 127;
+    public static final float MAX_KEY_FONT_SCALE = DEFAULT_KEY_FONT_SCALE * MAX_KEY_FONT_PERCENT / 100f;
+    /** Earlier defaults (each was shown as 100%): those users stay on the default. */
+    private static final float[] OLD_DEFAULT_KEY_FONT_SCALES = {1.0f, 1.02f, 1.03f};
 
     public float getKeyFontScale() {
         float v = prefs.getFloat("key_font_scale", DEFAULT_KEY_FONT_SCALE);
-        // 1.0 and 1.02 were earlier defaults (shown as 100%): keep those users on the default.
-        if (Math.abs(v - 1.0f) < 0.0005f || Math.abs(v - 1.02f) < 0.0005f) return DEFAULT_KEY_FONT_SCALE;
-        // 130% is the largest size now; bigger values saved before are shown at 130%.
+        for (float old : OLD_DEFAULT_KEY_FONT_SCALES) {
+            if (Math.abs(v - old) < 0.0001f) return DEFAULT_KEY_FONT_SCALE;
+        }
+        // Values saved before there was a largest size are shown at the largest.
         return Math.min(v, MAX_KEY_FONT_SCALE);
     }
 
