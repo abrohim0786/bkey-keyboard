@@ -59,7 +59,7 @@ totalmente compatible con árabe, inglés, español, francés, hindi, urdu, port
 
 ### Funciones <img src="docs/icons/rocket.svg" width="24" height="24" align="absmiddle" alt="">
 
-<p align="center"><a href="https://youtu.be/Pky9FMUrWlQ"><img src="docs/images/video.jpg" alt="Vídeo de bkey" width="100%"></a></p>
+https://github.com/user-attachments/assets/5de48358-05dc-49bc-aee8-a6b1cbb5adfa
 
 <table>
 <tr>
