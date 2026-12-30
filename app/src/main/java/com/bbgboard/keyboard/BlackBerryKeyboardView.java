@@ -3873,6 +3873,7 @@ public class BlackBerryKeyboardView extends View {
             bounceKey = null;
         }
 
+        cornerHint = "";   // the doubled keys of a split keyboard carry no hint
         for (KeyDef dup : splitDuplicateKeys) {
             Paint dupBg = (dup == visualPressedKey && !isDragging) ? keyPressedPaint : keyBgPaint;
             drawStyledKeyCell(canvas, dup, dupBg);
@@ -4200,6 +4201,7 @@ public class BlackBerryKeyboardView extends View {
         final String subStr = k.sub;
         // On the round keys the riyal hint collides with the $, so it stays on long-press only.
         boolean hideRiyalHint = keyboardStyle == KeyboardPreferences.STYLE_CIRCLES && "\uFDFC".equals(subStr);
+        cornerHint = "";
         if (!subStr.isEmpty() && !hideRiyalHint) {
             // Same style-aware corner math as the globe key's badge: the old fallback for
             // every style except Material/Soft-round just offset from the RAW cell corner,
@@ -4266,6 +4268,10 @@ public class BlackBerryKeyboardView extends View {
             float desiredInkTop = visibleTop + safeMargin;
             float x = desiredInkRight - subFit[1];
             float baselineY = desiredInkTop - subFit[2];
+            cornerHint = subStr;
+            cornerHintSize = subFit[0];
+            cornerHintX = x;
+            cornerHintY = baselineY;
             Paint.Align prevAlign = subTextPaint.getTextAlign();
             subTextPaint.setTextAlign(Paint.Align.LEFT);
             canvas.drawText(subStr, x, baselineY, subTextPaint);
@@ -4550,7 +4556,74 @@ public class BlackBerryKeyboardView extends View {
             mainTextPaint.setTextSize(size * fit[0]);
             y = k.rect.centerY() - (mainTextPaint.descent() + mainTextPaint.ascent()) / 2f + 1.5f * density;
         }
-        return nudgeInside(y, fit[1], fit[2], cellTop, cellTop + cellH);
+        y = nudgeInside(y, fit[1], fit[2], cellTop, cellTop + cellH);
+        return k.type == KeyType.CHAR && !cornerHint.isEmpty() ? clearOfHint(k, label, y, cellTop + cellH) : y;
+    }
+
+    /** The corner hint drawn on the current key ("" when it has none), and where. */
+    private String cornerHint = "";
+    private float cornerHintSize, cornerHintX, cornerHintY;
+    private final java.util.HashMap<String, float[]> hintClearCache = new java.util.HashMap<>();
+    private static final float HINT_MIN_LETTER = 0.8f;
+
+    /**
+     * A letter whose ink meets the corner hint's ink (Bangla on short keys) goes down by up to 3dp,
+     * and only when that isn't enough gets smaller, to 80% at most. Every other letter stays as it
+     * was. Worked out once per letter, hint and key size.
+     */
+    private float clearOfHint(KeyDef k, String label, float y, float bottom) {
+        float size = mainTextPaint.getTextSize();
+        String key = label + '|' + cornerHint + '|' + Math.round(size * 10f) + '|' + Math.round(cornerHintSize * 10f)
+                + '|' + Math.round(cornerHintX - k.rect.centerX()) + '|' + Math.round(y - cornerHintY)
+                + '|' + Math.round(bottom - y) + '|' + Math.round(mainTextPaint.getTextScaleX() * 100f);
+        float[] fit = hintClearCache.get(key);
+        if (fit == null) {
+            fit = findClearOfHint(k, label, y, bottom);
+            if (hintClearCache.size() > 600) hintClearCache.clear();
+            hintClearCache.put(key, fit);
+        }
+        if (fit[0] < 1f) mainTextPaint.setTextSize(size * fit[0]);
+        return y + fit[1];
+    }
+
+    /** {size factor, move down} that keeps the letter's ink off the hint's. */
+    private float[] findClearOfHint(KeyDef k, String label, float y, float bottom) {
+        Path hint = new Path();
+        Paint hintPaint = new Paint(subTextPaint);
+        hintPaint.setTextAlign(Paint.Align.LEFT);
+        hintPaint.setTextSize(cornerHintSize);
+        hintPaint.getTextPath(cornerHint, 0, cornerHint.length(), cornerHintX, cornerHintY, hint);
+        // A hairline of room around the hint.
+        hintPaint.setStyle(Paint.Style.FILL_AND_STROKE);
+        hintPaint.setStrokeWidth(1f * density);
+        hintPaint.getFillPath(hint, hint);
+
+        Paint letterPaint = new Paint(mainTextPaint);
+        float size = mainTextPaint.getTextSize();
+        Path letter = new Path();
+        RectF ink = new RectF();
+        float scale = 1f, room = 0f;
+        while (true) {
+            letterPaint.setTextSize(size * scale);
+            letterPaint.getTextPath(label, 0, label.length(), k.rect.centerX(), y, letter);
+            if (scale == 1f && !inkMeets(letter, hint, 0f)) return new float[]{1f, 0f};
+            letter.computeBounds(ink, true);
+            room = Math.max(0f, Math.min(3f * density, bottom - ink.bottom));
+            if (!inkMeets(letter, hint, room)) break;
+            if (scale <= HINT_MIN_LETTER) return new float[]{scale, room};
+            scale = Math.max(HINT_MIN_LETTER, scale - 0.05f);
+        }
+        // No lower than it needs to go.
+        for (float part = 0f; part < 1f; part += 0.25f) {
+            if (!inkMeets(letter, hint, room * part)) return new float[]{scale, room * part};
+        }
+        return new float[]{scale, room};
+    }
+
+    private static boolean inkMeets(Path letter, Path hint, float down) {
+        Path moved = new Path();
+        letter.offset(0f, down, moved);
+        return moved.op(hint, Path.Op.INTERSECT) && !moved.isEmpty();
     }
 
     // Moves a baseline only as far as needed for the ink (inkTop..inkBottom, relative to the
