@@ -4635,7 +4635,7 @@ public class BlackBerryKeyboardView extends View {
     }
 
     /** The letter preview against its key. */
-    private static final float PREVIEW_SCALE = 1.15f;
+    private static final float PREVIEW_SCALE = 1.13f;
 
     /** Where a key's pop-ups end: close above the key as drawn, not above its touch area. */
     private float popupBottom(KeyDef key, float gapDp) {
@@ -4690,7 +4690,7 @@ public class BlackBerryKeyboardView extends View {
         float left = cx - bubbleW / 2f;
         if (left < 4f * density) left = 4f * density;
         if (left + bubbleW > getWidth() - 4f * density) left = getWidth() - 4f * density - bubbleW;
-        float bottom = popupBottom(key, 5.5f), highest = 0.5f * density - dy;
+        float bottom = popupBottom(key, 6f), highest = 0.5f * density - dy;
         if (bottom - bubbleH < highest) {
             // On a screen too short for a tall bubble it is made shorter (never below a
             // square), rather than coming down over its key.

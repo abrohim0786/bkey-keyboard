@@ -29,7 +29,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
-/** The key preview: 15% bigger than its key on every row, just above it, its letter inside and never smaller than on the key. */
+/** The key preview: 13% bigger than its key on every row, just above it, its letter inside and never smaller than on the key. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w390dp-h844dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -100,9 +100,9 @@ public class KeyPreviewTest {
                         String id = lang + " " + k.main + " at " + text + " size " + size;
                         RectF box = bubble(v);
                         shape.invoke(v, k, key);   // the key as drawn
-                        assertEquals(id, 5.5f * dp, key.top - box.bottom, 1.1f);
-                        assertEquals(id, key.height() * 1.15f, box.height(), 1.1f);
-                        assertEquals(id, key.width() * 1.15f, box.width(), 1.1f);
+                        assertEquals(id, 6f * dp, key.top - box.bottom, 1.1f);
+                        assertEquals(id, key.height() * 1.13f, box.height(), 1.1f);
+                        assertEquals(id, key.width() * 1.13f, box.width(), 1.1f);
                         View layer = v.keyPreviewLayer();
                         Paint p = (Paint) get(layer, "textPaint");
                         String label = (String) get(layer, "label");
