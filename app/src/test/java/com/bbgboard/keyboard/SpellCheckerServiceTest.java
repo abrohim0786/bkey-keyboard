@@ -81,6 +81,31 @@ public class SpellCheckerServiceTest {
     }
 
     @Test
+    public void spokenArabicIsNotMarkedAndTyposStillAre() throws Exception {
+        SpellCheckerService.Session s = session(KeyboardPreferences.LANG_AR);
+        for (String w : ("حبيب انا بكره باخذه اجازه اكدلي بتكون فيه عشان ابلغهم اني بيقول حتكون هتكون بتروح بتشوف "
+                + "باكون تاكدلي ابغى شفتها وين ليش هذي وش جيبلي سويلي بيتصل بتجي ماعندي الحين").split(" ")) {
+            assertEquals(w, false, marked(s.onGetSuggestions(new TextInfo(w), 3)));
+        }
+        for (String w : "المدرشة السيارت الجامغة المستشقى الحكونة الرياش المملطة".split(" ")) {
+            assertEquals(w, true, marked(s.onGetSuggestions(new TextInfo(w), 3)));
+        }
+    }
+
+    @Test
+    public void spokenArabicNeedsACommonWordInside() throws Exception {
+        java.util.Map<String, Integer> rank = new java.util.HashMap<>();
+        rank.put("تكون", 19);
+        rank.put("اكد", 300);
+        rank.put("نادره", 30000);
+        assertTrue(BkeySpellCheckerService.knownInSpokenArabic("بتكون", rank));
+        assertTrue(BkeySpellCheckerService.knownInSpokenArabic("اكدلي", rank));
+        assertEquals(false, BkeySpellCheckerService.knownInSpokenArabic("متكون", rank));
+        assertEquals(false, BkeySpellCheckerService.knownInSpokenArabic("بنادره", rank));   // a rare word inside
+        assertEquals(false, BkeySpellCheckerService.knownInSpokenArabic("بتكةن", rank));
+    }
+
+    @Test
     public void arabicWrittenWithoutHamzaOrWithHaIsNotMarked() throws Exception {
         SpellCheckerService.Session s = session(KeyboardPreferences.LANG_AR);
         for (String w : new String[]{"انا", "مدرسه", "الى"}) {

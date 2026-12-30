@@ -413,7 +413,8 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         for (String lang : langs) {
             Map<String, Integer> rank = (Map<String, Integer>) foldedDict(getApplicationContext(), lang)[0];
             String t = spellFold(typed, lang);
-            if (rank.containsKey(t) || knownWithClitic(t, rank)) {
+            if (rank.containsKey(t) || knownWithClitic(t, rank)
+                    || (KeyboardPreferences.LANG_AR.equals(lang) && knownInSpokenArabic(t, rank))) {
                 out.known = true;
                 return out;
             }
@@ -482,6 +483,25 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         if (a <= 0 || a != w.lastIndexOf('\'')) return false;
         if (a == w.length() - 2 && w.charAt(a + 1) == 's') return rank.containsKey(w.substring(0, a));
         return a <= 2 && rank.containsKey(w.substring(a + 1));
+    }
+
+    /** ... to me, to you, to him: written joined to the word before it in spoken Arabic. */
+    private static final String[] ARABIC_TO_SOMEONE = {"لي", "لك", "له", "لها", "لهم", "لنا", "لكم"};
+
+    /**
+     * Spoken Arabic joins to a common word what the dictionary's written Arabic does not: ب, ح or ه
+     * before a present verb (بتكون, حيقول) and "to someone" after a word (اكدلي). Known when the
+     * common word inside is. w: folded, as the dictionary's words are.
+     */
+    static boolean knownInSpokenArabic(String w, Map<String, Integer> rank) {
+        if (w.length() >= 5 && "بحه".indexOf(w.charAt(0)) >= 0 && "يتنا".indexOf(w.charAt(1)) >= 0
+                && rank.getOrDefault(w.substring(1), NEAR_MAX_RANK) < NEAR_MAX_RANK) return true;
+        for (String end : ARABIC_TO_SOMEONE) {
+            int stem = w.length() - end.length();
+            if (stem >= 3 && w.endsWith(end)
+                    && rank.getOrDefault(w.substring(0, stem), NEAR_MAX_RANK) < NEAR_MAX_RANK) return true;
+        }
+        return false;
     }
 
     /** As LatinIME does: the typographic apostrophe (’) is checked as the plain one ('). */

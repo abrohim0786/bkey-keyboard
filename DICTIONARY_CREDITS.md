@@ -447,7 +447,8 @@ main list, words with capitals (names), words of other scripts, English words, k
 forms of a main-list word without its accents, and vulgar words (checked against the LDNOOBW lists,
 used only as a filter) were left out. For Arabic, Persian and Bangla a word was kept only when it is
 a word of the main list with a prefix or an ending (و، ال، ـها...). These words are only used as known
-words, ranked below every word of the main list.
+words, ranked below every word of the main list. The everyday spoken words at the end of extra_ar.txt
+were written for bkey.
 
 All the dictionaries except Swahili and Vietnamese (checked, nothing to remove) went through one more
 pass. Names of people, misspelled or joined words, very rare words and words the rules were unsure
