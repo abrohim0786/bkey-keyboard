@@ -1774,6 +1774,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         final boolean manual = noPasteField;
         justLearnedWord = word;
         justLearnedPrev = prev;
+        justLearnedPrev2 = prev2;
         try {
             predictionExecutor.execute(() -> predictionEngine.learnWordAndTransition(word, prev, prev2, arabic, start, manual));
         } catch (java.util.concurrent.RejectedExecutionException e) {
@@ -5188,7 +5189,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     }
 
     /** The word learned last, while the user has typed nothing after it but its space. */
-    private String justLearnedWord, justLearnedPrev;
+    private String justLearnedWord, justLearnedPrev, justLearnedPrev2;
 
     /**
      * As LatinIME unlearns a word being deleted: Backspace reaching the end of the word just
@@ -5219,12 +5220,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private void unlearnJustLearned() {
         final String word = justLearnedWord;
-        final String prev = justLearnedPrev;
+        final String prev = justLearnedPrev, prev2 = justLearnedPrev2;
         justLearnedWord = null;
         try {
-            predictionExecutor.execute(() -> predictionEngine.unlearnWord(word, prev));
+            predictionExecutor.execute(() -> predictionEngine.unlearnWord(word, prev, prev2));
         } catch (java.util.concurrent.RejectedExecutionException e) {
-            predictionEngine.unlearnWord(word, prev);
+            predictionEngine.unlearnWord(word, prev, prev2);
         }
     }
 

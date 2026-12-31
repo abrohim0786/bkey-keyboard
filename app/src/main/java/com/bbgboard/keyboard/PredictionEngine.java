@@ -25,6 +25,9 @@ public class PredictionEngine {
     private final Map<String, Map<String, Integer>> learnedBigrams = new HashMap<>();
 
     private final Map<String, Map<String, Integer>> learnedTrigrams = new HashMap<>();
+    /** The day each pair above typed only once was typed (see forgetOldOneOffPairs). */
+    private final Map<String, Map<String, Integer>> learnedBigramDay = new HashMap<>();
+    private final Map<String, Map<String, Integer>> learnedTrigramDay = new HashMap<>();
 
     private final Map<String, Integer> baseArWords = new HashMap<>();
     private final Map<String, Map<String, Integer>> baseArBigrams = new HashMap<>();
@@ -2259,6 +2262,7 @@ public class PredictionEngine {
             }
             int oldTrans = transitions.containsKey(nextKey) ? transitions.get(nextKey) : 0;
             transitions.put(nextKey, oldTrans + 1);
+            if (oldTrans == 0) setDay(learnedBigramDay, prevKey, nextKey, today());
             pruneTransitions(transitions);
             changedNext.add(prevKey);
 
@@ -2277,6 +2281,7 @@ public class PredictionEngine {
                 }
                 int oldTri = triTransitions.containsKey(triNextKey) ? triTransitions.get(triNextKey) : 0;
                 triTransitions.put(triNextKey, oldTri + 1);
+                if (oldTri == 0) setDay(learnedTrigramDay, triKey, triNextKey, today());
                 pruneTransitions(triTransitions);
                 changedNextAfterTwo.add(triKey);
             }
@@ -2285,6 +2290,15 @@ public class PredictionEngine {
         pruneBigrams();
         scheduleSave();
         return true;
+    }
+
+    private static void setDay(Map<String, Map<String, Integer>> days, String before, String word, int day) {
+        Map<String, Integer> row = days.get(before);
+        if (row == null) {
+            row = new HashMap<>();
+            days.put(before, row);
+        }
+        row.put(word, day);
     }
 
     private void evictWeakestTrigram() {
@@ -2794,6 +2808,10 @@ public class PredictionEngine {
             String prevKey = fold(lastWord);
             String lastWord2 = normalize(lastCompletedWord2Raw);
 
+            Map<String, Integer> bNext = baseBigrams.get(prevKey);
+            Map<String, Integer> lNext = personalOff() ? null : learnedBigrams.get(prevKey);
+            if (lNext == null && !personalOff()) lNext = learnedBigrams.get(lastWord);
+
             String bestTrigramWord = null;
             if (!lastWord2.isEmpty()) {
                 String triKey = fold(lastWord2) + "\u001F" + prevKey;
@@ -2804,6 +2822,7 @@ public class PredictionEngine {
                         String nw = e.getKey();
                         if (!isTrustedWord(nw)) continue;
                         if (!learnedAllowed(nw, isArabic)) continue;
+                        if (e.getValue() < SURE_AFTER && !isSureNext(nw, lNext, bNext)) continue;
                         int cur = scored.containsKey(nw) ? scored.get(nw) : 0;
                         scored.put(nw, cur + e.getValue() * 80 + 400);
                         if (e.getValue() > bestCount) {
@@ -2814,18 +2833,16 @@ public class PredictionEngine {
                 }
             }
 
-            Map<String, Integer> lNext = personalOff() ? null : learnedBigrams.get(prevKey);
-            if (lNext == null && !personalOff()) lNext = learnedBigrams.get(lastWord);
             if (lNext != null) {
                 for (Map.Entry<String, Integer> e : lNext.entrySet()) {
                     String nw = e.getKey();
                     if (!isTrustedWord(nw)) continue;
                     if (!learnedAllowed(nw, isArabic)) continue;
+                    if (!isSureNext(nw, lNext, bNext)) continue;
                     int cur = scored.containsKey(nw) ? scored.get(nw) : 0;
                     scored.put(nw, cur + e.getValue() * 40 + 200);
                 }
             }
-            Map<String, Integer> bNext = baseBigrams.get(prevKey);
             if (bNext != null) {
                 for (Map.Entry<String, Integer> e : bNext.entrySet()) {
                     String nw = e.getKey();
@@ -2855,6 +2872,14 @@ public class PredictionEngine {
         }
 
         return formatToThreeSlots(Collections.<String>emptyList(), isArabic);
+    }
+
+    /** Whether a word may be offered after the one before it: typed there twice (once is often
+     *  chance), or once where the bundled list has it too. */
+    private static boolean isSureNext(String word, Map<String, Integer> learned, Map<String, Integer> bundled) {
+        if (bundled != null && bundled.containsKey(word)) return true;
+        Integer c = learned == null ? null : learned.get(word);
+        return c != null && c >= SURE_AFTER;
     }
 
     /** Whether a Vietnamese word can still come from what is typed: the same letters, the marks and
@@ -4356,6 +4381,7 @@ public class PredictionEngine {
             String summary = "";
             if (nexts != null && !nexts.isEmpty()) {
                 List<Map.Entry<String, Integer>> sn = new ArrayList<>(nexts.entrySet());
+                sn.removeIf(n -> n.getValue() < SURE_AFTER);   // only the ones it offers
                 Collections.sort(sn, (x, y) -> Integer.compare(y.getValue(), x.getValue()));
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < Math.min(3, sn.size()); i++) {
@@ -4407,11 +4433,65 @@ public class PredictionEngine {
         if (removed) scheduleSave();
     }
 
+    /** The same for a word learned after another: typed there only once and not again for
+     *  FORGET_ONCE_AFTER_DAYS days, the pair is dropped. The words themselves stay. */
+    private void forgetOldOneOffPairs(Map<String, Map<String, Integer>> pairs, Map<String, Map<String, Integer>> days,
+                                      java.util.Set<String> changed) {
+        int now = today();
+        boolean removed = false;
+        Iterator<Map.Entry<String, Map<String, Integer>>> rows = pairs.entrySet().iterator();
+        while (rows.hasNext()) {
+            Map.Entry<String, Map<String, Integer>> row = rows.next();
+            String before = row.getKey();
+            Map<String, Integer> rowDays = days.get(before);
+            Iterator<Map.Entry<String, Integer>> it = row.getValue().entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<String, Integer> e = it.next();
+                if (e.getValue() > 1) continue;
+                Integer day = rowDays == null ? null : rowDays.get(e.getKey());
+                if (day == null) {
+                    // Learned before days were kept: counted from today.
+                    setDay(days, before, e.getKey(), now);
+                    rowDays = days.get(before);
+                    changed.add(before);
+                } else if (now - day > FORGET_ONCE_AFTER_DAYS) {
+                    it.remove();
+                    rowDays.remove(e.getKey());
+                    changed.add(before);
+                    removed = true;
+                }
+            }
+            if (row.getValue().isEmpty()) {
+                rows.remove();
+                days.remove(before);
+            }
+        }
+        if (removed) scheduleSave();
+    }
+
+    /** One use less of a word after the one (or two) before it. */
+    private void unlearnPair(Map<String, Map<String, Integer>> pairs, Map<String, Map<String, Integer>> days,
+                             java.util.Set<String> changed, String before, String wordFolded) {
+        Map<String, Integer> row = pairs.get(before);
+        if (row == null) return;
+        for (String k : new ArrayList<>(row.keySet())) {
+            if (!fold(k).equals(wordFolded)) continue;
+            int t = row.get(k) - 1;
+            if (t <= 0) row.remove(k); else row.put(k, t);
+            if (t == 1) setDay(days, before, k, today());
+        }
+        if (row.isEmpty()) {
+            pairs.remove(before);
+            days.remove(before);
+        }
+        changed.add(before);
+    }
+
     /**
      * As LatinIME unlearns a word being deleted: the word just learned was deleted right away,
-     * so it counts once less (and goes when it reaches zero), with its link to the word before.
+     * so it counts once less (and goes when it reaches zero), with its links to the words before.
      */
-    public synchronized void unlearnWord(String wordRaw, String previousWordRaw) {
+    public synchronized void unlearnWord(String wordRaw, String previousWordRaw, String previousWord2Raw) {
         if (!ready) return;
         String key = findExistingKey(normalize(wordRaw));
         if (key == null) return;
@@ -4429,16 +4509,10 @@ public class PredictionEngine {
         }
         String prev = normalize(previousWordRaw);
         if (isLearnable(prev)) {
-            Map<String, Integer> transitions = learnedBigrams.get(fold(prev));
-            if (transitions != null) {
-                String kf = fold(key);
-                for (String k : new ArrayList<>(transitions.keySet())) {
-                    if (!fold(k).equals(kf)) continue;
-                    int t = transitions.get(k) - 1;
-                    if (t <= 0) transitions.remove(k); else transitions.put(k, t);
-                }
-                if (transitions.isEmpty()) learnedBigrams.remove(fold(prev));
-                changedNext.add(fold(prev));
+            unlearnPair(learnedBigrams, learnedBigramDay, changedNext, fold(prev), fold(key));
+            String prev2 = normalize(previousWord2Raw);
+            if (isLearnable(prev2)) {
+                unlearnPair(learnedTrigrams, learnedTrigramDay, changedNextAfterTwo, fold(prev2) + "\u001F" + fold(prev), fold(key));
             }
         }
         slipOfCommon.clear();
@@ -4573,6 +4647,8 @@ public class PredictionEngine {
         learnedWordCase.clear();
         learnedBigrams.clear();
         learnedTrigrams.clear();
+        learnedBigramDay.clear();
+        learnedTrigramDay.clear();
         learnedByFold.clear();
         learnedWordDay.clear();
         saveHandler.removeCallbacks(saveRunnable);
@@ -4605,17 +4681,22 @@ public class PredictionEngine {
             Integer day = learnedWordDay.get(w);
             if (day != null) d.days.put(w, day);
         }
-        copyRows(learnedBigrams, changedNext, d.next);
-        copyRows(learnedTrigrams, changedNextAfterTwo, d.nextAfterTwo);
+        copyRows(learnedBigrams, learnedBigramDay, changedNext, d.next, d.nextDays);
+        copyRows(learnedTrigrams, learnedTrigramDay, changedNextAfterTwo, d.nextAfterTwo, d.nextAfterTwoDays);
         clearChanges();
         snapshotSeq++;
         return d;
     }
 
-    private void copyRows(Map<String, Map<String, Integer>> from, java.util.Set<String> changed, Map<String, Map<String, Integer>> to) {
+    private void copyRows(Map<String, Map<String, Integer>> from, Map<String, Map<String, Integer>> days, java.util.Set<String> changed,
+                          Map<String, Map<String, Integer>> to, Map<String, Map<String, Integer>> toDays) {
         for (String k : changedAll ? from.keySet() : changed) {
-            Map<String, Integer> row = from.get(k);
+            Map<String, Integer> row = from.get(k), rowDays = days.get(k);
             to.put(k, row == null ? null : new HashMap<>(row));
+            if (row == null || rowDays == null) continue;
+            // Only a pair typed once needs its day.
+            rowDays.keySet().removeIf(w -> { Integer c = row.get(w); return c == null || c > 1; });
+            if (rowDays.isEmpty()) days.remove(k); else toDays.put(k, new HashMap<>(rowDays));
         }
     }
 
@@ -4730,6 +4811,8 @@ public class PredictionEngine {
             learnedWords.clear();
             learnedBigrams.clear();
             learnedTrigrams.clear();
+            learnedBigramDay.clear();
+            learnedTrigramDay.clear();
             learnedWordLatinTag.clear();
             learnedWordCase.clear();
             learnedWordDay.clear();
@@ -4739,10 +4822,14 @@ public class PredictionEngine {
             learnedWords.putAll(d.words);
             learnedBigrams.putAll(d.next);
             learnedTrigrams.putAll(d.nextAfterTwo);
+            learnedBigramDay.putAll(d.nextDays);
+            learnedTrigramDay.putAll(d.nextAfterTwoDays);
             learnedWordLatinTag.putAll(d.languages);
             learnedWordCase.putAll(d.cases);
             learnedWordDay.putAll(d.days);
             forgetOldOneOffWords();
+            forgetOldOneOffPairs(learnedBigrams, learnedBigramDay, changedNext);
+            forgetOldOneOffPairs(learnedTrigrams, learnedTrigramDay, changedNextAfterTwo);
         } catch (Exception e) {
             AppLogger.log("PredictionEngine", "loadLearned()", e);
         }

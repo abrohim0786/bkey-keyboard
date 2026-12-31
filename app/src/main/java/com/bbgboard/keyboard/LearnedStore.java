@@ -33,6 +33,9 @@ final class LearnedStore extends SQLiteOpenHelper {
         final Map<String, Integer> days = new HashMap<>();
         final Map<String, Map<String, Integer>> next = new HashMap<>();
         final Map<String, Map<String, Integer>> nextAfterTwo = new HashMap<>();
+        /** The day each pair typed only once was typed, by the same keys. */
+        final Map<String, Map<String, Integer>> nextDays = new HashMap<>();
+        final Map<String, Map<String, Integer>> nextAfterTwoDays = new HashMap<>();
         /** The whole data: rows that are not in it are removed. */
         boolean whole = false;
         /** The {@link #revision} this data was read at. */
@@ -56,7 +59,7 @@ final class LearnedStore extends SQLiteOpenHelper {
     private volatile int revision = 1;
 
     private LearnedStore(Context app) {
-        super(app, "learned.db", null, 1);
+        super(app, "learned.db", null, 2);
         oldPrefs = app.getSharedPreferences(OLD_PREFS, Context.MODE_PRIVATE);
     }
 
@@ -64,12 +67,15 @@ final class LearnedStore extends SQLiteOpenHelper {
     public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE " + WORDS + " (word TEXT PRIMARY KEY, count INTEGER NOT NULL, languages TEXT,"
                 + " small INTEGER, capital INTEGER, day INTEGER) WITHOUT ROWID");
-        db.execSQL("CREATE TABLE " + NEXT + " (before TEXT PRIMARY KEY, words TEXT NOT NULL) WITHOUT ROWID");
-        db.execSQL("CREATE TABLE " + NEXT_AFTER_TWO + " (before TEXT PRIMARY KEY, words TEXT NOT NULL) WITHOUT ROWID");
+        db.execSQL("CREATE TABLE " + NEXT + " (before TEXT PRIMARY KEY, words TEXT NOT NULL, days TEXT) WITHOUT ROWID");
+        db.execSQL("CREATE TABLE " + NEXT_AFTER_TWO + " (before TEXT PRIMARY KEY, words TEXT NOT NULL, days TEXT) WITHOUT ROWID");
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase db, int from, int to) { }
+    public void onUpgrade(SQLiteDatabase db, int from, int to) {
+        if (from >= 2) return;
+        for (String table : new String[]{NEXT, NEXT_AFTER_TWO}) db.execSQL("ALTER TABLE " + table + " ADD COLUMN days TEXT");
+    }
 
     /** Changes with every save, so a reader knows when what it holds is out of date. */
     int revision() {
@@ -94,16 +100,18 @@ final class LearnedStore extends SQLiteOpenHelper {
                 if (!c.isNull(5)) d.days.put(w, c.getInt(5));
             }
         }
-        readNext(db, NEXT, d.next);
-        readNext(db, NEXT_AFTER_TWO, d.nextAfterTwo);
+        readNext(db, NEXT, d.next, d.nextDays);
+        readNext(db, NEXT_AFTER_TWO, d.nextAfterTwo, d.nextAfterTwoDays);
         return d;
     }
 
-    private static void readNext(SQLiteDatabase db, String table, Map<String, Map<String, Integer>> out) {
-        try (Cursor c = db.query(table, new String[]{"before", "words"}, null, null, null, null, null)) {
+    private static void readNext(SQLiteDatabase db, String table, Map<String, Map<String, Integer>> out,
+                                 Map<String, Map<String, Integer>> days) {
+        try (Cursor c = db.query(table, new String[]{"before", "words", "days"}, null, null, null, null, null)) {
             while (c.moveToNext()) {
                 try {
                     out.put(c.getString(0), counts(new JSONObject(c.getString(1))));
+                    if (!c.isNull(2)) days.put(c.getString(0), counts(new JSONObject(c.getString(2))));
                 } catch (JSONException e) {
                     AppLogger.log("LearnedStore", "readNext()", e);
                 }
@@ -163,8 +171,8 @@ final class LearnedStore extends SQLiteOpenHelper {
                 row.put("day", d.days.get(w));
                 db.insertWithOnConflict(WORDS, null, row, SQLiteDatabase.CONFLICT_REPLACE);
             }
-            writeNext(db, NEXT, d.next);
-            writeNext(db, NEXT_AFTER_TWO, d.nextAfterTwo);
+            writeNext(db, NEXT, d.next, d.nextDays);
+            writeNext(db, NEXT_AFTER_TWO, d.nextAfterTwo, d.nextAfterTwoDays);
             db.setTransactionSuccessful();
         } catch (RuntimeException e) {
             AppLogger.log("LearnedStore", "save()", e);
@@ -176,7 +184,8 @@ final class LearnedStore extends SQLiteOpenHelper {
         return true;
     }
 
-    private static void writeNext(SQLiteDatabase db, String table, Map<String, Map<String, Integer>> rows) {
+    private static void writeNext(SQLiteDatabase db, String table, Map<String, Map<String, Integer>> rows,
+                                  Map<String, Map<String, Integer>> days) {
         ContentValues row = new ContentValues();
         for (Map.Entry<String, Map<String, Integer>> e : rows.entrySet()) {
             if (e.getValue() == null || e.getValue().isEmpty()) {
@@ -186,6 +195,8 @@ final class LearnedStore extends SQLiteOpenHelper {
             row.clear();
             row.put("before", e.getKey());
             row.put("words", new JSONObject(e.getValue()).toString());
+            Map<String, Integer> d = days.get(e.getKey());
+            row.put("days", d == null || d.isEmpty() ? null : new JSONObject(d).toString());
             db.insertWithOnConflict(table, null, row, SQLiteDatabase.CONFLICT_REPLACE);
         }
     }
