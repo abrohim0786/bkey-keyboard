@@ -71,7 +71,7 @@ final class StripTools {
             case EMOJI: return ModernIconView.ICON_EMOJI_SMILE;
             case CLIPBOARD: return ModernIconView.ICON_CLIPBOARD_PAD;
             case ONE_HAND: return ModernIconView.ICON_ONE_HAND;
-            case RESIZE: return ModernIconView.ICON_RESIZE_HEIGHT;
+            case RESIZE: return ModernIconView.ICON_EXPAND_CORNERS; // same icon as the Size row in settings
             case THEMES: return ModernIconView.ICON_PALETTE_BRUSH; // same icon as the Theme row in settings
             case LANGUAGES: return ModernIconView.ICON_GLOBE_LANG;
             case GIF: return ModernIconView.ICON_GIF_BOX;

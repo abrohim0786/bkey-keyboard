@@ -65,7 +65,7 @@ final class SettingsSearch {
 
     static {
         page(LANGUAGE, "اللغة", "Language", ALL);
-        page(THEME, "المظهر", "Appearance", ALL);
+        page(THEME, "الثيمات", "Themes", ALL);
         page(SIZE, "الحجم والمقاسات", "Size & height", ALL);
         page(PREFERENCES, "التفضيلات", "Preferences", ALL);
         page(CORRECTIONS, "التصحيح والاقتراحات", "Corrections & suggestions", ALL);
@@ -171,7 +171,7 @@ final class SettingsSearch {
     static String screenTitle(int screen, Tr t) {
         switch (screen) {
             case LANGUAGE: return t.tr("اللغة", "Language");
-            case THEME: return t.tr("المظهر", "Appearance");
+            case THEME: return t.tr("الثيمات", "Themes");
             case SIZE: return t.tr("الحجم والمقاسات", "Size & height");
             case PREFERENCES: return t.tr("التفضيلات", "Preferences");
             case CORRECTIONS: return t.tr("التصحيح والاقتراحات", "Corrections & suggestions");

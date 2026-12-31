@@ -758,13 +758,13 @@ public class MainActivity extends Activity {
         ));
         group1.addView(createMenuRow(
                 ModernIconView.ICON_PALETTE_BRUSH,
-                tr("المظهر", "Appearance"),
+                tr("الثيمات", "Themes"),
                 null,
                 true,
                 this::openAppearanceScreen
         ));
         group1.addView(createMenuRow(
-                ModernIconView.ICON_RESIZE_HEIGHT,
+                ModernIconView.ICON_EXPAND_CORNERS,
                 tr("الحجم والمقاسات", "Size & height"),
                 null,
                 false,
@@ -1439,7 +1439,7 @@ public class MainActivity extends Activity {
             case ModernIconView.ICON_CLIPBOARD_PAD: return Color.parseColor("#14B8A6");
             case ModernIconView.ICON_BOLT: return Color.parseColor("#F97316");
             case ModernIconView.ICON_STATS: return Color.parseColor("#3B82F6");
-            case ModernIconView.ICON_RESIZE_HEIGHT:
+            case ModernIconView.ICON_EXPAND_CORNERS:
             case ModernIconView.ICON_REFRESH_UPDATE: return Color.parseColor("#22C55E");
             case ModernIconView.ICON_BACKUP: return Color.parseColor("#0891B2");
             case ModernIconView.ICON_SHARE: return Color.parseColor("#0EA5E9");
@@ -3399,7 +3399,7 @@ public class MainActivity extends Activity {
     }
 
     private void openAppearanceScreen() {
-        LinearLayout root = createSubScreenTemplate(tr("المظهر", "Appearance"));
+        LinearLayout root = createSubScreenTemplate(tr("الثيمات", "Themes"));
         fillAppearanceScreen(root);
     }
 
@@ -3600,65 +3600,36 @@ public class MainActivity extends Activity {
 
     private void openSizeScreen() {
         LinearLayout root = createSubScreenTemplate(tr("الحجم والمقاسات", "Size & height"));
-        final List<SizeTile> tiles = new ArrayList<>();
-        final TextView resetAll = new TextView(this);
-        final Runnable onChange = () -> {
-            boolean changed = false;
-            for (SizeTile t : tiles) changed |= t.changed();
-            resetAll.setVisibility(changed ? View.VISIBLE : View.INVISIBLE);
-        };
 
-        tiles.add(new SizeTile(
+        root.addView(buildSizerCard(
                 tr("ارتفاع الكيبورد العام", "Overall keyboard height"),
                 Math.round(prefs.getKeyboardScale() / KeyboardPreferences.DEFAULT_KEYBOARD_SCALE * 100), 100, 62, 127,
                 pct -> prefs.setKeyboardScale(pct / 100f * KeyboardPreferences.DEFAULT_KEYBOARD_SCALE),
-                pct -> pct + "%", onChange));
-        tiles.add(new SizeTile(
+                pct -> pct + "%"));
+
+        root.addView(buildSizerCard(
                 tr("مساحة تحت الكيبورد", "Space below keyboard"),
                 prefs.getBottomSpaceDp(), 0, 0, KeyboardPreferences.MAX_BOTTOM_SPACE_DP,
                 prefs::setBottomSpaceDp,
-                v -> "\u200E" + v + " dp", onChange));
-        tiles.add(new SizeTile(
-                tr("حجم الحروف", "Key letter size"),
-                Math.round(prefs.getKeyFontScale() / KeyboardPreferences.DEFAULT_KEY_FONT_SCALE * 100), 100, 50, KeyboardPreferences.MAX_KEY_FONT_PERCENT,
-                pct -> prefs.setKeyFontScale(pct / 100f * KeyboardPreferences.DEFAULT_KEY_FONT_SCALE),
-                pct -> pct + "%", onChange));
-        tiles.add(new SizeTile(
+                v -> "\u200E" + v + " dp"));
+
+        root.addView(buildSizerCard(
                 tr("ارتفاع صف الاقتراحات العلوي", "Suggestion bar height"),
                 Math.round(prefs.getSuggestionBarScale() / KeyboardPreferences.DEFAULT_SUGGESTION_BAR_SCALE * 100), 100, 69, 122,
                 pct -> prefs.setSuggestionBarScale(pct / 100f * KeyboardPreferences.DEFAULT_SUGGESTION_BAR_SCALE),
-                pct -> pct + "%", onChange));
-        tiles.add(new SizeTile(
+                pct -> pct + "%"));
+
+        root.addView(buildSizerCard(
+                tr("حجم الحروف", "Key letter size"),
+                Math.round(prefs.getKeyFontScale() / KeyboardPreferences.DEFAULT_KEY_FONT_SCALE * 100), 100, 50, KeyboardPreferences.MAX_KEY_FONT_PERCENT,
+                pct -> prefs.setKeyFontScale(pct / 100f * KeyboardPreferences.DEFAULT_KEY_FONT_SCALE),
+                pct -> pct + "%"));
+
+        root.addView(buildSizerCard(
                 tr("حجم خط الاقتراحات", "Suggestion text size"),
                 prefs.getSuggestionTextLevel(), 3, 0, 5,
                 lv -> prefs.setSuggestionTextLevel(lv),
-                lv -> lv == 0 ? tr("بدون تكبير", "No enlargement") : "\u200E+" + lv, onChange));
-
-        addGroup(root, tr("الكيبورد", "Keyboard"), tiles.get(0).view, tiles.get(1).view);
-        addGroup(root, tr("الحروف والاقتراحات", "Letters & suggestions"),
-                tiles.get(2).view, tiles.get(3).view, tiles.get(4).view);
-
-        resetAll.setText(tr("إرجاع الكل للافتراضي", "Reset all to default"));
-        resetAll.setTextColor(Color.parseColor(dm("#2563EB")));
-        resetAll.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
-        resetAll.setGravity(Gravity.CENTER);
-        resetAll.setPadding(dp(16), dp(14), dp(16), dp(14));
-        resetAll.setOnClickListener(v -> {
-            int theme = prefs.isAppDarkMode()
-                    ? android.R.style.Theme_DeviceDefault_Dialog_Alert
-                    : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert;
-            android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this, theme)
-                    .setTitle(tr("إرجاع كل المقاسات للافتراضي؟", "Reset all sizes to default?"))
-                    .setNegativeButton(tr("إلغاء", "Cancel"), null)
-                    .setPositiveButton(tr("إرجاع", "Reset"), (d, w) -> {
-                        for (SizeTile t : tiles) t.reset();
-                    })
-                    .create();
-            if (dialog.getWindow() != null) dialog.getWindow().setGravity(Gravity.CENTER);
-            dialog.show();
-        });
-        root.addView(resetAll);
-        onChange.run();
+                lv -> lv == 0 ? tr("بدون تكبير", "No enlargement") : "+" + lv));
     }
 
     private interface IntSetter { void set(int value); }
@@ -3811,9 +3782,20 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** A size slider: shown gets every value as it is dragged, setter saves it. */
-    private SeekBar sizerSeekBar(int currentValue, final int min, int max, final IntSetter setter,
-                                 final IntLabelFormatter formatter, final IntSetter shown) {
+    private LinearLayout buildSizerCard(String title, int currentValue, int defaultValue,
+                                         int min, int max, IntSetter setter, IntLabelFormatter formatter) {
+        LinearLayout card = createGroupedWhiteCard();
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+        boolean isCustom = currentValue != defaultValue;
+
+        final TextView valueLabel = new TextView(this);
+        valueLabel.setTextColor(Color.parseColor(dm("#2563EB")));
+        valueLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        valueLabel.setTypeface(Typeface.DEFAULT_BOLD);
+        valueLabel.setGravity(Gravity.CENTER);
+        valueLabel.setMinWidth(dp(46));
+        valueLabel.setText(formatter.format(currentValue));
+
         final SeekBar seek = new SeekBar(this);
         seek.setMax(max - min);
         seek.setProgress(Math.max(0, Math.min(max - min, currentValue - min)));
@@ -3834,7 +3816,7 @@ public class MainActivity extends Activity {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 int value = min + progress;
-                shown.set(value);
+                valueLabel.setText(formatter.format(value));
                 pending[0] = value;
                 if (!fromUser) {
                     seek.removeCallbacks(save);
@@ -3852,76 +3834,6 @@ public class MainActivity extends Activity {
                 save.run();
             }
         });
-        return seek;
-    }
-
-    /** One size: its name, its value, a button back to the default (only while it is changed) and the slider. */
-    private final class SizeTile {
-        final LinearLayout view = sliderBlock();
-        private final SeekBar seek;
-        private final int first, min;
-
-        SizeTile(String title, int currentValue, int defaultValue, int min, int max,
-                 IntSetter setter, IntLabelFormatter formatter, Runnable onChange) {
-            this.min = min;
-            first = defaultValue;
-            LinearLayout head = new LinearLayout(MainActivity.this);
-            head.setGravity(Gravity.CENTER_VERTICAL);
-            TextView name = new TextView(MainActivity.this);
-            name.setText(title);
-            styleOptionTitle(name);
-            head.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            final View reset = greyIcon(R.drawable.ms_refresh);
-            reset.setPadding(dp(8), dp(8), dp(8), dp(8));
-            reset.setContentDescription(tr("إرجاع للافتراضي", "Reset to default"));
-            reset.setOnClickListener(v -> reset());
-            head.addView(reset, new LinearLayout.LayoutParams(dp(36), dp(36)));
-            final TextView value = new TextView(MainActivity.this);
-            value.setTextColor(Color.parseColor(dm("#2563EB")));
-            value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
-            value.setTypeface(Typeface.DEFAULT_BOLD);
-            value.setGravity(Gravity.CENTER);
-            value.setMinWidth(dp(48));
-            head.addView(value);
-            view.addView(head);
-            IntSetter show = v -> {
-                value.setText(formatter.format(v));
-                reset.setVisibility(v == defaultValue ? View.INVISIBLE : View.VISIBLE);
-            };
-            seek = sizerSeekBar(currentValue, min, max, setter, formatter, v -> {
-                show.set(v);
-                onChange.run();
-            });
-            show.set(currentValue);
-            seek.setContentDescription(title);
-            view.addView(seek);
-        }
-
-        boolean changed() {
-            return seek.getProgress() + min != first;
-        }
-
-        void reset() {
-            seek.setProgress(first - min);
-        }
-    }
-
-    private LinearLayout buildSizerCard(String title, int currentValue, int defaultValue,
-                                         int min, int max, IntSetter setter, IntLabelFormatter formatter) {
-        LinearLayout card = createGroupedWhiteCard();
-        card.setPadding(dp(14), dp(12), dp(14), dp(12));
-        boolean isCustom = currentValue != defaultValue;
-
-        final TextView valueLabel = new TextView(this);
-        valueLabel.setTextColor(Color.parseColor(dm("#2563EB")));
-        valueLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        valueLabel.setTypeface(Typeface.DEFAULT_BOLD);
-        valueLabel.setGravity(Gravity.CENTER);
-        valueLabel.setMinWidth(dp(46));
-        valueLabel.setText(formatter.format(currentValue));
-
-        final SeekBar seek = sizerSeekBar(currentValue, min, max, setter, formatter,
-                value -> valueLabel.setText(formatter.format(value)));
 
         final LinearLayout sliderRow = new LinearLayout(this);
         sliderRow.setOrientation(LinearLayout.HORIZONTAL);

@@ -11,7 +11,6 @@ import android.view.View;
 public class ModernIconView extends View {
 
     public static final int ICON_BACK_KEYBOARD = 1;
-    public static final int ICON_RESIZE_HEIGHT = 2;
     public static final int ICON_SETTINGS_GEAR = 3;
     public static final int ICON_THEME_PALETTE = 4;
     public static final int ICON_GLOBE_LANG = 5;
@@ -206,7 +205,7 @@ public class ModernIconView extends View {
             case ICON_EMOJI_SMILE: return R.drawable.ms_sentiment_satisfied_w400;
             case ICON_CLIPBOARD_PAD: return R.drawable.ms_content_paste_w400;
             case ICON_ONE_HAND: return R.drawable.ms_mobile_hand_w400;
-            case ICON_RESIZE_HEIGHT: return R.drawable.ms_height_w400;
+            case ICON_EXPAND_CORNERS: return R.drawable.ms_open_in_full_w400;
             case ICON_THEME_PALETTE: return R.drawable.ms_palette_w400;
             case ICON_PALETTE_BRUSH: return R.drawable.ms_format_paint_w400;
             case ICON_GLOBE_LANG: return R.drawable.ms_language_w400;
@@ -229,7 +228,6 @@ public class ModernIconView extends View {
         switch (type) {
             case ICON_BACK_KEYBOARD: return R.drawable.ms_keyboard;
             case ICON_TRY_KEYBOARD: return R.drawable.ms_keyboard_alt;
-            case ICON_RESIZE_HEIGHT: return R.drawable.ms_height;
             case ICON_SETTINGS_GEAR: return R.drawable.ms_settings_fill1;
             case ICON_THEME_PALETTE: return R.drawable.ms_palette;
             case ICON_GLOBE_LANG: return R.drawable.ms_language;
