@@ -42,6 +42,8 @@ final class DutchUi {
         TEXT.put("Couldn't load the sticker", "Kan sticker niet laden");
         TEXT.put("Microphone permission is needed", "Toestemming voor de microfoon is nodig");
         TEXT.put("No internet connection for voice typing", "Geen internetverbinding voor spraakinvoer");
+        TEXT.put("Listening… tap to pause", "Ik luister… tik om te pauzeren");
+        TEXT.put("Paused. Tap to continue", "Gepauzeerd. Tik om door te gaan");
         TEXT.put("Voice typing failed", "Spraakinvoer is mislukt");
         TEXT.put("Voice typing isn't available on this device", "Spraakinvoer is niet beschikbaar op dit apparaat");
         TEXT.put("GIF copied — paste it here", "GIF gekopieerd — plak hem hier");

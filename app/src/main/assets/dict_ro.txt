@@ -2498,6 +2498,7 @@ grele
 datorez
 pachet
 Brașov
+Chișinău
 păstrat
 viteză
 presiune

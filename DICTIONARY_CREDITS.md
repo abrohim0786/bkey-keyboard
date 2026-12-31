@@ -185,8 +185,9 @@ the first part of the list is about 11,800 words. About 6,000 more were added be
 of the tl-wordlist also found in the word list of https://github.com/raymelon/tagalog-dictionary-scraper
 (GPL-3.0), words of that second list also seen in wordfreq, and forms in the tl-wordlist whose root is in
 either list. A few country and place names are kept with their capital
-(Pilipinas, Maynila, Cebu). These lists were used only as filters and are not included. Filipino is
-never silently auto-corrected: spellings vary a lot ("kasi/kase"), and English words are mixed in.
+(Pilipinas, Maynila, Cebu). These lists were used only as filters and are not included. About 70
+everyday words (iba't, uusapan, diskarte) were added by hand. Filipino is never silently auto-corrected
+for doubled or swapped letters: spellings vary a lot ("kasi/kase"), and English words are mixed in.
 dict_it.txt (Italian) comes from the Italian list of the same FrequencyWords project (CC-BY-SA-4.0),
 limited to the 25,000 most common words, and cleaned with the same three rules as Indonesian; any
 word the rules were unsure about was dropped:
@@ -446,7 +447,8 @@ main list, words with capitals (names), words of other scripts, English words, k
 forms of a main-list word without its accents, and vulgar words (checked against the LDNOOBW lists,
 used only as a filter) were left out. For Arabic, Persian and Bangla a word was kept only when it is
 a word of the main list with a prefix or an ending (و، ال، ـها...). These words are only used as known
-words, ranked below every word of the main list.
+words, ranked below every word of the main list. The everyday spoken words at the end of extra_ar.txt
+were written for bkey.
 
 All the dictionaries except Swahili and Vietnamese (checked, nothing to remove) went through one more
 pass. Names of people, misspelled or joined words, very rare words and words the rules were unsure
@@ -456,3 +458,42 @@ the translations of the OpenSubtitles corpus (https://opus.nlpl.eu, http://www.o
 the names-dataset package (https://github.com/philipperemy/name-dataset), rare words with wordfreq,
 Tatoeba and TED, and spelling with the LibreOffice Hunspell dictionaries; places were recognised with
 GeoNames (CC-BY-4.0). These were used only as filters and are not included.
+
+## Words added to Ukrainian, Greek and Persian
+
+dict_uk.txt got 5,000 more words and dict_el.txt 8,000, placed by their frequency in wordfreq (by Robyn
+Speer, data CC-BY-SA-4.0); the next 15,000 and 11,600 are in extra_uk.txt and extra_el.txt, known but
+never suggested. A word was kept only when it is accepted in small letters by the LibreOffice Hunspell
+dictionary (uk_UA, el_GR) and is written in small letters in the word list of the AOSP LatinIME
+keyboard (Apache-2.0), which leaves names out; vulgar and offensive words were dropped. dict_fa.txt got
+about 590 everyday spoken and joined words (باشه, خونه, می‌دونم), picked one by one from the most
+frequent wordfreq words the list lacked. The capital cities of each language's countries, two at most,
+are in its list.
+
+The Spanish, French and Russian lists suggest 35,000 words each: the words rarest in both the
+FrequencyWords and the wordfreq lists were moved to extra_xx.txt, known but no longer suggested. The English and
+Arabic words seen less than once in two million words in both lists went the same way.
+
+## Doubled and swapped letters
+
+In every language except Vietnamese, Hinglish and Filipino, a letter pressed twice ("moolto") or two
+swapped letters ("nciht") are corrected when one common word is clearly meant. The rule was tried on
+the words of wordfreq, the 12,000 most common English words, first names and the Hunspell dictionaries
+(LibreOffice; Persian and Swedish from https://github.com/wooorm/dictionaries); real words it would
+have changed were added to extra_xx.txt, so they stay as typed. These lists were used only as filters
+and are not included.
+
+## Hungarian
+
+dict_hu.txt (20,000 words) was made for bkey. Words were ranked by how often they appear in the
+Hungarian OpenSubtitles v2024 (https://opus.nlpl.eu, http://www.opensubtitles.org), Tatoeba
+(CC-BY 2.0 FR, https://tatoeba.org), TED2020 and wordfreq (by Robyn Speer, data CC-BY-SA-4.0). A word was
+kept only when it is accepted by the LibreOffice Hunspell dictionary (hu_HU, by László Németh and
+Ferenc Godó; GPL, LGPL or MPL, https://github.com/LibreOffice/dictionaries). Names of people, found by their capital
+letters in the subtitles, English words and vulgar words (the LDNOOBW list and their other forms) were left out;
+the common places keep their capital. extra_hu.txt holds the next words and the common names, known but never suggested.
+
+HungarianTypos.java holds common misspellings, partly written for bkey and partly found in the same subtitles, and
+common words typed without their marks. keytypos_hu.txt was made from the neighbours of each key on the QWERTZ
+layout. pairs_hu.txt was counted in Tatoeba, TED2020 and the subtitles. The emoji words in emoji_kw/hu.txt come from
+Unicode CLDR (Unicode License). The Hunspell dictionary was used only as a filter and is not included.

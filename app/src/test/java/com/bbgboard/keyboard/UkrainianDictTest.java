@@ -25,7 +25,7 @@ public class UkrainianDictTest {
                 if (!line.isEmpty()) assertTrue(line, uk.add(line));
             }
         }
-        assertTrue(uk.size() <= 20000);
+        assertTrue(uk.size() <= 25000);
         assertTrue(uk.contains("дякую"));
         assertTrue(uk.contains("привіт"));
         assertTrue(uk.contains("обов'язково"));

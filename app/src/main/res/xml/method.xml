@@ -150,4 +150,9 @@
         android:imeSubtypeLocale="hi"
         android:languageTag="hi-Latn"
         android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="@string/spell_subtype"
+        android:imeSubtypeLocale="hu"
+        android:languageTag="hu"
+        android:imeSubtypeMode="keyboard" />
 </input-method>

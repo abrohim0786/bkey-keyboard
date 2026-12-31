@@ -30,8 +30,8 @@ public class SwahiliDictTest {
                 "samahani", "rafiki", "nyumbani", "je"}) {
             assertTrue(w, sw.contains(w));
         }
-        // Plain lower-case Latin letters only (no q or x, which Swahili words don't use).
-        for (String w : sw) assertTrue(w, w.matches("[a-pr-wyz]{2,20}"));
+        // Plain Latin letters only (no q or x, which Swahili words don't use); a city keeps its capital.
+        for (String w : sw) assertTrue(w, w.matches("[a-pr-wyzA-PR-WYZ][a-pr-wyz]{1,19}"));
         // Misspellings found in web text are not in the list.
         for (String w : new String[]{"amabayo", "badaye", "kapuni", "shuguli", "maendelo"}) assertFalse(w, sw.contains(w));
         // The vulgar and offensive words of the safety rule are gone.

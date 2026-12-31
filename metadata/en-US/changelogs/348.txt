@@ -1,0 +1,9 @@
+- Faster typing, suggestions, space and delete
+- Missed the space key? The bar offers the two words
+- Spell checker knows hundreds of everyday Arabic words
+- Email suggestions on two lines
+- Long press: the keyboard fades behind the options
+- Bigger key preview, slightly bigger keys
+- Taller emoji and sticker panel
+- Softer white theme
+- Fixed: the suggestion bar no longer blinks while deleting

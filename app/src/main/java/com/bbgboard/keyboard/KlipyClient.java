@@ -21,6 +21,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.BooleanSupplier;
 
 /**
  * Fetches animated GIFs (with automatic zero-key Wikimedia Commons fallback) and KLIPY stickers.
@@ -77,6 +78,29 @@ final class KlipyClient {
             this.width = width;
             this.height = height;
         }
+    }
+
+    /** The first few GIFs for words still being typed; skipped when they have changed by its turn. */
+    static void searchFew(String query, int count, BooleanSupplier wanted, Callback cb) {
+        String key = resolveBuiltInKey();
+        if (key.isEmpty()) {
+            mainHandler().post(() -> cb.onResult(new ArrayList<>(), null));
+            return;
+        }
+        fetchJson("https://api.klipy.com/api/v1/" + enc(key)
+                + "/gifs/search?per_page=" + count + "&page=1&rating=" + RATING + "&q=" + enc(query),
+                KlipyClient::parseKlipy, wanted, cb::onResult);
+    }
+
+    /** The same for stickers. */
+    static void searchFewStickers(String query, int count, BooleanSupplier wanted, StickerCallback cb) {
+        String key = resolveBuiltInKey();
+        if (key.isEmpty()) {
+            mainHandler().post(() -> cb.onResult(new ArrayList<>(), null));
+            return;
+        }
+        fetchJson(klipyStickersUrl(key, "search?per_page=" + count + "&page=1&rating=" + RATING + "&q=" + enc(query)),
+                KlipyClient::parseStickers, wanted, cb::onResult);
     }
 
     /** A KLIPY sticker: an animated preview for the grid, and the files it can be sent as. */
@@ -276,7 +300,12 @@ final class KlipyClient {
     }
 
     private static <T> void fetchJson(String urlStr, Parser<T> parser, Done<T> cb) {
+        fetchJson(urlStr, parser, () -> true, cb);
+    }
+
+    private static <T> void fetchJson(String urlStr, Parser<T> parser, BooleanSupplier wanted, Done<T> cb) {
         EXECUTOR.execute(() -> {
+            if (!wanted.getAsBoolean()) return;
             HttpResult res = httpGet(urlStr);
             if (res.body == null) {
                 postError(cb, res.error != null ? res.error : "network error");

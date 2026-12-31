@@ -96,11 +96,7 @@ public class TypingFlowTest {
 
     /** Lets the background word lists finish and the main thread show their results. */
     private void settle() {
-        for (int i = 0; i < 40; i++) {
-            shadowOf(Looper.getMainLooper()).idle();
-            try { Thread.sleep(15); } catch (InterruptedException ignored) { }
-        }
-        shadowOf(Looper.getMainLooper()).idle();
+        Settle.now(ime);
     }
 
     private void type(String s, boolean reportEach) {
@@ -568,7 +564,7 @@ public class TypingFlowTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    public void aWordTypedOnceOrTwiceIsForgottenAfterThirtyDays() throws Exception {
+    public void aWordTypedOnceIsForgottenAfterTwoWeeks() throws Exception {
         PredictionEngine engine = new PredictionEngine(RuntimeEnvironment.getApplication(),
                 new KeyboardPreferences(RuntimeEnvironment.getApplication()));
         for (int i = 0; i < 200 && !engine.learnWordAndTransition("xqzold", "", "", false, true, true); i++) Thread.sleep(20);
@@ -578,8 +574,8 @@ public class TypingFlowTest {
         days.setAccessible(true);
         java.util.Map<String, Integer> day = (java.util.Map<String, Integer>) days.get(engine);
         int today = day.get("xqznew");
-        day.put("xqzold", today - 31);
-        day.put("xqznew", today - 30);
+        day.put("xqzold", today - 15);
+        day.put("xqznew", today - 14);
         day.put("xqzkept", today - 31);
         java.lang.reflect.Method forget = PredictionEngine.class.getDeclaredMethod("forgetOldOneOffWords");
         forget.setAccessible(true);
@@ -656,6 +652,42 @@ public class TypingFlowTest {
         }
     }
 
+    /** Words full of joined letters: each comes out exactly, and backspace undoes one key at a time. */
+    @Test
+    public void banglaJoinedLettersTypeAndDeleteOneByOneOnProbhat() throws Exception {
+        String[] words = {
+                "\u09AC\u09BF\u09B6\u09CD\u09AC\u09AC\u09BF\u09A6\u09CD\u09AF\u09BE\u09B2\u09DF",   // university
+                "\u09B0\u0995\u09CD\u09B7\u09A3\u09BE\u09AC\u09C7\u0995\u09CD\u09B7\u09A3",   // maintenance
+                "\u0985\u09AD\u09BF\u099C\u09CD\u099E",   // experienced
+                "\u09B6\u09CD\u09B0\u09C0\u09AE\u09A4\u09BF"   // a title, Mrs
+        };
+        java.util.Set<String> keys = new java.util.HashSet<>();
+        for (boolean shift : new boolean[]{false, true}) {
+            for (List<BlackBerryKeyboardView.KeyDef> row : ProbhatLayout.rows(shift)) {
+                for (BlackBerryKeyboardView.KeyDef k : row) {
+                    keys.add(k.main);
+                    keys.addAll(k.alts);
+                }
+            }
+        }
+        new KeyboardPreferences(RuntimeEnvironment.getApplication()).setBanglaLayout(2);
+        useLanguage(KeyboardPreferences.LANG_BN);
+        String before = "\u0986\u09AE\u09BF ";   // a word before, which must stay
+        type(before, true);
+        for (String word : words) {
+            for (int i = 0; i < word.length(); i++) {
+                assertTrue(word + " " + i, keys.contains(word.substring(i, i + 1)));
+                type(word.substring(i, i + 1), true);
+                assertEquals(before + word.substring(0, i + 1), text());
+            }
+            for (int i = word.length() - 1; i >= 0; i--) {
+                ime.onBackspaceSingle();
+                report();
+                assertEquals(before + word.substring(0, i), text());
+            }
+        }
+    }
+
     @Test
     public void swahiliFixesACommonMisspellingAndKeepsRealWords() throws Exception {
         useLanguage(KeyboardPreferences.LANG_SW);
@@ -663,6 +695,18 @@ public class TypingFlowTest {
         assertEquals("ambayo ", text());
         type("habari ", true);
         assertEquals("ambayo habari ", text());
+    }
+
+    @Test
+    public void hungarianFixesMisspellingsMissingMarksAndSlips() throws Exception {
+        useLanguage(KeyboardPreferences.LANG_HU);
+        type("koszonom muszály ", true);
+        assertEquals("köszönöm muszáj ", text());
+        type("ajkor ", true);   // the key next to K
+        assertEquals("köszönöm muszáj akkor ", text());
+        // Real words and names stay as typed.
+        type("mar meg kor Zsolt ", true);
+        assertEquals("köszönöm muszáj akkor mar meg kor Zsolt ", text());
     }
 
     @Test
@@ -776,6 +820,47 @@ public class TypingFlowTest {
         new KeyboardPreferences(RuntimeEnvironment.getApplication()).setBanglaLayout(2);
         start(KeyboardPreferences.LANG_BN);
         pickTwoWordsMidText("আমি ", "খাই", "ভা", "এ");
+    }
+
+    /** Brackets and quotes around a word stay when it is picked from the bar, in every language. */
+    @Test
+    public void bracketsAroundAPickedWordStay() throws Exception {
+        String[][] langs = {{"bn", "ভা"}, {"en", "wat"}, {"ar", "كيف"}, {"fr", "bonj"}, {"hi", "नम"}, {"fa", "سلا"}, {"ru", "прив"}};
+        String[][] marks = {{"(", ")"}, {"[", "]"}, {"{", "}"}, {"<", ">"}, {"\"", "\""}, {"“", "”"}, {"«", "»"}, {"(\"", "\")"}};
+        for (String[] l : langs) {
+            ime.onDestroy();
+            new KeyboardPreferences(RuntimeEnvironment.getApplication()).setBanglaLayout(2);
+            start(l[0]);
+            for (String[] m : marks) {
+                pickAfter(l[1] + " " + m[0], l[1], "");
+                pickAfter(l[1] + " " + m[0], l[1], m[1]);
+                openField();   // the bracket alone: the next word goes right after it
+                type(l[1] + " " + m[0], true);
+                ime.onSwipeUpSuggestion(1);
+                report();
+                assertTrue(text(), text().startsWith(l[1] + " " + m[0]) && text().charAt(l[1].length() + 1 + m[0].length()) != ' ');
+            }
+            pickAfter(l[1] + "(", l[1], "");
+        }
+    }
+
+    @Test
+    public void quotesAroundACorrectedWordStay() throws Exception {
+        for (String[] q : new String[][]{{"(teh", "(the "}, {"\"teh\"", "\"the\" "}, {"'teh'", "'teh' "}, {"<3", "<3 "}, {":(", ":( "}}) {
+            openField();
+            type(q[0] + " ", true);
+            assertEquals(q[1], text().toLowerCase());
+        }
+    }
+
+    private void pickAfter(String before, String typed, String after) throws Exception {
+        openField();
+        type(before + typed + after, true);
+        String word = barWords().get(1);
+        assertTrue(word, !word.isEmpty() && Character.isLetter(word.charAt(0)));
+        ime.onSwipeUpSuggestion(1);
+        report();
+        assertEquals(before + (word.endsWith(after) ? word : word + after) + " ", text());
     }
 
     @Test

@@ -2,8 +2,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/banner-light.png?v=14">
-    <img src="docs/images/banner.png?v=14" alt="bkey — un teclado Android de estilo clásico: desliza hacia arriba para aceptar una sugerencia y hacia los lados para borrar" width="100%">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/banner-light.png?v=15">
+    <img src="docs/images/banner.png?v=15" alt="bkey — un teclado Android de estilo clásico: desliza hacia arriba para aceptar una sugerencia y hacia los lados para borrar" width="100%">
   </picture>
 </p>
 
@@ -15,22 +15,25 @@
 ![Release](https://img.shields.io/github/v/release/snooptiger9/bkey-keyboard)
 ![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsnooptiger9%2Fbkey-keyboard%2Fmain%2Fstats%2Fdownloads-badge.json)
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-A4C639?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/Languages-English%20%2B28-blueviolet)
+![Languages](https://img.shields.io/badge/Languages-English%20%2B29-blueviolet)
 ![License](https://img.shields.io/github/license/snooptiger9/bkey-keyboard?color=yellow)
 ![Last Commit](https://img.shields.io/github/last-commit/snooptiger9/bkey-keyboard?color=0891B2)
-[![Google Play](https://img.shields.io/badge/Google%20Play-v347.0-01875F?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.snooptiger9.bkey)
+[![Google Play](https://img.shields.io/badge/Google%20Play-v348.0-01875F?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.snooptiger9.bkey)
 [![APKPure](https://img.shields.io/badge/APKPure-v346.0-orange)](https://apkpure.com/p/com.snooptiger9.bkey)
 [![IzzyOnDroid](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapt.izzysoft.de%2Ffdroid%2Fapi%2Fv1%2Fshield%2Fcom.snooptiger9.bkey&query=%24.message&prefix=v&label=IzzyOnDroid&color=64748B)](https://apt.izzysoft.de/fdroid/index/apk/com.snooptiger9.bkey)
+[![F-Droid](https://img.shields.io/f-droid/v/com.snooptiger9.bkey?label=F-Droid&logo=fdroid&logoColor=white&color=1976D2)](https://f-droid.org/packages/com.snooptiger9.bkey/)
 [![Sponsor](https://img.shields.io/badge/Sponsor-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/snooptiger)
 
 <p align="center">
-<a href="https://play.google.com/store/apps/details?id=com.snooptiger9.bkey"><img src="docs/images/badges/gp_bkey.png" alt="Consigue bkey en Google Play" height="48"></a>
+<a href="https://play.google.com/store/apps/details?id=com.snooptiger9.bkey"><img src="docs/images/badges/gp_bkey.png" alt="Consigue bkey en Google Play" height="42"></a>
 &nbsp;
-<a href="https://apt.izzysoft.de/fdroid/index/apk/com.snooptiger9.bkey"><img src="docs/images/badges/izp_bkey.png" alt="Consigue bkey en IzzyOnDroid" height="48"></a>
+<a href="https://f-droid.org/packages/com.snooptiger9.bkey/"><img src="docs/images/badges/fd_bkey.png" alt="Consigue bkey en F-Droid" height="42"></a>
 <br>
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v347.apk"><img src="docs/images/badges/dl_bkey_es.png" alt="Descargar bkey (APK)" height="48"></a>
+<a href="https://apt.izzysoft.de/fdroid/index/apk/com.snooptiger9.bkey"><img src="docs/images/badges/izp_bkey.png" alt="Consigue bkey en IzzyOnDroid" height="42"></a>
+<br>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v349.apk"><img src="docs/images/badges/dl_bkey_es.png" alt="Descargar bkey (APK)" height="42"></a>
 &nbsp;
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v347.apk"><img src="docs/images/badges/dl_plus_es.png" alt="Descargar bkey Plus (APK)" height="48"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v349.apk"><img src="docs/images/badges/dl_plus_es.png" alt="Descargar bkey Plus (APK)" height="42"></a>
 </p>
 
 <p align="center"><sub><a href="#es-download">Compara las tres versiones</a></sub></p>
@@ -49,25 +52,26 @@ Si te resulta útil, una <img src="docs/icons/star.svg" width="22" height="22" a
 **teclado clásico**, con más personalización y funciones extra: desliza hacia arriba sobre cualquier
 sugerencia para aceptarla al instante, y desliza hacia los lados sobre la fila de letras (dirección
 configurable) para borrar rápido en lugar de pulsar la tecla de retroceso una y otra vez. Es
-totalmente compatible con árabe, inglés, inglés (India), español, hindi, francés, urdu, indonesio, bengalí, portugués (Portugal y Brasil), ruso, alemán, persa, turco, filipino, italiano, malayo, polaco, neerlandés, ucraniano, rumano, checo, catalán, sueco, suajili, griego y vietnamita, con una experiencia cuidada para cada idioma.
+totalmente compatible con árabe, inglés, inglés (India), español, hindi, francés, urdu, indonesio, bengalí, portugués (Portugal y Brasil), ruso, alemán, persa, turco, filipino, italiano, malayo, polaco, neerlandés, ucraniano, rumano, checo, catalán, sueco, húngaro, suajili, griego, vietnamita e hinglish, con una experiencia cuidada para cada idioma.
 <br>
 
 <a id="es-features"></a>
 
 ### Funciones <img src="docs/icons/rocket.svg" width="24" height="24" align="absmiddle" alt="">
 
+https://github.com/user-attachments/assets/0c5aafd6-9aee-4871-a75d-3d9b72f8252d
+
 <table>
 <tr>
 <td width="50%"><img src="docs/gifs/swipe_up_suggestion.gif?v=4" alt="Desliza hacia arriba para aceptar una sugerencia" width="100%"><br><sub><b>Desliza hacia arriba</b> sobre una sugerencia para aceptarla</sub></td>
-<td width="50%"><img src="docs/gifs/words_above_letters.gif?v=4" alt="Palabras sobre las letras" width="100%"><br><sub><b>Desliza hacia arriba</b> desde una letra para escribir la palabra de encima</sub></td>
+<td width="50%"><img src="docs/gifs/swipe_delete_word.gif?v=4" alt="Desliza hacia los lados para borrar la última palabra" width="100%"><br><sub><b>Desliza hacia un lado</b> para borrar la última palabra</sub></td>
 </tr>
 <tr>
-<td><img src="docs/gifs/swipe_delete_word.gif?v=4" alt="Desliza hacia los lados para borrar la última palabra" width="100%"><br><sub><b>Desliza hacia un lado</b> para borrar la última palabra</sub></td>
 <td><img src="docs/gifs/swipe_select_all.gif?v=4" alt="Desliza en la dirección opuesta para seleccionar todo" width="100%"><br><sub><b>Desliza al lado contrario</b> para seleccionar todo</sub></td>
+<td><img src="docs/gifs/emoji_suggest.gif?v=4" alt="Sugerencia automática de emojis" width="100%"><br><sub><b>Emojis sugeridos</b> según lo que escribes</sub></td>
 </tr>
 <tr>
-<td><img src="docs/gifs/emoji_suggest.gif?v=4" alt="Sugerencia automática de emojis" width="100%"><br><sub><b>Emojis sugeridos</b> según lo que escribes</sub></td>
-<td><img src="docs/gifs/copied_text.gif?v=4" alt="Pega el último texto copiado" width="100%"><br><sub><b>Texto copiado</b> listo para pegar en la barra</sub></td>
+<td colspan="2" align="center"><img src="docs/gifs/copied_text.gif?v=4" alt="Pega el último texto copiado" width="50%"><br><sub><b>Texto copiado</b> listo para pegar en la barra</sub></td>
 </tr>
 </table>
 
@@ -100,7 +104,7 @@ Políticas de privacidad completas: [bkey](PRIVACY-LITE.md) · [Google Play](PRI
 
 ### Descarga <img src="docs/icons/download.svg" width="24" height="24" align="absmiddle" alt="">
 
-> **Solo fuentes oficiales:** bkey se publica únicamente en los Releases de este repositorio, Google Play, IzzyOnDroid y APKPure. Las copias de cualquier otro sitio, incluidas las versiones modificadas de forks, no son oficiales y pueden no ser seguras.
+> **Solo fuentes oficiales:** bkey se publica únicamente en los Releases de este repositorio, Google Play, F-Droid, IzzyOnDroid y APKPure. Las copias de cualquier otro sitio, incluidas las versiones modificadas de forks, no son oficiales y pueden no ser seguras.
 
 Tres versiones: elige la que mejor te venga:
 
@@ -114,19 +118,21 @@ Tres versiones: elige la que mejor te venga:
 
 #### <img src="docs/icons/dot-green.svg" width="16" height="16" align="absmiddle" alt=""> bkey
 
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v347.apk"><img src="docs/images/badges/dl_bkey_es.png" alt="Descargar bkey (APK)" height="44"></a>
-&nbsp;
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-v349.apk"><img src="docs/images/badges/dl_bkey_es.png" alt="Descargar bkey (APK)" height="44"></a>
+
+<a href="https://f-droid.org/packages/com.snooptiger9.bkey/"><img src="docs/images/badges/fd_bkey.png" alt="Consigue bkey en F-Droid" height="44"></a>
+
 <a href="https://apt.izzysoft.de/fdroid/index/apk/com.snooptiger9.bkey"><img src="docs/images/badges/izp_bkey.png" alt="Consigue bkey en IzzyOnDroid" height="44"></a>
 
 #### <img src="docs/icons/dot-orange.svg" width="16" height="16" align="absmiddle" alt=""> bkey para Google Play
 
 <a href="https://play.google.com/store/apps/details?id=com.snooptiger9.bkey"><img src="docs/images/badges/gp_bkey.png" alt="Consigue bkey en Google Play" height="44"></a>
-&nbsp;
+
 <a href="https://apkpure.com/p/com.snooptiger9.bkey"><img src="docs/images/badges/app_bkey.png" alt="Consigue bkey en APKPure" height="44"></a>
 
 #### <img src="docs/icons/dot-blue.svg" width="16" height="16" align="absmiddle" alt=""> bkey Plus
 
-<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v347.apk"><img src="docs/images/badges/dl_plus_es.png" alt="Descargar bkey Plus (APK)" height="44"></a>
+<a href="https://github.com/snooptiger9/bkey-keyboard/releases/latest/download/bkey-plus-v349.apk"><img src="docs/images/badges/dl_plus_es.png" alt="Descargar bkey Plus (APK)" height="44"></a>
 
 > [!NOTE]
 > bkey Plus también se actualiza desde dentro de la app (Ajustes → **Acerca de y copia de seguridad** → **Actualizar la app**).

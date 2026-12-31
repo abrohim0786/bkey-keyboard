@@ -42,6 +42,8 @@ final class VietnameseUi {
         TEXT.put("Couldn't load the sticker", "Không tải được nhãn dán");
         TEXT.put("Microphone permission is needed", "Cần quyền truy cập micrô");
         TEXT.put("No internet connection for voice typing", "Không có kết nối mạng để nhập bằng giọng nói");
+        TEXT.put("Listening… tap to pause", "Đang nghe… nhấn để tạm dừng");
+        TEXT.put("Paused. Tap to continue", "Đã tạm dừng. Nhấn để tiếp tục");
         TEXT.put("Voice typing failed", "Nhập bằng giọng nói không thành công");
         TEXT.put("Voice typing isn't available on this device", "Thiết bị này không hỗ trợ nhập bằng giọng nói");
         TEXT.put("GIF copied — paste it here", "Đã sao chép GIF — dán vào đây");

@@ -2,10 +2,14 @@ package com.bbgboard.keyboard;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -101,13 +105,14 @@ public class KeyboardPreferences {
     public static final String LANG_CS = "cs";
     public static final String LANG_CA = "ca";
     public static final String LANG_SV = "sv";
+    public static final String LANG_HU = "hu";
     public static final String LANG_SW = "sw";
     public static final String LANG_EL = "el";
     public static final String LANG_VI = "vi";
     /** Hinglish: Hindi written in Latin letters (hi-Latn). */
     public static final String LANG_HI_LATN = "hi_latn";
     // Every language the keyboard knows how to type in, in the order they're offered in settings.
-    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_EN_IN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR, LANG_FIL, LANG_IT, LANG_MS, LANG_PL, LANG_NL, LANG_UK, LANG_RO, LANG_CS, LANG_CA, LANG_SV, LANG_SW, LANG_EL, LANG_VI, LANG_HI_LATN};
+    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_EN_IN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR, LANG_FIL, LANG_IT, LANG_MS, LANG_PL, LANG_NL, LANG_UK, LANG_RO, LANG_CS, LANG_CA, LANG_SV, LANG_SW, LANG_EL, LANG_VI, LANG_HI_LATN, LANG_HU};
 
     public static final int SWIPE_SOUND_BB_AIR_FLICK = 0;
     public static final int SWIPE_SOUND_VELVET_BRUSH = 1;
@@ -172,6 +177,15 @@ public class KeyboardPreferences {
 
     public void setKeyPreviewPopupEnabled(boolean enabled) {
         prefs.edit().putBoolean("key_preview_popup_enabled", enabled).apply();
+    }
+
+    /** The key popup's size: 0 = large, 1 = small. */
+    public int getKeyPreviewSize() {
+        return prefs.getInt("key_preview_size", 0);
+    }
+
+    public void setKeyPreviewSize(int size) {
+        prefs.edit().putInt("key_preview_size", size).apply();
     }
 
     public boolean isOtpSuggestEnabled() {
@@ -653,14 +667,18 @@ public class KeyboardPreferences {
     }
 
     /** Key letter size shown as 100%. */
-    public static final float DEFAULT_KEY_FONT_SCALE = 1.03f;
-    public static final float MAX_KEY_FONT_SCALE = DEFAULT_KEY_FONT_SCALE * 1.30f;
+    public static final float DEFAULT_KEY_FONT_SCALE = 1.0609f;
+    public static final int MAX_KEY_FONT_PERCENT = 127;
+    public static final float MAX_KEY_FONT_SCALE = DEFAULT_KEY_FONT_SCALE * MAX_KEY_FONT_PERCENT / 100f;
+    /** Earlier defaults (each was shown as 100%): those users stay on the default. */
+    private static final float[] OLD_DEFAULT_KEY_FONT_SCALES = {1.0f, 1.02f, 1.03f};
 
     public float getKeyFontScale() {
         float v = prefs.getFloat("key_font_scale", DEFAULT_KEY_FONT_SCALE);
-        // 1.0 and 1.02 were earlier defaults (shown as 100%): keep those users on the default.
-        if (Math.abs(v - 1.0f) < 0.0005f || Math.abs(v - 1.02f) < 0.0005f) return DEFAULT_KEY_FONT_SCALE;
-        // 130% is the largest size now; bigger values saved before are shown at 130%.
+        for (float old : OLD_DEFAULT_KEY_FONT_SCALES) {
+            if (Math.abs(v - old) < 0.0001f) return DEFAULT_KEY_FONT_SCALE;
+        }
+        // Values saved before there was a largest size are shown at the largest.
         return Math.min(v, MAX_KEY_FONT_SCALE);
     }
 
@@ -671,6 +689,11 @@ public class KeyboardPreferences {
 
     /** The real default size. Settings shows it as 100%, so the slider maps shown % = scale / this. */
     public static final float DEFAULT_KEYBOARD_SCALE = 1.1341f;
+
+    /** Whether 100% is the height made for each screen (new installs) or one height for all. */
+    public boolean isHeightByScreen() {
+        return prefs.getBoolean("height_by_screen", false);
+    }
 
     public float getKeyboardScale() {
         float v = prefs.getFloat("keyboard_scale", DEFAULT_KEYBOARD_SCALE);
@@ -736,17 +759,52 @@ public class KeyboardPreferences {
 
     /** Plain numeric counters for the typing stats page (no text is ever stored). */
     public int getStat(String key) {
-        return prefs.getInt(key, 0);
+        synchronized (pendingStats) {
+            return statPlus(key, pendingStats.getOrDefault(key, 0));
+        }
     }
+
+    // Counts wait here and are saved together once typing pauses, like the learned words, so a
+    // space never waits on them. One list for the whole app: the stats page adds it to the saved counts.
+    private static final Map<String, Integer> pendingStats = new HashMap<>();
+    private static final long STATS_SAVE_DELAY_MS = 8000L, STATS_SAVE_MAX_WAIT_MS = 60000L;
+    private final Handler statsHandler = new Handler(Looper.getMainLooper());
+    private final Runnable statsSave = this::savePendingStats;
+    private long firstPendingStatAt = 0L;
 
     public void addStat(String key, int delta) {
         if (delta <= 0) return;
-        long v = (long) prefs.getInt(key, 0) + delta;
-        prefs.edit().putInt(key, (int) Math.min(v, 2_000_000_000L)).apply();
+        long now = SystemClock.uptimeMillis();
+        synchronized (pendingStats) {
+            if (pendingStats.isEmpty()) firstPendingStatAt = now;
+            pendingStats.merge(key, delta, Integer::sum);
+        }
+        statsHandler.removeCallbacks(statsSave);
+        statsHandler.postDelayed(statsSave,
+                Math.max(0L, Math.min(STATS_SAVE_DELAY_MS, firstPendingStatAt + STATS_SAVE_MAX_WAIT_MS - now)));
+    }
+
+    /** Saves the waiting counts now: typing paused, or the keyboard is closing. */
+    public void savePendingStats() {
+        statsHandler.removeCallbacks(statsSave);
+        synchronized (pendingStats) {
+            if (pendingStats.isEmpty()) return;
+            SharedPreferences.Editor e = prefs.edit();
+            for (Map.Entry<String, Integer> s : pendingStats.entrySet()) e.putInt(s.getKey(), statPlus(s.getKey(), s.getValue()));
+            e.apply();
+            pendingStats.clear();
+        }
+    }
+
+    private int statPlus(String key, int delta) {
+        return (int) Math.min((long) prefs.getInt(key, 0) + delta, 2_000_000_000L);
     }
 
     /** Zeroes the typing stats page: every counter and the typo list. Learned words are kept. */
     public void resetTypingStats() {
+        synchronized (pendingStats) {
+            pendingStats.clear();
+        }
         SharedPreferences.Editor e = prefs.edit();
         for (String k : prefs.getAll().keySet()) {
             if (k.startsWith("stat_")) e.remove(k);
@@ -1118,12 +1176,16 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("show_number_hints", enabled).apply();
     }
 
+    static final int DEFAULT_LONG_PRESS_DELAY_MS = 260;
+    static final int MIN_LONG_PRESS_DELAY_MS = 200;
+    static final int MAX_LONG_PRESS_DELAY_MS = 700;
+
     public int getLongPressDelayMs() {
-        return prefs.getInt("long_press_delay_ms", 260);
+        return prefs.getInt("long_press_delay_ms", DEFAULT_LONG_PRESS_DELAY_MS);
     }
 
     public void setLongPressDelayMs(int delayMs) {
-        int clamped = Math.max(200, Math.min(700, delayMs));
+        int clamped = Math.max(MIN_LONG_PRESS_DELAY_MS, Math.min(MAX_LONG_PRESS_DELAY_MS, delayMs));
         prefs.edit().putInt("long_press_delay_ms", clamped).apply();
     }
 
@@ -1187,13 +1249,10 @@ public class KeyboardPreferences {
         prefs.edit().putInt("swipe_sound_volume", clamped).apply();
     }
 
-    private static final int DEFAULT_VIBRATION_MS = 25;
+    private static final int DEFAULT_VIBRATION_MS = 0;   // the phone's own key vibration
 
     /** 0 = system default haptic, when chosen on the slider; otherwise a buzz length in ms (1..50). */
     public int getVibrationMs() {
-        // Touch vibration turned off on the phone stays off until a strength is chosen here.
-        if (!prefs.contains("vibration_ms") && android.provider.Settings.System.getInt(appCtx.getContentResolver(),
-                android.provider.Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 0) return 0;
         int v = prefs.getInt("vibration_ms", DEFAULT_VIBRATION_MS);
         return v <= 0 ? 0 : Math.max(1, Math.min(50, v));
     }
@@ -1452,6 +1511,15 @@ public class KeyboardPreferences {
     }
 
     /** Symbols page: each key's first long-press symbol shown small in its corner. */
+    /** The long-press of a Latin letter starts with a symbol. */
+    public boolean isLetterSymbolsEnabled() {
+        return prefs.getBoolean("letter_symbols", false);
+    }
+
+    public void setLetterSymbolsEnabled(boolean enabled) {
+        prefs.edit().putBoolean("letter_symbols", enabled).apply();
+    }
+
     public boolean isSymbolHintsEnabled() {
         return prefs.getBoolean("symbol_hints", false);
     }
@@ -1535,6 +1603,8 @@ public class KeyboardPreferences {
             if (!prefs.contains("clip_retention_hours") && !prefs.contains("clip_retention_days")) prefs.edit().putInt("clip_retention_hours", 1).apply();
             // Fresh install: key taps use the phone's own system click (upgrades keep their sound).
             if (!prefs.contains("sound_profile")) prefs.edit().putInt("sound_profile", SOUND_PROFILE_SYSTEM).apply();
+            // Fresh install: the keyboard's height suits the screen (upgrades keep the height they are used to).
+            prefs.edit().putBoolean("height_by_screen", true).apply();
             // Fresh install: suggestion text starts at +3 (upgrades keep theirs).
             if (!prefs.contains("suggestion_text_level")) prefs.edit().putInt("suggestion_text_level", 3).apply();
             // Fresh install: every keyboard sound starts off until the person turns it on (upgrades keep theirs).
@@ -1776,6 +1846,15 @@ public class KeyboardPreferences {
 
     public void setCzechLayout(int mode) {
         prefs.edit().putInt("czech_layout", mode == 1 ? 1 : 0).apply();
+    }
+
+    /** Hungarian: 0 = QWERTZ (default), 1 = QWERTY. */
+    public int getHungarianLayout() {
+        return prefs.getInt("hungarian_layout", 0);
+    }
+
+    public void setHungarianLayout(int mode) {
+        prefs.edit().putInt("hungarian_layout", mode == 1 ? 1 : 0).apply();
     }
 
     /** Turkish: 0 = QWERTY (default, as on Gboard), 1 = Türkçe-Q. */

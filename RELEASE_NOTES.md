@@ -1,31 +1,33 @@
-<!-- versionCode: 347 -->
-### Release v347.0
+<!-- versionCode: 349 -->
+### Release v349.0
 
 #### What's New
 
-- **Vietnamese:** New language with Telex typing, suggestions, next words and fixes for common typos.
-- **Hinglish:** New language: Hindi in English letters, with suggestions and next words. Works together with English in Multilingual typing ([#23](https://github.com/snooptiger9/bkey-keyboard/issues/23)).
-- **Space below keyboard:** Raise the keys by adding empty space under them. Off by default ([#22](https://github.com/snooptiger9/bkey-keyboard/issues/22)).
-- **Emoji:** More than 700 added, flags included.
+- **Hungarian:** A new typing language with its own dictionary, auto-correction, spell checker and next words. QWERTZ or QWERTY, with á é í ó ö ő ú ü ű on long press.
+- **Voice typing screen:** The mic opens a calm listening screen. Tap to pause, tap again to continue.
+- **Symbols on long press:** A new option for Latin letters: hold a key for its number or symbol. In English, it also adds accented letters such as é and ñ.
+- **Long-press delay:** Choose how long you hold a key before its options show.
 
 #### Improvements
 
-- **Next word:** Suggested in every language. With two languages on, it follows the language of the sentence.
-- **More words:** Bangla, Filipino and Malay.
-- **Cleaner suggestions:** People's names and odd words are out of the dictionaries.
-- **Learned words:** A word you swipe away is not learned. Words typed only once or twice fade after 30 days.
-- **Resizing:** The keyboard changes live as you resize it.
-- **Autofill:** Logins and codes share the bar and come before the "Passwords" button.
-- **Key vibration:** Starts at 25 ms.
-- **Suggestion text size:** "Default" now goes back to +3.
-- **Settings:** Warmer background, softer cards, clearer lines and a new try-it button.
-- **Support page (Google Play):** New look.
+- **Key popup:** Wider, with a larger letter, and it sits a little above the key. Choose large or small in settings.
+- **One-handed mode:** The buttons to switch sides or go back to full width now show beside emoji, clipboard, text editing and tools too.
+- **Next word:** Offered after you use two words together twice. A pair used only once is forgotten after 14 days.
+- **Learned words:** The list in settings shows only your own words, typed more than once.
+- **Email suggestions:** A saved address shows after five characters.
+- **Keyboard height:** New installs start with a height made for the screen. If you update, yours stays the same.
+- **Wide phones:** Keys sit a little further apart.
+- **Key letters:** Slightly larger.
+- **Settings:** Themes and Size & height now have their own pages.
+- **Search on its side:** Search windows take less room when the phone is held sideways.
+- **Lighter:** Dictionaries use 40% less memory, and learned words save only what changed.
 
 #### Fixes
 
-- Picking a suggestion mid-sentence no longer removes the space or the next word. The same goes for corrected words ([#13](https://github.com/snooptiger9/bkey-keyboard/discussions/13)).
-- With two languages on, a slip is no longer corrected into the wrong language.
-- Back leaves settings without going through repeated pages.
-- The clipboard menu no longer covers its card or changes the keyboard's height.
-- The number pad keeps four columns on large screens, and its rows no longer touch in landscape.
-- Empty GIF and text-face tabs show a message.
+- Brackets and quotes around a word stay when you pick a suggestion.
+- Bangla letters no longer touch the small letters in the key corners.
+- The resize icon on the toolbar matches the size of the others.
+
+**bkey Plus and Google Play**
+
+- **GIF and sticker search:** Results show while you type.

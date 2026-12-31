@@ -43,6 +43,8 @@ final class FarsiUi {
         TEXT.put("Couldn't load the sticker", "استیکر بارگذاری نشد");
         TEXT.put("Microphone permission is needed", "اجازهٔ دسترسی به میکروفون لازم است");
         TEXT.put("No internet connection for voice typing", "برای تایپ صوتی اتصال اینترنت وجود ندارد");
+        TEXT.put("Listening… tap to pause", "در حال شنیدن… برای مکث ضربه بزنید");
+        TEXT.put("Paused. Tap to continue", "مکث شد. برای ادامه ضربه بزنید");
         TEXT.put("Voice typing failed", "تایپ صوتی انجام نشد");
         TEXT.put("Voice typing isn't available on this device", "تایپ صوتی در این دستگاه در دسترس نیست");
         TEXT.put("GIF copied — paste it here", "GIF کپی شد — اینجا جای‌گذاری کنید");

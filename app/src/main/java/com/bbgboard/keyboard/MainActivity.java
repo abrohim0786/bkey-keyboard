@@ -363,7 +363,7 @@ public class MainActivity extends Activity {
     private void openRequestedScreen(Intent intent) {
         if (intent == null) return;
         String openScreen = intent.getStringExtra(EXTRA_OPEN_SCREEN);
-        if ("themes".equals(openScreen)) openThemeAndStyleScreen();
+        if ("themes".equals(openScreen)) openAppearanceScreen();
         else if ("languages".equals(openScreen)) openLanguagesScreen();
         else if ("preferences".equals(openScreen)) openPreferencesScreen();
         else if ("shortcuts".equals(openScreen)) openShortcutsScreen();
@@ -780,10 +780,17 @@ public class MainActivity extends Activity {
         ));
         group1.addView(createMenuRow(
                 ModernIconView.ICON_PALETTE_BRUSH,
-                tr("المظهر وشكل الكيبورد والحجم", "Theme, key style & size"),
+                tr("الثيمات", "Themes"),
+                null,
+                true,
+                this::openAppearanceScreen
+        ));
+        group1.addView(createMenuRow(
+                ModernIconView.ICON_EXPAND_CORNERS,
+                tr("الحجم والمقاسات", "Size & height"),
                 null,
                 false,
-                this::openThemeAndStyleScreen
+                this::openSizeScreen
         ));
         root.addView(group1);
 
@@ -888,7 +895,10 @@ public class MainActivity extends Activity {
 
         int copyrightYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
         TextView copyrightTv = new TextView(this);
-        copyrightTv.setText("© bkey " + copyrightYear + tr(" — مرخّص بموجب GPL-3.0-or-later", " — Licensed under GPL-3.0-or-later"));
+        // The Google Play build names itself and its version on a line of its own ("bkey Play v349").
+        String buildLine = "play".equals(BuildConfig.FLAVOR)
+                ? "bkey Play v" + BuildConfig.VERSION_NAME.replaceFirst("\\.0$", "") + "\n" : "";
+        copyrightTv.setText(buildLine + "© bkey " + copyrightYear + tr(" — مرخّص بموجب GPL-3.0-or-later", " — Licensed under GPL-3.0-or-later"));
         copyrightTv.setTextColor(Color.parseColor(dm("#7D8492")));
         copyrightTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         copyrightTv.setGravity(Gravity.CENTER);
@@ -1001,7 +1011,8 @@ public class MainActivity extends Activity {
     private void openSettingsSearchResult(SettingsSearch.Entry e) {
         switch (e.screen) {
             case SettingsSearch.LANGUAGE: openLanguagesScreen(); break;
-            case SettingsSearch.THEME: openThemeAndStyleScreen(); break;
+            case SettingsSearch.THEME: openAppearanceScreen(); break;
+            case SettingsSearch.SIZE: openSizeScreen(); break;
             case SettingsSearch.PREFERENCES: openPreferencesScreen(); break;
             case SettingsSearch.CORRECTIONS: openCorrectionsAndMemoryScreen(); break;
             case SettingsSearch.OTP: openOtpSettingsScreen(); break;
@@ -1294,16 +1305,16 @@ public class MainActivity extends Activity {
     }
 
     private String getThemeAndStyleSummary() {
-        String th = prefs.getRawThemeMode() == KeyboardPreferences.THEME_AUTO ? tr("السمة التلقائية", "Auto theme")
-                : prefs.getThemeMode() == KeyboardPreferences.THEME_GBOARD_WHITE ? tr("السمة الافتراضية", "Default theme")
-                : prefs.getThemeMode() == KeyboardPreferences.THEME_MIDNIGHT_SLATE ? tr("السمة الكحلية", "Midnight theme")
-                : prefs.getThemeMode() == KeyboardPreferences.THEME_FOREST_GREEN ? tr("السمة الخضراء", "Forest theme")
-                : prefs.getThemeMode() == KeyboardPreferences.THEME_GRADIENT ? tr("السمة المتدرجة", "Gradient theme")
-                : prefs.getThemeMode() == KeyboardPreferences.THEME_NEO_RGB_LED ? tr("سمة Neo RGB LED", "Neo RGB LED theme")
-                : prefs.getThemeMode() == KeyboardPreferences.THEME_NEO ? tr("سمة النيون", "Neon theme")
-                : prefs.getThemeMode() == KeyboardPreferences.THEME_DYNAMIC ? tr("السمة الديناميكية", "Dynamic theme")
-                : prefs.getThemeMode() == KeyboardPreferences.THEME_SILVER ? tr("السمة الفضية", "Silver theme")
-                : tr("سمة bkey السوداء", "bkey black theme");
+        String th = prefs.getRawThemeMode() == KeyboardPreferences.THEME_AUTO ? tr("الثيم التلقائي", "Auto theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_GBOARD_WHITE ? tr("الثيم الافتراضي", "Default theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_MIDNIGHT_SLATE ? tr("الثيم الكحلي", "Midnight theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_FOREST_GREEN ? tr("الثيم الأخضر", "Forest theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_GRADIENT ? tr("الثيم المتدرج", "Gradient theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_NEO_RGB_LED ? tr("ثيم Neo RGB LED", "Neo RGB LED theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_NEO ? tr("ثيم النيون", "Neon theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_DYNAMIC ? tr("الثيم الديناميكي", "Dynamic theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_SILVER ? tr("الثيم الفضي", "Silver theme")
+                : tr("ثيم bkey الأسود", "bkey black theme");
         String[] styleSummariesAr = {"شكل bkey الكلاسيكي", "شكل bkey الحديث", "شكل كبسولات عصرية",
                 "الشكل الافتراضي", "شكل bkey بدون إطار", "شكل كبسولات عصرية", "شكل بإطار خفيف", "شكل أزرار ثلاثية الأبعاد",
                 "شكل بارز ناعم", "شكل دوائر", "شكل زجاجي", "شكل دائري Belka"};
@@ -1473,6 +1484,7 @@ public class MainActivity extends Activity {
             case ModernIconView.ICON_CLIPBOARD_PAD: return Color.parseColor("#14B8A6");
             case ModernIconView.ICON_BOLT: return Color.parseColor("#F97316");
             case ModernIconView.ICON_STATS: return Color.parseColor("#3B82F6");
+            case ModernIconView.ICON_EXPAND_CORNERS:
             case ModernIconView.ICON_REFRESH_UPDATE: return Color.parseColor("#22C55E");
             case ModernIconView.ICON_BACKUP: return Color.parseColor("#0891B2");
             case ModernIconView.ICON_SHARE: return Color.parseColor("#0EA5E9");
@@ -2072,6 +2084,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_CS.equals(code)) return tr("التشيكية", "Czech");
         if (KeyboardPreferences.LANG_CA.equals(code)) return tr("الكتالونية", "Catalan");
         if (KeyboardPreferences.LANG_SV.equals(code)) return tr("السويدية", "Swedish");
+        if (KeyboardPreferences.LANG_HU.equals(code)) return tr("الهنغارية", "Hungarian");
         if (KeyboardPreferences.LANG_SW.equals(code)) return tr("السواحيلية", "Swahili");
         if (KeyboardPreferences.LANG_EL.equals(code)) return tr("اليونانية", "Greek");
         if (KeyboardPreferences.LANG_VI.equals(code)) return tr("الفيتنامية", "Vietnamese");
@@ -2174,6 +2187,7 @@ public class MainActivity extends Activity {
         if ("CZ".equals(c)) return KeyboardPreferences.LANG_CS;
         if ("AD".equals(c)) return KeyboardPreferences.LANG_CA;
         if ("SE".equals(c)) return KeyboardPreferences.LANG_SV;
+        if ("HU".equals(c)) return KeyboardPreferences.LANG_HU;
         if ("TZ".equals(c)) return KeyboardPreferences.LANG_SW;
         if ("GR".equals(c) || "CY".equals(c)) return KeyboardPreferences.LANG_EL;
         if ("VN".equals(c)) return KeyboardPreferences.LANG_VI;
@@ -2271,7 +2285,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_TR.equals(code)) return new String[]{"QWERTY", "Türkçe-Q"};
         if (KeyboardPreferences.LANG_FIL.equals(code) || KeyboardPreferences.LANG_ES.equals(code)) return new String[]{"QWERTY (Ñ)"};
         if (KeyboardPreferences.LANG_NL.equals(code)) return new String[]{"QWERTY", "AZERTY"};
-        if (KeyboardPreferences.LANG_CS.equals(code)) return new String[]{"QWERTZ", "QWERTY"};
+        if (KeyboardPreferences.LANG_CS.equals(code) || KeyboardPreferences.LANG_HU.equals(code)) return new String[]{"QWERTZ", "QWERTY"};
         if (KeyboardPreferences.LANG_CA.equals(code)) return new String[]{"QWERTY (Ç)"};
         if (KeyboardPreferences.LANG_SV.equals(code)) return new String[]{"QWERTY (Å Ä Ö)"};
         return new String[]{"QWERTY"};
@@ -2285,6 +2299,7 @@ public class MainActivity extends Activity {
         if (KeyboardPreferences.LANG_TR.equals(code)) return prefs.getTurkishLayout();
         if (KeyboardPreferences.LANG_NL.equals(code)) return prefs.getDutchLayout();
         if (KeyboardPreferences.LANG_CS.equals(code)) return prefs.getCzechLayout();
+        if (KeyboardPreferences.LANG_HU.equals(code)) return prefs.getHungarianLayout();
         return 0;
     }
 
@@ -2296,6 +2311,7 @@ public class MainActivity extends Activity {
         else if (KeyboardPreferences.LANG_TR.equals(code)) prefs.setTurkishLayout(idx);
         else if (KeyboardPreferences.LANG_NL.equals(code)) prefs.setDutchLayout(idx);
         else if (KeyboardPreferences.LANG_CS.equals(code)) prefs.setCzechLayout(idx);
+        else if (KeyboardPreferences.LANG_HU.equals(code)) prefs.setHungarianLayout(idx);
     }
 
     private static String[][] layoutRows(String code, int idx) {
@@ -2339,7 +2355,7 @@ public class MainActivity extends Activity {
                     {"ا", "س", "د", "ف", "گ", "ح", "ج", "ک", "ل"},
                     {"ز", "ش", "چ", "ط", "ب", "ن", "م"}};
         }
-        if (KeyboardPreferences.LANG_CS.equals(code) && idx == 0) {
+        if ((KeyboardPreferences.LANG_CS.equals(code) || KeyboardPreferences.LANG_HU.equals(code)) && idx == 0) {
             return new String[][]{"qwertzuiop".split(""), "asdfghjkl".split(""), "yxcvbnm".split("")};
         }
         if (KeyboardPreferences.LANG_RU.equals(code)) {
@@ -3333,14 +3349,29 @@ public class MainActivity extends Activity {
                 checked -> prefs.setSymbolHintsEnabled(checked)
         ));
 
+        prefTiles.add(createSwitchTile(
+                tr("رموز بالضغط المطوّل", "Symbols on long-press"),
+                tr("ضغطة مطوّلة على الحرف تعطي رقماً أو رمزاً (للحروف اللاتينية)",
+                        "Long-press a Latin letter for a number or symbol"),
+                prefs.isLetterSymbolsEnabled(),
+                checked -> prefs.setLetterSymbolsEnabled(checked)
+        ));
+
+        View longPressDelay = buildSizerCard(
+                tr("مدة الضغط المطوّل", "Long-press delay"),
+                prefs.getLongPressDelayMs() / 10, KeyboardPreferences.DEFAULT_LONG_PRESS_DELAY_MS / 10,
+                KeyboardPreferences.MIN_LONG_PRESS_DELAY_MS / 10, KeyboardPreferences.MAX_LONG_PRESS_DELAY_MS / 10,
+                v -> prefs.setLongPressDelayMs(v * 10),
+                v -> v * 10 + " ms");
+
         // 0 auto-capitalize, 1 uppercase keycaps, 2 double-space period, 3 apostrophe switch,
         // 4 space after ? !, 5 no space before . , ?, 6 undo after deleting, 7 number row,
-        // 8 number row for passwords, 9 Arabic-Indic digits, 10 symbol hints.
+        // 8 number row for passwords, 9 Arabic-Indic digits, 10 symbol hints, 11 symbols on long-press.
         addGroup(root, tr("الكتابة", "Typing"),
                 prefTiles.get(0), prefTiles.get(2), prefTiles.get(4), prefTiles.get(5), prefTiles.get(6), prefTiles.get(3));
         addGroup(root, tr("الأزرار والأرقام", "Keys & numbers"),
                 prefTiles.get(1), createCommaIconTile(), prefTiles.get(7), prefTiles.get(8), prefTiles.get(9),
-                prefTiles.get(10));
+                prefTiles.get(10), prefTiles.get(11), longPressDelay);
 
         addFoldSection(root, tr("وضع التخفي", "Incognito mode"),
                 createSwitchTile(
@@ -3456,9 +3487,12 @@ public class MainActivity extends Activity {
     }
 
     private void openThemeAndStyleScreen() {
-        LinearLayout root = createSubScreenTemplate(tr("المظهر وشكل الكيبورد والحجم", "Theme, key style & size"));
-        activeThemeRootRef = new java.lang.ref.WeakReference<>(root);
-        fillThemeAndStyleScreen(root);
+        openAppearanceScreen();
+    }
+
+    private void openAppearanceScreen() {
+        LinearLayout root = createSubScreenTemplate(tr("الثيمات", "Themes"));
+        fillAppearanceScreen(root);
     }
 
     private void setVibrationSliderEnabled(View card, boolean enabled) {
@@ -3525,48 +3559,14 @@ public class MainActivity extends Activity {
     private void refreshThemeScreen(LinearLayout root) {
         activeThemeRootRef = new java.lang.ref.WeakReference<>(root);
         root.removeViews(1, root.getChildCount() - 1);
-        fillThemeAndStyleScreen(root);
+        fillAppearanceScreen(root);
     }
 
-    private void fillThemeAndStyleScreen(final LinearLayout root) {
-
-        LinearLayout fontCard = createGroupedWhiteCard();
-        fontCard.setPadding(dp(14), dp(12), dp(14), dp(12));
-
-        fontCard.addView(sectionHeader(tr("خط الحروف", "Letter font")));
-
-        int[] fontIds = {
-                KeyboardPreferences.FONT_SYSTEM_DEFAULT, KeyboardPreferences.FONT_SYSTEM_DEFAULT_BOLD,
-                KeyboardPreferences.FONT_INTER, KeyboardPreferences.FONT_POPPINS,
-                KeyboardPreferences.FONT_OPEN_SANS, KeyboardPreferences.FONT_LATO,
-                KeyboardPreferences.FONT_TAJAWAL_REGULAR, KeyboardPreferences.FONT_TAJAWAL};
-        String[] fontNames = tr(
-                new String[]{"افتراضي", "افتراضي بولد", "Inter", "Poppins", "Open Sans", "Lato", "Tajawal", "Tajawal بولد"},
-                new String[]{"Default", "Default Bold", "Inter", "Poppins", "Open Sans", "Lato", "Tajawal", "Tajawal Bold"});
-        String[] fontAssets = {
-                null, null,
-                "fonts/inter_semibold.ttf", "fonts/poppins_medium.ttf",
-                "fonts/opensans_semibold.ttf", "fonts/lato_bold.ttf",
-                "fonts/tajawal_regular.ttf", "fonts/tajawal_bold.ttf"};
-        List<View> fontTiles = new ArrayList<>();
-        for (int i = 0; i < fontIds.length; i++) {
-            final int id = fontIds[i];
-            Typeface tf;
-            if (fontAssets[i] == null) {
-                tf = id == KeyboardPreferences.FONT_SYSTEM_DEFAULT_BOLD ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
-            } else {
-                tf = Typeface.createFromAsset(getAssets(), fontAssets[i]);
-            }
-            fontTiles.add(createFontPreviewTile(fontNames[i], tf, prefs.getKeyFont() == id,
-                    v -> { prefs.setKeyFont(id); refreshThemeScreen(root); }));
-        }
-        addTileGrid(fontCard, fontTiles, 4);
-        root.addView(fontCard);
-
+    private void fillAppearanceScreen(final LinearLayout root) {
         LinearLayout themeCard = createGroupedWhiteCard();
         themeCard.setPadding(dp(14), dp(12), dp(14), dp(12));
 
-        themeCard.addView(sectionHeader(tr("لون السمة", "Theme color")));
+        themeCard.addView(sectionHeader(tr("لون الثيم", "Theme color")));
 
         String[] themeNames = tr(
                 new String[]{"أسود مطفي", "افتراضي", "كحلي داكن", "أخضر غابة", "تلقائي", "متدرج", "Neo RGB LED", "ديناميكي", "فضي", "نيون"},
@@ -4314,29 +4314,73 @@ public class MainActivity extends Activity {
         root.addView(styleCard);
 
         LinearLayout enterCard = createGroupedWhiteCard();
-        enterCard.setPadding(dp(14), dp(12), dp(14), dp(12));
-        enterCard.addView(sectionHeader(tr("لون زر الإدخال", "Enter key color")));
+        enterCard.setPadding(dp(14), dp(12), dp(14), dp(14));
         String[] enterNames = tr(
                 new String[]{"افتراضي", "أزرق", "أخضر", "أحمر", "عنابي", "برتقالي غامق"},
                 new String[]{"Default", "Blue", "Green", "Red", "Burgundy", "Dark orange"});
         String[] enterHex = {"#4B5563", "#8AB4F8", "#16A34A", "#DC2626", "#7F1D3F", "#C2410C"};
-        List<View> enterTiles = new ArrayList<>();
         final int curTheme = prefs.getThemeMode();
+        // One row of color tiles; the chosen one's name stands beside the title.
+        LinearLayout enterHead = new LinearLayout(this);
+        enterHead.setGravity(Gravity.CENTER_VERTICAL);
+        enterHead.addView(sectionHeader(tr("لون زر الإدخال", "Enter key color")),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView enterValue = new TextView(this);
+        enterValue.setTextColor(Color.parseColor(dm("#2563EB")));
+        styleOptionSummarySize(enterValue);
+        enterHead.addView(enterValue);
+        enterCard.addView(enterHead);
+        LinearLayout enterRow = new LinearLayout(this);
+        enterRow.setPadding(0, dp(10), 0, 0);
         for (int i = 0; i < enterNames.length; i++) {
             final int color = i == 0 ? 0 : Color.parseColor(enterHex[i]);
-            enterTiles.add(createPreviewTile(enterNames[i], curTheme, color != 0 ? color : swatchDefaultEnter(curTheme),
-                    prefs.getEnterColor() == color,
-                    v -> { prefs.setEnterColor(color); refreshThemeScreen(root); }, false, true));
+            boolean chosen = prefs.getEnterColor() == color;
+            if (chosen) enterValue.setText(enterNames[i]);
+            View tile = createColorTile(color != 0 ? color : swatchDefaultEnter(curTheme), chosen);
+            tile.setContentDescription(enterNames[i]);
+            tile.setSelected(chosen);
+            tile.setOnClickListener(v -> { prefs.setEnterColor(color); refreshThemeScreen(root); });
+            enterRow.addView(tile, new LinearLayout.LayoutParams(0, dp(48), 1f));
         }
-        // Three per row and the same size as the theme tiles.
-        addTileGrid(enterCard, enterTiles, 3);
+        enterCard.addView(enterRow);
         root.addView(enterCard);
 
-        root.addView(buildSizerCard(
-                tr("حجم الحروف داخل المربعات", "Key letter size"),
-                Math.round(prefs.getKeyFontScale() / KeyboardPreferences.DEFAULT_KEY_FONT_SCALE * 100), 100, 50, 130,
-                pct -> prefs.setKeyFontScale(pct / 100f * KeyboardPreferences.DEFAULT_KEY_FONT_SCALE),
-                pct -> pct + "%"));
+        LinearLayout fontCard = createGroupedWhiteCard();
+        fontCard.setPadding(dp(14), dp(12), dp(14), dp(12));
+
+        fontCard.addView(sectionHeader(tr("خط الحروف", "Letter font")));
+
+        int[] fontIds = {
+                KeyboardPreferences.FONT_SYSTEM_DEFAULT, KeyboardPreferences.FONT_SYSTEM_DEFAULT_BOLD,
+                KeyboardPreferences.FONT_INTER, KeyboardPreferences.FONT_POPPINS,
+                KeyboardPreferences.FONT_OPEN_SANS, KeyboardPreferences.FONT_LATO,
+                KeyboardPreferences.FONT_TAJAWAL_REGULAR, KeyboardPreferences.FONT_TAJAWAL};
+        String[] fontNames = tr(
+                new String[]{"افتراضي", "افتراضي بولد", "Inter", "Poppins", "Open Sans", "Lato", "Tajawal", "Tajawal بولد"},
+                new String[]{"Default", "Default Bold", "Inter", "Poppins", "Open Sans", "Lato", "Tajawal", "Tajawal Bold"});
+        String[] fontAssets = {
+                null, null,
+                "fonts/inter_semibold.ttf", "fonts/poppins_medium.ttf",
+                "fonts/opensans_semibold.ttf", "fonts/lato_bold.ttf",
+                "fonts/tajawal_regular.ttf", "fonts/tajawal_bold.ttf"};
+        List<View> fontTiles = new ArrayList<>();
+        for (int i = 0; i < fontIds.length; i++) {
+            final int id = fontIds[i];
+            Typeface tf;
+            if (fontAssets[i] == null) {
+                tf = id == KeyboardPreferences.FONT_SYSTEM_DEFAULT_BOLD ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
+            } else {
+                tf = Typeface.createFromAsset(getAssets(), fontAssets[i]);
+            }
+            fontTiles.add(createFontPreviewTile(fontNames[i], tf, prefs.getKeyFont() == id,
+                    v -> { prefs.setKeyFont(id); refreshThemeScreen(root); }));
+        }
+        addTileGrid(fontCard, fontTiles, 4);
+        root.addView(fontCard);
+    }
+
+    private void openSizeScreen() {
+        LinearLayout root = createSubScreenTemplate(tr("الحجم والمقاسات", "Size & height"));
 
         root.addView(buildSizerCard(
                 tr("ارتفاع الكيبورد العام", "Overall keyboard height"),
@@ -4354,6 +4398,12 @@ public class MainActivity extends Activity {
                 tr("ارتفاع صف الاقتراحات العلوي", "Suggestion bar height"),
                 Math.round(prefs.getSuggestionBarScale() / KeyboardPreferences.DEFAULT_SUGGESTION_BAR_SCALE * 100), 100, 69, 122,
                 pct -> prefs.setSuggestionBarScale(pct / 100f * KeyboardPreferences.DEFAULT_SUGGESTION_BAR_SCALE),
+                pct -> pct + "%"));
+
+        root.addView(buildSizerCard(
+                tr("حجم الحروف", "Key letter size"),
+                Math.round(prefs.getKeyFontScale() / KeyboardPreferences.DEFAULT_KEY_FONT_SCALE * 100), 100, 50, KeyboardPreferences.MAX_KEY_FONT_PERCENT,
+                pct -> prefs.setKeyFontScale(pct / 100f * KeyboardPreferences.DEFAULT_KEY_FONT_SCALE),
                 pct -> pct + "%"));
 
         root.addView(buildSizerCard(
@@ -4985,8 +5035,8 @@ public class MainActivity extends Activity {
     // Keyboard background and space-bar colors per theme (same values as the keyboard view,
     // except Midnight slate and Forest green: lighter here so their color shows in a small tile).
     private static final String[] SWATCH_BG = {"#111111", "#E7EBF0", "#1B2747", "#17301F"};
-    private static final String[] SWATCH_KEY = {"#303030", "#FAFBFC", "#33446E", "#2F5340"};
-    private static final String[] SWATCH_SPECIAL = {"#222222", "#D8DEE7", "#28365A", "#23402F"};
+    private static final String[] SWATCH_KEY = {"#313131", "#F7F8FA", "#33446E", "#2F5340"};
+    private static final String[] SWATCH_SPECIAL = {"#232323", "#D8DEE7", "#28365A", "#23402F"};
 
     /** The Dynamic theme's colors as the keyboard shows them now (light or dark with the system). */
     private int[] dynamicSwatch() {
@@ -5290,6 +5340,29 @@ public class MainActivity extends Activity {
             wrap.addView(ring, lp);
         }
         return wrap;
+    }
+
+    /** A color to choose: a small tile with rounded corners, and a blue frame around the chosen one. */
+    private View createColorTile(final int color, final boolean chosen) {
+        final int frame = Color.parseColor(dm("#2563EB"));
+        final int edge = Color.parseColor(dm("#D1D5DB"));
+        return new View(this) {
+            private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(android.graphics.Canvas c) {
+                float d = getResources().getDisplayMetrics().density;
+                p.setStyle(android.graphics.Paint.Style.FILL);
+                p.setColor(color);
+                tile(c, 16f * d, 10f * d);
+                p.setStyle(android.graphics.Paint.Style.STROKE);
+                p.setStrokeWidth((chosen ? 2.5f : 1f) * d);
+                p.setColor(chosen ? frame : edge);
+                tile(c, (chosen ? 20f : 16f) * d, (chosen ? 13.5f : 10f) * d);
+            }
+            private void tile(android.graphics.Canvas c, float half, float r) {
+                float cx = getWidth() / 2f, cy = getHeight() / 2f;
+                c.drawRoundRect(cx - half, cy - half, cx + half, cy + half, r, r, p);
+            }
+        };
     }
 
     private View createFontPreviewTile(String label, Typeface typeface, boolean selected, View.OnClickListener onClick) {
@@ -6059,12 +6132,30 @@ public class MainActivity extends Activity {
                 checked -> prefs.setKeyBounceAnimationEnabled(checked)
         ));
 
-        gestTiles.add(createSwitchTile(
+        // The key popup on/off, and under it, in the same card, a folded row with its size.
+        final String[] popupNames = tr(new String[]{"كبير", "صغير"}, new String[]{"Large", "Small"});
+        final int popupSel = prefs.getKeyPreviewSize() == 1 ? 1 : 0;
+        final TextView popupValue = new TextView(this);
+        popupValue.setText(popupNames[popupSel]);
+        LinearLayout popupListCard = new LinearLayout(this);
+        popupListCard.setOrientation(LinearLayout.VERTICAL);
+        popupListCard.setPadding(dp(16), 0, dp(16), dp(10));
+        popupListCard.addView(createExclusiveRadioList(popupNames, popupSel, idx -> {
+            prefs.setKeyPreviewSize(idx);
+            popupValue.setText(popupNames[idx]);
+        }));
+        final LinearLayout popupFold = createGroupFoldTile(tr("حجم البوب أب", "Popup size"), popupValue, popupListCard);
+        final View[] popupTileRef = new View[1];
+        View popupTile = createSwitchTile(
                 tr("بوب أب معاينة الحرف عند اللمس", "Popup on key press"),
                 tr("يظهر الحرف فوق الزر عند الضغط", "Shows the letter above the key on press"),
                 prefs.isKeyPreviewPopupEnabled(),
-                checked -> prefs.setKeyPreviewPopupEnabled(checked)
-        ));
+                checked -> {
+                    prefs.setKeyPreviewPopupEnabled(checked);
+                    popupFold.setVisibility(checked ? View.VISIBLE : View.GONE);
+                    if (popupTileRef[0] != null) setGroupTileCorners(popupTileRef[0], true, !checked);
+                });
+        popupTileRef[0] = popupTile;
 
         gestTiles.add(createSwitchTile(
                 tr("السحب الأفقي لمسح كلمة كاملة", "Horizontal swipe to delete a whole word"),
@@ -6146,15 +6237,20 @@ public class MainActivity extends Activity {
         dirNote.setPadding(0, dp(8), 0, 0);
         dirCard.addView(dirNote);
 
-        // 0 flying word, 1 key bounce, 2 key popup, 3 swipe to delete a word.
-        addGroup(root, tr("الأنميشن", "Animation"), gestTiles.get(0), gestTiles.get(1), gestTiles.get(2));
+        // 0 flying word, 1 key bounce, 2 swipe to delete a word.
+        addGroup(root, tr("الأنميشن", "Animation"), gestTiles.get(0), gestTiles.get(1));
+        addGroup(root, tr("بوب أب الحرف", "Key popup"), popupTile, popupFold);
+        if (!prefs.isKeyPreviewPopupEnabled()) {
+            popupFold.setVisibility(View.GONE);
+            setGroupTileCorners(popupTile, true, true);
+        }
         View fastDeleteTile = createSwitchTile(
                 tr("تسريع السحب للمسح", "Faster swipe-delete"),
                 tr("السحب المتكرر يمسح كلمات أكثر",
                         "Repeated swipes delete more words"),
                 prefs.isFastSwipeDelete(),
                 checked -> prefs.setFastSwipeDelete(checked));
-        addGroup(root, tr("السحب للمسح", "Swipe to delete"), gestTiles.get(3), fastDeleteTile,
+        addGroup(root, tr("السحب للمسح", "Swipe to delete"), gestTiles.get(2), fastDeleteTile,
                 createGroupFoldTile(tr("اتجاه السحب للمسح", "Swipe-to-delete direction"), dirValue, dirCard));
         selectTileRef[0] = selectTile;
         addGroup(root, tr("السحب للتحديد", "Swipe to select"), selectTile, selectFold);
@@ -7081,18 +7177,18 @@ public class MainActivity extends Activity {
                 KeyboardPreferences.LANG_HI, KeyboardPreferences.LANG_FR, KeyboardPreferences.LANG_UR,
                 KeyboardPreferences.LANG_ID, KeyboardPreferences.LANG_BN,
                 KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE,
-                KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_CA, KeyboardPreferences.LANG_SV, KeyboardPreferences.LANG_SW, KeyboardPreferences.LANG_EL, KeyboardPreferences.LANG_VI, KeyboardPreferences.LANG_HI_LATN));
+                KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_CA, KeyboardPreferences.LANG_SV, KeyboardPreferences.LANG_SW, KeyboardPreferences.LANG_EL, KeyboardPreferences.LANG_VI, KeyboardPreferences.LANG_HI_LATN, KeyboardPreferences.LANG_HU));
         java.util.List<String> nameList = new java.util.ArrayList<>(java.util.Arrays.asList(tr(
                 new String[]{"العربية", "الإنجليزية", "الإنجليزية (الهند)", "الإسبانية", "الهندية", "الفرنسية", "الأردية", "الإندونيسية", "البنغالية",
-                        "البرتغالية (البرتغال)", "البرتغالية (البرازيل)", "الروسية", "الألمانية", "الفارسية", "التركية", "الفلبينية", "الإيطالية", "الماليزية", "البولندية", "الهولندية", "الأوكرانية", "الرومانية", "التشيكية", "الكتالونية", "السويدية", "السواحيلية", "اليونانية", "الفيتنامية", "الهنجلش"},
+                        "البرتغالية (البرتغال)", "البرتغالية (البرازيل)", "الروسية", "الألمانية", "الفارسية", "التركية", "الفلبينية", "الإيطالية", "الماليزية", "البولندية", "الهولندية", "الأوكرانية", "الرومانية", "التشيكية", "الكتالونية", "السويدية", "السواحيلية", "اليونانية", "الفيتنامية", "الهنجلش", "الهنغارية"},
                 new String[]{"Arabic", "English", "English (India)", "Spanish", "Hindi", "French", "Urdu", "Indonesian", "Bangla",
-                        "Portuguese (Portugal)", "Portuguese (Brazil)", "Russian", "German", "Persian", "Turkish", "Filipino", "Italian", "Malay", "Polish", "Dutch", "Ukrainian", "Romanian", "Czech", "Catalan", "Swedish", "Swahili", "Greek", "Vietnamese", "Hinglish"})));
+                        "Portuguese (Portugal)", "Portuguese (Brazil)", "Russian", "German", "Persian", "Turkish", "Filipino", "Italian", "Malay", "Polish", "Dutch", "Ukrainian", "Romanian", "Czech", "Catalan", "Swedish", "Swahili", "Greek", "Vietnamese", "Hinglish", "Hungarian"})));
         java.util.List<Integer> colorList = new java.util.ArrayList<>(java.util.Arrays.asList(
                 Color.parseColor("#10B981"), Color.parseColor("#3B82F6"), Color.parseColor("#06B6D4"), Color.parseColor("#F59E0B"),
                 Color.parseColor("#EC4899"), Color.parseColor("#8B5CF6"), Color.parseColor("#14B8A6"),
                 Color.parseColor("#EF4444"), Color.parseColor("#F97316"),
                 Color.parseColor("#0EA5E9"), Color.parseColor("#84CC16"), Color.parseColor("#6366F1"), Color.parseColor("#A16207"),
-                Color.parseColor("#BE185D"), Color.parseColor("#DC2626"), Color.parseColor("#0891B2"), Color.parseColor("#16A34A"), Color.parseColor("#CA8A04"), Color.parseColor("#C026D3"), Color.parseColor("#1E40AF"), Color.parseColor("#0284C7"), Color.parseColor("#B45309"), Color.parseColor("#9333EA"), Color.parseColor("#E11D48"), Color.parseColor("#0F766E"), Color.parseColor("#65A30D"), Color.parseColor("#2563EB"), Color.parseColor("#0D9488"), Color.parseColor("#EA580C")));
+                Color.parseColor("#BE185D"), Color.parseColor("#DC2626"), Color.parseColor("#0891B2"), Color.parseColor("#16A34A"), Color.parseColor("#CA8A04"), Color.parseColor("#C026D3"), Color.parseColor("#1E40AF"), Color.parseColor("#0284C7"), Color.parseColor("#B45309"), Color.parseColor("#9333EA"), Color.parseColor("#E11D48"), Color.parseColor("#0F766E"), Color.parseColor("#65A30D"), Color.parseColor("#2563EB"), Color.parseColor("#0D9488"), Color.parseColor("#EA580C"), Color.parseColor("#4D7C0F")));
         // New languages get a bar only once enabled or used, so the other languages keep their chart.
         if (!prefs.getEnabledLanguages().contains(KeyboardPreferences.LANG_BN)
                 && prefs.getStat("stat_lang_" + KeyboardPreferences.LANG_BN) == 0) {
@@ -7102,7 +7198,7 @@ public class MainActivity extends Activity {
                 && prefs.getStat("stat_lang_" + KeyboardPreferences.LANG_ID) == 0) {
             removeChartLanguage(codeList, nameList, colorList, KeyboardPreferences.LANG_ID);
         }
-        for (String pt : new String[]{KeyboardPreferences.LANG_EN_IN, KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE, KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_CA, KeyboardPreferences.LANG_SV, KeyboardPreferences.LANG_SW, KeyboardPreferences.LANG_EL, KeyboardPreferences.LANG_VI, KeyboardPreferences.LANG_HI_LATN}) {
+        for (String pt : new String[]{KeyboardPreferences.LANG_EN_IN, KeyboardPreferences.LANG_PT, KeyboardPreferences.LANG_PT_BR, KeyboardPreferences.LANG_RU, KeyboardPreferences.LANG_DE, KeyboardPreferences.LANG_FA, KeyboardPreferences.LANG_TR, KeyboardPreferences.LANG_FIL, KeyboardPreferences.LANG_IT, KeyboardPreferences.LANG_MS, KeyboardPreferences.LANG_PL, KeyboardPreferences.LANG_NL, KeyboardPreferences.LANG_UK, KeyboardPreferences.LANG_RO, KeyboardPreferences.LANG_CS, KeyboardPreferences.LANG_CA, KeyboardPreferences.LANG_SV, KeyboardPreferences.LANG_SW, KeyboardPreferences.LANG_EL, KeyboardPreferences.LANG_VI, KeyboardPreferences.LANG_HI_LATN, KeyboardPreferences.LANG_HU}) {
             if (!prefs.getEnabledLanguages().contains(pt) && prefs.getStat("stat_lang_" + pt) == 0) {
                 removeChartLanguage(codeList, nameList, colorList, pt);
             }

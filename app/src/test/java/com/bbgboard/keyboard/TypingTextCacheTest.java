@@ -112,4 +112,71 @@ public class TypingTextCacheTest {
         c.onSelection(5, 5, -1);
         assertEquals("hi 😀", c.get(20));
     }
+
+    @Test
+    public void deletingKeepsTheTextWithoutAskingAgain() {
+        TypingTextCache c = ready();
+        c.onDelete(1, 0, false, 10);
+        assertEquals("hi", c.get(10));
+        assertTrue(c.onSelection(2, 2, -1));
+        c.onDelete(1, 0, false, 20);
+        c.onCommit("o", 1, false, 22);    // a letter right after, before the app answers
+        assertEquals("ho", c.get(22));
+        assertTrue(c.onSelection(2, 2, -1));
+    }
+
+    @Test
+    public void aDeleteTheAppDidOtherwiseDropsTheText() {
+        TypingTextCache c = ready();
+        c.onDelete(1, 0, false, 10);
+        assertFalse(c.onSelection(1, 1, -1));   // it took two characters away
+        assertNull(c.get(12));
+    }
+
+    @Test
+    public void deletesThatCannotBeKnownAreReadAgain() {
+        TypingTextCache a = ready();
+        a.onDelete(3, 0, false, 10);      // nothing left: the app says what is there
+        assertNull(a.get(10));
+        TypingTextCache b = ready();
+        b.onDelete(1, 1, false, 10);      // after the cursor too
+        assertNull(b.get(10));
+        TypingTextCache d = ready();
+        d.onDelete(1, 0, true, 10);       // composing
+        assertNull(d.get(10));
+        TypingTextCache e = ready();
+        e.onSelection(0, 2, -1);
+        e.put("", 20);
+        e.onDelete(1, 0, false, 30);      // a selection
+        assertNull(e.get(30));
+    }
+
+    @Test
+    public void aLongTextIsReadAgainBeforeTheKnownPartRunsShort() {
+        StringBuilder s = new StringBuilder();
+        for (int i = 0; i < TypingTextCache.SIZE; i++) s.append('x');
+        TypingTextCache c = new TypingTextCache();
+        c.newField(500, 500);
+        c.put(s.toString(), 0);
+        int kept = 0;
+        while (c.get(1) != null) { c.onDelete(1, 0, false, 1); kept++; }
+        assertEquals(TypingTextCache.SIZE - TypingTextCache.MIN_AFTER_DELETE + 1, kept);
+    }
+
+    @Test
+    public void nothingSelectedOnlyWhenTheAppSaidSo() {
+        TypingTextCache c = ready();
+        assertFalse(c.nothingSelected(1));       // no cursor report yet
+        c.onSelection(3, 3, -1);
+        assertFalse(c.nothingSelected(2));       // text not known
+        c.put("hi ", 3);
+        assertTrue(c.nothingSelected(4));
+        assertFalse(c.nothingSelected(4 + TypingTextCache.MAX_AGE_MS));
+        c.onSelection(0, 3, -1);
+        c.put("", 5);
+        assertFalse(c.nothingSelected(6));
+        c.newField(0, 0);
+        c.put("", 7);
+        assertFalse(c.nothingSelected(8));
+    }
 }

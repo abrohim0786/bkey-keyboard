@@ -45,6 +45,8 @@ final class PortugueseUi {
         TEXT.put("Couldn't load the sticker", "Não foi possível carregar o sticker");
         TEXT.put("Microphone permission is needed", "É necessária autorização para o microfone");
         TEXT.put("No internet connection for voice typing", "Sem ligação à Internet para a escrita por voz");
+        TEXT.put("Listening… tap to pause", "Toque para pausar");
+        TEXT.put("Paused. Tap to continue", "Em pausa. Toque para continuar");
         TEXT.put("Voice typing failed", "A escrita por voz falhou");
         TEXT.put("Voice typing isn't available on this device", "A escrita por voz não está disponível neste dispositivo");
         TEXT.put("GIF copied — paste it here", "GIF copiado — cole-o aqui");

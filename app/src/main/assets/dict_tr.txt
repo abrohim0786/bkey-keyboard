@@ -2498,6 +2498,7 @@ yüzü
 kokusu
 cam
 açıklama
+Ankara
 değişiklik
 kafası
 gelirse
@@ -20216,7 +20217,6 @@ araçla
 gücümle
 vanilyalı
 besleniyor
-Ankara
 uçurum
 kuralını
 uyuşturucunun

@@ -41,6 +41,8 @@ final class EmojiSuggester {
     private static final Map<String, String> CA_MAP = new HashMap<>();
     // Swedish, used only on the Swedish keyboard (some look like words of other languages: "bil", "kram").
     private static final Map<String, String> SV_MAP = new HashMap<>();
+    // Hungarian, used only on the Hungarian keyboard (some look like words of other languages: "hal", "nap").
+    private static final Map<String, String> HU_MAP = new HashMap<>();
     // Swahili, used only while it is active.
     private static final Map<String, String> SW_MAP = new HashMap<>();
     // Greek, used only on the Greek keyboard.
@@ -425,6 +427,15 @@ final class EmojiSuggester {
     }
 
     static {
+        addAllTo(HU_MAP,
+            "szerelem|❤️ szeretlek|❤️ szeretet|❤️ szív|❤️ hiányzol|🥺 ölelés|🤗 ölellek|🤗 puszi|😘 csók|😘 boldog|😊 öröm|😊 mosoly|😊 haha|😂 vicces|😂 szomorú|😢 sírok|😭 dühös|😠 mérges|😠 félek|😨 fáradt|😴 alvás|😴 álmos|😴 beteg|🤒 szuper|🤩 csodás|🤩 tökéletes|👌 jó|👍 rendben|👍 ",
+            "köszönöm|🙏 köszi|🙏 bocsánat|🙏 kérlek|🙏 szia|👋 sziasztok|👋 helló|👋 viszlát|👋 gratulálok|🎉 reggel|☀️ éjszaka|🌙 születésnap|🎂 szülinap|🎂 torta|🎂 ajándék|🎁 buli|🎉 barát|🤝 barátok|🤝 család|👨‍👩‍👧 anya|👩 anyu|👩 apa|👨 apu|👨 baba|👶 esküvő|💒 ",
+            "étel|🍽️ éhes|🍽️ reggeli|🍳 ebéd|🍽️ vacsora|🍽️ kávé|☕ tea|🍵 víz|💧 kenyér|🍞 tej|🥛 pizza|🍕 fagyi|🍦 fagylalt|🍦 csoki|🍫 csokoládé|🍫 alma|🍎 banán|🍌 sör|🍺 bor|🍷 gulyás|🍲 leves|🍲 ",
+            "otthon|🏠 ház|🏠 iskola|🏫 munka|💼 kórház|🏥 orvos|👨‍⚕️ pénz|💰 autó|🚗 vonat|🚆 repülő|✈️ tenger|🌊 strand|🏖️ hegy|⛰️ napsütés|☀️ eső|🌧️ hó|❄️ meleg|🥵 hideg|🥶 csillag|⭐ virág|💐 virágok|💐 tűz|🔥 kutya|🐶 macska|🐱 cica|🐱 hal|🐟 zene|🎵 film|🎬 könyv|📚 fotó|📸 foci|⚽ győzelem|🏆 karácsony|🎄 magyarország|🇭🇺 "
+        );
+    }
+
+    static {
         addAllTo(SV_MAP,
             "kärlek|❤️ älskar|❤️ hjärta|❤️ saknar|🥺 kram|🤗 kramar|🤗 puss|😘 pussar|😘 glad|😊 lycklig|😊 glädje|😊 leende|😊 haha|😂 ledsen|😢 gråta|😭 gråter|😭 arg|😠 trött|😴 sova|😴 sjuk|🤒 grym|🤩 perfekt|👌 bra|👍 ",
             "tack|🙏 förlåt|🙏 hej|👋 hejdå|👋 grattis|🎉 godmorgon|☀️ godnatt|🌙 födelsedag|🎂 tårta|🎂 present|🎁 fest|🎉 vän|🤝 vänner|🤝 kompis|🤝 familj|👨‍👩‍👧 mamma|👩 pappa|👨 bebis|👶 bröllop|💒 ",
@@ -528,6 +539,10 @@ final class EmojiSuggester {
         if (KeyboardPreferences.LANG_SV.equals(langCode)) {
             // Swedish words only: some look like words of other languages ("bil", "kram").
             return SV_MAP.get(k);
+        }
+        if (KeyboardPreferences.LANG_HU.equals(langCode)) {
+            // Hungarian words only: some look like words of other languages ("hal", "nap").
+            return HU_MAP.get(k);
         }
         if (KeyboardPreferences.LANG_SW.equals(langCode)) {
             // Swahili words only: some look like English words with another meaning ("mama", "pole").

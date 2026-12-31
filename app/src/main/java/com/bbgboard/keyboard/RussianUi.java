@@ -42,6 +42,8 @@ final class RussianUi {
         TEXT.put("Couldn't load the sticker", "Не удалось загрузить стикер");
         TEXT.put("Microphone permission is needed", "Нужно разрешение на микрофон");
         TEXT.put("No internet connection for voice typing", "Нет подключения к интернету для голосового ввода");
+        TEXT.put("Listening… tap to pause", "Слушаю… нажмите для паузы");
+        TEXT.put("Paused. Tap to continue", "Пауза. Нажмите, чтобы продолжить");
         TEXT.put("Voice typing failed", "Не удалось выполнить голосовой ввод");
         TEXT.put("Voice typing isn't available on this device", "Голосовой ввод недоступен на этом устройстве");
         TEXT.put("GIF copied — paste it here", "GIF скопирован — вставьте его сюда");

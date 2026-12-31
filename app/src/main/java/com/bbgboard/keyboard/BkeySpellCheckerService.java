@@ -1,18 +1,15 @@
 package com.bbgboard.keyboard;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.service.textservice.SpellCheckerService;
 import android.view.textservice.SuggestionsInfo;
 import android.view.textservice.TextInfo;
 
-import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -30,10 +27,6 @@ public class BkeySpellCheckerService extends SpellCheckerService {
     private android.database.ContentObserver userDictObserver;
     private final android.os.Handler userDictHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable reloadUserWordsRunnable = this::reloadUserWords;
-    private SharedPreferences learnedPrefs;
-    private final SharedPreferences.OnSharedPreferenceChangeListener learnedPrefsListener = (sp, key) -> {
-        if ("words_v1".equals(key)) reloadLearnedWords();
-    };
     private final java.util.concurrent.ExecutorService userDictExecutor =
             java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
                 Thread t = new Thread(r, "bkey-spell-userdict");
@@ -46,14 +39,8 @@ public class BkeySpellCheckerService extends SpellCheckerService {
     @Override
     public void onCreate() {
         super.onCreate();
+        learned = null;
         reloadUserWords();
-        try {
-            learnedPrefs = getApplicationContext().getSharedPreferences("bb_keyboard_learned_prefs", Context.MODE_PRIVATE);
-            learnedPrefs.registerOnSharedPreferenceChangeListener(learnedPrefsListener);
-        } catch (Exception e) {
-            learnedPrefs = null;
-        }
-        reloadLearnedWords();
         try {
             userDictObserver = new android.database.ContentObserver(userDictHandler) {
                 @Override
@@ -71,14 +58,6 @@ public class BkeySpellCheckerService extends SpellCheckerService {
     @Override
     public void onDestroy() {
         userDictHandler.removeCallbacks(reloadUserWordsRunnable);
-        if (learnedPrefs != null) {
-            try {
-                learnedPrefs.unregisterOnSharedPreferenceChangeListener(learnedPrefsListener);
-            } catch (Exception ignored) {
-                // Already gone.
-            }
-            learnedPrefs = null;
-        }
         if (userDictObserver != null) {
             try {
                 getContentResolver().unregisterContentObserver(userDictObserver);
@@ -89,25 +68,6 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         }
         userDictExecutor.shutdownNow();
         super.onDestroy();
-    }
-
-    private void reloadLearnedWords() {
-        if (userDictExecutor.isShutdown()) return;
-        final Context ctx = getApplicationContext();
-        try {
-            userDictExecutor.execute(() -> {
-                List<String> taught = learnedWords(ctx);
-                java.util.Set<String> lower = new java.util.HashSet<>(taught.size() * 2 + 1);
-                for (String w : taught) {
-                    if (w != null) lower.add(w.toLowerCase(java.util.Locale.ROOT));
-                }
-                learned = lower;
-                SureMisspellings s = lists;
-                if (s != null) s.removeRealWords(taught);
-            });
-        } catch (java.util.concurrent.RejectedExecutionException ignored) {
-            // Shutting down.
-        }
     }
 
     private void reloadUserWords() {
@@ -192,6 +152,7 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         s.add(KeyboardPreferences.LANG_CS, CzechTypos.all());
         s.add(KeyboardPreferences.LANG_CA, CatalanTypos.all());
         s.add(KeyboardPreferences.LANG_SV, SwedishTypos.all());
+        s.add(KeyboardPreferences.LANG_HU, HungarianTypos.all());
         s.add(KeyboardPreferences.LANG_SW, SwahiliTypos.all());
         s.add(KeyboardPreferences.LANG_TR, TurkishTypos.all());
         s.add(KeyboardPreferences.LANG_ID, IndonesianTypos.all());
@@ -211,7 +172,7 @@ public class BkeySpellCheckerService extends SpellCheckerService {
             s.add(lang, readPairs(ctx, "keytypos_" + lang + ".txt"));
         }
         // A form that is a real word in a language's dictionary is not marked while that language is
-        // on; a word the user taught is never marked.
+        // on (nor a word the user taught: see timesTyped).
         String[] files = ctx.getAssets().list("");
         if (files != null) {
             for (String f : files) {
@@ -232,11 +193,6 @@ public class BkeySpellCheckerService extends SpellCheckerService {
                 }
             }
         }
-        List<String> taught = learnedWords(ctx);
-        s.removeRealWords(taught);
-        java.util.Set<String> lower = new java.util.HashSet<>();
-        for (String w : taught) lower.add(w.toLowerCase(java.util.Locale.ROOT));
-        learned = lower;
         return s;
     }
 
@@ -313,17 +269,62 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         return trimmed;
     }
 
-    private static List<String> learnedWords(Context ctx) {
-        List<String> out = new ArrayList<>();
-        try {
-            SharedPreferences sp = ctx.getSharedPreferences("bb_keyboard_learned_prefs", Context.MODE_PRIVATE);
-            String w = sp.getString("words_v1", null);
-            if (w == null || w.isEmpty()) return out;
-            JSONObject obj = new JSONObject(w);
-            Iterator<String> keys = obj.keys();
-            while (keys.hasNext()) out.add(keys.next());
-        } catch (Exception e) {
-            AppLogger.log("BkeySpellChecker", "learnedWords()", e);
+    /** The words the keyboard learned (lower case) and how often each was typed. */
+    private static volatile Map<String, Integer> learned;
+    /** The {@link LearnedStore#revision} they were read at: read again when it has moved on. */
+    private static volatile int learnedRevision;
+
+    private static int timesTyped(Context ctx, String lower) {
+        LearnedStore store = LearnedStore.of(ctx);
+        Map<String, Integer> m = learned;
+        if (m == null || learnedRevision != store.revision()) {
+            m = new java.util.HashMap<>();
+            try {
+                learnedRevision = store.revision();
+                for (Map.Entry<String, Integer> e : store.wordCounts().entrySet()) {
+                    m.merge(e.getKey().toLowerCase(java.util.Locale.ROOT), e.getValue(), Integer::sum);
+                }
+            } catch (Exception e) {
+                AppLogger.log("BkeySpellChecker", "timesTyped()", e);
+            }
+            learned = m;
+        }
+        Integer c = m.get(lower);
+        return c == null ? 0 : c;
+    }
+
+    /** The bundled next words of each language: word before → {word after → weight}, folded. */
+    private static final Map<String, Map<String, Map<String, Integer>>> bundledPairs = new java.util.concurrent.ConcurrentHashMap<>();
+    /** A learned pair counts as much as the strongest bundled one, and more each time it is typed. */
+    private static final int LEARNED_PAIR_WEIGHT = 60;
+
+    /** How usual a word is after the one before it; 0 when the two are not known together. */
+    private static int pairWeight(Context ctx, String before, String word, String lang) {
+        String b = PredictionEngine.fold(before), w = PredictionEngine.fold(word);
+        Map<String, Map<String, Integer>> pairs = bundledPairs.computeIfAbsent(lang, l -> readNextWords(ctx, l));
+        Map<String, Integer> next = pairs.get(b);
+        Integer weight = next == null ? null : next.get(w);
+        int out = weight == null ? 0 : weight;
+        // What the user usually types after that word, as the keyboard learned it.
+        for (Map.Entry<String, Integer> e : LearnedStore.of(ctx).nextWords(b).entrySet()) {
+            if (PredictionEngine.fold(e.getKey()).equals(w)) out = Math.max(out, LEARNED_PAIR_WEIGHT + e.getValue());
+        }
+        return out;
+    }
+
+    private static Map<String, Map<String, Integer>> readNextWords(Context ctx, String lang) {
+        Map<String, Map<String, Integer>> out = new java.util.HashMap<>();
+        for (Map.Entry<String, String> e : readPairs(ctx, "pairs_" + lang + ".txt").entrySet()) {
+            String[] next = e.getValue().split(" ");
+            Map<String, Integer> m = new java.util.HashMap<>();
+            for (int i = 0; i + 1 < next.length; i += 2) {
+                try {
+                    m.put(PredictionEngine.fold(next[i]), Integer.parseInt(next[i + 1]));
+                } catch (NumberFormatException ignored) {
+                    // Not a "word weight" pair.
+                }
+            }
+            out.put(PredictionEngine.fold(e.getKey()), m);
         }
         return out;
     }
@@ -355,9 +356,6 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         return d;
     }
 
-    /** Words the user taught the keyboard (lower case): never marked. */
-    private static volatile java.util.Set<String> learned = java.util.Collections.emptySet();
-
     /**
      * Languages whose dictionaries are full enough to call a missing word a mistake: the ones the
      * keyboard also auto-corrects to a close word (the others only use their checked lists).
@@ -371,76 +369,148 @@ public class BkeySpellCheckerService extends SpellCheckerService {
     private static final int SPLIT_MAX_RANK = 2000;
     /** Choices offered for a marked word, as LatinIME's spell checker offers up to three. */
     private static final int MAX_CHOICES = 3;
+    /** Close words weighed by the word before them, before the best MAX_CHOICES are kept. */
+    private static final int CLOSE_WORDS = 8;
+    /**
+     * A word that opens a sentence may be a name ("Saud", "Rivera"): it is marked only from this
+     * length, and next to a word this common.
+     */
+    private static final int CAPITAL_MIN_LENGTH = 5, CAPITAL_MAX_RANK = 12000;
+    /** Typed this often, a word is the user's own, as in the keyboard's suggestions. */
+    private static final int TAUGHT_SURELY = 3;
+    /** Typed twice is enough, unless the word is one letter from one of these common words. */
+    private static final int TAUGHT_NEAR_RANK = 1500;
 
     /**
      * A word that no turned-on language knows, one letter away from a common word of one of
      * them: that word first, then other close words (up to max); or two common words typed
-     * without the space: both, first. Empty for a known word, a word the user taught, a capitalised
-     * word (a name or on purpose), or a word with digits or symbols (links, emails).
+     * without the space: both, first; or a long word two letters from one common word. Empty for a
+     * known word, a word the user taught, a capitalised word (a name or on purpose), or a word with
+     * digits or symbols (links, emails). before: the word before it, when known; the close words
+     * usual after that word come first. opening: written with a capital at the start of a sentence.
      */
-    @SuppressWarnings("unchecked")
-    private List<String> nearNonWord(String typed, List<String> langs, int max) {
+    private List<String> nearNonWord(String typed, List<String> langs, int max, String before, boolean opening) {
         List<String> none = java.util.Collections.emptyList();
         try {
             if (langs == null || typed.length() < 3 || typed.length() >= 25 || !SureMisspellings.isPlainWord(typed)) return none;
             if (!typed.equals(typed.toLowerCase(java.util.Locale.ROOT))) return none;
-            if (userWords.contains(typed) || learned.contains(typed)) return none;
-            String split = null;
-            List<String> best = null, others = new ArrayList<>();
-            int bestRank = NEAR_MAX_RANK;
-            for (String lang : langs) {
-                Object[] d = foldedDict(getApplicationContext(), lang);
-                Map<String, Integer> rank = (Map<String, Integer>) d[0];
-                if (rank.isEmpty()) continue;
-                String t = spellFold(typed, lang);
-                if (rank.containsKey(t) || knownWithClitic(t, rank)) return none;   // a real word of a language that is on
-                if (!FULL_DICTS.contains(lang)) continue;
-                // Two common words without the space between them ("thisis"): the two words,
-                // once no turned-on language knows the letters as one word.
-                if (split == null && !arabicScript(lang)) {
-                    String[] two = SpellNear.missingSpace(t, rank, SPLIT_MAX_RANK,
-                            KeyboardPreferences.LANG_EN.equals(lang) || KeyboardPreferences.LANG_EN_IN.equals(lang));
-                    if (two != null) {
-                        Map<String, String> forms = (Map<String, String>) d[2];
-                        String a = forms.get(two[0]), b = forms.get(two[1]);
-                        split = (a != null ? a : two[0]) + " " + (b != null ? b : two[1]);
-                    }
-                }
-                // English and Spanish are typed on QWERTY: a slip onto a neighbouring key wins.
-                boolean qwerty = KeyboardPreferences.LANG_EN.equals(lang) || KeyboardPreferences.LANG_EN_IN.equals(lang)
-                        || KeyboardPreferences.LANG_ES.equals(lang);
-                // The close words of this language, best first, each among its common words.
-                List<String> words = new ArrayList<>();
-                int firstRank = Integer.MAX_VALUE;
-                for (String w : SpellNear.nearWords(t, rank, (String) d[1], qwerty, max)) {
-                    Integer r = rank.get(w);
-                    String form = ((Map<String, String>) d[2]).get(w);
-                    boolean ok = r != null && r < NEAR_MAX_RANK && form != null;
-                    // Whether a word is marked is decided by the closest word alone, as before.
-                    if (words.isEmpty() && firstRank == Integer.MAX_VALUE && !ok) break;
-                    if (!ok) continue;
-                    if (words.isEmpty()) firstRank = r;
-                    words.add(form);
-                }
-                if (words.isEmpty()) continue;
-                if (firstRank < bestRank) {
-                    if (best != null) others.addAll(best);
-                    best = words;
-                    bestRank = firstRank;
-                } else {
-                    others.addAll(words);
-                }
-            }
+            if (opening && typed.length() < CAPITAL_MIN_LENGTH) return none;
+            if (userWords.contains(typed)) return none;
+            int typedTimes = timesTyped(getApplicationContext(), typed);
+            if (typedTimes >= TAUGHT_SURELY) return none;
+            String key = langs + " " + typed;
+            CloseWords near = closeWords.get(key);
+            if (near == null) closeWords.put(key, near = findCloseWords(typed, langs));
+            if (near.known) return none;
+            if (opening && Math.min(near.bestRank, near.twoAwayRank) >= CAPITAL_MAX_RANK) return none;
+            String split = opening ? null : near.split;
+            if (typedTimes == 2 && split == null && near.bestRank >= TAUGHT_NEAR_RANK) return none;
             // The split or the best language's closest word first (the word marked as before),
             // then the other close words, up to max.
-            List<String> out = new ArrayList<>();
-            if (split != null) out.add(split);
-            if (best != null) for (String w : best) if (w != null && !out.contains(w)) out.add(w);
-            for (String w : others) if (w != null && !out.contains(w)) out.add(w);
+            List<String> out = new ArrayList<>(near.langOf.keySet());
+            if (out.isEmpty() && split == null && near.twoAway != null) out.add(near.twoAway);
+            // "open the dor" -> "door": what usually follows the word before comes first.
+            if (before != null && out.size() > 1) {
+                Map<String, Integer> usual = new java.util.HashMap<>();
+                for (String w : out) usual.put(w, pairWeight(getApplicationContext(), before, w, near.langOf.get(w)));
+                out.sort((a, b) -> Integer.compare(usual.get(b), usual.get(a)));
+            }
+            if (split != null) {
+                out.remove(split);
+                out.add(0, split);
+            }
             return out.size() > max ? out.subList(0, max) : out;
         } catch (Exception e) {
             return none;
         }
+    }
+
+    /** What the dictionaries say about a typed word, whatever is around it. */
+    private static final class CloseWords {
+        /** A word of a language that is on: nothing else is filled in. */
+        boolean known;
+        /** Two words typed without the space, or null. */
+        String split;
+        /** The close words, best first, each with its language. */
+        final Map<String, String> langOf = new java.util.LinkedHashMap<>();
+        int bestRank = NEAR_MAX_RANK;
+        /** A common word two letters away, when there is no closer one. */
+        String twoAway;
+        int twoAwayRank = Integer.MAX_VALUE;
+    }
+
+    /**
+     * The words looked up last: a text field asks about the whole sentence again after each
+     * change, and the search for close words is the slow part.
+     */
+    private static final android.util.LruCache<String, CloseWords> closeWords = new android.util.LruCache<>(200);
+
+    @SuppressWarnings("unchecked")
+    private CloseWords findCloseWords(String typed, List<String> langs) {
+        CloseWords out = new CloseWords();
+        for (String lang : langs) {
+            Map<String, Integer> rank = (Map<String, Integer>) foldedDict(getApplicationContext(), lang)[0];
+            String t = spellFold(typed, lang);
+            if (rank.containsKey(t) || knownWithClitic(t, rank)
+                    || (KeyboardPreferences.LANG_AR.equals(lang) && knownInSpokenArabic(t, rank))) {
+                out.known = true;
+                return out;
+            }
+        }
+        Map<String, String> others = new java.util.LinkedHashMap<>();
+        for (String lang : langs) {
+            if (!FULL_DICTS.contains(lang)) continue;
+            Object[] d = foldedDict(getApplicationContext(), lang);
+            Map<String, Integer> rank = (Map<String, Integer>) d[0];
+            Map<String, String> forms = (Map<String, String>) d[2];
+            if (rank.isEmpty()) continue;
+            String t = spellFold(typed, lang);
+            // Two common words without the space between them ("thisis"): the two words.
+            if (out.split == null && !arabicScript(lang)) {
+                String[] two = SpellNear.missingSpace(t, rank, SPLIT_MAX_RANK,
+                        KeyboardPreferences.LANG_EN.equals(lang) || KeyboardPreferences.LANG_EN_IN.equals(lang));
+                if (two != null) {
+                    String a = forms.get(two[0]), b = forms.get(two[1]);
+                    out.split = (a != null ? a : two[0]) + " " + (b != null ? b : two[1]);
+                }
+            }
+            // A slip onto a neighbouring key wins (English and Spanish on QWERTY, and Arabic).
+            boolean onKeys = KeyboardPreferences.LANG_EN.equals(lang) || KeyboardPreferences.LANG_EN_IN.equals(lang)
+                    || KeyboardPreferences.LANG_ES.equals(lang) || KeyboardPreferences.LANG_AR.equals(lang);
+            // The close words of this language, best first, each among its common words.
+            List<String> words = new ArrayList<>();
+            int firstRank = Integer.MAX_VALUE;
+            for (String w : SpellNear.nearWords(t, rank, (String) d[1], onKeys, CLOSE_WORDS)) {
+                Integer r = rank.get(w);
+                String form = forms.get(w);
+                boolean ok = r != null && form != null && (r < NEAR_MAX_RANK || SpellNear.dadForZah(t, w));
+                // Whether a word is marked is decided by the closest word alone, as before.
+                if (words.isEmpty() && !ok) break;
+                if (!ok) continue;
+                if (words.isEmpty()) firstRank = r;
+                words.add(form);
+            }
+            if (words.isEmpty()) {
+                String two = SpellNear.twoEditsAway(t, (Map<Character, List<String>>) d[3], rank);
+                if (two != null && rank.get(two) < out.twoAwayRank) {
+                    out.twoAway = forms.get(two);
+                    out.twoAwayRank = rank.get(two);
+                }
+                continue;
+            }
+            // The language with the most common closest word goes first.
+            if (firstRank < out.bestRank) {
+                Map<String, String> before = new java.util.LinkedHashMap<>(out.langOf);
+                out.langOf.clear();
+                for (String w : words) out.langOf.put(w, lang);
+                before.forEach(others::putIfAbsent);
+                out.bestRank = firstRank;
+            } else {
+                for (String w : words) others.putIfAbsent(w, lang);
+            }
+        }
+        others.forEach(out.langOf::putIfAbsent);
+        return out;
     }
 
     /**
@@ -452,6 +522,25 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         if (a <= 0 || a != w.lastIndexOf('\'')) return false;
         if (a == w.length() - 2 && w.charAt(a + 1) == 's') return rank.containsKey(w.substring(0, a));
         return a <= 2 && rank.containsKey(w.substring(a + 1));
+    }
+
+    /** ... to me, to you, to him: written joined to the word before it in spoken Arabic. */
+    private static final String[] ARABIC_TO_SOMEONE = {"لي", "لك", "له", "لها", "لهم", "لنا", "لكم"};
+
+    /**
+     * Spoken Arabic joins to a common word what the dictionary's written Arabic does not: ب, ح or ه
+     * before a present verb (بتكون, حيقول) and "to someone" after a word (اكدلي). Known when the
+     * common word inside is. w: folded, as the dictionary's words are.
+     */
+    static boolean knownInSpokenArabic(String w, Map<String, Integer> rank) {
+        if (w.length() >= 5 && "بحه".indexOf(w.charAt(0)) >= 0 && "يتنا".indexOf(w.charAt(1)) >= 0
+                && rank.getOrDefault(w.substring(1), NEAR_MAX_RANK) < NEAR_MAX_RANK) return true;
+        for (String end : ARABIC_TO_SOMEONE) {
+            int stem = w.length() - end.length();
+            if (stem >= 3 && w.endsWith(end)
+                    && rank.getOrDefault(w.substring(0, stem), NEAR_MAX_RANK) < NEAR_MAX_RANK) return true;
+        }
+        return false;
     }
 
     /** As LatinIME does: the typographic apostrophe (’) is checked as the plain one ('). */
@@ -473,7 +562,7 @@ public class BkeySpellCheckerService extends SpellCheckerService {
         return PredictionEngine.fold(w).replace('\u0629', '\u0647');
     }
 
-    /** A language's words by their folded form: {rank, letters, folded form → word}. */
+    /** A language's words by their folded form: {rank, letters, folded form → word, longer words by first letter}. */
     private static Object[] foldedDict(Context ctx, String lang) {
         String key = lang + "#folded";
         synchronized (nearDicts) {
@@ -495,7 +584,7 @@ public class BkeySpellCheckerService extends SpellCheckerService {
             String f = spellFold(words.get(i), lang);
             if (!rank.containsKey(f)) { rank.put(f, i); word.put(f, words.get(i)); }
         }
-        Object[] d = new Object[]{rank, SpellNear.alphabetOf(rank.keySet()), word};
+        Object[] d = new Object[]{rank, SpellNear.alphabetOf(rank.keySet()), word, SpellNear.longByFirstLetter(rank)};
         synchronized (nearDicts) {
             nearDicts.put(key, d);
         }
@@ -559,7 +648,7 @@ public class BkeySpellCheckerService extends SpellCheckerService {
                 if (s != null && text != null) fix = s.check(text, enabled);
                 if (fix != null) {
                     String lower = text.trim().toLowerCase(java.util.Locale.ROOT);
-                    if (userWords.contains(lower) || learned.contains(lower)) fix = null;
+                    if (userWords.contains(lower) || timesTyped(getApplicationContext(), lower) >= TAUGHT_SURELY) fix = null;
                 }
             } catch (Exception e) {
                 fix = null;
@@ -568,11 +657,8 @@ public class BkeySpellCheckerService extends SpellCheckerService {
                 // As LatinIME does: a word in none of the dictionaries, one letter away from a
                 // common word, is marked with that word.
                 List<String> near = s == null || text == null ? java.util.Collections.emptyList()
-                        : nearNonWord(text.trim(), enabled, Math.max(1, Math.min(MAX_CHOICES, suggestionsLimit)));
-                if (!near.isEmpty()) {
-                    return new SuggestionsInfo(SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO
-                            | SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS, near.toArray(new String[0]));
-                }
+                        : nearNonWord(text.trim(), enabled, choices(suggestionsLimit), null, false);
+                if (!near.isEmpty()) return typo(near);
                 return new SuggestionsInfo(SuggestionsInfo.RESULT_ATTR_IN_THE_DICTIONARY, new String[0]);
             }
             // The certain fix first, then one close word of the same language, if there is one.
@@ -583,16 +669,70 @@ public class BkeySpellCheckerService extends SpellCheckerService {
                     | SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS, out);
         }
 
-        /** Each word as above, plus a word typed twice in a row ("the the" → "the"). */
+        private int choices(int suggestionsLimit) {
+            return Math.max(1, Math.min(MAX_CHOICES, suggestionsLimit));
+        }
+
+        private SuggestionsInfo typo(List<String> words) {
+            return new SuggestionsInfo(SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO
+                    | SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS, words.toArray(new String[0]));
+        }
+
+        /**
+         * What only the sentence can tell: a word with a capital because it opens the sentence is
+         * checked too ("Wondow is" → "Window"), and the choices of a marked word follow the word
+         * before it.
+         */
+        private android.view.textservice.SentenceSuggestionsInfo withSentence(
+                android.view.textservice.SentenceSuggestionsInfo in, TextInfo ti, int limit) {
+            if (in == null || ti == null || lists == null) return in;
+            String text = plainApostrophes(ti.getText());
+            int n = in.getSuggestionsCount();
+            SuggestionsInfo[] infos = new SuggestionsInfo[n];
+            int[] offs = new int[n], lens = new int[n];
+            boolean changed = false;
+            for (int j = 0; j < n; j++) {
+                infos[j] = in.getSuggestionsInfoAt(j);
+                offs[j] = in.getOffsetAt(j);
+                lens[j] = in.getLengthAt(j);
+                if (infos[j] == null || lens[j] < 3 || offs[j] < 0 || offs[j] + lens[j] > text.length()) continue;
+                String word = text.substring(offs[j], offs[j] + lens[j]);
+                String lower = word.toLowerCase(java.util.Locale.ROOT);
+                boolean marked = (infos[j].getSuggestionsAttributes() & SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO) != 0;
+                List<String> words = null;
+                if (marked && infos[j].getSuggestionsCount() > 0 && word.equals(lower)) {
+                    String before = SpellNear.wordBefore(text, offs[j]);
+                    if (before != null && lists.check(word, enabled) == null) {
+                        words = nearNonWord(word, enabled, choices(limit), before, false);
+                    }
+                } else if (!marked && Character.isUpperCase(word.charAt(0)) && word.substring(1).equals(lower.substring(1))
+                        && SpellNear.opensSentence(text, offs[j])) {
+                    words = new ArrayList<>();
+                    for (String w : nearNonWord(lower, enabled, choices(limit), null, true)) {
+                        words.add(w.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + w.substring(1));
+                    }
+                }
+                if (words == null || words.isEmpty()) continue;
+                SuggestionsInfo si = typo(words);
+                si.setCookieAndSequence(infos[j].getCookie(), infos[j].getSequence());
+                infos[j] = si;
+                changed = true;
+            }
+            return changed ? new android.view.textservice.SentenceSuggestionsInfo(infos, offs, lens) : in;
+        }
+
+        /** Each word as above, then what the sentence adds, and a word typed twice in a row ("the the" → "the"). */
         @Override
         public android.view.textservice.SentenceSuggestionsInfo[] onGetSentenceSuggestionsMultiple(
                 TextInfo[] textInfos, int suggestionsLimit) {
             android.view.textservice.SentenceSuggestionsInfo[] base =
                     super.onGetSentenceSuggestionsMultiple(textInfos, suggestionsLimit);
-            if (base == null || textInfos == null || !repeatsOk()) return base;
+            if (base == null || textInfos == null) return base;
+            boolean repeats = repeatsOk();
             for (int i = 0; i < base.length && i < textInfos.length; i++) {
                 try {
-                    base[i] = withRepeats(base[i], textInfos[i]);
+                    base[i] = withSentence(base[i], textInfos[i], suggestionsLimit);
+                    if (repeats) base[i] = withRepeats(base[i], textInfos[i]);
                 } catch (Exception e) {
                     // Keep the word results as they are.
                 }

@@ -42,6 +42,8 @@ final class IndonesianUi {
         TEXT.put("Couldn't load the sticker", "Gagal memuat stiker");
         TEXT.put("Microphone permission is needed", "Izin mikrofon diperlukan");
         TEXT.put("No internet connection for voice typing", "Tidak ada koneksi internet untuk mengetik dengan suara");
+        TEXT.put("Listening… tap to pause", "Mendengarkan… ketuk untuk jeda");
+        TEXT.put("Paused. Tap to continue", "Dijeda. Ketuk untuk melanjutkan");
         TEXT.put("Voice typing failed", "Pengetikan suara gagal");
         TEXT.put("Voice typing isn't available on this device", "Pengetikan suara tidak tersedia di perangkat ini");
         TEXT.put("GIF copied — paste it here", "GIF disalin — tempel di sini");

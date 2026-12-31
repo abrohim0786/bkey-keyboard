@@ -3,7 +3,6 @@ package com.bbgboard.keyboard;
 import android.content.Context;
 import android.content.SharedPreferences;
 import org.json.JSONObject;
-import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -26,6 +25,9 @@ public class PredictionEngine {
     private final Map<String, Map<String, Integer>> learnedBigrams = new HashMap<>();
 
     private final Map<String, Map<String, Integer>> learnedTrigrams = new HashMap<>();
+    /** The day each pair above typed only once was typed (see forgetOldOneOffPairs). */
+    private final Map<String, Map<String, Integer>> learnedBigramDay = new HashMap<>();
+    private final Map<String, Map<String, Integer>> learnedTrigramDay = new HashMap<>();
 
     private final Map<String, Integer> baseArWords = new HashMap<>();
     private final Map<String, Map<String, Integer>> baseArBigrams = new HashMap<>();
@@ -129,6 +131,11 @@ public class PredictionEngine {
     private final Map<String, Integer> baseSvWords = new HashMap<>();
     private final Map<String, Map<String, Integer>> baseSvBigrams = new HashMap<>();
     private final java.util.TreeMap<String, List<String>> baseSvByFold = new java.util.TreeMap<>();
+    // Hungarian: Latin letters with á é í ó ö ő ú ü ű, kept apart from every other language by its
+    // own word list, learned-word tag and certain-typo list.
+    private final Map<String, Integer> baseHuWords = new HashMap<>();
+    private final Map<String, Map<String, Integer>> baseHuBigrams = new HashMap<>();
+    private final java.util.TreeMap<String, List<String>> baseHuByFold = new java.util.TreeMap<>();
     // Swahili: plain Latin letters, kept apart from every other language by its own word list,
     // learned-word tag and certain-typo list.
     private final Map<String, Integer> baseSwWords = new HashMap<>();
@@ -193,6 +200,9 @@ public class PredictionEngine {
     // Swedish: words keyed by their form without å ä ö é, so typing "varfor" also offers "varför"
     // as a suggestion. Only the checked list in SwedishTypos is ever put in silently.
     private final java.util.TreeMap<String, List<String>> baseSvByBare = new java.util.TreeMap<>();
+    // Hungarian: words keyed by their form without marks, so typing "koszonom" also offers
+    // "köszönöm" as a suggestion. Only the checked list in HungarianTypos is ever put in silently.
+    private final java.util.TreeMap<String, List<String>> baseHuByBare = new java.util.TreeMap<>();
 
     // Which Latin-script language is active right now (everything above is keyed on isArabic
     // vs not-Arabic; this picks which non-Arabic dataset "not Arabic" actually means).
@@ -241,6 +251,8 @@ public class PredictionEngine {
     private volatile boolean latinIsCatalan = false;
     // Swedish: Latin letters, with its own word list, tag and certain-typo list.
     private volatile boolean latinIsSwedish = false;
+    // Hungarian: Latin letters, with its own word list, tag and certain-typo list.
+    private volatile boolean latinIsHungarian = false;
     // Swahili: Latin letters, with its own word list, tag and certain-typo list.
     private volatile boolean latinIsSwahili = false;
     // Ukrainian (Cyrillic), with its own word list, tag and certain-typo list.
@@ -285,6 +297,7 @@ public class PredictionEngine {
         latinIsCzech = KeyboardPreferences.LANG_CS.equals(languageCode);
         latinIsCatalan = KeyboardPreferences.LANG_CA.equals(languageCode);
         latinIsSwedish = KeyboardPreferences.LANG_SV.equals(languageCode);
+        latinIsHungarian = KeyboardPreferences.LANG_HU.equals(languageCode);
         latinIsSwahili = KeyboardPreferences.LANG_SW.equals(languageCode);
         latinIsUkrainian = KeyboardPreferences.LANG_UK.equals(languageCode);
         latinIsEnIn = KeyboardPreferences.LANG_EN_IN.equals(languageCode);
@@ -310,6 +323,7 @@ public class PredictionEngine {
                 : latinIsCzech ? KeyboardPreferences.LANG_CS
                 : latinIsCatalan ? KeyboardPreferences.LANG_CA
                 : latinIsSwedish ? KeyboardPreferences.LANG_SV
+                : latinIsHungarian ? KeyboardPreferences.LANG_HU
                 : latinIsSwahili ? KeyboardPreferences.LANG_SW
                 : latinIsUkrainian ? KeyboardPreferences.LANG_UK
                 : latinIsGreek ? KeyboardPreferences.LANG_EL
@@ -324,9 +338,9 @@ public class PredictionEngine {
                 : (latinIsSpanish ? KeyboardPreferences.LANG_ES : KeyboardPreferences.LANG_EN);
     }
 
-    private Map<String, Integer> currentLatinWords() { return latinIsHindi ? baseHiWords : latinIsBangla ? baseBnWords : latinIsRussian ? baseRuWords : latinIsGerman ? baseDeWords : latinIsFarsi ? baseFaWords : latinIsTurkish ? baseTrWords : latinIsFilipino ? baseFilWords : latinIsItalian ? baseItWords : latinIsMalay ? baseMsWords : latinIsPolish ? basePlWords : latinIsDutch ? baseNlWords : latinIsRomanian ? baseRoWords : latinIsCzech ? baseCsWords : latinIsCatalan ? baseCaWords : latinIsSwedish ? baseSvWords : latinIsSwahili ? baseSwWords : latinIsUkrainian ? baseUkWords : latinIsGreek ? baseElWords : latinIsVietnamese ? baseViWords : latinIsHinglish ? baseHiLatnWords : latinIsUrdu ? baseUrWords : latinIsFrench ? baseFrWords : latinIsIndonesian ? baseIdWords : latinIsPortugal ? basePtWords : latinIsBrazil ? basePtBrWords : latinIsEnIn ? baseEnInWords : (latinIsSpanish ? baseEsWords : baseEnWords); }
-    private Map<String, Map<String, Integer>> currentLatinBigrams() { return latinIsHindi ? baseHiBigrams : latinIsBangla ? baseBnBigrams : latinIsRussian ? baseRuBigrams : latinIsGerman ? baseDeBigrams : latinIsFarsi ? baseFaBigrams : latinIsTurkish ? baseTrBigrams : latinIsFilipino ? baseFilBigrams : latinIsItalian ? baseItBigrams : latinIsMalay ? baseMsBigrams : latinIsPolish ? basePlBigrams : latinIsDutch ? baseNlBigrams : latinIsRomanian ? baseRoBigrams : latinIsCzech ? baseCsBigrams : latinIsCatalan ? baseCaBigrams : latinIsSwedish ? baseSvBigrams : latinIsSwahili ? baseSwBigrams : latinIsUkrainian ? baseUkBigrams : latinIsGreek ? baseElBigrams : latinIsVietnamese ? baseViBigrams : latinIsHinglish ? baseHiLatnBigrams : latinIsUrdu ? baseUrBigrams : latinIsFrench ? baseFrBigrams : latinIsIndonesian ? baseIdBigrams : latinIsPortugal ? basePtBigrams : latinIsBrazil ? basePtBrBigrams : latinIsEnIn ? baseEnInBigrams : (latinIsSpanish ? baseEsBigrams : baseEnBigrams); }
-    private java.util.TreeMap<String, List<String>> currentLatinByFold() { return latinIsHindi ? baseHiByFold : latinIsBangla ? baseBnByFold : latinIsRussian ? baseRuByFold : latinIsGerman ? baseDeByFold : latinIsFarsi ? baseFaByFold : latinIsTurkish ? baseTrByFold : latinIsFilipino ? baseFilByFold : latinIsItalian ? baseItByFold : latinIsMalay ? baseMsByFold : latinIsPolish ? basePlByFold : latinIsDutch ? baseNlByFold : latinIsRomanian ? baseRoByFold : latinIsCzech ? baseCsByFold : latinIsCatalan ? baseCaByFold : latinIsSwedish ? baseSvByFold : latinIsSwahili ? baseSwByFold : latinIsUkrainian ? baseUkByFold : latinIsGreek ? baseElByFold : latinIsVietnamese ? baseViByFold : latinIsHinglish ? baseHiLatnByFold : latinIsUrdu ? baseUrByFold : latinIsFrench ? baseFrByFold : latinIsIndonesian ? baseIdByFold : latinIsPortugal ? basePtByFold : latinIsBrazil ? basePtBrByFold : latinIsEnIn ? baseEnInByFold : (latinIsSpanish ? baseEsByFold : baseEnByFold); }
+    private Map<String, Integer> currentLatinWords() { return latinIsHindi ? baseHiWords : latinIsBangla ? baseBnWords : latinIsRussian ? baseRuWords : latinIsGerman ? baseDeWords : latinIsFarsi ? baseFaWords : latinIsTurkish ? baseTrWords : latinIsFilipino ? baseFilWords : latinIsItalian ? baseItWords : latinIsMalay ? baseMsWords : latinIsPolish ? basePlWords : latinIsDutch ? baseNlWords : latinIsRomanian ? baseRoWords : latinIsCzech ? baseCsWords : latinIsCatalan ? baseCaWords : latinIsSwedish ? baseSvWords : latinIsHungarian ? baseHuWords : latinIsSwahili ? baseSwWords : latinIsUkrainian ? baseUkWords : latinIsGreek ? baseElWords : latinIsVietnamese ? baseViWords : latinIsHinglish ? baseHiLatnWords : latinIsUrdu ? baseUrWords : latinIsFrench ? baseFrWords : latinIsIndonesian ? baseIdWords : latinIsPortugal ? basePtWords : latinIsBrazil ? basePtBrWords : latinIsEnIn ? baseEnInWords : (latinIsSpanish ? baseEsWords : baseEnWords); }
+    private Map<String, Map<String, Integer>> currentLatinBigrams() { return latinIsHindi ? baseHiBigrams : latinIsBangla ? baseBnBigrams : latinIsRussian ? baseRuBigrams : latinIsGerman ? baseDeBigrams : latinIsFarsi ? baseFaBigrams : latinIsTurkish ? baseTrBigrams : latinIsFilipino ? baseFilBigrams : latinIsItalian ? baseItBigrams : latinIsMalay ? baseMsBigrams : latinIsPolish ? basePlBigrams : latinIsDutch ? baseNlBigrams : latinIsRomanian ? baseRoBigrams : latinIsCzech ? baseCsBigrams : latinIsCatalan ? baseCaBigrams : latinIsSwedish ? baseSvBigrams : latinIsHungarian ? baseHuBigrams : latinIsSwahili ? baseSwBigrams : latinIsUkrainian ? baseUkBigrams : latinIsGreek ? baseElBigrams : latinIsVietnamese ? baseViBigrams : latinIsHinglish ? baseHiLatnBigrams : latinIsUrdu ? baseUrBigrams : latinIsFrench ? baseFrBigrams : latinIsIndonesian ? baseIdBigrams : latinIsPortugal ? basePtBigrams : latinIsBrazil ? basePtBrBigrams : latinIsEnIn ? baseEnInBigrams : (latinIsSpanish ? baseEsBigrams : baseEnBigrams); }
+    private java.util.TreeMap<String, List<String>> currentLatinByFold() { return latinIsHindi ? baseHiByFold : latinIsBangla ? baseBnByFold : latinIsRussian ? baseRuByFold : latinIsGerman ? baseDeByFold : latinIsFarsi ? baseFaByFold : latinIsTurkish ? baseTrByFold : latinIsFilipino ? baseFilByFold : latinIsItalian ? baseItByFold : latinIsMalay ? baseMsByFold : latinIsPolish ? basePlByFold : latinIsDutch ? baseNlByFold : latinIsRomanian ? baseRoByFold : latinIsCzech ? baseCsByFold : latinIsCatalan ? baseCaByFold : latinIsSwedish ? baseSvByFold : latinIsHungarian ? baseHuByFold : latinIsSwahili ? baseSwByFold : latinIsUkrainian ? baseUkByFold : latinIsGreek ? baseElByFold : latinIsVietnamese ? baseViByFold : latinIsHinglish ? baseHiLatnByFold : latinIsUrdu ? baseUrByFold : latinIsFrench ? baseFrByFold : latinIsIndonesian ? baseIdByFold : latinIsPortugal ? basePtByFold : latinIsBrazil ? basePtBrByFold : latinIsEnIn ? baseEnInByFold : (latinIsSpanish ? baseEsByFold : baseEnByFold); }
 
     /**
      * Returns a lightweight merged dictionary snapshot (base + personal learned words) for the
@@ -365,8 +379,9 @@ public class PredictionEngine {
     private final Map<String, int[]> learnedWordCase = new HashMap<>();
     /** The day (since 1970) each learned word was last typed, so old one-off words fade away. */
     private final Map<String, Integer> learnedWordDay = new HashMap<>();
-    /** As LatinIME's user history: a word typed only once or twice and not again for this many days is forgotten. */
-    private static final int FORGET_AFTER_DAYS = 30;
+    /** As LatinIME's user history: a word typed only once, or twice, and not again for this many days is forgotten. */
+    private static final int FORGET_ONCE_AFTER_DAYS = 14;   // typed once: not suggested yet
+    private static final int FORGET_TWICE_AFTER_DAYS = 30;
 
     private static int today() {
         return (int) (System.currentTimeMillis() / 86400000L);
@@ -497,9 +512,12 @@ public class PredictionEngine {
                 folded.add(f);
             }
         }
-        phoneWords = words;
-        phoneFolded = folded;
-        phoneShortcuts = shortcuts;
+        synchronized (this) {
+            phoneWords = words;
+            phoneFolded = folded;
+            phoneShortcuts = shortcuts;
+            offeredByLanguage.clear();
+        }
     }
 
     private volatile Map<String, String> phoneShortcuts = Collections.emptyMap();
@@ -514,88 +532,49 @@ public class PredictionEngine {
         return w != null && !phoneFolded.isEmpty() && phoneFolded.contains(fold(w));
     }
     private Context appContext;
-    private final java.util.Set<String> knownFolded =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Indonesian words count as known only while Indonesian is active, so turning Indonesian on
-    // never stops an English/Spanish/French typo from being fixed just because it is an Indonesian word.
-    private final java.util.Set<String> knownFoldedId =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Portuguese (Portugal) and Portuguese (Brazil): known only while that one is active.
-    private final java.util.Set<String> knownFoldedPt =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    private final java.util.Set<String> knownFoldedPtBr =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for German: its words never stop an English/Spanish/French typo from being fixed.
-    private final java.util.Set<String> knownFoldedDe =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Persian: its words never stop an Arabic or Urdu typo from being fixed.
-    private final java.util.Set<String> knownFoldedFa =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Turkish: its words never stop an English/Spanish/French typo from being fixed.
-    private final java.util.Set<String> knownFoldedTr =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Filipino.
-    private final java.util.Set<String> knownFoldedFil =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Italian.
-    private final java.util.Set<String> knownFoldedIt =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Malay.
-    private final java.util.Set<String> knownFoldedMs =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Polish.
-    private final java.util.Set<String> knownFoldedPl =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Dutch.
-    private final java.util.Set<String> knownFoldedUk =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    private final java.util.Set<String> knownFoldedNl =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Romanian.
-    private final java.util.Set<String> knownFoldedRo =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Czech.
-    private final java.util.Set<String> knownFoldedCs =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // English (India): English + Indian English + Hinglish + Benglish + Pan-India Roman words,
-    // kept separate from US English so Indian Roman words never suppress US English typo fixes.
-    private final java.util.Set<String> knownFoldedEnIn =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Catalan.
-    private final java.util.Set<String> knownFoldedCa =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Swedish.
-    private final java.util.Set<String> knownFoldedSv =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Swahili.
-    private final java.util.Set<String> knownFoldedSw =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Vietnamese.
-    private final java.util.Set<String> knownFoldedVi =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Hinglish.
-    private final java.util.Set<String> knownFoldedHiLatn =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
-    // Same for Greek.
-    private final java.util.Set<String> knownFoldedEl =
-            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
+    /**
+     * The word indexes that count as known words in every language. The other languages count only
+     * while they are active, so turning one on never stops another language's typo from being fixed
+     * just because it is a word there.
+     */
+    private final List<java.util.TreeMap<String, List<String>>> knownAlways = Arrays.asList(
+            baseArByFold, baseEnByFold, baseEsByFold, baseFrByFold, baseHiByFold, baseBnByFold, baseUrByFold, baseRuByFold);
+    /** Every language's word index, each filled only once its language is on. */
+    private final List<java.util.TreeMap<String, List<String>>> knownInAnyLanguage = Arrays.asList(
+            baseArByFold, baseEnByFold, baseEsByFold, baseFrByFold, baseHiByFold, baseBnByFold, baseUrByFold, baseRuByFold,
+            baseIdByFold, basePtByFold, basePtBrByFold, baseDeByFold, baseFaByFold, baseTrByFold, baseFilByFold,
+            baseItByFold, baseMsByFold, basePlByFold, baseUkByFold, baseNlByFold, baseRoByFold, baseCsByFold,
+            baseCaByFold, baseSvByFold, baseHuByFold, baseSwByFold, baseViByFold, baseHiLatnByFold, baseEnInByFold, baseElByFold);
+
+    private static boolean inAny(List<java.util.TreeMap<String, List<String>>> indexes, String folded) {
+        for (java.util.TreeMap<String, List<String>> index : indexes) {
+            if (!index.isEmpty() && index.containsKey(folded)) return true;
+        }
+        return false;
+    }
+
     private volatile boolean learningAllowed = true;
-    private volatile boolean dirty = true;
-    private volatile String lastSavedWords = "";
-    private volatile String lastSavedBigrams = "";
-    private volatile String lastSavedTrigrams = "";
+    private LearnedStore store;
+    /** The store's revision that the learned words here match; a higher one means someone else saved. */
+    private volatile int seenRevision = 0;
+    // What changed since the last save (word before → next words): only these rows are written.
+    private final java.util.Set<String> changedWords = new java.util.HashSet<>();
+    private final java.util.Set<String> changedNext = new java.util.HashSet<>();
+    private final java.util.Set<String> changedNextAfterTwo = new java.util.HashSet<>();
+    private boolean changedAll = false;
+    private int snapshotSeq = 0;
+    private int savedSeq = 0;   // guarded by the store
 
     private volatile boolean ready = false;
     private volatile Runnable onReadyListener;
 
     private static final ExecutorService SAVE_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "bkey-prefs-save");
+        Thread t = new Thread(r, "bkey-learned-save");
         t.setUncaughtExceptionHandler(AppLogger.BACKGROUND_HANDLER);
         t.setDaemon(true);
         t.setPriority(Thread.NORM_PRIORITY - 1);
         return t;
     });
-    private static final Object SAVE_LOCK = new Object();
     private static final int BASE_TOP_K = 14;
     private static final int VI_SAME_LETTERS_BONUS = 5;
     private static final Pattern EMAIL_EDGE_PUNCT = Pattern.compile("^[،.؟!؛:\\\",()।॥]+|[،.؟!؛:\\\",()।॥]+$");
@@ -604,19 +583,12 @@ public class PredictionEngine {
     private boolean saveScheduled = false;
     private final Runnable saveRunnable = this::performScheduledSave;
 
-    private final OnSharedPreferenceChangeListener prefListener = (sp, key) -> {
-        String w = sp.getString("words_v1", "");
-        String b = sp.getString("bigrams_v1", "");
-        String t = sp.getString("trigrams_v1", "");
-        if (!w.equals(lastSavedWords) || !b.equals(lastSavedBigrams) || !t.equals(lastSavedTrigrams)) dirty = true;
-    };
-
     public PredictionEngine(Context context, KeyboardPreferences keyboardPrefs) {
         this(context, keyboardPrefs, false);
     }
 
     public PredictionEngine(Context context, KeyboardPreferences keyboardPrefs, boolean asyncInit) {
-        this.prefs = context.getSharedPreferences("bb_keyboard_learned_prefs", Context.MODE_PRIVATE);
+        this.prefs = context.getSharedPreferences(LearnedStore.OLD_PREFS, Context.MODE_PRIVATE);
         this.keyboardPrefs = keyboardPrefs;
         final Context appCtx = context.getApplicationContext();
         // The one-time retag of old words runs only in the keyboard's engine, which starts on a
@@ -639,12 +611,11 @@ public class PredictionEngine {
         String act = activeLangCode;
         if (act != null) loadLanguage(act);
         synchronized (this) {
-            loadFromPrefs();
-            dirty = false;
+            store = LearnedStore.of(context);
+            loadLearned();
             cleanupOldLearnedDataOnce();
             if (runRetag) retagLegacyWordsOnce(context);
         }
-        prefs.registerOnSharedPreferenceChangeListener(prefListener);
         ready = true;
         Runnable l = onReadyListener;
         if (l != null) l.run();
@@ -703,6 +674,7 @@ public class PredictionEngine {
         else if (KeyboardPreferences.LANG_CS.equals(lang)) { asset = "dict_cs.txt"; words = baseCsWords; pairs = baseCsBigrams; idx = baseCsByFold; }
         else if (KeyboardPreferences.LANG_CA.equals(lang)) { asset = "dict_ca.txt"; words = baseCaWords; pairs = baseCaBigrams; idx = baseCaByFold; }
         else if (KeyboardPreferences.LANG_SV.equals(lang)) { asset = "dict_sv.txt"; words = baseSvWords; pairs = baseSvBigrams; idx = baseSvByFold; }
+        else if (KeyboardPreferences.LANG_HU.equals(lang)) { asset = "dict_hu.txt"; words = baseHuWords; pairs = baseHuBigrams; idx = baseHuByFold; }
         else if (KeyboardPreferences.LANG_SW.equals(lang)) { asset = "dict_sw.txt"; words = baseSwWords; pairs = baseSwBigrams; idx = baseSwByFold; }
         else if (KeyboardPreferences.LANG_UK.equals(lang)) { asset = "dict_uk.txt"; words = baseUkWords; pairs = baseUkBigrams; idx = baseUkByFold; }
         else if (KeyboardPreferences.LANG_EL.equals(lang)) { asset = "dict_el.txt"; words = baseElWords; pairs = baseElBigrams; idx = baseElByFold; }
@@ -746,6 +718,7 @@ public class PredictionEngine {
                     : KeyboardPreferences.LANG_CS.equals(lang) ? baseCsByBare
                     : KeyboardPreferences.LANG_CA.equals(lang) ? baseCaByBare
                     : KeyboardPreferences.LANG_SV.equals(lang) ? baseSvByBare
+                    : KeyboardPreferences.LANG_HU.equals(lang) ? baseHuByBare
                     : KeyboardPreferences.LANG_EL.equals(lang) ? baseElByBare
                     : KeyboardPreferences.LANG_VI.equals(lang) ? baseViByBare : null;
             final boolean turkishBare = KeyboardPreferences.LANG_TR.equals(lang);
@@ -754,6 +727,7 @@ public class PredictionEngine {
             final boolean czechBare = KeyboardPreferences.LANG_CS.equals(lang);
             final boolean catalanBare = KeyboardPreferences.LANG_CA.equals(lang);
             final boolean swedishBare = KeyboardPreferences.LANG_SV.equals(lang);
+            final boolean hungarianBare = KeyboardPreferences.LANG_HU.equals(lang);
             final boolean greekBare = KeyboardPreferences.LANG_EL.equals(lang);
             final boolean vietnameseBare = KeyboardPreferences.LANG_VI.equals(lang);
             java.util.TreeMap<String, List<String>> tmpBare = new java.util.TreeMap<>();
@@ -765,6 +739,7 @@ public class PredictionEngine {
                             : czechBare ? stripCzechLetters(e.getKey())
                             : catalanBare ? stripCatalanLetters(e.getKey())
                             : swedishBare ? stripSwedishLetters(e.getKey())
+                            : hungarianBare ? stripHungarianLetters(e.getKey())
                             : greekBare ? stripGreekAccents(e.getKey())
                             : vietnameseBare ? VietnameseTelex.bare(e.getKey()) : stripLatinAccents(e.getKey());
                     if (bare.equals(e.getKey())) continue;
@@ -794,6 +769,9 @@ public class PredictionEngine {
                     l.addAll(e.getValue());
                 }
             }
+            packLists(tmpBare);
+            packLists(tmpNoApos);
+            packLists(tmpToneless);
             LengthIndex tmpLen = new LengthIndex(tmpIdx.keySet());
             synchronized (this) {
                 if (vietnameseBare) {
@@ -804,6 +782,7 @@ public class PredictionEngine {
                     baseEnByNoApostrophe.clear();
                     baseEnByNoApostrophe.putAll(tmpNoApos);
                 }
+                offeredByLanguage.clear();
                 words.putAll(copy);
                 idx.clear();
                 idx.putAll(tmpIdx);
@@ -813,28 +792,6 @@ public class PredictionEngine {
                     bareIdx.putAll(tmpBare);
                 }
             }
-            if (KeyboardPreferences.LANG_ID.equals(lang)) knownFoldedId.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_PT.equals(lang)) knownFoldedPt.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_PT_BR.equals(lang)) knownFoldedPtBr.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_DE.equals(lang)) knownFoldedDe.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_FA.equals(lang)) knownFoldedFa.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_TR.equals(lang)) knownFoldedTr.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_FIL.equals(lang)) knownFoldedFil.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_IT.equals(lang)) knownFoldedIt.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_MS.equals(lang)) knownFoldedMs.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_PL.equals(lang)) knownFoldedPl.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_NL.equals(lang)) knownFoldedNl.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_RO.equals(lang)) knownFoldedRo.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_CS.equals(lang)) knownFoldedCs.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_CA.equals(lang)) knownFoldedCa.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_SV.equals(lang)) knownFoldedSv.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_SW.equals(lang)) knownFoldedSw.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_UK.equals(lang)) knownFoldedUk.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_EN_IN.equals(lang)) knownFoldedEnIn.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_EL.equals(lang)) knownFoldedEl.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_VI.equals(lang)) knownFoldedVi.addAll(tmpIdx.keySet());
-            else if (KeyboardPreferences.LANG_HI_LATN.equals(lang)) knownFoldedHiLatn.addAll(tmpIdx.keySet());
-            else knownFolded.addAll(tmpIdx.keySet());
         } catch (Throwable t) {
             loadedLangs.remove(lang);
             AppLogger.log("PredictionEngine", "loadLanguage(" + lang + ")", t instanceof Exception ? (Exception) t : new Exception(t));
@@ -1022,7 +979,7 @@ public class PredictionEngine {
                         : inEs ? KeyboardPreferences.LANG_ES : KeyboardPreferences.LANG_FR);
                 changed = true;
             }
-            if (changed) saveToPrefs();
+            if (changed) saveAllLearned();
             prefs.edit().putBoolean("retag_v1_done", true).apply();
         } catch (Exception e) {
             AppLogger.log("PredictionEngine", "retagLegacyWordsOnce()", e);
@@ -1047,7 +1004,7 @@ public class PredictionEngine {
                 if (e.getValue().isEmpty()) bi.remove();
             }
             rebuildLearnedIndex();
-            saveToPrefs();
+            saveAllLearned();
         } catch (Exception e) {
             AppLogger.log("PredictionEngine", "cleanupOldLearnedDataOnce()", e);
         }
@@ -1061,35 +1018,38 @@ public class PredictionEngine {
 
     private boolean isTrustedWord(String w) {
         if (looksLikeEmail(w)) return true;
-        if (knownFolded.contains(fold(w))) return true;
-        if (latinIsIndonesian && knownFoldedId.contains(fold(w))) return true;
-        if (latinIsPortugal && knownFoldedPt.contains(fold(w))) return true;
-        if (latinIsBrazil && knownFoldedPtBr.contains(fold(w))) return true;
-        if (latinIsGerman && knownFoldedDe.contains(fold(w))) return true;
-        if (latinIsFarsi && knownFoldedFa.contains(fold(w))) return true;
-        if (latinIsTurkish && knownFoldedTr.contains(fold(TurkishCase.lowerIs(w)))) return true;
-        if (latinIsFilipino && knownFoldedFil.contains(fold(w))) return true;
-        if (latinIsItalian && knownFoldedIt.contains(fold(w))) return true;
-        if (latinIsMalay && knownFoldedMs.contains(fold(w))) return true;
-        if (latinIsPolish && knownFoldedPl.contains(fold(w))) return true;
-        if (latinIsDutch && knownFoldedNl.contains(fold(w))) return true;
-        if (latinIsRomanian && knownFoldedRo.contains(fold(w))) return true;
-        if (latinIsCzech && knownFoldedCs.contains(fold(w))) return true;
-        if (latinIsCatalan && knownFoldedCa.contains(fold(w))) return true;
-        if (latinIsSwedish && knownFoldedSv.contains(fold(w))) return true;
-        if (latinIsSwahili && knownFoldedSw.contains(fold(w))) return true;
-        if (latinIsUkrainian && knownFoldedUk.contains(fold(w))) return true;
-        if (latinIsEnIn && knownFoldedEnIn.contains(fold(w))) return true;
-        if (latinIsGreek && knownFoldedEl.contains(fold(w))) return true;
-        if (latinIsVietnamese && knownFoldedVi.contains(fold(w))) return true;
-        if (latinIsHinglish && knownFoldedHiLatn.contains(fold(w))) return true;
+        if (inAny(knownAlways, fold(w))) return true;
+        if (currentLatinByFold().containsKey(latinIsTurkish ? fold(TurkishCase.lowerIs(w)) : fold(w))) return true;
         if (isPhoneWord(w)) return true;
         Integer c = learnedWords.get(w);
-        if (c == null || c < 2) return false;
+        if (c == null || c < SURE_AFTER) return false;
         // A new word one letter away from a very common word is usually a slip: it needs a
         // third typing before it is trusted.
         return c >= 3 || !looksLikeSlipOfCommon(w);
     }
+
+    /**
+     * Whether each learned word may be offered, by language: worked out once and
+     * not at every letter. A word's answer is dropped when it is typed again, and all of them when
+     * the word lists change.
+     */
+    private final Map<String, Map<String, Boolean>> offeredByLanguage = new HashMap<>();
+
+    private Map<String, Boolean> offeredIn(boolean isArabic) {
+        return offeredByLanguage.computeIfAbsent(isArabic + activeLatinTag(), k -> new HashMap<>());
+    }
+
+    private boolean mayOffer(Map<String, Boolean> offered, String w, boolean isArabic) {
+        Boolean known = offered.get(w);
+        if (known == null) {
+            known = isTrustedWord(w) && learnedAllowed(w, isArabic);
+            offered.put(w, known);
+        }
+        return known;
+    }
+
+    /** Typed this often, a learned word is sure: it is suggested, and saved in a backup. */
+    private static final int SURE_AFTER = 2;
 
     /** Learned words found to be one letter from a very common word, by language (cached). */
     private final Map<String, Boolean> slipOfCommon = new HashMap<>();
@@ -1204,7 +1164,9 @@ public class PredictionEngine {
                 default: sb.append(Character.toLowerCase(c));
             }
         }
-        return sb.toString();
+        // Most words fold to themselves: the same string is kept, not a copy of it.
+        String folded = sb.toString();
+        return folded.equals(w) ? w : folded;
     }
 
     /** Latin accents dropped (á→a, ç→c, œ stays); ñ is a letter of its own and is kept. */
@@ -1371,6 +1333,26 @@ public class PredictionEngine {
         return sb == null ? w : sb.toString();
     }
 
+    /** Hungarian letters without their marks (á → a, é → e, í → i, ó ö ő → o, ú ü ű → u). */
+    static String stripHungarianLetters(String w) {
+        StringBuilder sb = null;
+        for (int i = 0; i < w.length(); i++) {
+            char c = w.charAt(i);
+            char r;
+            switch (c) {
+                case 'á': r = 'a'; break;
+                case 'é': r = 'e'; break;
+                case 'í': r = 'i'; break;
+                case 'ó': case 'ö': case 'ő': r = 'o'; break;
+                case 'ú': case 'ü': case 'ű': r = 'u'; break;
+                default: r = c;
+            }
+            if (r != c && sb == null) { sb = new StringBuilder(w.length()); sb.append(w, 0, i); }
+            if (sb != null) sb.append(r);
+        }
+        return sb == null ? w : sb.toString();
+    }
+
     static String stripSwedishLetters(String w) {
         StringBuilder sb = null;
         for (int i = 0; i < w.length(); i++) {
@@ -1395,6 +1377,7 @@ public class PredictionEngine {
                 : latinIsCzech ? stripCzechLetters(w)
                 : latinIsCatalan ? stripCatalanLetters(w)
                 : latinIsSwedish ? stripSwedishLetters(w)
+                : latinIsHungarian ? stripHungarianLetters(w)
                 : latinIsGreek ? stripGreekAccents(w)
                 : latinIsVietnamese ? VietnameseTelex.bare(w) : stripLatinAccents(w);
     }
@@ -1413,6 +1396,7 @@ public class PredictionEngine {
         if (latinIsCzech) return baseCsByBare;
         if (latinIsCatalan) return baseCaByBare;
         if (latinIsSwedish) return baseSvByBare;
+        if (latinIsHungarian) return baseHuByBare;
         if (latinIsGreek) return baseElByBare;
         if (latinIsVietnamese) return baseViByBare;
         if (latinIsSpanish) return baseEsByBare;
@@ -1426,7 +1410,7 @@ public class PredictionEngine {
         java.util.TreeMap<String, List<String>> bare = currentBareIndex();
         if (bare == null || !stripLatinAccents(wordLower).equals(wordLower)) return null;
         // German umlauts, Turkish letters, Italian and Dutch accents are only offered as suggestions, never put in silently.
-        if (latinIsGerman || latinIsTurkish || latinIsItalian || latinIsPolish || latinIsDutch || latinIsRomanian || latinIsCzech || latinIsCatalan || latinIsSwedish || latinIsGreek || latinIsVietnamese) return null;
+        if (latinIsGerman || latinIsTurkish || latinIsItalian || latinIsPolish || latinIsDutch || latinIsRomanian || latinIsCzech || latinIsCatalan || latinIsSwedish || latinIsHungarian || latinIsGreek || latinIsVietnamese) return null;
         // Unaccented forms that are real words of their own ("acabare", "abonne") are never changed.
         if (latinIsSpanish ? AccentExceptions.isRealSpanish(wordLower) : AccentExceptions.isRealFrench(wordLower)) return null;
         List<String> forms = bare.get(wordLower);
@@ -1477,9 +1461,20 @@ public class PredictionEngine {
             }
             list.add(w);
         }
+        packLists(index);
+    }
+
+    /** Most keys of a bundled index have one word: no spare room is kept in their lists. */
+    private static void packLists(Map<String, List<String>> index) {
+        for (Map.Entry<String, List<String>> e : index.entrySet()) {
+            List<String> l = e.getValue();
+            if (l.size() == 1) e.setValue(Collections.singletonList(l.get(0)));
+            else ((ArrayList<String>) l).trimToSize();
+        }
     }
 
     private void rebuildLearnedIndex() {
+        offeredByLanguage.clear();
         learnedByFold.clear();
         for (String w : learnedWords.keySet()) {
             String f = fold(w);
@@ -1544,12 +1539,13 @@ public class PredictionEngine {
         addArBigram("اللهم", "صل", 92); addArBigram("اللهم", "آمين", 75); addArBigram("اللهم", "لك", 60);
         addArBigram("صل", "وسلم", 92); addArBigram("صل", "على", 80);
 
-        addEnWord("The", 120); addEnWord("I", 115); addEnWord("On", 95);
-        addEnWord("Hello", 90); addEnWord("How", 88); addEnWord("are", 85);
+        // In small letters, as in dict_en.txt: "The" beside "the" would compete as a second word.
+        addEnWord("I", 115); addEnWord("on", 95);
+        addEnWord("hello", 90); addEnWord("how", 88); addEnWord("are", 85);
         addEnWord("you", 95); addEnWord("good", 85); addEnWord("morning", 82);
         addEnWord("thank", 90); addEnWord("thanks", 85); addEnWord("please", 85);
         addEnWord("keyboard", 80); addEnWord("BlackBerry", 85); addEnWord("to", 100);
-        addEnWord("the", 110); addEnWord("and", 105); addEnWord("for", 95);
+        addEnWord("the", 120); addEnWord("and", 105); addEnWord("for", 95);
         addEnWord("with", 88); addEnWord("this", 90); addEnWord("that", 85);
 
         addEnBigram("the", "best", 70); addEnBigram("the", "next", 65); addEnBigram("the", "same", 60);
@@ -2309,8 +2305,7 @@ public class PredictionEngine {
 
     public synchronized void reloadFromStorage() {
         if (!ready) return;
-        loadFromPrefs();
-        dirty = false;
+        loadLearned();
     }
 
     public void learnWordAndTransition(String currentWordRaw, String previousWordRaw, boolean isArabic) {
@@ -2347,6 +2342,8 @@ public class PredictionEngine {
         int oldCount = wasKnown ? learnedWords.get(key) : 0;
         learnedWords.put(key, oldCount + 1);
         learnedWordDay.put(key, today());
+        changedWords.add(key);
+        for (Map<String, Boolean> offered : offeredByLanguage.values()) offered.remove(key);
         tagLatinWord(key, isArabic, wasKnown);
         if (!sentenceStart && !isArabic) {
             int[] c = LearnedCase.count(learnedWordCase.get(key), curr);
@@ -2377,7 +2374,9 @@ public class PredictionEngine {
             }
             int oldTrans = transitions.containsKey(nextKey) ? transitions.get(nextKey) : 0;
             transitions.put(nextKey, oldTrans + 1);
+            if (oldTrans == 0) setDay(learnedBigramDay, prevKey, nextKey, today());
             pruneTransitions(transitions);
+            changedNext.add(prevKey);
 
             String prev2 = normalize(previousWord2Raw);
             if (isLearnable(prev2)) {
@@ -2394,13 +2393,24 @@ public class PredictionEngine {
                 }
                 int oldTri = triTransitions.containsKey(triNextKey) ? triTransitions.get(triNextKey) : 0;
                 triTransitions.put(triNextKey, oldTri + 1);
+                if (oldTri == 0) setDay(learnedTrigramDay, triKey, triNextKey, today());
                 pruneTransitions(triTransitions);
+                changedNextAfterTwo.add(triKey);
             }
         }
         pruneWords();
         pruneBigrams();
         scheduleSave();
         return true;
+    }
+
+    private static void setDay(Map<String, Map<String, Integer>> days, String before, String word, int day) {
+        Map<String, Integer> row = days.get(before);
+        if (row == null) {
+            row = new HashMap<>();
+            days.put(before, row);
+        }
+        row.put(word, day);
     }
 
     private void evictWeakestTrigram() {
@@ -2414,7 +2424,9 @@ public class PredictionEngine {
                 weakestKey = e.getKey();
             }
         }
-        if (weakestKey != null) learnedTrigrams.remove(weakestKey);
+        if (weakestKey == null) return;
+        learnedTrigrams.remove(weakestKey);
+        changedNextAfterTwo.add(weakestKey);
     }
 
     private void pruneTransitions(Map<String, Integer> t) {
@@ -2426,10 +2438,10 @@ public class PredictionEngine {
         if (minKey != null) t.remove(minKey);
     }
 
-    // Up to 10,000 learned words (as the README says); past that the least-used are dropped,
-    // down to 7,500, so the trim runs rarely.
+    // Up to 10,000 learned words (as docs/FEATURES.md says); past that the least-used are dropped,
+    // down to 9,000, so the trim runs rarely.
     private static final int MAX_LEARNED_WORDS = 10000;
-    private static final int TRIM_LEARNED_WORDS_TO = 7500;
+    private static final int TRIM_LEARNED_WORDS_TO = 9000;
     // Words that have learned next words. Without a limit this list only ever grew, making the
     // saved data (rewritten on every save) bigger over months. The weakest are dropped first.
     private static final int MAX_BIGRAM_WORDS = 12000;
@@ -2445,15 +2457,23 @@ public class PredictionEngine {
         }
         List<String> keys = new ArrayList<>(totals.keySet());
         Collections.sort(keys, (x, y) -> Integer.compare(totals.get(y), totals.get(x)));
-        for (int i = TRIM_BIGRAM_WORDS_TO; i < keys.size(); i++) learnedBigrams.remove(keys.get(i));
+        for (int i = TRIM_BIGRAM_WORDS_TO; i < keys.size(); i++) {
+            learnedBigrams.remove(keys.get(i));
+            changedNext.add(keys.get(i));
+        }
     }
 
     private void pruneWords() {
         if (learnedWords.size() <= MAX_LEARNED_WORDS) return;
         List<Map.Entry<String, Integer>> list = new ArrayList<>(learnedWords.entrySet());
-        Collections.sort(list, (x, y) -> Integer.compare(y.getValue(), x.getValue()));
+        // The most typed stay; among words typed as often, the ones typed last.
+        Collections.sort(list, (x, y) -> {
+            int c = Integer.compare(y.getValue(), x.getValue());
+            return c != 0 ? c : Integer.compare(learnedWordDay.getOrDefault(y.getKey(), 0), learnedWordDay.getOrDefault(x.getKey(), 0));
+        });
         Map<String, Integer> keep = new HashMap<>();
         for (int i = 0; i < TRIM_LEARNED_WORDS_TO && i < list.size(); i++) keep.put(list.get(i).getKey(), list.get(i).getValue());
+        for (int i = TRIM_LEARNED_WORDS_TO; i < list.size(); i++) changedWords.add(list.get(i).getKey());
         learnedWords.clear();
         learnedWords.putAll(keep);
         learnedWordLatinTag.keySet().retainAll(keep.keySet());
@@ -2552,9 +2572,33 @@ public class PredictionEngine {
     private List<String> lastExtras = Collections.emptyList();
     private static final int MAX_EXTRAS = 14;
 
+    /** A saved email address shows once this many characters are typed. */
+    private static final int EMAIL_AFTER_CHARS = 5;
+
+    /** The field asks for an email address. */
+    private volatile boolean emailField = false;
+
+    public void setEmailField(boolean email) {
+        emailField = email;
+    }
+
     private void keepExtras(List<String> ranked) {
         lastExtras = ranked == null ? Collections.<String>emptyList()
                 : new ArrayList<>(ranked.subList(0, Math.min(MAX_EXTRAS, ranked.size())));
+    }
+
+    /** The touches of the word being suggested for, while the bar is worked out; null when not known. */
+    private TapProximity barTaps = null;
+
+    /** The same, knowing where each letter was touched (for a letter hit instead of the space). */
+    public synchronized List<List<String>> getSuggestionsWithExtras(String currentPrefixRaw, String lastCompletedWordRaw,
+                                                                    String lastCompletedWord2Raw, boolean isArabic, TapProximity touches) {
+        barTaps = touches;
+        try {
+            return getSuggestionsWithExtras(currentPrefixRaw, lastCompletedWordRaw, lastCompletedWord2Raw, isArabic);
+        } finally {
+            barTaps = null;
+        }
     }
 
     /** The three slots and, after them, the next-best words: [slots, extras]. */
@@ -2630,7 +2674,7 @@ public class PredictionEngine {
 
     /**
      * How well the active language knows a word: 2 in its main list, 1 only among its extra words,
-     * 0 not at all (knownFolded cannot tell, it is shared by several languages).
+     * 0 not at all (isTrustedWord cannot tell: some languages count as known in every other).
      */
     private int ownLevel(String w) {
         if (w.isEmpty()) return 0;
@@ -2669,7 +2713,7 @@ public class PredictionEngine {
 
     private List<String> singleLanguageSuggestions(String currentPrefixRaw, String lastCompletedWordRaw, String lastCompletedWord2Raw, boolean isArabic) {
         if (!ready) return placeholderSlots(isArabic);
-        if (dirty) { loadFromPrefs(); dirty = false; }
+        if (store.revision() > seenRevision) loadLearned();   // saved elsewhere (the settings screen)
         String prefix = normalize(currentPrefixRaw);
         String lastWord = normalize(lastCompletedWordRaw);
         // A pasted link, a number or a run of symbols is not a word to complete or to offer back
@@ -2740,12 +2784,11 @@ public class PredictionEngine {
             }
 
             String prefixUpperBound = prefixLower + "￿";
+            final Map<String, Boolean> offered = offeredIn(isArabic);
             for (List<String> candidates : (personalOff() ? java.util.Collections.<List<String>>emptyList() : learnedByFold.subMap(prefixLower, prefixUpperBound).values())) {
                 for (String w : candidates) {
-                    if (!isTrustedWord(w)) continue;
-                    if (!learnedAllowed(w, isArabic)) continue;
-                    // Saved email addresses only show once at least three characters are typed (a two-letter name plus "@" counts).
-                    if (prefixLower.length() < 3 && w.indexOf('@') >= 0) continue;
+                    if (!mayOffer(offered, w, isArabic)) continue;
+                    if (prefixLower.length() < EMAIL_AFTER_CHARS && w.indexOf('@') >= 0) continue;
                     Integer cnt = learnedWords.get(w);
                     if (cnt == null) continue;
                     int cur = scored.containsKey(w) ? scored.get(w) : 0;
@@ -2863,6 +2906,16 @@ public class PredictionEngine {
             List<String> sorted = sortKeysByScoreDesc(scored);
             keepExtras(sorted);
 
+            // "snoop" is a word of its own: a saved address that starts with it waits at the side,
+            // and takes the middle once the letters are no word ("snoopt") or in an email field.
+            String sideEmail = null;
+            if (!emailField && !sorted.isEmpty() && sorted.get(0).indexOf('@') > 0 && baseWords.containsKey(prefixLower)) {
+                sideEmail = sorted.get(0);
+                List<String> words = new ArrayList<>();
+                for (String w : sorted) if (w.indexOf('@') < 0) words.add(w);
+                sorted = words;
+            }
+
             List<String> ordered = new ArrayList<>();
             String prefixFolded = isArabic ? fold(prefix) : foldTyped(prefix);
             if (!sorted.isEmpty()) ordered.add(sorted.get(0));
@@ -2875,14 +2928,18 @@ public class PredictionEngine {
             }
             boolean prefixIsTop = !sorted.isEmpty() && fold(sorted.get(0)).equals(prefixFolded);
             if (!prefixIsTop) ordered.add(prefix);
+            // One word in two shapes ("Keyboard" as the user writes it, "keyboard") takes one slot.
+            java.util.Set<String> shown = new java.util.HashSet<>();
+            for (String w : ordered) shown.add(fold(w));
             for (int i = 1; i < sorted.size() && ordered.size() < 3; i++) {
                 String w = sorted.get(i);
-                if (!fold(w).equals(prefixFolded)) ordered.add(w);
+                if (!fold(w).equals(prefixFolded) && shown.add(fold(w))) ordered.add(w);
             }
             if (ordered.isEmpty()) ordered.add(prefix);
-            if (!hadCompletions && !isArabic) {
+            if (!hadCompletions) {
                 // "thisis" -> "this is": offered right after the word as typed, never put in on its own.
-                String split = missingSpaceSplit(prefixLower);
+                String split = isArabic ? null : missingSpaceSplit(prefixLower);
+                if (split == null) split = letterForSpaceSplit(prefixLower, isArabic);
                 if (split != null) {
                     int at = ordered.indexOf(prefix);
                     ordered.add(Math.min(at < 0 ? 1 : at + 1, ordered.size()), split);
@@ -2907,10 +2964,15 @@ public class PredictionEngine {
             // only a suggestion: findAutoCorrection never picks it, so space keeps what was typed.
             String target = phoneShortcutTarget(prefix);
             if (target != null && !ordered.contains(target)) ordered.add(Math.min(1, ordered.size()), target);
+            if (sideEmail != null) ordered.add(Math.min(2, ordered.size()), sideEmail);
             return formatToThreeSlots(ordered, isArabic);
         } else if (!lastWord.isEmpty() && keyboardPrefs.isNextWordPredictionEnabled()) {
             String prevKey = fold(lastWord);
             String lastWord2 = normalize(lastCompletedWord2Raw);
+
+            Map<String, Integer> bNext = baseBigrams.get(prevKey);
+            Map<String, Integer> lNext = personalOff() ? null : learnedBigrams.get(prevKey);
+            if (lNext == null && !personalOff()) lNext = learnedBigrams.get(lastWord);
 
             String bestTrigramWord = null;
             if (!lastWord2.isEmpty()) {
@@ -2922,6 +2984,7 @@ public class PredictionEngine {
                         String nw = e.getKey();
                         if (!isTrustedWord(nw)) continue;
                         if (!learnedAllowed(nw, isArabic)) continue;
+                        if (e.getValue() < SURE_AFTER && !isSureNext(nw, lNext, bNext)) continue;
                         int cur = scored.containsKey(nw) ? scored.get(nw) : 0;
                         scored.put(nw, cur + e.getValue() * 80 + 400);
                         if (e.getValue() > bestCount) {
@@ -2932,18 +2995,16 @@ public class PredictionEngine {
                 }
             }
 
-            Map<String, Integer> lNext = personalOff() ? null : learnedBigrams.get(prevKey);
-            if (lNext == null && !personalOff()) lNext = learnedBigrams.get(lastWord);
             if (lNext != null) {
                 for (Map.Entry<String, Integer> e : lNext.entrySet()) {
                     String nw = e.getKey();
                     if (!isTrustedWord(nw)) continue;
                     if (!learnedAllowed(nw, isArabic)) continue;
+                    if (!isSureNext(nw, lNext, bNext)) continue;
                     int cur = scored.containsKey(nw) ? scored.get(nw) : 0;
                     scored.put(nw, cur + e.getValue() * 40 + 200);
                 }
             }
-            Map<String, Integer> bNext = baseBigrams.get(prevKey);
             if (bNext != null) {
                 for (Map.Entry<String, Integer> e : bNext.entrySet()) {
                     String nw = e.getKey();
@@ -2983,6 +3044,14 @@ public class PredictionEngine {
         }
 
         return formatToThreeSlots(Collections.<String>emptyList(), isArabic);
+    }
+
+    /** Whether a word may be offered after the one before it: typed there twice (once is often
+     *  chance), or once where the bundled list has it too. */
+    private static boolean isSureNext(String word, Map<String, Integer> learned, Map<String, Integer> bundled) {
+        if (bundled != null && bundled.containsKey(word)) return true;
+        Integer c = learned == null ? null : learned.get(word);
+        return c != null && c >= SURE_AFTER;
     }
 
     /** Whether a Vietnamese word can still come from what is typed: the same letters, the marks and
@@ -3250,6 +3319,8 @@ public class PredictionEngine {
                 : latinIsCatalan ? CatalanTypos.get(wordLower)
                 // Swedish: only a checked word typed without its å ä ö ("varfor" -> "varför").
                 : latinIsSwedish ? SwedishTypos.get(wordLower)
+                // Hungarian: checked misspellings ("muszály" -> "muszáj") and words typed without their marks.
+                : latinIsHungarian ? HungarianTypos.get(wordLower)
                 // Swahili: only checked misspellings of everyday words ("ambyo" -> "ambayo").
                 : latinIsSwahili ? SwahiliTypos.get(wordLower)
                 // Ukrainian has its own certain-typo list: English fixes must never touch its words.
@@ -3276,13 +3347,13 @@ public class PredictionEngine {
             String slip = slips != null ? slips.get(wordLower) : null;
             if (slip != null) return latinIsTurkish ? matchCaseTurkish(word, slip) : matchCase(word, slip);
         }
-        // Hindi, Urdu, Bangla, Indonesian, English (India), Hinglish, etc.: never silently swap
+        // Hindi, Urdu, Bangla, Indonesian, English (India), Hinglish, Hungarian, etc.: never silently swap
         // an unlisted word for a "close" one. Only verified typo/slip lists above apply; everything
         // else stays a suggestion.
-        if ((latinIsHindi || latinIsUrdu || latinIsBangla || latinIsIndonesian || latinIsPortugal || latinIsBrazil || latinIsEnIn || latinIsRussian || latinIsGerman || latinIsFarsi || latinIsTurkish || latinIsFilipino || latinIsItalian || latinIsMalay || latinIsPolish || latinIsDutch || latinIsUkrainian || latinIsRomanian || latinIsCzech || latinIsCatalan || latinIsSwedish || latinIsSwahili || latinIsGreek || latinIsVietnamese || latinIsHinglish) && !isArabic) {
+        if ((latinIsHindi || latinIsUrdu || latinIsBangla || latinIsIndonesian || latinIsPortugal || latinIsBrazil || latinIsEnIn || latinIsRussian || latinIsGerman || latinIsFarsi || latinIsTurkish || latinIsFilipino || latinIsItalian || latinIsMalay || latinIsPolish || latinIsDutch || latinIsUkrainian || latinIsRomanian || latinIsCzech || latinIsCatalan || latinIsSwedish || latinIsHungarian || latinIsSwahili || latinIsGreek || latinIsVietnamese || latinIsHinglish) && !isArabic) {
             // Hindi, Urdu, Bangla, and English (India) regional words: do not swap silently.
             if (latinIsHindi || latinIsUrdu || latinIsBangla || latinIsEnIn) return null;
-            String slip = touchConfirmedSlip(wordLower);
+            String slip = plainSlip(wordLower);
             return slip == null ? null : latinIsTurkish ? matchCaseTurkish(word, slip) : matchCase(word, slip);
         }
         if (!isArabic) {
@@ -3291,7 +3362,7 @@ public class PredictionEngine {
             String accented = accentRestoration(wordLower);
             if (accented != null) return matchCase(word, accented);
         }
-        if (!isArabic && !latinIsSpanish && !latinIsHindi && !latinIsFrench && !latinIsIndonesian && !latinIsEnIn && !latinIsRussian && !latinIsGerman && !latinIsFarsi && !latinIsTurkish && !latinIsFilipino && !latinIsItalian && !latinIsMalay && !latinIsPolish && !latinIsDutch && !latinIsUkrainian && !latinIsRomanian && !latinIsCzech && !latinIsCatalan && !latinIsSwedish && !latinIsSwahili && !latinIsGreek && !latinIsVietnamese && !latinIsHinglish) {
+        if (!isArabic && !latinIsSpanish && !latinIsHindi && !latinIsFrench && !latinIsIndonesian && !latinIsEnIn && !latinIsRussian && !latinIsGerman && !latinIsFarsi && !latinIsTurkish && !latinIsFilipino && !latinIsItalian && !latinIsMalay && !latinIsPolish && !latinIsDutch && !latinIsUkrainian && !latinIsRomanian && !latinIsCzech && !latinIsCatalan && !latinIsSwedish && !latinIsHungarian && !latinIsSwahili && !latinIsGreek && !latinIsVietnamese && !latinIsHinglish) {
             String fixed = COMMON_EN_TYPOS.get(wordLower);
             if (fixed != null) return matchCase(word, fixed);
         }
@@ -3419,20 +3490,45 @@ public class PredictionEngine {
 
     /**
      * Languages whose word lists are too small for corrections by likelihood alone: a word is
-     * changed only for a plain slip the touch itself shows, a single letter whose touch landed
-     * at the edge of the intended key's neighbour, to one of the language's common words, with
-     * no other near word in contention.
+     * changed only for a plain slip, to one of the language's common words, with no other near
+     * word in contention. A plain slip is a letter pressed twice, two letters swapped, or a single
+     * letter whose touch landed at the edge of the intended key's neighbour.
      */
-    private String touchConfirmedSlip(String wordLower) {
-        if (wordLower.length() < 4 || taps == null || !wordLower.equals(tapsWord)) return null;
+    private String plainSlip(String wordLower) {
+        if (wordLower.length() < 4) return null;
         List<NearMiss> ranked = nearMisses(wordLower);
         if (ranked.isEmpty()) return null;
         NearMiss top = ranked.get(0);
-        if (top.dist != 1 || !isOneLetterChanged(wordLower, fold(top.word))) return null;
-        float d = tapSlip(wordLower, fold(top.word));
-        if (Float.isNaN(d) || d > EDGE_SLIP) return null;
-        if (top.prior < COMMON_PRIOR) return null;
+        if (top.dist != 1 || top.prior < COMMON_PRIOR) return null;
+        String meant = fold(top.word);
+        if (!isLetterOrderSlip(wordLower, meant)) {
+            // Hindi, Urdu and Bangla: their lists lack too many words for a changed letter.
+            if (latinIsHindi || latinIsUrdu || latinIsBangla) return null;
+            if (taps == null || !wordLower.equals(tapsWord) || !isOneLetterChanged(wordLower, meant)) return null;
+            float d = tapSlip(wordLower, meant);
+            if (Float.isNaN(d) || d > EDGE_SLIP) return null;
+        }
         return confidence(ranked) >= CAREFUL_CONFIDENCE ? top.word : null;
+    }
+
+    /** A letter pressed twice or two letters swapped, in a language where that is never a spelling. */
+    private boolean isLetterOrderSlip(String typed, String word) {
+        // Vietnamese types its marks with double letters, Hinglish has no fixed spelling, and
+        // Filipino doubles the first letters of its verbs ("uusap") and mixes in English.
+        if (latinIsVietnamese || latinIsHinglish || latinIsFilipino) return false;
+        if (isAdjacentSwap(typed, word)) return true;
+        if (!isLetterTypedTwice(typed, word)) return false;
+        // Persian endings double the last letter ("\u062E\u0648\u062F\u0645\u0645"), Swahili verbs double a vowel ("kuuangalia").
+        if (latinIsFarsi) return typed.charAt(typed.length() - 1) != typed.charAt(typed.length() - 2);
+        return !latinIsSwahili || !typed.matches(".*(aa|ee|ii|oo|uu).*") || word.matches(".*(aa|ee|ii|oo|uu).*");
+    }
+
+    /** Whether typed is word with one of its letters pressed twice ("helllo", "tabble"). */
+    private static boolean isLetterTypedTwice(String typed, String word) {
+        if (typed.length() != word.length() + 1) return false;
+        int i = 0;
+        while (i < word.length() && typed.charAt(i) == word.charAt(i)) i++;
+        return i > 0 && typed.charAt(i) == typed.charAt(i - 1) && typed.substring(i + 1).equals(word.substring(i));
     }
 
     /** The touch was within this many key widths of the intended key (the near half of its neighbour). */
@@ -3472,7 +3568,7 @@ public class PredictionEngine {
     private Object[] bestMissingSpaceSplit(String typedFolded) {
         if (typedFolded.length() < 3 || typedFolded.length() > 24) return null;
         // Composed scripts, and languages that join words into one on purpose (Haustür).
-        if (latinIsHindi || latinIsUrdu || latinIsBangla || latinIsGerman || latinIsDutch || latinIsSwedish) return null;
+        if (latinIsHindi || latinIsUrdu || latinIsBangla || latinIsGerman || latinIsDutch || latinIsSwedish || latinIsHungarian) return null;
         java.util.TreeMap<String, List<String>> byFold = currentLatinByFold();
         if (byFold.containsKey(typedFolded) || learnedByFold.containsKey(typedFolded)) return null;
         for (int i = 0; i < typedFolded.length(); i++) {
@@ -3494,6 +3590,38 @@ public class PredictionEngine {
             }
         }
         return best == null ? null : new Object[]{best, bestP};
+    }
+
+    /**
+     * A letter hit instead of the space ("thankbyou"), as LatinIME's space substitution: the two
+     * common words around a letter touched in the bottom quarter of its key, right above the space key. Only a
+     * suggestion. Null when the touches are not known or no letter was touched there.
+     */
+    private String letterForSpaceSplit(String typedFolded, boolean isArabic) {
+        int n = typedFolded.length();
+        if (barTaps == null || n < 5 || n > 24 || !barTaps.isFor(n)) return null;
+        // Composed scripts: what is typed is not letter by letter what was touched.
+        if (!isArabic && (latinIsHindi || latinIsUrdu || latinIsBangla || latinIsVietnamese)) return null;
+        java.util.TreeMap<String, List<String>> byFold = isArabic ? baseArByFold : currentLatinByFold();
+        if (byFold.containsKey(typedFolded) || learnedByFold.containsKey(typedFolded)
+                || isExtraWord(typedFolded, isArabic)) return null;
+        Map<String, Integer> words = isArabic ? baseArWords : currentLatinWords();
+        double logSize = Math.log(Math.max(2, words.size()));
+        String best = null;
+        double bestP = 0;
+        for (int i = 1; i < n - 1; i++) {
+            if (!barTaps.bySpace(i)) continue;
+            String a = typedFolded.substring(0, i), b = typedFolded.substring(i + 1);
+            if (!splitPartOk(a) || !splitPartOk(b)) continue;
+            String wa = commonForm(a, byFold, words, logSize), wb = commonForm(b, byFold, words, logSize);
+            if (wa == null || wb == null) continue;
+            double p = dictionaryPrior(words.get(wa), logSize) * dictionaryPrior(words.get(wb), logSize);
+            if (p > bestP) {
+                bestP = p;
+                best = wa + " " + wb;
+            }
+        }
+        return best;
     }
 
     /** Two letters at least, except English "a" and "I". */
@@ -4085,9 +4213,14 @@ public class PredictionEngine {
         // are checked instead of the whole list. Same keys, same scores: the result does not
         // depend on the order they are visited in. Learned words (a short list) are scanned.
         LengthIndex li = lengthIndex.get(byFold);
+        final long typed = lettersOf(prefixLower);
         if (li != null && li.count == byFold.size()) {
             for (int len = Math.max(1, plen - maxDist); len <= plen + maxDist && len < li.byLength.size(); len++) {
-                for (String key : li.byLength.get(len)) {
+                List<String> keys = li.byLength.get(len);
+                long[] letters = li.letters.get(len);
+                for (int i = 0; i < letters.length; i++) {
+                    if (tooManyOwnLetters(typed, letters[i], maxDist)) continue;
+                    String key = keys.get(i);
                     List<String> words = byFold.get(key);
                     if (words != null) nearMissKey(prefixLower, plen, maxDist, key, words, wordCounts, mode, sink);
                 }
@@ -4095,8 +4228,18 @@ public class PredictionEngine {
             return;
         }
         for (Map.Entry<String, List<String>> entry : byFold.entrySet()) {
-            nearMissKey(prefixLower, plen, maxDist, entry.getKey(), entry.getValue(), wordCounts, mode, sink);
+            String key = entry.getKey();
+            if (Math.abs(key.length() - plen) > maxDist || tooManyOwnLetters(typed, lettersOf(key), maxDist)) continue;
+            nearMissKey(prefixLower, plen, maxDist, key, entry.getValue(), wordCounts, mode, sink);
         }
+    }
+
+    /**
+     * An edit brings in at most one new letter and drops at most one, so a word with more letters
+     * of its own than the edits allowed can't be near: it is skipped before the full comparison.
+     */
+    private static boolean tooManyOwnLetters(long typed, long word, int edits) {
+        return Long.bitCount(typed & ~word) > edits || Long.bitCount(word & ~typed) > edits;
     }
 
     private void nearMissKey(String prefixLower, int plen, int maxDist, String key, List<String> words,
@@ -4135,9 +4278,18 @@ public class PredictionEngine {
         }
     }
 
+    /** Which letters a word has, one bit each (letters that share a bit only make it less strict). */
+    static long lettersOf(String w) {
+        long bits = 0;
+        for (int i = 0; i < w.length(); i++) bits |= 1L << (w.charAt(i) & 63);
+        return bits;
+    }
+
     /** Keys of one bundled dictionary's fold index, grouped by length (built once per load). */
     private static final class LengthIndex {
         final List<List<String>> byLength;
+        /** The letters of each key (lettersOf), in the same places as byLength. */
+        final List<long[]> letters = new ArrayList<>();
         final int count;
 
         LengthIndex(java.util.Collection<String> keys) {
@@ -4149,6 +4301,11 @@ public class PredictionEngine {
             }
             byLength = lists;
             count = keys.size();
+            for (List<String> l : lists) {
+                long[] bits = new long[l.size()];
+                for (int i = 0; i < bits.length; i++) bits[i] = lettersOf(l.get(i));
+                letters.add(bits);
+            }
         }
     }
 
@@ -4182,15 +4339,15 @@ public class PredictionEngine {
     }
 
     private List<String> sortKeysByScoreDesc(final Map<String, Integer> scored) {
-        List<String> keys = new ArrayList<>(scored.keySet());
-        Collections.sort(keys, (a, b) -> {
-            int sa = scored.containsKey(a) ? scored.get(a) : 0;
-            int sb = scored.containsKey(b) ? scored.get(b) : 0;
-            if (sa != sb) return Integer.compare(sb, sa);
-
-            if (a.length() != b.length()) return Integer.compare(a.length(), b.length());
-            return a.compareTo(b);
+        List<Map.Entry<String, Integer>> byScore = new ArrayList<>(scored.entrySet());
+        Collections.sort(byScore, (a, b) -> {
+            int c = Integer.compare(b.getValue(), a.getValue());
+            if (c != 0) return c;
+            c = Integer.compare(a.getKey().length(), b.getKey().length());
+            return c != 0 ? c : a.getKey().compareTo(b.getKey());
         });
+        List<String> keys = new ArrayList<>(byScore.size());
+        for (Map.Entry<String, Integer> e : byScore) keys.add(e.getKey());
         return keys;
     }
 
@@ -4269,6 +4426,8 @@ public class PredictionEngine {
                     ? Arrays.asList("Hola", "Jo", "Gràcies", "Sí", "Com", "Bon")
                 : latinIsSwedish
                     ? Arrays.asList("Hej", "Jag", "Tack", "Ja", "Hur", "God")
+                : latinIsHungarian
+                    ? Arrays.asList("Szia", "Én", "Köszönöm", "Igen", "Hogy", "Jó")
                 : latinIsSwahili
                     ? Arrays.asList("Habari", "Mimi", "Asante", "Ndiyo", "Sawa", "Karibu")
                 : latinIsUkrainian
@@ -4335,9 +4494,24 @@ public class PredictionEngine {
         return Arrays.asList(leftSlot, primaryCenter, rightSlot);
     }
 
+    /**
+     * The learned words the settings show: sure ones (a word typed once may be a slip) that are the
+     * user's own. An everyday word of a language that is on is learned too, to be suggested sooner,
+     * but it is not a new word.
+     */
+    private boolean isShownWord(String word, int count) {
+        if (count < SURE_AFTER) return false;
+        String f = fold(word);
+        // "اجازه" is the dictionary's "إجازة", as people write it.
+        String withTa = f.endsWith("\u0647") ? f.substring(0, f.length() - 1) + "\u0629" : f;
+        return !inAny(knownInAnyLanguage, f) && !inAny(knownInAnyLanguage, withTa);
+    }
+
     public synchronized int getLearnedWordCount() {
         reloadFromStorage();
-        return learnedWords.size();
+        int n = 0;
+        for (Map.Entry<String, Integer> e : learnedWords.entrySet()) if (isShownWord(e.getKey(), e.getValue())) n++;
+        return n;
     }
 
     public synchronized List<Map.Entry<String, Integer>> getLearnedWordsSorted() {
@@ -4377,16 +4551,18 @@ public class PredictionEngine {
         }
     }
 
+    /** The words of {@link #isShownWord}, most typed first. */
     public synchronized List<LearnedEntry> getLearnedEntries() {
-        loadFromPrefs();
-        dirty = false;
+        loadLearned();
         List<LearnedEntry> out = new ArrayList<>();
         for (Map.Entry<String, Integer> e : learnedWords.entrySet()) {
+            if (!isShownWord(e.getKey(), e.getValue())) continue;
             Map<String, Integer> nexts = learnedBigrams.get(fold(e.getKey()));
             if (nexts == null) nexts = learnedBigrams.get(e.getKey());
             String summary = "";
             if (nexts != null && !nexts.isEmpty()) {
                 List<Map.Entry<String, Integer>> sn = new ArrayList<>(nexts.entrySet());
+                sn.removeIf(n -> n.getValue() < SURE_AFTER);   // only the ones it offers
                 Collections.sort(sn, (x, y) -> Integer.compare(y.getValue(), x.getValue()));
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < Math.min(3, sn.size()); i++) {
@@ -4401,12 +4577,6 @@ public class PredictionEngine {
         return out;
     }
 
-    private Map<String, int[]> caseSnapshot() {
-        Map<String, int[]> copy = new HashMap<>();
-        for (Map.Entry<String, int[]> e : learnedWordCase.entrySet()) copy.put(e.getKey(), e.getValue().clone());
-        return copy;
-    }
-
     /** A suggestion with its first letter in the case the saved word is usually typed with
      *  mid-sentence; unchanged for words with no saved case yet. */
     public synchronized String preferredCase(String word) {
@@ -4418,8 +4588,8 @@ public class PredictionEngine {
     }
 
     /**
-     * As LatinIME's user history decays: a word typed only once or twice and not used for
-     * FORGET_AFTER_DAYS days is dropped (often a slip). Words without a day yet start from today.
+     * As LatinIME's user history decays: a word typed only once and not used for
+     * FORGET_ONCE_AFTER_DAYS days, or twice and FORGET_TWICE_AFTER_DAYS, is dropped (often a slip). Words without a day yet start from today.
      */
     private void forgetOldOneOffWords() {
         int now = today();
@@ -4430,10 +4600,13 @@ public class PredictionEngine {
             Integer day = learnedWordDay.get(e.getKey());
             if (day == null) {
                 learnedWordDay.put(e.getKey(), now);
-            } else if (e.getValue() <= 2 && now - day > FORGET_AFTER_DAYS) {
+                changedWords.add(e.getKey());
+            } else if (e.getValue() <= 2
+                    && now - day > (e.getValue() <= 1 ? FORGET_ONCE_AFTER_DAYS : FORGET_TWICE_AFTER_DAYS)) {
                 learnedWordLatinTag.remove(e.getKey());
                 learnedWordCase.remove(e.getKey());
                 learnedWordDay.remove(e.getKey());
+                changedWords.add(e.getKey());
                 it.remove();
                 removed = true;
             }
@@ -4441,16 +4614,71 @@ public class PredictionEngine {
         if (removed) scheduleSave();
     }
 
+    /** The same for a word learned after another: typed there only once and not again for
+     *  FORGET_ONCE_AFTER_DAYS days, the pair is dropped. The words themselves stay. */
+    private void forgetOldOneOffPairs(Map<String, Map<String, Integer>> pairs, Map<String, Map<String, Integer>> days,
+                                      java.util.Set<String> changed) {
+        int now = today();
+        boolean removed = false;
+        Iterator<Map.Entry<String, Map<String, Integer>>> rows = pairs.entrySet().iterator();
+        while (rows.hasNext()) {
+            Map.Entry<String, Map<String, Integer>> row = rows.next();
+            String before = row.getKey();
+            Map<String, Integer> rowDays = days.get(before);
+            Iterator<Map.Entry<String, Integer>> it = row.getValue().entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<String, Integer> e = it.next();
+                if (e.getValue() > 1) continue;
+                Integer day = rowDays == null ? null : rowDays.get(e.getKey());
+                if (day == null) {
+                    // Learned before days were kept: counted from today.
+                    setDay(days, before, e.getKey(), now);
+                    rowDays = days.get(before);
+                    changed.add(before);
+                } else if (now - day > FORGET_ONCE_AFTER_DAYS) {
+                    it.remove();
+                    rowDays.remove(e.getKey());
+                    changed.add(before);
+                    removed = true;
+                }
+            }
+            if (row.getValue().isEmpty()) {
+                rows.remove();
+                days.remove(before);
+            }
+        }
+        if (removed) scheduleSave();
+    }
+
+    /** One use less of a word after the one (or two) before it. */
+    private void unlearnPair(Map<String, Map<String, Integer>> pairs, Map<String, Map<String, Integer>> days,
+                             java.util.Set<String> changed, String before, String wordFolded) {
+        Map<String, Integer> row = pairs.get(before);
+        if (row == null) return;
+        for (String k : new ArrayList<>(row.keySet())) {
+            if (!fold(k).equals(wordFolded)) continue;
+            int t = row.get(k) - 1;
+            if (t <= 0) row.remove(k); else row.put(k, t);
+            if (t == 1) setDay(days, before, k, today());
+        }
+        if (row.isEmpty()) {
+            pairs.remove(before);
+            days.remove(before);
+        }
+        changed.add(before);
+    }
+
     /**
      * As LatinIME unlearns a word being deleted: the word just learned was deleted right away,
-     * so it counts once less (and goes when it reaches zero), with its link to the word before.
+     * so it counts once less (and goes when it reaches zero), with its links to the words before.
      */
-    public synchronized void unlearnWord(String wordRaw, String previousWordRaw) {
+    public synchronized void unlearnWord(String wordRaw, String previousWordRaw, String previousWord2Raw) {
         if (!ready) return;
         String key = findExistingKey(normalize(wordRaw));
         if (key == null) return;
         Integer c = learnedWords.get(key);
         if (c == null) return;
+        changedWords.add(key);
         if (c <= 1) {
             learnedWords.remove(key);
             learnedWordLatinTag.remove(key);
@@ -4462,18 +4690,14 @@ public class PredictionEngine {
         }
         String prev = normalize(previousWordRaw);
         if (isLearnable(prev)) {
-            Map<String, Integer> transitions = learnedBigrams.get(fold(prev));
-            if (transitions != null) {
-                String kf = fold(key);
-                for (String k : new ArrayList<>(transitions.keySet())) {
-                    if (!fold(k).equals(kf)) continue;
-                    int t = transitions.get(k) - 1;
-                    if (t <= 0) transitions.remove(k); else transitions.put(k, t);
-                }
-                if (transitions.isEmpty()) learnedBigrams.remove(fold(prev));
+            unlearnPair(learnedBigrams, learnedBigramDay, changedNext, fold(prev), fold(key));
+            String prev2 = normalize(previousWord2Raw);
+            if (isLearnable(prev2)) {
+                unlearnPair(learnedTrigrams, learnedTrigramDay, changedNextAfterTwo, fold(prev2) + "\u001F" + fold(prev), fold(key));
             }
         }
         slipOfCommon.clear();
+        for (Map<String, Boolean> offered : offeredByLanguage.values()) offered.remove(key);
         scheduleSave();
     }
 
@@ -4485,27 +4709,36 @@ public class PredictionEngine {
         learnedWordDay.remove(word);
         learnedBigrams.remove(f);
         learnedBigrams.remove(word);
-        for (Map<String, Integer> t : learnedBigrams.values()) {
-            Iterator<String> it = t.keySet().iterator();
+        changedWords.add(word);
+        changedNext.add(f);
+        changedNext.add(word);
+        for (Map.Entry<String, Map<String, Integer>> e : learnedBigrams.entrySet()) {
+            Iterator<String> it = e.getValue().keySet().iterator();
             while (it.hasNext()) {
                 String k = it.next();
-                if (k.equals(word) || fold(k).equals(f)) it.remove();
+                if (k.equals(word) || fold(k).equals(f)) {
+                    it.remove();
+                    changedNext.add(e.getKey());
+                }
             }
         }
         rebuildLearnedIndex();
-        saveToPrefs();
+        saveLearned();
     }
 
-    /** Everything the keyboard learned (words, next-word links, language tags) as JSON, for backup. */
+    /** What the keyboard surely learned (words, next-word links, language tags) as JSON, for backup. */
     public synchronized JSONObject exportBackup() {
-        loadFromPrefs();
-        dirty = false;
+        loadLearned();
         JSONObject out = new JSONObject();
         try {
             JSONObject words = new JSONObject();
-            for (Map.Entry<String, Integer> e : learnedWords.entrySet()) words.put(e.getKey(), e.getValue());
+            for (Map.Entry<String, Integer> e : learnedWords.entrySet()) {
+                if (e.getValue() >= SURE_AFTER) words.put(e.getKey(), e.getValue());
+            }
             JSONObject tags = new JSONObject();
-            for (Map.Entry<String, String> e : learnedWordLatinTag.entrySet()) tags.put(e.getKey(), e.getValue());
+            for (Map.Entry<String, String> e : learnedWordLatinTag.entrySet()) {
+                if (words.has(e.getKey())) tags.put(e.getKey(), e.getValue());
+            }
             out.put("words", words);
             out.put("bigrams", bigramsToJson(learnedBigrams));
             out.put("trigrams", bigramsToJson(learnedTrigrams));
@@ -4556,8 +4789,8 @@ public class PredictionEngine {
      */
     public synchronized int importBackup(JSONObject backup) {
         if (backup == null) return 0;
-        loadFromPrefs();
-        int seen = 0;
+        loadLearned();
+        int seen = 0, shown = 0;
         JSONObject words = backup.optJSONObject("words");
         if (words != null) {
             Iterator<String> keys = words.keys();
@@ -4569,6 +4802,7 @@ public class PredictionEngine {
                 Integer old = learnedWords.get(k);
                 learnedWords.put(k, old == null ? c : Math.max(old, c));
                 seen++;
+                if (isShownWord(k, c)) shown++;
             }
         }
         mergeNested(backup.optJSONObject("bigrams"), learnedBigrams);
@@ -4583,10 +4817,9 @@ public class PredictionEngine {
                 if (okKey(k) && v != null && v.length() <= 24 && !learnedWordLatinTag.containsKey(k)) learnedWordLatinTag.put(k, v);
             }
         }
-        saveToPrefs();
-        loadFromPrefs();
-        dirty = false;
-        return seen;
+        saveAllLearned();
+        loadLearned();
+        return shown;
     }
 
     public synchronized void clearAllLearnedData() {
@@ -4595,28 +4828,91 @@ public class PredictionEngine {
         learnedWordCase.clear();
         learnedBigrams.clear();
         learnedTrigrams.clear();
+        learnedBigramDay.clear();
+        learnedTrigramDay.clear();
         learnedByFold.clear();
         learnedWordDay.clear();
         saveHandler.removeCallbacks(saveRunnable);
         saveScheduled = false;
         prefs.edit().clear().apply();
+        saveAllLearned();
     }
 
-    private void saveToPrefs() {
-        writeSnapshotToPrefs(new HashMap<>(learnedWords), deepCopyBigrams(learnedBigrams), deepCopyBigrams(learnedTrigrams),
-                new HashMap<>(learnedWordLatinTag), caseSnapshot(), new HashMap<>(learnedWordDay));
+    /** Saves every learned word, after a change that touched the whole list. */
+    private void saveAllLearned() {
+        changedAll = true;
+        saveLearned();
     }
 
-    private Map<String, Map<String, Integer>> deepCopyBigrams(Map<String, Map<String, Integer>> source) {
-        Map<String, Map<String, Integer>> copy = new HashMap<>();
-        for (Map.Entry<String, Map<String, Integer>> e : source.entrySet()) {
-            copy.put(e.getKey(), new HashMap<>(e.getValue()));
+    private void saveLearned() {
+        writeChanges(takeChanges(), snapshotSeq);
+    }
+
+    /** A copy of what changed since the last save, or null when nothing did. */
+    private LearnedStore.Data takeChanges() {
+        if (!changedAll && changedWords.isEmpty() && changedNext.isEmpty() && changedNextAfterTwo.isEmpty()) return null;
+        LearnedStore.Data d = new LearnedStore.Data();
+        d.whole = changedAll;
+        for (String w : changedAll ? learnedWords.keySet() : changedWords) {
+            d.words.put(w, learnedWords.get(w));
+            String languages = learnedWordLatinTag.get(w);
+            if (languages != null) d.languages.put(w, languages);
+            int[] letterCase = learnedWordCase.get(w);
+            if (letterCase != null) d.cases.put(w, letterCase.clone());
+            Integer day = learnedWordDay.get(w);
+            if (day != null) d.days.put(w, day);
         }
-        return copy;
+        copyRows(learnedBigrams, learnedBigramDay, changedNext, d.next, d.nextDays);
+        copyRows(learnedTrigrams, learnedTrigramDay, changedNextAfterTwo, d.nextAfterTwo, d.nextAfterTwoDays);
+        clearChanges();
+        snapshotSeq++;
+        return d;
     }
 
-    // The keyboard saves what it learned once typing pauses (not after every word): writing the
-    // whole learned list costs battery, and hiding the keyboard flushes it anyway. Settings keep
+    private void copyRows(Map<String, Map<String, Integer>> from, Map<String, Map<String, Integer>> days, java.util.Set<String> changed,
+                          Map<String, Map<String, Integer>> to, Map<String, Map<String, Integer>> toDays) {
+        for (String k : changedAll ? from.keySet() : changed) {
+            Map<String, Integer> row = from.get(k), rowDays = days.get(k);
+            to.put(k, row == null ? null : new HashMap<>(row));
+            if (row == null || rowDays == null) continue;
+            // Only a pair typed once needs its day.
+            rowDays.keySet().removeIf(w -> { Integer c = row.get(w); return c == null || c > 1; });
+            if (rowDays.isEmpty()) days.remove(k); else toDays.put(k, new HashMap<>(rowDays));
+        }
+    }
+
+    private void clearChanges() {
+        changedAll = false;
+        changedWords.clear();
+        changedNext.clear();
+        changedNextAfterTwo.clear();
+    }
+
+    private void writeChanges(LearnedStore.Data d, int seq) {
+        if (d == null) return;
+        boolean late, saved = false;
+        synchronized (store) {
+            late = seq < savedSeq;   // a newer copy was written first: these rows are saved again from it
+            if (!late) {
+                boolean upToDate = store.revision() == seenRevision;
+                if (upToDate) seenRevision++;   // our own save is nothing new to us
+                saved = store.save(d);
+                if (saved) savedSeq = seq;
+                else if (upToDate) seenRevision--;
+            }
+        }
+        if (saved) return;
+        synchronized (this) {
+            changedAll |= d.whole;
+            changedWords.addAll(d.words.keySet());
+            changedNext.addAll(d.next.keySet());
+            changedNextAfterTwo.addAll(d.nextAfterTwo.keySet());
+            if (late) scheduleSave();
+        }
+    }
+
+    // The keyboard saves what it learned once typing pauses (not after every word): each save
+    // costs battery, and hiding the keyboard flushes it anyway. Settings keep
     // the short delay so an edit there reaches the keyboard right away.
     private volatile boolean idleSave = false;
     private long firstPendingSaveAt = 0L;
@@ -4650,26 +4946,18 @@ public class PredictionEngine {
 
     private void performScheduledSave() {
         saveScheduled = false;
-        saveToPrefsAsync();
+        saveLearnedAsync();
     }
 
-    private void saveToPrefsAsync() {
+    private void saveLearnedAsync() {
         SAVE_EXECUTOR.execute(() -> {
-            final Map<String, Integer> wordsSnapshot;
-            final Map<String, Map<String, Integer>> bigramsSnapshot;
-            final Map<String, Map<String, Integer>> trigramsSnapshot;
-            final Map<String, String> tagsSnapshot;
-            final Map<String, int[]> caseSnap;
-            final Map<String, Integer> daySnap;
+            LearnedStore.Data d;
+            int seq;
             synchronized (PredictionEngine.this) {
-                wordsSnapshot = new HashMap<>(learnedWords);
-                bigramsSnapshot = deepCopyBigrams(learnedBigrams);
-                trigramsSnapshot = deepCopyBigrams(learnedTrigrams);
-                tagsSnapshot = new HashMap<>(learnedWordLatinTag);
-                caseSnap = caseSnapshot();
-                daySnap = new HashMap<>(learnedWordDay);
+                d = takeChanges();
+                seq = snapshotSeq;
             }
-            writeSnapshotToPrefs(wordsSnapshot, bigramsSnapshot, trigramsSnapshot, tagsSnapshot, caseSnap, daySnap);
+            writeChanges(d, seq);
         });
     }
 
@@ -4685,148 +4973,46 @@ public class PredictionEngine {
         return json;
     }
 
-    private void writeSnapshotToPrefs(Map<String, Integer> words, Map<String, Map<String, Integer>> bigrams,
-                                       Map<String, Map<String, Integer>> trigrams, Map<String, String> wordLangTags,
-                                       Map<String, int[]> wordCase, Map<String, Integer> wordDays) {
-        synchronized (SAVE_LOCK) {
-        try {
-            JSONObject wordsJson = new JSONObject();
-            for (Map.Entry<String, Integer> e : words.entrySet()) {
-                wordsJson.put(e.getKey(), e.getValue());
-            }
-            JSONObject tagsJson = new JSONObject();
-            for (Map.Entry<String, String> e : wordLangTags.entrySet()) {
-                tagsJson.put(e.getKey(), e.getValue());
-            }
-
-            String ws = wordsJson.toString();
-            String bs = bigramsToJson(bigrams).toString();
-            String ts = bigramsToJson(trigrams).toString();
-            String tgs = tagsJson.toString();
-            JSONObject caseJson = new JSONObject();
-            for (Map.Entry<String, int[]> e : wordCase.entrySet()) {
-                caseJson.put(e.getKey(), e.getValue()[0] + "," + e.getValue()[1]);
-            }
-            lastSavedWords = ws;
-            lastSavedBigrams = bs;
-            lastSavedTrigrams = ts;
-            prefs.edit()
-                    .putString("words_v1", ws)
-                    .putString("bigrams_v1", bs)
-                    .putString("trigrams_v1", ts)
-                    .putString("word_lang_v1", tgs)
-                    .putString("word_case_v1", caseJson.toString())
-                    .putString("word_day_v1", new JSONObject(wordDays).toString())
-                    .apply();
-        } catch (Exception e) {
-            AppLogger.log("PredictionEngine", "writeSnapshotToPrefs()", e);
-        }
-        }
-    }
-
     public synchronized void flushPendingSave() {
         if (!saveScheduled) return;
         saveHandler.removeCallbacks(saveRunnable);
         saveScheduled = false;
-        saveToPrefsAsync();
+        saveLearnedAsync();
     }
 
     public synchronized void flushPendingSaveBlocking() {
         if (!saveScheduled) return;
         saveHandler.removeCallbacks(saveRunnable);
         saveScheduled = false;
-        saveToPrefs();
+        saveLearned();
     }
 
-    private void loadFromPrefs() {
+    private void loadLearned() {
         try {
             learnedWords.clear();
             learnedBigrams.clear();
             learnedTrigrams.clear();
+            learnedBigramDay.clear();
+            learnedTrigramDay.clear();
             learnedWordLatinTag.clear();
             learnedWordCase.clear();
             learnedWordDay.clear();
-            String wordsStr = prefs.getString("words_v1", null);
-            if (wordsStr != null && !wordsStr.isEmpty()) {
-                JSONObject obj = new JSONObject(wordsStr);
-                Iterator<String> keys = obj.keys();
-                while (keys.hasNext()) {
-                    String k = keys.next();
-                    learnedWords.put(k, obj.optInt(k, 1));
-                }
-            }
-            String bigramsStr = prefs.getString("bigrams_v1", null);
-            if (bigramsStr != null && !bigramsStr.isEmpty()) {
-                JSONObject obj = new JSONObject(bigramsStr);
-                Iterator<String> keys = obj.keys();
-                while (keys.hasNext()) {
-                    String prev = keys.next();
-                    JSONObject inner = obj.optJSONObject(prev);
-                    if (inner != null) {
-                        Map<String, Integer> map = new HashMap<>();
-                        Iterator<String> nKeys = inner.keys();
-                        while (nKeys.hasNext()) {
-                            String nw = nKeys.next();
-                            map.put(nw, inner.optInt(nw, 1));
-                        }
-                        learnedBigrams.put(prev, map);
-                    }
-                }
-            }
-            String trigramsStr = prefs.getString("trigrams_v1", null);
-            if (trigramsStr != null && !trigramsStr.isEmpty()) {
-                JSONObject obj = new JSONObject(trigramsStr);
-                Iterator<String> keys = obj.keys();
-                while (keys.hasNext()) {
-                    String triKey = keys.next();
-                    JSONObject inner = obj.optJSONObject(triKey);
-                    if (inner != null) {
-                        Map<String, Integer> map = new HashMap<>();
-                        Iterator<String> nKeys = inner.keys();
-                        while (nKeys.hasNext()) {
-                            String nw = nKeys.next();
-                            map.put(nw, inner.optInt(nw, 1));
-                        }
-                        learnedTrigrams.put(triKey, map);
-                    }
-                }
-            }
-            String tagsStr = prefs.getString("word_lang_v1", null);
-            if (tagsStr != null && !tagsStr.isEmpty()) {
-                JSONObject obj = new JSONObject(tagsStr);
-                Iterator<String> keys = obj.keys();
-                while (keys.hasNext()) {
-                    String k = keys.next();
-                    String v = obj.optString(k, null);
-                    if (v != null) learnedWordLatinTag.put(k, v);
-                }
-            }
-            String caseStr = prefs.getString("word_case_v1", null);
-            if (caseStr != null && !caseStr.isEmpty()) {
-                JSONObject obj = new JSONObject(caseStr);
-                Iterator<String> keys = obj.keys();
-                while (keys.hasNext()) {
-                    String k = keys.next();
-                    String[] v = obj.optString(k, "").split(",");
-                    if (v.length != 2 || !learnedWords.containsKey(k)) continue;
-                    try {
-                        learnedWordCase.put(k, new int[]{Integer.parseInt(v[0]), Integer.parseInt(v[1])});
-                    } catch (NumberFormatException ignored) {
-                    }
-                }
-            }
-            String dayStr = prefs.getString("word_day_v1", null);
-            if (dayStr != null && !dayStr.isEmpty()) {
-                JSONObject obj = new JSONObject(dayStr);
-                Iterator<String> keys = obj.keys();
-                while (keys.hasNext()) {
-                    String k = keys.next();
-                    if (learnedWords.containsKey(k)) learnedWordDay.put(k, obj.optInt(k, today()));
-                }
-            }
+            clearChanges();
+            LearnedStore.Data d = store.load();
+            seenRevision = d.revision;
+            learnedWords.putAll(d.words);
+            learnedBigrams.putAll(d.next);
+            learnedTrigrams.putAll(d.nextAfterTwo);
+            learnedBigramDay.putAll(d.nextDays);
+            learnedTrigramDay.putAll(d.nextAfterTwoDays);
+            learnedWordLatinTag.putAll(d.languages);
+            learnedWordCase.putAll(d.cases);
+            learnedWordDay.putAll(d.days);
             forgetOldOneOffWords();
+            forgetOldOneOffPairs(learnedBigrams, learnedBigramDay, changedNext);
+            forgetOldOneOffPairs(learnedTrigrams, learnedTrigramDay, changedNextAfterTwo);
         } catch (Exception e) {
-            AppLogger.log("PredictionEngine", "loadFromPrefs()", e);
+            AppLogger.log("PredictionEngine", "loadLearned()", e);
         }
         rebuildLearnedIndex();
     }

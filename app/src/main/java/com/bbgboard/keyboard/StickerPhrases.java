@@ -112,6 +112,13 @@ final class StickerPhrases {
                 "God kväll", "Coolt!", "Kör till", "Nu kör vi!", "Kram", "Vänta på mig", "Gott nytt år!",
                 "Fantastiskt!", "Jag är här", "Strunt i det",
                 "God eftermiddag", "Ha en bra dag!", "Sov gott"});
+        PHRASES.put(KeyboardPreferences.LANG_HU, new String[]{"Köszi!", "OK", "Haha", "Jó reggelt", "Jó éjszakát",
+                "Gratulálok!", "Szeretlek", "Hiányzol", "Bocsi", "Hűha!", "Szia!", "Viszlát!", "Úton vagyok",
+                "Boldog szülinapot!", "Igen!", "Szó sem lehet róla!",
+                "Üdv nálunk!", "Sok sikert!", "Vigyázz magadra", "Hamarosan találkozunk", "Hívj fel", "Elfoglalt vagyok", "Kérlek", "Semmi baj", "Jobbulást!", "Ügyes vagy!",
+                "Jó estét", "Szuper!", "Megegyeztünk", "Gyerünk!", "Ölelés", "Várj meg", "Boldog új évet!",
+                "Csodálatos!", "Itt vagyok", "Hagyd csak",
+                "Jó napot", "Szép napot!", "Szép álmokat"});
         PHRASES.put(KeyboardPreferences.LANG_TR, new String[]{"Teşekkürler!", "Tamam", "Hahaha", "Günaydın", "İyi geceler",
                 "Tebrikler!", "Seni seviyorum", "Seni özledim", "Özür dilerim", "Vay!", "Merhaba!", "Görüşürüz!",
                 "Yoldayım", "İyi ki doğdun!", "Evet!", "Asla!",

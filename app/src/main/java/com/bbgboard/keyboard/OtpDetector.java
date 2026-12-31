@@ -54,6 +54,8 @@ final class OtpDetector {
             "codi de", "codi:", "teu codi", "vostre codi", "verificació", "contrasenya", "d'un sol ús",
             // Swedish ("kod", "koden", "engångskod" already match "kod" in the Malay line)
             "lösenord", "engångs", "verifiering",
+            // Hungarian ("kód" is in the Czech line)
+            "jelszó", "egyszer használatos", "hitelesít", "megerősít", "ellenőrző",
             // Swahili
             "msimbo", "nambari ya siri", "neno la siri", "uthibitisho", "thibitisha",
             // Greek (Greek letters, so no other language changes)
@@ -109,6 +111,8 @@ final class OtpDetector {
             "targeta", "import de", "pagament", "telèfon", "segons",
             // Swedish ("konto", "saldo", "telefon", "minuter" are covered above)
             "kortet", "belopp", "betalning", "sekunder",
+            // Hungarian
+            "összeg", "egyenleg", "kártya", "kártyá", "számla", "számlá", "fizetés", "forint", "perc", "másodperc",
             // Swahili (money messages: "Umepokea Tsh 5,000", "Salio lako ni")
             "salio lako", "akaunti", "malipo", "umepokea", "umetuma",
             // Greek

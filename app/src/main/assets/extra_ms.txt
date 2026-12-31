@@ -11,12 +11,14 @@ alihnya
 amar
 amir
 amit
+amri
 ana
 anaam
 andong
 anggukkan
 anju
 antigen
+appa
 ares
 argus
 arif
@@ -34,6 +36,7 @@ baliknya
 bandel
 bandul
 banu
+bass
 belanjaan
 benigna
 beradiknya
@@ -74,8 +77,11 @@ betapapun
 biasan
 bicaranya
 bilal
+billion
 bob
 bohongan
+boom
+boss
 bumerang
 bundarkan
 busar
@@ -89,6 +95,7 @@ cerahkan
 cerapan
 cetakannya
 cikgunya
+daim
 darwis
 dengus
 derek
@@ -131,12 +138,15 @@ diternak
 ditonjolkan
 ditulisnya
 diwawancara
+dollar
 ekstremis
 empedu
 enteng
 erik
 esakan
 fikirnya
+fikri
+foot
 genggamannya
 geopolitik
 gerbong
@@ -150,6 +160,7 @@ gudangnya
 gurih
 hakcipta
 halkum
+hall
 hamzah
 hancurnya
 hanyutkan
@@ -167,6 +178,7 @@ ingatinya
 ingusan
 ira
 iris
+isla
 izinkannya
 jalanannya
 janinnya
@@ -181,9 +193,11 @@ jose
 jurangnya
 kabir
 kacangnya
+kailan
 kang
 karan
 karim
+kashi
 kaummu
 keahliannya
 kebaktian
@@ -243,14 +257,18 @@ las
 latarnya
 lau
 layangan
+lean
 lebatnya
 legam
 lekatan
 lencongkan
 leng
 lenturan
+liam
+lian
 lintar
 lipatkan
+llama
 lok
 lorek
 maafkannya
@@ -259,6 +277,7 @@ majlisnya
 majoritinya
 maksum
 mangkuknya
+manna
 mantapkan
 manteranya
 manusialah
@@ -288,6 +307,7 @@ memeritkan
 memerli
 memfoto
 memintal
+memoir
 memperagakan
 memperbetulkannya
 memperbincangkan
@@ -303,6 +323,7 @@ menaranya
 menariklah
 menata
 mencabik
+mencair
 mencampakkannya
 mencelupkan
 mencengkeram
@@ -385,6 +406,7 @@ merekacipta
 merenungnya
 meretas
 meriamnya
+metre
 mewasiatkan
 mika
 mininya
@@ -410,6 +432,8 @@ onkologi
 opsyen
 orde
 oskar
+otto
+pairs
 panduannya
 panelnya
 paralel
@@ -418,6 +442,8 @@ pasarannya
 paspor
 pateri
 patil
+peach
+peer
 pelaras
 pembajakan
 pembalasannya
@@ -458,6 +484,7 @@ pengumpil
 penjagal
 penjenayahnya
 penjerat
+penn
 penontonnya
 penstabilan
 penuduh
@@ -501,6 +528,8 @@ piaraan
 pinggangku
 pinggirkan
 portalnya
+professional
+professor
 profilnya
 protokolnya
 pulangannya
@@ -531,7 +560,9 @@ rumi
 rumuskan
 rundingkannya
 rusanya
+sail
 saladnya
+sallam
 sambaran
 sambutnya
 samir
@@ -543,6 +574,7 @@ sarinya
 seangkatannya
 sebolehnya
 secanggih
+seen
 seenaknya
 segelen
 sejadi
@@ -550,6 +582,7 @@ sekelasnya
 selalulah
 selancar
 selesainya
+sell
 seluarku
 semangatlah
 semarakkan
@@ -563,6 +596,7 @@ sensasinya
 sensornya
 sentak
 senyumnya
+seok
 serapkan
 sergah
 serigalanya
@@ -571,6 +605,7 @@ sesalkan
 siangnya
 siasatannya
 sigung
+silla
 sindirnya
 sisipan
 siur
@@ -581,6 +616,7 @@ spesifikasinya
 strukturnya
 sudahi
 sulfat
+supp
 susup
 tabrak
 tabuh
@@ -620,6 +656,8 @@ tulisanmu
 tumpahnya
 tunjangan
 tuntun
+ummu
+utan
 utuskan
 vaksinnya
 wainnya

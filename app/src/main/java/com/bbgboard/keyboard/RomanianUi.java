@@ -42,6 +42,8 @@ final class RomanianUi {
         TEXT.put("Couldn't load the sticker", "Nu s-a putut încărca autocolantul");
         TEXT.put("Microphone permission is needed", "Este necesară permisiunea pentru microfon");
         TEXT.put("No internet connection for voice typing", "Nu există conexiune la internet pentru dictare");
+        TEXT.put("Listening… tap to pause", "Ascult… atinge pentru pauză");
+        TEXT.put("Paused. Tap to continue", "În pauză. Atinge pentru a continua");
         TEXT.put("Voice typing failed", "Dictarea a eșuat");
         TEXT.put("Voice typing isn't available on this device", "Dictarea nu este disponibilă pe acest dispozitiv");
         TEXT.put("GIF copied — paste it here", "GIF copiat — lipește-l aici");

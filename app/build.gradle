@@ -47,8 +47,8 @@ android {
         // lite and play target 36 (lite mirrors the Play build); full (bkey Plus) stays on 34.
         targetSdk 36
 
-        versionCode 347
-        versionName "347.0"
+        versionCode 349
+        versionName "349.0"
         buildConfigField "int", "BETA_NUMBER", "0"
         ndk {
             abiFilters 'arm64-v8a', 'armeabi-v7a'
@@ -206,9 +206,9 @@ dependencies {
 
 // Reproducible builds (F-Droid checks that its build matches ours byte for byte): the generated
 // ART baseline profile (assets/dexopt/baseline.prof) comes out different on different build
-// machines, so it is not made. The app works the same without it.
+// machines, so lite is made without it. Play and full carry it (src/main/baseline-prof.txt).
 tasks.configureEach { task ->
-    if (task.name.contains("ArtProfile")) task.enabled = false
+    if (task.name.contains("ArtProfile") && !task.name.contains("PlayRelease") && !task.name.contains("FullRelease")) task.enabled = false
     if (task.name == "assembleFullDebug" || task.name == "assembleDebug") {
         task.doLast {
             def fullDir = file("${buildDir}/outputs/apk/full/debug")
@@ -231,4 +231,5 @@ tasks.configureEach { task ->
             }
         }
     }
+
 }

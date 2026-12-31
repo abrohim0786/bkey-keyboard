@@ -1,0 +1,10 @@
+<!-- open_in_full with its arrows closer: a diagonal at full size looks bigger than the icons beside it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+  <path
+      android:fillColor="@android:color/white"
+      android:pathData="M210,790Q193,790 181.5,778.5Q170,767 170,750L170,550Q170,533 181.5,521.5Q193,510 210,510Q227,510 238.5,521.5Q250,533 250,550L250,654L654,250L550,250Q533,250 521.5,238.5Q510,227 510,210Q510,193 521.5,181.5Q533,170 550,170L750,170Q767,170 778.5,181.5Q790,193 790,210L790,410Q790,427 778.5,438.5Q767,450 750,450Q733,450 721.5,438.5Q710,427 710,410L710,306L306,710L410,710Q427,710 438.5,721.5Q450,733 450,750Q450,767 438.5,778.5Q427,790 410,790L210,790Z"/>
+</vector>

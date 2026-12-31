@@ -50,7 +50,9 @@ public class CatalanTyposTest {
     public void misspellingsAreNotWordsInAnyLanguageAndFixesAreCatalan() throws Exception {
         Set<String> ca = lines(new File("src/main/assets/dict_ca.txt"));
         Set<String> all = new HashSet<>();
-        File[] dicts = new File("src/main/assets").listFiles((d, n) -> n.startsWith("dict_"));
+        // Not Hungarian: a few of its words look the same ("esti", "mily"), and these fixes work only on
+        // their own keyboard; the spell checker leaves such a word alone while Hungarian is on.
+        File[] dicts = new File("src/main/assets").listFiles((d, n) -> n.startsWith("dict_") && !n.equals("dict_hu.txt"));
         for (File f : dicts) for (String w : lines(f)) all.add(w.toLowerCase());
         for (Map.Entry<String, String> e : CatalanTypos.all().entrySet()) {
             assertEquals(PredictionEngine.fold(e.getKey()), e.getKey());

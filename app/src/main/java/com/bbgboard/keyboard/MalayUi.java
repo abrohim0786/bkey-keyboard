@@ -42,6 +42,8 @@ final class MalayUi {
         TEXT.put("Couldn't load the sticker", "Tidak dapat memuatkan pelekat");
         TEXT.put("Microphone permission is needed", "Kebenaran mikrofon diperlukan");
         TEXT.put("No internet connection for voice typing", "Tiada sambungan Internet untuk taipan suara");
+        TEXT.put("Listening… tap to pause", "Mendengar… ketik untuk jeda");
+        TEXT.put("Paused. Tap to continue", "Dijeda. Ketik untuk sambung");
         TEXT.put("Voice typing failed", "Taipan suara gagal");
         TEXT.put("Voice typing isn't available on this device", "Taipan suara tidak tersedia pada peranti ini");
         TEXT.put("GIF copied — paste it here", "GIF disalin — tampalkannya di sini");

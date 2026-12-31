@@ -42,6 +42,8 @@ final class SwedishUi {
         TEXT.put("Couldn't load the sticker", "Kunde inte läsa in klistermärket");
         TEXT.put("Microphone permission is needed", "Behörighet till mikrofonen krävs");
         TEXT.put("No internet connection for voice typing", "Ingen internetanslutning för röstinmatning");
+        TEXT.put("Listening… tap to pause", "Lyssnar… tryck för att pausa");
+        TEXT.put("Paused. Tap to continue", "Pausad. Tryck för att fortsätta");
         TEXT.put("Voice typing failed", "Röstinmatningen misslyckades");
         TEXT.put("Voice typing isn't available on this device", "Röstinmatning är inte tillgänglig på den här enheten");
         TEXT.put("GIF copied — paste it here", "GIF kopierad — klistra in den här");

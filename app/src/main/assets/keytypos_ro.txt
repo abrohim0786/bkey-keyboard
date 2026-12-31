@@ -557,7 +557,6 @@ mergdm	mergem
 mergrm	mergem
 mergsm	mergem
 mergwm	mergem
-mertem	mergem
 mervem	mergem
 merwu	mereu
 metgem	mergem

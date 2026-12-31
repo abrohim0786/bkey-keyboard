@@ -2498,6 +2498,7 @@ allunya
 deien
 tinguin
 desconegut
+Barcelona
 ampolla
 inclús
 odi
@@ -10483,7 +10484,6 @@ hostils
 tractats
 fuita
 descuidis
-Barcelona
 benèfica
 somniat
 raper

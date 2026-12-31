@@ -1,0 +1,9 @@
+- New language: Hungarian
+- Voice typing opens a listening screen; tap to pause
+- New options: symbols on long press, long-press delay
+- Wider key popup with a larger letter, large or small
+- One-handed buttons beside emoji, clipboard and tools
+- Next word offered after two uses
+- Themes and size on their own settings pages
+- Dictionaries use 40% less memory
+- Fixed: brackets and quotes around a word stay when you pick a suggestion

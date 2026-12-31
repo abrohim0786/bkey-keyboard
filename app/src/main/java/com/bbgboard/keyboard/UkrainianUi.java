@@ -42,6 +42,8 @@ final class UkrainianUi {
         TEXT.put("Couldn't load the sticker", "Не вдалося завантажити стікер");
         TEXT.put("Microphone permission is needed", "Потрібен дозвіл на мікрофон");
         TEXT.put("No internet connection for voice typing", "Немає підключення до інтернету для голосового введення");
+        TEXT.put("Listening… tap to pause", "Слухаю… торкніться, щоб призупинити");
+        TEXT.put("Paused. Tap to continue", "Призупинено. Торкніться, щоб продовжити");
         TEXT.put("Voice typing failed", "Не вдалося виконати голосове введення");
         TEXT.put("Voice typing isn't available on this device", "Голосове введення недоступне на цьому пристрої");
         TEXT.put("GIF copied — paste it here", "GIF скопійовано — вставте його сюди");
