@@ -344,7 +344,7 @@ public class MainActivity extends Activity {
     /** The keyboard's tools panel can open a page straight away (Themes, Languages, Preferences). */
     private void openRequestedScreen(Intent intent) {
         String openScreen = intent != null ? intent.getStringExtra(EXTRA_OPEN_SCREEN) : null;
-        if ("themes".equals(openScreen)) openThemeAndStyleScreen();
+        if ("themes".equals(openScreen)) openAppearanceScreen();
         else if ("languages".equals(openScreen)) openLanguagesScreen();
         else if ("preferences".equals(openScreen)) openPreferencesScreen();
         else if ("shortcuts".equals(openScreen)) openShortcutsScreen();
@@ -758,10 +758,17 @@ public class MainActivity extends Activity {
         ));
         group1.addView(createMenuRow(
                 ModernIconView.ICON_PALETTE_BRUSH,
-                tr("المظهر وشكل الكيبورد والحجم", "Theme, key style & size"),
+                tr("المظهر", "Appearance"),
+                null,
+                true,
+                this::openAppearanceScreen
+        ));
+        group1.addView(createMenuRow(
+                ModernIconView.ICON_RESIZE_HEIGHT,
+                tr("الحجم والمقاسات", "Size & height"),
                 null,
                 false,
-                this::openThemeAndStyleScreen
+                this::openSizeScreen
         ));
         root.addView(group1);
 
@@ -969,7 +976,8 @@ public class MainActivity extends Activity {
     private void openSettingsSearchResult(SettingsSearch.Entry e) {
         switch (e.screen) {
             case SettingsSearch.LANGUAGE: openLanguagesScreen(); break;
-            case SettingsSearch.THEME: openThemeAndStyleScreen(); break;
+            case SettingsSearch.THEME: openAppearanceScreen(); break;
+            case SettingsSearch.SIZE: openSizeScreen(); break;
             case SettingsSearch.PREFERENCES: openPreferencesScreen(); break;
             case SettingsSearch.CORRECTIONS: openCorrectionsAndMemoryScreen(); break;
             case SettingsSearch.OTP: openOtpSettingsScreen(); break;
@@ -1431,6 +1439,7 @@ public class MainActivity extends Activity {
             case ModernIconView.ICON_CLIPBOARD_PAD: return Color.parseColor("#14B8A6");
             case ModernIconView.ICON_BOLT: return Color.parseColor("#F97316");
             case ModernIconView.ICON_STATS: return Color.parseColor("#3B82F6");
+            case ModernIconView.ICON_RESIZE_HEIGHT:
             case ModernIconView.ICON_REFRESH_UPDATE: return Color.parseColor("#22C55E");
             case ModernIconView.ICON_BACKUP: return Color.parseColor("#0891B2");
             case ModernIconView.ICON_SHARE: return Color.parseColor("#0EA5E9");
@@ -3389,9 +3398,9 @@ public class MainActivity extends Activity {
         return card;
     }
 
-    private void openThemeAndStyleScreen() {
-        LinearLayout root = createSubScreenTemplate(tr("المظهر وشكل الكيبورد والحجم", "Theme, key style & size"));
-        fillThemeAndStyleScreen(root);
+    private void openAppearanceScreen() {
+        LinearLayout root = createSubScreenTemplate(tr("المظهر", "Appearance"));
+        fillAppearanceScreen(root);
     }
 
     private void setVibrationSliderEnabled(View card, boolean enabled) {
@@ -3457,44 +3466,10 @@ public class MainActivity extends Activity {
 
     private void refreshThemeScreen(LinearLayout root) {
         root.removeViews(1, root.getChildCount() - 1);
-        fillThemeAndStyleScreen(root);
+        fillAppearanceScreen(root);
     }
 
-    private void fillThemeAndStyleScreen(final LinearLayout root) {
-
-        LinearLayout fontCard = createGroupedWhiteCard();
-        fontCard.setPadding(dp(14), dp(12), dp(14), dp(12));
-
-        fontCard.addView(sectionHeader(tr("خط الحروف", "Letter font")));
-
-        int[] fontIds = {
-                KeyboardPreferences.FONT_SYSTEM_DEFAULT, KeyboardPreferences.FONT_SYSTEM_DEFAULT_BOLD,
-                KeyboardPreferences.FONT_INTER, KeyboardPreferences.FONT_POPPINS,
-                KeyboardPreferences.FONT_OPEN_SANS, KeyboardPreferences.FONT_LATO,
-                KeyboardPreferences.FONT_TAJAWAL_REGULAR, KeyboardPreferences.FONT_TAJAWAL};
-        String[] fontNames = tr(
-                new String[]{"افتراضي", "افتراضي بولد", "Inter", "Poppins", "Open Sans", "Lato", "Tajawal", "Tajawal بولد"},
-                new String[]{"Default", "Default Bold", "Inter", "Poppins", "Open Sans", "Lato", "Tajawal", "Tajawal Bold"});
-        String[] fontAssets = {
-                null, null,
-                "fonts/inter_semibold.ttf", "fonts/poppins_medium.ttf",
-                "fonts/opensans_semibold.ttf", "fonts/lato_bold.ttf",
-                "fonts/tajawal_regular.ttf", "fonts/tajawal_bold.ttf"};
-        List<View> fontTiles = new ArrayList<>();
-        for (int i = 0; i < fontIds.length; i++) {
-            final int id = fontIds[i];
-            Typeface tf;
-            if (fontAssets[i] == null) {
-                tf = id == KeyboardPreferences.FONT_SYSTEM_DEFAULT_BOLD ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
-            } else {
-                tf = Typeface.createFromAsset(getAssets(), fontAssets[i]);
-            }
-            fontTiles.add(createFontPreviewTile(fontNames[i], tf, prefs.getKeyFont() == id,
-                    v -> { prefs.setKeyFont(id); refreshThemeScreen(root); }));
-        }
-        addTileGrid(fontCard, fontTiles, 4);
-        root.addView(fontCard);
-
+    private void fillAppearanceScreen(final LinearLayout root) {
         LinearLayout themeCard = createGroupedWhiteCard();
         themeCard.setPadding(dp(14), dp(12), dp(14), dp(12));
 
@@ -3576,11 +3551,42 @@ public class MainActivity extends Activity {
         addTileGrid(enterCard, enterTiles, 3);
         root.addView(enterCard);
 
-        root.addView(buildSizerCard(
-                tr("حجم الحروف داخل المربعات", "Key letter size"),
-                Math.round(prefs.getKeyFontScale() / KeyboardPreferences.DEFAULT_KEY_FONT_SCALE * 100), 100, 50, KeyboardPreferences.MAX_KEY_FONT_PERCENT,
-                pct -> prefs.setKeyFontScale(pct / 100f * KeyboardPreferences.DEFAULT_KEY_FONT_SCALE),
-                pct -> pct + "%"));
+        LinearLayout fontCard = createGroupedWhiteCard();
+        fontCard.setPadding(dp(14), dp(12), dp(14), dp(12));
+
+        fontCard.addView(sectionHeader(tr("خط الحروف", "Letter font")));
+
+        int[] fontIds = {
+                KeyboardPreferences.FONT_SYSTEM_DEFAULT, KeyboardPreferences.FONT_SYSTEM_DEFAULT_BOLD,
+                KeyboardPreferences.FONT_INTER, KeyboardPreferences.FONT_POPPINS,
+                KeyboardPreferences.FONT_OPEN_SANS, KeyboardPreferences.FONT_LATO,
+                KeyboardPreferences.FONT_TAJAWAL_REGULAR, KeyboardPreferences.FONT_TAJAWAL};
+        String[] fontNames = tr(
+                new String[]{"افتراضي", "افتراضي بولد", "Inter", "Poppins", "Open Sans", "Lato", "Tajawal", "Tajawal بولد"},
+                new String[]{"Default", "Default Bold", "Inter", "Poppins", "Open Sans", "Lato", "Tajawal", "Tajawal Bold"});
+        String[] fontAssets = {
+                null, null,
+                "fonts/inter_semibold.ttf", "fonts/poppins_medium.ttf",
+                "fonts/opensans_semibold.ttf", "fonts/lato_bold.ttf",
+                "fonts/tajawal_regular.ttf", "fonts/tajawal_bold.ttf"};
+        List<View> fontTiles = new ArrayList<>();
+        for (int i = 0; i < fontIds.length; i++) {
+            final int id = fontIds[i];
+            Typeface tf;
+            if (fontAssets[i] == null) {
+                tf = id == KeyboardPreferences.FONT_SYSTEM_DEFAULT_BOLD ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
+            } else {
+                tf = Typeface.createFromAsset(getAssets(), fontAssets[i]);
+            }
+            fontTiles.add(createFontPreviewTile(fontNames[i], tf, prefs.getKeyFont() == id,
+                    v -> { prefs.setKeyFont(id); refreshThemeScreen(root); }));
+        }
+        addTileGrid(fontCard, fontTiles, 4);
+        root.addView(fontCard);
+    }
+
+    private void openSizeScreen() {
+        LinearLayout root = createSubScreenTemplate(tr("الحجم والمقاسات", "Size & height"));
 
         root.addView(buildSizerCard(
                 tr("ارتفاع الكيبورد العام", "Overall keyboard height"),
@@ -3598,6 +3604,12 @@ public class MainActivity extends Activity {
                 tr("ارتفاع صف الاقتراحات العلوي", "Suggestion bar height"),
                 Math.round(prefs.getSuggestionBarScale() / KeyboardPreferences.DEFAULT_SUGGESTION_BAR_SCALE * 100), 100, 69, 122,
                 pct -> prefs.setSuggestionBarScale(pct / 100f * KeyboardPreferences.DEFAULT_SUGGESTION_BAR_SCALE),
+                pct -> pct + "%"));
+
+        root.addView(buildSizerCard(
+                tr("حجم الحروف داخل المربعات", "Key letter size"),
+                Math.round(prefs.getKeyFontScale() / KeyboardPreferences.DEFAULT_KEY_FONT_SCALE * 100), 100, 50, KeyboardPreferences.MAX_KEY_FONT_PERCENT,
+                pct -> prefs.setKeyFontScale(pct / 100f * KeyboardPreferences.DEFAULT_KEY_FONT_SCALE),
                 pct -> pct + "%"));
 
         root.addView(buildSizerCard(

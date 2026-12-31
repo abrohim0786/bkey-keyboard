@@ -16,7 +16,7 @@ final class SettingsSearch {
 
     static final int LANGUAGE = 1, THEME = 2, PREFERENCES = 3, CORRECTIONS = 4, OTP = 5,
             GESTURES = 6, SOUND = 7, EMOJI = 8, CLIPBOARD = 9, SHORTCUTS = 10, STATS = 11,
-            ABOUT = 12, BACKUP = 13, SUPPORT = 14;
+            ABOUT = 12, BACKUP = 13, SUPPORT = 14, SIZE = 15;
 
     /** Which builds show an option: all, bkey Plus only, the Google Play build only, or every
      *  build but Google Play. */
@@ -65,7 +65,8 @@ final class SettingsSearch {
 
     static {
         page(LANGUAGE, "اللغة", "Language", ALL);
-        page(THEME, "المظهر وشكل الكيبورد والحجم", "Theme, key style & size", ALL);
+        page(THEME, "المظهر", "Appearance", ALL);
+        page(SIZE, "الحجم والمقاسات", "Size & height", ALL);
         page(PREFERENCES, "التفضيلات", "Preferences", ALL);
         page(CORRECTIONS, "التصحيح والاقتراحات", "Corrections & suggestions", ALL);
         page(GESTURES, "إيماءات السحب والأنميشن", "Swipe gestures & animation", ALL);
@@ -80,15 +81,15 @@ final class SettingsSearch {
         opt(LANGUAGE, "إضافة لغة", "Add language");
         opt(LANGUAGE, "التبديل بسحب زر المسافة", "Switch by swiping the space bar");
 
-        opt(THEME, "خط الحروف", "Letter font");
         opt(THEME, "لون السمة", "Theme color");
         opt(THEME, "شكل أزرار الكيبورد", "Key shape");
         opt(THEME, "لون زر الإدخال", "Enter key color");
-        opt(THEME, "حجم الحروف داخل المربعات", "Key letter size");
-        opt(THEME, "ارتفاع الكيبورد العام", "Overall keyboard height");
-        opt(THEME, "مساحة تحت الكيبورد", "Space below keyboard");
-        opt(THEME, "ارتفاع صف الاقتراحات العلوي", "Suggestion bar height");
-        opt(THEME, "حجم خط الاقتراحات", "Suggestion text size");
+        opt(THEME, "خط الحروف", "Letter font");
+        opt(SIZE, "ارتفاع الكيبورد العام", "Overall keyboard height");
+        opt(SIZE, "مساحة تحت الكيبورد", "Space below keyboard");
+        opt(SIZE, "ارتفاع صف الاقتراحات العلوي", "Suggestion bar height");
+        opt(SIZE, "حجم الحروف داخل المربعات", "Key letter size");
+        opt(SIZE, "حجم خط الاقتراحات", "Suggestion text size");
 
         opt(PREFERENCES, "أحرف كبيرة تلقائياً بداية كل جملة", "Auto-capitalize sentences");
         opt(PREFERENCES, "نقطة بضغط المسافة مرتين", "Double-tap space for period");
@@ -170,7 +171,8 @@ final class SettingsSearch {
     static String screenTitle(int screen, Tr t) {
         switch (screen) {
             case LANGUAGE: return t.tr("اللغة", "Language");
-            case THEME: return t.tr("المظهر وشكل الكيبورد والحجم", "Theme, key style & size");
+            case THEME: return t.tr("المظهر", "Appearance");
+            case SIZE: return t.tr("الحجم والمقاسات", "Size & height");
             case PREFERENCES: return t.tr("التفضيلات", "Preferences");
             case CORRECTIONS: return t.tr("التصحيح والاقتراحات", "Corrections & suggestions");
             case OTP: return t.tr("اقتراح رمز التحقق (OTP)", "Verification code (OTP) suggestions");

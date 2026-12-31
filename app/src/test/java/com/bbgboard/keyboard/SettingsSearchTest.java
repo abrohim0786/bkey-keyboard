@@ -41,7 +41,7 @@ public class SettingsSearchTest {
             pairs.add(new String[]{e.ar, e.en});
             if (e.foldEn != null) pairs.add(new String[]{e.foldAr, e.foldEn});
         }
-        for (int s = SettingsSearch.LANGUAGE; s <= SettingsSearch.SUPPORT; s++) {
+        for (int s = SettingsSearch.LANGUAGE; s <= SettingsSearch.SIZE; s++) {
             String en = SettingsSearch.screenTitle(s, EN);
             String ar = SettingsSearch.screenTitle(s, AR);
             assertFalse("screen " + s, en.isEmpty());
