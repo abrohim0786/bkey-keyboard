@@ -58,4 +58,23 @@ final class WordSplit {
         if (!endsWord(token.charAt(end - 1)) || !Character.isLetter(token.charAt(start))) return null;
         return new String[]{token.substring(0, end), token.substring(start)};
     }
+
+    /**
+     * Returns {head, tail} for a dot between two words with no space ("look.keyboa"), otherwise
+     * null. Addresses, paths, numbers and abbreviations (e.g, U.S, z.B) stay whole.
+     */
+    static String[] splitAtDot(String token) {
+        int cut = token == null ? -1 : token.lastIndexOf('.');
+        if (cut < 1 || cut == token.length() - 1 || token.regionMatches(true, 0, "www.", 0, 4)) return null;
+        for (int i = 0; i < token.length(); i++) {
+            char c = token.charAt(i);
+            if (c != '.' && c != '-' && !endsWord(c) && !isSingleQuote(c)) return null;
+        }
+        int end = cut;
+        while (end > 0 && token.charAt(end - 1) == '.') end--;
+        if (end == 0 || !endsWord(token.charAt(end - 1)) || !Character.isLetter(token.charAt(cut + 1))) return null;
+        int before = end - (token.lastIndexOf('.', end - 1) + 1);
+        if (before == 1 && token.length() - cut - 1 <= 2) return null;
+        return new String[]{token.substring(0, end), token.substring(cut + 1)};
+    }
 }

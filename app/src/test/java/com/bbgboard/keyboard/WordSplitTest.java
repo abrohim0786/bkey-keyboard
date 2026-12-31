@@ -52,4 +52,22 @@ public class WordSplitTest {
         assertNull(WordSplit.splitAtSoftPunct(":)"));
         assertNull(WordSplit.splitAtSoftPunct(null));
     }
+
+    @Test
+    public void splitsWordsAroundADot() {
+        assertArrayEquals(new String[]{"look", "keyboa"}, WordSplit.splitAtDot("look.keyboa"));
+        assertArrayEquals(new String[]{"look", "k"}, WordSplit.splitAtDot("look.k"));
+        assertArrayEquals(new String[]{"hello", "how"}, WordSplit.splitAtDot("hello...how"));
+        assertArrayEquals(new String[]{"yes", "don't"}, WordSplit.splitAtDot("yes.don't"));
+        assertArrayEquals(new String[]{"مرحبا", "كيف"}, WordSplit.splitAtDot("مرحبا.كيف"));
+        assertArrayEquals(new String[]{"J", "Smith"}, WordSplit.splitAtDot("J.Smith"));
+    }
+
+    @Test
+    public void dotInAddressesNumbersAndAbbreviationsDoesNotSplit() {
+        for (String t : new String[]{"e.g", "i.e", "U.S", "U.S.A", "a.m", "z.B", "т.е", "3.5", "v1.2", "1.go", "look.", ".look",
+                "...look", "www.google.com", "https://x.com", "me@gmail.com", "github.com/snoop", "foo_bar.baz", "word", ".", "", null}) {
+            assertNull(t, WordSplit.splitAtDot(t));
+        }
+    }
 }

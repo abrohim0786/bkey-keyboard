@@ -4540,6 +4540,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (trimmed.isEmpty()) return new String[]{"", "", ""};
         String[] parts = trimmed.split("\\s+");
         String[] soft = WordSplit.splitAtSoftPunct(parts[parts.length - 1]);
+        if (soft == null) soft = splitAtDot(parts[parts.length - 1]);
         if (soft != null) {
             String[] np = new String[parts.length + 1];
             System.arraycopy(parts, 0, np, 0, parts.length - 1);
@@ -4563,6 +4564,24 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             String prevCompleted2 = parts.length >= 3 ? parts[parts.length - 3] : "";
             return new String[]{currentPrefix, prevCompleted, prevCompleted2};
         }
+    }
+
+    private String[] splitAtDot(String token) {
+        if (token.indexOf('.') < 0) return null;
+        String[] two = WordSplit.splitAtDot(token);
+        if (two == null || keyboardPrefs.findShortcutExpansion(token) != null) return null;
+        // Catalan l·l is often typed with a plain dot ("col.legi").
+        if (KeyboardPreferences.LANG_CA.equals(keyboardView.getCurrentLangCode())
+                && two[0].toLowerCase(java.util.Locale.ROOT).endsWith("l") && two[1].toLowerCase(java.util.Locale.ROOT).startsWith("l")) return null;
+        return two;
+    }
+
+    /** True for a word typed right after a dot ("com" in "google.com"): it gets suggestions, but it
+     *  is never corrected or learned, as it may be part of an address or a file name. */
+    private boolean followsDot(InputConnection ic, String word) {
+        if (word.isEmpty()) return false;
+        CharSequence before = textBefore(ic, word.length() + 1);
+        return before != null && before.length() > word.length() && before.charAt(0) == '.';
     }
 
     private void applyAutoCapitalizeAtStart() {
@@ -4859,7 +4878,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         final boolean arabic = keyboardView.isArabic();
         // Composing languages (abc → Hindi/Bangla) type Latin keys into another script, so their
         // keys cannot be checked against the words.
-        final boolean touchHintOk = !c0.isEmpty() && !hindiTranslitActive() && !banglaPhoneticActive();
+        final boolean touchHintOk = !c0.isEmpty() && !followsDot(chipIc, c0) && !hindiTranslitActive() && !banglaPhoneticActive();
         final boolean keyWordsMode = keyboardPrefs.isWordsOnKeysEnabled() && !hindiTranslitActive() && !banglaPhoneticActive();
         final boolean strongCorrect = keyboardPrefs.isAutoCorrectStrong();
         final boolean latinCase = latinCaseLanguage();
@@ -5187,6 +5206,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             }
 
             if (!currentPrefix.isEmpty() && keyboardPrefs.isAutoCorrectEnabled() && !noSuggestionsField && !autoCorrectBlocked && currentPrefix.indexOf('@') < 0
+                    && !followsDot(ic, currentPrefix)
                     && !typedBeforeLanguageSwitch(currentPrefix)
                     && !currentPrefix.equalsIgnoreCase(rejectedAutoCorrectWord)
                     && !keyboardPrefs.isAutoCorrectException(currentPrefix)) {
@@ -5227,7 +5247,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 || "،".equals(text) || ",".equals(text) || "!".equals(text)) {
             boolean midEmail = ".".equals(text) && currentPrefix.indexOf('@') > 0;
             if (!currentPrefix.isEmpty() && !midEmail) {
-                if (!typedBeforeLanguageSwitch(currentPrefix)) {
+                if (!typedBeforeLanguageSwitch(currentPrefix) && !followsDot(ic, currentPrefix)) {
                     learnInBackground(currentPrefix, prevWord, prevWord2, keyboardView.isArabic());
                 }
                 keyboardPrefs.recordWord(keyboardView.getCurrentLangCode());
@@ -5773,7 +5793,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         // Learn the word as stored; insert it with the same case the bar showed.
         final String learnAs = chosenRaw;
         boolean learnableChoice = learnAs.indexOf(' ') < 0 && containsLetter(learnAs)
-                && !learnAs.equals(keyboardPrefs.findShortcutExpansion(currentPrefix));
+                && !learnAs.equals(keyboardPrefs.findShortcutExpansion(currentPrefix))
+                && !followsDot(ic, currentPrefix);
 
         if (!currentPrefix.isEmpty()) {
             // The pick replaces the whole word, also the letters after the cursor ("hel|lo"), and
@@ -5914,7 +5935,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
         String[] ctx = getTypingContext();
-        if (!ctx[0].isEmpty() && !typedBeforeLanguageSwitch(ctx[0])) {
+        if (!ctx[0].isEmpty() && !typedBeforeLanguageSwitch(ctx[0]) && !followsDot(ic, ctx[0])) {
             // The last word gets the same auto-correction as with space, so a typo isn't sent
             // or saved as a learned word.
             String corrected = autoCorrectBeforeEnter(ic, ctx[0], ctx[1]);

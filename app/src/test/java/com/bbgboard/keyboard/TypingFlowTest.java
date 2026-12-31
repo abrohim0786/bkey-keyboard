@@ -966,4 +966,45 @@ public class TypingFlowTest {
         assertTrue(text(), text().startsWith("muuhe"));
         pickTwoWordsMidText("aaj ", "karo", "mee", "nah");
     }
+
+    @Test
+    public void wordAfterADotGetsItsOwnSuggestions() throws Exception {
+        type("look.keyboa", true);
+        assertTrue(barWords().toString(), barWords().contains("keyboard"));
+        ime.onSwipeUpSuggestion(barWords().indexOf("keyboard"));
+        report();
+        assertEquals("look.keyboard ", text());
+    }
+
+    @Test
+    public void wordAfterADotIsReplacedMidText() throws Exception {
+        type("emojis look different now", true);
+        field.setSelection("emojis look".length());
+        report();
+        type(".keyboa", true);
+        ime.onSwipeUpSuggestion(barWords().indexOf("keyboard"));
+        report();
+        assertEquals("emojis look.keyboard different now", text());
+    }
+
+    @Test
+    public void addressesAndFileNamesStayAsTyped() throws Exception {
+        for (String t : new String[]{"main.py", "app.js", "readme.md", "google.com", "google.con", "look.dont", "hello.agian", "e.g", "me@mail.com"}) {
+            openField();
+            type(t + " ", true);
+            assertEquals(t + " ", text());
+            openField();
+            type(t, true);
+            ime.onEnterKey();
+            report();
+            assertEquals(t, text());
+        }
+    }
+
+    @Test
+    public void catalanDotBetweenTwoLsStillOffersItsWord() throws Exception {
+        start(KeyboardPreferences.LANG_CA);
+        type("col.legi", true);
+        assertTrue(barWords().toString(), barWords().contains("col\u00B7legi"));
+    }
 }
