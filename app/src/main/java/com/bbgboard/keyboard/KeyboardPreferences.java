@@ -1711,9 +1711,29 @@ public class KeyboardPreferences {
     }
 
     public Map<String, String> getShortcuts() {
+        return new LinkedHashMap<>(savedShortcuts());
+    }
+
+    /** The saved text and the shortcuts read from it, together. */
+    private static final class Shortcuts {
+        final String raw;
+        final Map<String, String> map;
+        Shortcuts(String raw, Map<String, String> map) { this.raw = raw; this.map = map; }
+    }
+    private volatile Shortcuts shortcuts;
+
+    /** The shortcuts, for looking up only: asked for on every key, so they are read again only
+     *  when the saved text has changed. */
+    private Map<String, String> savedShortcuts() {
+        String raw = prefs.getString("shortcuts_json_v7", "{}");
+        Shortcuts known = shortcuts;
+        if (known == null || !known.raw.equals(raw)) shortcuts = known = new Shortcuts(raw, readShortcuts(raw));
+        return known.map;
+    }
+
+    private static Map<String, String> readShortcuts(String raw) {
         Map<String, String> map = new LinkedHashMap<>();
         try {
-            String raw = prefs.getString("shortcuts_json_v7", "{}");
             JSONObject obj = new JSONObject(raw);
             Iterator<String> keys = obj.keys();
             while (keys.hasNext()) {
@@ -1772,7 +1792,7 @@ public class KeyboardPreferences {
 
     private String findShortcutExpansionRaw(String typedWord) {
         if (typedWord == null || typedWord.isEmpty()) return null;
-        Map<String, String> map = getShortcuts();
+        Map<String, String> map = savedShortcuts();
         String typed = typedWord.trim();
         // An exact match always wins (so "Omw" and "omw" can still be two different shortcuts).
         String exact = map.get(typed);

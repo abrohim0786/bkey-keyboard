@@ -1901,7 +1901,19 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     // Once typing pauses, the kept text is compared with the field's real text: if they differ,
     // it is dropped, so a wrong copy never outlives the pause.
     private static final long TEXT_CACHE_CHECK_MS = 400L;
-    private final Runnable textCacheCheck = () -> {
+    // Every key moves the time on; the check already waiting in the queue is reused, not queued again.
+    private long textCacheCheckAt = 0L;
+    private boolean textCacheCheckQueued = false;
+    private final Runnable textCacheCheck = new Runnable() {
+        @Override public void run() {
+            long left = textCacheCheckAt - SystemClock.uptimeMillis();
+            textCacheCheckQueued = left > 0L;
+            if (textCacheCheckQueued) uiHandler.postDelayed(this, left);
+            else checkTextCache();
+        }
+    };
+
+    private void checkTextCache() {
         try {
             String kept = textCache.get(SystemClock.uptimeMillis());
             InputConnection ic = getCurrentInputConnection();
@@ -1914,11 +1926,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         } catch (Exception e) {
             AppLogger.log("BlackBerryImeService", "textCacheCheck", e);
         }
-    };
+    }
 
     private void scheduleTextCacheCheck() {
-        uiHandler.removeCallbacks(textCacheCheck);
-        uiHandler.postDelayed(textCacheCheck, TEXT_CACHE_CHECK_MS);
+        textCacheCheckAt = SystemClock.uptimeMillis() + TEXT_CACHE_CHECK_MS;
+        if (textCacheCheckQueued) return;
+        textCacheCheckQueued = uiHandler.postDelayed(textCacheCheck, TEXT_CACHE_CHECK_MS);
     }
 
     private CharSequence textBefore(InputConnection ic, int n) {
