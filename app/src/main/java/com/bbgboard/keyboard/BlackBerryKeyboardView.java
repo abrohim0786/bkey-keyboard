@@ -3874,8 +3874,7 @@ public class BlackBerryKeyboardView extends View {
         super.onDraw(canvas);
         drawShellBackground(canvas);
 
-        float baseLetterSp = isSymbols ? 22.5f : isHindi ? 21f : isBangla ? 23f
-                : isArabic ? 23.4f : isRtlScript() ? 22.5f : 24f;
+        float baseLetterSp = isHindi && !isSymbols ? 21.0f : ((!isRtlScript() && !isSymbols) ? 23.0f : 22.5f);
         // As LatinIME sizes labels from the key's height: where the keys are short (the number
         // row on a phone held sideways) the letters shrink with them instead of overflowing.
         mainTextPaint.setTextSize(Math.min(baseLetterSp * scaledDensity * keyFontScale,
