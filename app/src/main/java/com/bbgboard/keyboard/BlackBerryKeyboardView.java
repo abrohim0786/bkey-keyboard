@@ -3442,6 +3442,10 @@ public class BlackBerryKeyboardView extends View {
             requestLayout();
         }
         computeKeyBounds(getWidth());
+        if (!isSymbols && !isNumericFieldMode && lastKeyWordList != null && !lastKeyWordList.isEmpty()
+                && lastKeyWordFold != null && getWidth() > 0 && hasNonEmptyKeyRects()) {
+            applyKeyWordsToRows(lastKeyWordList, lastKeyWordSlots, lastKeyWordPrefix, lastKeyWordFold);
+        }
         invalidate();
     }
 
@@ -7710,14 +7714,39 @@ public class BlackBerryKeyboardView extends View {
     private static final float KEY_WORD_MIN_GAP_X_DP = 20.8f;
     private static final float KEY_WORD_MIN_GAP_Y_DP = 27.5f;
 
+    /** Saved arguments so rebuildKeys() (e.g. Shift / Bangla vowel mode) keeps floating words on the new keys. */
+    private List<String> lastKeyWordList;
+    private int lastKeyWordSlots = 0;
+    private String lastKeyWordPrefix = "";
+    private java.util.function.Function<String, String> lastKeyWordFold;
+    private KeyDef draggingKeyWordKey = null;
+    private float draggingKeyWordLiftPx = 0f;
+
     /** words: the three slots first, then the next-best words (slots = how many are slots). */
     public void setKeyWords(List<String> words, int slots, String prefix, java.util.function.Function<String, String> fold) {
-        if (isSymbols || isNumericFieldMode) {
-            if (!keyWords.isEmpty()) { keyWords.clear(); invalidate(); }
+        if (words == null || words.isEmpty() || fold == null) {
+            clearKeyWords();
             return;
         }
+        lastKeyWordList = new ArrayList<>(words);
+        lastKeyWordSlots = slots;
+        lastKeyWordPrefix = prefix == null ? "" : prefix;
+        lastKeyWordFold = fold;
+        if (isSymbols || isNumericFieldMode) {
+            if (!keyWords.isEmpty()) {
+                resetKeyWordDrag();
+                keyWords.clear();
+                invalidate();
+            }
+            return;
+        }
+        applyKeyWordsToRows(lastKeyWordList, lastKeyWordSlots, lastKeyWordPrefix, lastKeyWordFold);
+        invalidate();
+    }
+
+    private void applyKeyWordsToRows(List<String> words, int slots, String prefix,
+                                     java.util.function.Function<String, String> fold) {
         setupKeyWordPaint();
-        final Paint wp = keyWords.paint;
         final int viewW = getWidth() > 0 ? getWidth() : Integer.MAX_VALUE / 2;
         final float pad = 3f * density;
         final float gapX = KEY_WORD_MIN_GAP_X_DP * density, gapY = KEY_WORD_MIN_GAP_Y_DP * density;
@@ -7733,11 +7762,36 @@ public class BlackBerryKeyboardView extends View {
             float gap = Math.max(a[0], b[0]) - Math.min(a[1], b[1]);
             return gap < gapX;
         });
-        invalidate();
+    }
+
+    private boolean hasNonEmptyKeyRects() {
+        for (List<KeyDef> row : rows) {
+            for (KeyDef k : row) {
+                if (k.type == KeyType.CHAR && k.rect.width() > 0f && k.rect.height() > 0f) return true;
+            }
+        }
+        return false;
+    }
+
+    private KeyDef resolveKeyWordTarget(KeyDef downKey, float x, float y) {
+        if (downKey != null && keyWords.wordFor(downKey) != null) return downKey;
+        return keyWords.nearestAbove(x, y, KEY_WORD_REACH_DP * density, getWidth(), 3f * density);
+    }
+
+    private void resetKeyWordDrag() {
+        draggingKeyWordKey = null;
+        draggingKeyWordLiftPx = 0f;
+        keyWords.clearDragState();
     }
 
     public void clearKeyWords() {
-        if (keyWords.isEmpty()) return;
+        lastKeyWordList = null;
+        lastKeyWordSlots = 0;
+        lastKeyWordPrefix = "";
+        lastKeyWordFold = null;
+        boolean hadDrag = draggingKeyWordKey != null;
+        resetKeyWordDrag();
+        if (keyWords.isEmpty() && !hadDrag) return;
         keyWords.clear();
         invalidate();
     }
@@ -8243,6 +8297,23 @@ public class BlackBerryKeyboardView extends View {
                 }
                 if (isDragging) {
                     appendSwipeTrailPoint(x, y, SystemClock.uptimeMillis());
+                    if (!spaceCursorModeActive && !keyWords.isEmpty()) {
+                        if (-dyMove > 8f * density && -dyMove > Math.abs(dxMove)) {
+                            KeyDef dragTarget = resolveKeyWordTarget(touchDownKey, startX, startY);
+                            float lift = dragTarget != null
+                                    ? Math.min(24f * density, Math.max(0f, -dyMove - 8f * density))
+                                    : 0f;
+                            if (dragTarget != draggingKeyWordKey || Math.abs(lift - draggingKeyWordLiftPx) >= 0.5f) {
+                                draggingKeyWordKey = dragTarget;
+                                draggingKeyWordLiftPx = lift;
+                                keyWords.setDragState(dragTarget, lift);
+                                invalidate();
+                            }
+                        } else if (draggingKeyWordKey != null) {
+                            resetKeyWordDrag();
+                            invalidate();
+                        }
+                    }
                     if (glideEligible && !spaceCursorModeActive) {
                         if (x < glideMinX) glideMinX = x;
                         if (x > glideMaxX) glideMaxX = x;
@@ -8356,6 +8427,7 @@ public class BlackBerryKeyboardView extends View {
                     activePreviewKey = null;
                     isDragging = false;
                     spaceCursorModeActive = false;
+                    resetKeyWordDrag();
                     invalidate();
                     return true;
                 }
@@ -8380,6 +8452,7 @@ public class BlackBerryKeyboardView extends View {
                     stripToolPressed = -1;
                     touchDownSuggestionSlot = -1;
                     isDragging = false;
+                    resetKeyWordDrag();
                     invalidate();
                     return true;
                 }
@@ -8391,6 +8464,7 @@ public class BlackBerryKeyboardView extends View {
                     visualPressedKey = null;
                     activePreviewKey = null;
                     isDragging = false;
+                    resetKeyWordDrag();
                     invalidate();
                     return true;
                 }
@@ -8453,6 +8527,7 @@ public class BlackBerryKeyboardView extends View {
                 touchedContextChipIndex = -1;
                 stripToolPressed = -1;
                 isDragging = false;
+                resetKeyWordDrag();
                 invalidate();
 
                 if (longPressConsumed) return true;
@@ -8523,6 +8598,27 @@ public class BlackBerryKeyboardView extends View {
                     }
                 }
 
+                boolean keyWordFlickAllowed = event.getDownTime() - lastLetterUpTime >= 35L;
+                boolean keyWordFlickUp = !keyWords.isEmpty() && keyWordFlickAllowed
+                        && -dy > Math.abs(dx) * 1.15f
+                        && (isSwipe(-dy, -vy, 24f, 300f, 28f, 120f) || -dy >= 30f * density);
+                if (keyWordFlickUp) {
+                    KeyDef wordKey = resolveKeyWordTarget(key, startX, startY);
+                    long now = SystemClock.uptimeMillis();
+                    if (wordKey != null) {
+                        if (now - lastKeyWordPickTime >= KEY_WORD_PICK_COOLDOWN_MS) {
+                            lastKeyWordPickTime = now;
+                            int idx = keyWords.indexFor(wordKey);
+                            vibrateTap(false);
+                            soundController.playSwipeUpSound();
+                            launchWordFromKey(keyWords.wordFor(wordKey), wordKey);
+                            clearKeyWords();
+                            clearSwipeTrail();
+                            if (listener != null) listener.onKeyWordFlick(idx);
+                        }
+                        return true;
+                    }
+                }
                 boolean multiKeyGlideCandidate = glideEligible && glideDistinctKeys.size() >= 2 && glidePoints.size() >= 3;
                 boolean straightVerticalBand = !multiKeyGlideCandidate
                         || (!glideHasXReversal && (glideMaxX - glideMinX) < 38f * density);
@@ -8531,8 +8627,7 @@ public class BlackBerryKeyboardView extends View {
                 boolean swipeUp = swipesAllowed && straightVerticalBand && Math.abs(dy) > Math.abs(dx)
                         && isSwipe(-dy, -vy, SWIPE_UP_FAST_DP, SWIPE_UP_FAST_SPEED, SWIPE_UP_SLOW_DP, SWIPE_UP_SLOW_SPEED);
                 if (swipeUp && !keyWords.isEmpty()) {
-                    KeyDef wordKey = keyWords.nearestAbove(startX, startY, KEY_WORD_REACH_DP * density,
-                            getWidth(), 3f * density);
+                    KeyDef wordKey = resolveKeyWordTarget(key, startX, startY);
                     long now = SystemClock.uptimeMillis();
                     if (wordKey != null && now - lastKeyWordPickTime >= KEY_WORD_PICK_COOLDOWN_MS) {
                         lastKeyWordPickTime = now;
@@ -8540,7 +8635,8 @@ public class BlackBerryKeyboardView extends View {
                         vibrateTap(false);
                         soundController.playSwipeUpSound();
                         launchWordFromKey(keyWords.wordFor(wordKey), wordKey);
-                        keyWords.clear();
+                        clearKeyWords();
+                        clearSwipeTrail();
                         if (listener != null) listener.onKeyWordFlick(idx);
                     }
                     return true;

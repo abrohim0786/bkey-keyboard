@@ -146,6 +146,19 @@ final class KeyWordOverlay {
     /** How many chars of the words are already typed (every word on a key starts with them). */
     private int typedLen = 0;
 
+    private BlackBerryKeyboardView.KeyDef dragKey = null;
+    private float dragLiftPx = 0f;
+
+    void setDragState(BlackBerryKeyboardView.KeyDef key, float liftPx) {
+        this.dragKey = key;
+        this.dragLiftPx = Math.max(0f, liftPx);
+    }
+
+    void clearDragState() {
+        this.dragKey = null;
+        this.dragLiftPx = 0f;
+    }
+
     boolean isEmpty() {
         return wordOnKey.isEmpty();
     }
@@ -153,6 +166,7 @@ final class KeyWordOverlay {
     void clear() {
         wordOnKey.clear();
         indexOnKey.clear();
+        clearDragState();
     }
 
     /** Whether two words, each on its key, would be too close to show together. */
@@ -180,10 +194,11 @@ final class KeyWordOverlay {
         for (Map.Entry<BlackBerryKeyboardView.KeyDef, String> e : wordOnKey.entrySet()) {
             BlackBerryKeyboardView.KeyDef k = e.getKey();
             float[] span = labelSpan(k, e.getValue(), viewWidth, pad);
-            float top = k.rect.top - h / 2f + h * 0.55f;   // the label is centred on the key's top edge
-            if (top > y) continue;
+            float labelTop = k.rect.top - h * 0.65f;
+            float labelBottom = k.rect.top + h * 0.65f;
+            if (labelTop - h * 0.35f > y) continue;
             float nx = Math.max(span[0], Math.min(x, span[1]));
-            float ny = Math.max(top, Math.min(y, top + h));
+            float ny = Math.max(labelTop, Math.min(y, labelBottom));
             float d = (float) Math.hypot(x - nx, y - ny);
             if (d < bestDist) { bestDist = d; best = k; }
         }
@@ -276,15 +291,23 @@ final class KeyWordOverlay {
     /** Draws the words over the keys: centred on the key, sitting on its top edge. */
     void draw(Canvas canvas, int viewWidth, float pad) {
         if (wordOnKey.isEmpty()) return;
+        int baseColor = paint.getColor();
         for (Map.Entry<BlackBerryKeyboardView.KeyDef, String> e : wordOnKey.entrySet()) {
             BlackBerryKeyboardView.KeyDef k = e.getKey();
             String shown = fitted(e.getValue(), k.rect.width() * 2.4f);
             float w = paint.measureText(shown);
             float cx = k.rect.centerX();
             float left = Math.max(pad, Math.min(viewWidth - pad - w, cx - w / 2f));
-            float baseline = k.rect.top - (paint.ascent() + paint.descent()) / 2f;
+            boolean dragging = (k == dragKey && dragLiftPx > 0f);
+            float baseline = k.rect.top - (paint.ascent() + paint.descent()) / 2f - (dragging ? dragLiftPx : 0f);
+            if (dragging) {
+                paint.setColor(lightTheme ? TYPED_COLOR_LIGHT : TYPED_COLOR);
+            }
             canvas.drawText(shown, left, baseline, paint);
             drawTypedPart(canvas, shown, e.getValue(), left, w, baseline);
+            if (dragging) {
+                paint.setColor(baseColor);
+            }
         }
     }
 

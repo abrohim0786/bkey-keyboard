@@ -6192,6 +6192,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     shownExtras = java.util.Collections.emptyList();
                     shownRaw = suggestions;
                     shownRawExtras = extras;
+                    if (!arabic) {
+                        keyboardView.updateAutoCapitalization(shouldAutoCapitalizeEnglish());
+                    }
                     if (keyWordsMode) {
                         // Words above the letters: the bar shows its tools, the words sit on the keys.
                         barWordsHidden = true;
@@ -6211,9 +6214,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                         for (String w : cased) if (w != null && !w.isEmpty()) { anyWord = true; break; }
                         keyboardView.setToolbarIdleMode(!anyWord);
                         keyboardView.setSuggestions(anyWord ? cased : java.util.Collections.<String>emptyList());
-                    }
-                    if (!arabic) {
-                        keyboardView.updateAutoCapitalization(shouldAutoCapitalizeEnglish());
                     }
                 });
             });
