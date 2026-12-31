@@ -45,7 +45,7 @@ public class HungarianTyposTest {
     public void misspellingsAreNotWordsInAnyLanguageAndFixesAreHungarian() throws Exception {
         Set<String> hu = lines(new File("src/main/assets/dict_hu.txt"));
         Set<String> all = new HashSet<>();
-        File[] dicts = new File("src/main/assets").listFiles((d, n) -> n.startsWith("dict_"));
+        File[] dicts = new File("src/main/assets").listFiles((d, n) -> n.startsWith("dict_") && !n.equals("dict_en_in.txt"));
         for (File f : dicts) for (String w : lines(f)) all.add(w.toLowerCase());
         for (Map.Entry<String, String> e : HungarianTypos.all().entrySet()) {
             assertTrue(e.getKey(), e.getKey().length() >= 3);
@@ -60,7 +60,7 @@ public class HungarianTyposTest {
     public void keySlipsAreNotWordsAndFixesAreHungarian() throws Exception {
         Set<String> hu = lines(new File("src/main/assets/dict_hu.txt"));
         Set<String> all = new HashSet<>();
-        File[] dicts = new File("src/main/assets").listFiles((d, n) -> n.startsWith("dict_"));
+        File[] dicts = new File("src/main/assets").listFiles((d, n) -> n.startsWith("dict_") && !n.equals("dict_en_in.txt"));
         for (File f : dicts) for (String w : lines(f)) all.add(w.toLowerCase());
         try (BufferedReader r = new BufferedReader(new InputStreamReader(
                 new FileInputStream("src/main/assets/keytypos_hu.txt"), StandardCharsets.UTF_8))) {

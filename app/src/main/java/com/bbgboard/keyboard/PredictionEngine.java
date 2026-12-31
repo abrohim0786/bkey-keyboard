@@ -3352,7 +3352,7 @@ public class PredictionEngine {
         // else stays a suggestion.
         if ((latinIsHindi || latinIsUrdu || latinIsBangla || latinIsIndonesian || latinIsPortugal || latinIsBrazil || latinIsEnIn || latinIsRussian || latinIsGerman || latinIsFarsi || latinIsTurkish || latinIsFilipino || latinIsItalian || latinIsMalay || latinIsPolish || latinIsDutch || latinIsUkrainian || latinIsRomanian || latinIsCzech || latinIsCatalan || latinIsSwedish || latinIsHungarian || latinIsSwahili || latinIsGreek || latinIsVietnamese || latinIsHinglish) && !isArabic) {
             // Hindi, Urdu, Bangla, and English (India) regional words: do not swap silently.
-            if (latinIsHindi || latinIsUrdu || latinIsBangla || latinIsEnIn) return null;
+            if (latinIsEnIn) return null;
             String slip = plainSlip(wordLower);
             return slip == null ? null : latinIsTurkish ? matchCaseTurkish(word, slip) : matchCase(word, slip);
         }

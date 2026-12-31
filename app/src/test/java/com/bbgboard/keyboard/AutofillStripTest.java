@@ -14,6 +14,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /** Autofill chips in the suggestion bar: all of them in view, in the order they were sent. */
@@ -26,6 +27,7 @@ public class AutofillStripTest {
 
     @Before
     public void setUp() throws Exception {
+        new KeyboardPreferences(RuntimeEnvironment.getApplication()).setQuickEmojiStripEnabled(false);
         ime = Robolectric.buildService(BlackBerryImeService.class).create().get();
         ime.onCreateInputView();
         call("ensureInlineStrip", new Class<?>[0]);

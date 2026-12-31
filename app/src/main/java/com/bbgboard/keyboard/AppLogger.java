@@ -113,7 +113,15 @@ public final class AppLogger {
         }
     }
 
+    private static void flushPending() {
+        try {
+            LOG_EXECUTOR.submit(() -> { }).get(2, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (Exception ignored) {
+        }
+    }
+
     public static String readLog(Context context) {
+        flushPending();
         Context ctx = context != null ? context : appCtx;
         if (ctx == null) return "";
         synchronized (FILE_LOCK) {
@@ -133,6 +141,7 @@ public final class AppLogger {
     }
 
     public static void clearLog(Context context) {
+        flushPending();
         Context ctx = context != null ? context : appCtx;
         if (ctx == null) return;
         synchronized (FILE_LOCK) {

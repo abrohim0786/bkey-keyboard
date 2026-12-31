@@ -58,7 +58,9 @@ public class ListenFlowTest {
     public void setUp() throws Exception {
         Recognizer.started = Recognizer.cancelled = 0;
         Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.RECORD_AUDIO);
-        new KeyboardPreferences(RuntimeEnvironment.getApplication()).setEnabledLanguages(Arrays.asList(KeyboardPreferences.LANG_EN));
+        KeyboardPreferences prefs = new KeyboardPreferences(RuntimeEnvironment.getApplication());
+        prefs.setEnabledLanguages(Arrays.asList(KeyboardPreferences.LANG_EN));
+        prefs.setAdvancedVoiceTypingEnabled(false);
         ime = Robolectric.buildService(BlackBerryImeService.class).create().get();
         Shadows.shadowOf(ime).grantPermissions(Manifest.permission.RECORD_AUDIO);
         ime.onCreateInputView();

@@ -2019,6 +2019,10 @@ public class BlackBerryKeyboardView extends View {
         canvas.drawRect(0f, bottom, getWidth(), getHeight(), fretsStripPaint);
     }
 
+    private void drawShellBackground(Canvas canvas) {
+        drawShellBackground(canvas, SystemClock.uptimeMillis());
+    }
+
     private void drawShellBackground(Canvas canvas, long now) {
         // Compute subtle 3D gyroscope parallax offsets (clamped +-4dp..8dp) before drawing shell/keys.
         if (fxGyroParallaxEnabled && gyroGlassController != null && !isBatteryPaused(now)) {
