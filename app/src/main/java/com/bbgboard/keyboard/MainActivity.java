@@ -1270,15 +1270,15 @@ public class MainActivity extends Activity {
     }
 
     private String getThemeAndStyleSummary() {
-        String th = prefs.getRawThemeMode() == KeyboardPreferences.THEME_AUTO ? tr("السمة التلقائية", "Auto theme")
-                : prefs.getThemeMode() == KeyboardPreferences.THEME_GBOARD_WHITE ? tr("السمة الافتراضية", "Default theme")
-                : prefs.getThemeMode() == KeyboardPreferences.THEME_MIDNIGHT_SLATE ? tr("السمة الكحلية", "Midnight theme")
-                : prefs.getThemeMode() == KeyboardPreferences.THEME_FOREST_GREEN ? tr("السمة الخضراء", "Forest theme")
-                : prefs.getThemeMode() == KeyboardPreferences.THEME_GRADIENT ? tr("السمة المتدرجة", "Gradient theme")
-                : prefs.getThemeMode() == KeyboardPreferences.THEME_NEO ? tr("سمة النيون", "Neon theme")
-                : prefs.getThemeMode() == KeyboardPreferences.THEME_DYNAMIC ? tr("السمة الديناميكية", "Dynamic theme")
-                : prefs.getThemeMode() == KeyboardPreferences.THEME_SILVER ? tr("السمة الفضية", "Silver theme")
-                : tr("سمة bkey السوداء", "bkey black theme");
+        String th = prefs.getRawThemeMode() == KeyboardPreferences.THEME_AUTO ? tr("الثيم التلقائي", "Auto theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_GBOARD_WHITE ? tr("الثيم الافتراضي", "Default theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_MIDNIGHT_SLATE ? tr("الثيم الكحلي", "Midnight theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_FOREST_GREEN ? tr("الثيم الأخضر", "Forest theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_GRADIENT ? tr("الثيم المتدرج", "Gradient theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_NEO ? tr("ثيم النيون", "Neon theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_DYNAMIC ? tr("الثيم الديناميكي", "Dynamic theme")
+                : prefs.getThemeMode() == KeyboardPreferences.THEME_SILVER ? tr("الثيم الفضي", "Silver theme")
+                : tr("ثيم bkey الأسود", "bkey black theme");
         String[] styleSummariesAr = {"شكل bkey الكلاسيكي", "شكل bkey الحديث", "شكل كبسولات عصرية",
                 "الشكل الافتراضي", "شكل bkey بدون إطار", "شكل كبسولات عصرية", "شكل بإطار خفيف", "شكل أزرار ثلاثية الأبعاد",
                 "شكل بارز ناعم", "شكل دوائر", "شكل زجاجي"};
@@ -3473,7 +3473,7 @@ public class MainActivity extends Activity {
         LinearLayout themeCard = createGroupedWhiteCard();
         themeCard.setPadding(dp(14), dp(12), dp(14), dp(12));
 
-        themeCard.addView(sectionHeader(tr("لون السمة", "Theme color")));
+        themeCard.addView(sectionHeader(tr("لون الثيم", "Theme color")));
 
         String[] themeNames = tr(
                 new String[]{"أسود مطفي", "افتراضي", "كحلي داكن", "أخضر غابة", "تلقائي", "متدرج", "نيون", "ديناميكي", "فضي"},
@@ -3533,22 +3533,35 @@ public class MainActivity extends Activity {
         root.addView(styleCard);
 
         LinearLayout enterCard = createGroupedWhiteCard();
-        enterCard.setPadding(dp(14), dp(12), dp(14), dp(12));
-        enterCard.addView(sectionHeader(tr("لون زر الإدخال", "Enter key color")));
+        enterCard.setPadding(dp(14), dp(12), dp(14), dp(14));
         String[] enterNames = tr(
                 new String[]{"افتراضي", "أزرق", "أخضر", "أحمر", "عنابي", "برتقالي غامق"},
                 new String[]{"Default", "Blue", "Green", "Red", "Burgundy", "Dark orange"});
         String[] enterHex = {"#4B5563", "#8AB4F8", "#16A34A", "#DC2626", "#7F1D3F", "#C2410C"};
-        List<View> enterTiles = new ArrayList<>();
         final int curTheme = prefs.getThemeMode();
+        // One row of color circles; the chosen one's name stands beside the title.
+        LinearLayout enterHead = new LinearLayout(this);
+        enterHead.setGravity(Gravity.CENTER_VERTICAL);
+        enterHead.addView(sectionHeader(tr("لون زر الإدخال", "Enter key color")),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView enterValue = new TextView(this);
+        enterValue.setTextColor(Color.parseColor(dm("#2563EB")));
+        styleOptionSummarySize(enterValue);
+        enterHead.addView(enterValue);
+        enterCard.addView(enterHead);
+        LinearLayout enterRow = new LinearLayout(this);
+        enterRow.setPadding(0, dp(10), 0, 0);
         for (int i = 0; i < enterNames.length; i++) {
             final int color = i == 0 ? 0 : Color.parseColor(enterHex[i]);
-            enterTiles.add(createPreviewTile(enterNames[i], curTheme, color != 0 ? color : swatchDefaultEnter(curTheme),
-                    prefs.getEnterColor() == color,
-                    v -> { prefs.setEnterColor(color); refreshThemeScreen(root); }, false, true));
+            boolean chosen = prefs.getEnterColor() == color;
+            if (chosen) enterValue.setText(enterNames[i]);
+            View circle = createColorCircle(color != 0 ? color : swatchDefaultEnter(curTheme), chosen);
+            circle.setContentDescription(enterNames[i]);
+            circle.setSelected(chosen);
+            circle.setOnClickListener(v -> { prefs.setEnterColor(color); refreshThemeScreen(root); });
+            enterRow.addView(circle, new LinearLayout.LayoutParams(0, dp(48), 1f));
         }
-        // Three per row and the same size as the theme tiles.
-        addTileGrid(enterCard, enterTiles, 3);
+        enterCard.addView(enterRow);
         root.addView(enterCard);
 
         LinearLayout fontCard = createGroupedWhiteCard();
@@ -3587,36 +3600,65 @@ public class MainActivity extends Activity {
 
     private void openSizeScreen() {
         LinearLayout root = createSubScreenTemplate(tr("الحجم والمقاسات", "Size & height"));
+        final List<SizeTile> tiles = new ArrayList<>();
+        final TextView resetAll = new TextView(this);
+        final Runnable onChange = () -> {
+            boolean changed = false;
+            for (SizeTile t : tiles) changed |= t.changed();
+            resetAll.setVisibility(changed ? View.VISIBLE : View.INVISIBLE);
+        };
 
-        root.addView(buildSizerCard(
+        tiles.add(new SizeTile(
                 tr("ارتفاع الكيبورد العام", "Overall keyboard height"),
                 Math.round(prefs.getKeyboardScale() / KeyboardPreferences.DEFAULT_KEYBOARD_SCALE * 100), 100, 62, 127,
                 pct -> prefs.setKeyboardScale(pct / 100f * KeyboardPreferences.DEFAULT_KEYBOARD_SCALE),
-                pct -> pct + "%"));
-
-        root.addView(buildSizerCard(
+                pct -> pct + "%", onChange));
+        tiles.add(new SizeTile(
                 tr("مساحة تحت الكيبورد", "Space below keyboard"),
                 prefs.getBottomSpaceDp(), 0, 0, KeyboardPreferences.MAX_BOTTOM_SPACE_DP,
                 prefs::setBottomSpaceDp,
-                v -> "\u200E" + v + " dp"));
-
-        root.addView(buildSizerCard(
+                v -> "\u200E" + v + " dp", onChange));
+        tiles.add(new SizeTile(
+                tr("حجم الحروف", "Key letter size"),
+                Math.round(prefs.getKeyFontScale() / KeyboardPreferences.DEFAULT_KEY_FONT_SCALE * 100), 100, 50, KeyboardPreferences.MAX_KEY_FONT_PERCENT,
+                pct -> prefs.setKeyFontScale(pct / 100f * KeyboardPreferences.DEFAULT_KEY_FONT_SCALE),
+                pct -> pct + "%", onChange));
+        tiles.add(new SizeTile(
                 tr("ارتفاع صف الاقتراحات العلوي", "Suggestion bar height"),
                 Math.round(prefs.getSuggestionBarScale() / KeyboardPreferences.DEFAULT_SUGGESTION_BAR_SCALE * 100), 100, 69, 122,
                 pct -> prefs.setSuggestionBarScale(pct / 100f * KeyboardPreferences.DEFAULT_SUGGESTION_BAR_SCALE),
-                pct -> pct + "%"));
-
-        root.addView(buildSizerCard(
-                tr("حجم الحروف داخل المربعات", "Key letter size"),
-                Math.round(prefs.getKeyFontScale() / KeyboardPreferences.DEFAULT_KEY_FONT_SCALE * 100), 100, 50, KeyboardPreferences.MAX_KEY_FONT_PERCENT,
-                pct -> prefs.setKeyFontScale(pct / 100f * KeyboardPreferences.DEFAULT_KEY_FONT_SCALE),
-                pct -> pct + "%"));
-
-        root.addView(buildSizerCard(
+                pct -> pct + "%", onChange));
+        tiles.add(new SizeTile(
                 tr("حجم خط الاقتراحات", "Suggestion text size"),
                 prefs.getSuggestionTextLevel(), 3, 0, 5,
                 lv -> prefs.setSuggestionTextLevel(lv),
-                lv -> lv == 0 ? tr("بدون تكبير", "No enlargement") : "+" + lv));
+                lv -> lv == 0 ? tr("بدون تكبير", "No enlargement") : "\u200E+" + lv, onChange));
+
+        addGroup(root, tr("الكيبورد", "Keyboard"), tiles.get(0).view, tiles.get(1).view);
+        addGroup(root, tr("الحروف والاقتراحات", "Letters & suggestions"),
+                tiles.get(2).view, tiles.get(3).view, tiles.get(4).view);
+
+        resetAll.setText(tr("إرجاع الكل للافتراضي", "Reset all to default"));
+        resetAll.setTextColor(Color.parseColor(dm("#2563EB")));
+        resetAll.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
+        resetAll.setGravity(Gravity.CENTER);
+        resetAll.setPadding(dp(16), dp(14), dp(16), dp(14));
+        resetAll.setOnClickListener(v -> {
+            int theme = prefs.isAppDarkMode()
+                    ? android.R.style.Theme_DeviceDefault_Dialog_Alert
+                    : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert;
+            android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this, theme)
+                    .setTitle(tr("إرجاع كل المقاسات للافتراضي؟", "Reset all sizes to default?"))
+                    .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                    .setPositiveButton(tr("إرجاع", "Reset"), (d, w) -> {
+                        for (SizeTile t : tiles) t.reset();
+                    })
+                    .create();
+            if (dialog.getWindow() != null) dialog.getWindow().setGravity(Gravity.CENTER);
+            dialog.show();
+        });
+        root.addView(resetAll);
+        onChange.run();
     }
 
     private interface IntSetter { void set(int value); }
@@ -3769,20 +3811,9 @@ public class MainActivity extends Activity {
         });
     }
 
-    private LinearLayout buildSizerCard(String title, int currentValue, int defaultValue,
-                                         int min, int max, IntSetter setter, IntLabelFormatter formatter) {
-        LinearLayout card = createGroupedWhiteCard();
-        card.setPadding(dp(14), dp(12), dp(14), dp(12));
-        boolean isCustom = currentValue != defaultValue;
-
-        final TextView valueLabel = new TextView(this);
-        valueLabel.setTextColor(Color.parseColor(dm("#2563EB")));
-        valueLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        valueLabel.setTypeface(Typeface.DEFAULT_BOLD);
-        valueLabel.setGravity(Gravity.CENTER);
-        valueLabel.setMinWidth(dp(46));
-        valueLabel.setText(formatter.format(currentValue));
-
+    /** A size slider: shown gets every value as it is dragged, setter saves it. */
+    private SeekBar sizerSeekBar(int currentValue, final int min, int max, final IntSetter setter,
+                                 final IntLabelFormatter formatter, final IntSetter shown) {
         final SeekBar seek = new SeekBar(this);
         seek.setMax(max - min);
         seek.setProgress(Math.max(0, Math.min(max - min, currentValue - min)));
@@ -3803,7 +3834,7 @@ public class MainActivity extends Activity {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 int value = min + progress;
-                valueLabel.setText(formatter.format(value));
+                shown.set(value);
                 pending[0] = value;
                 if (!fromUser) {
                     seek.removeCallbacks(save);
@@ -3821,6 +3852,76 @@ public class MainActivity extends Activity {
                 save.run();
             }
         });
+        return seek;
+    }
+
+    /** One size: its name, its value, a button back to the default (only while it is changed) and the slider. */
+    private final class SizeTile {
+        final LinearLayout view = sliderBlock();
+        private final SeekBar seek;
+        private final int first, min;
+
+        SizeTile(String title, int currentValue, int defaultValue, int min, int max,
+                 IntSetter setter, IntLabelFormatter formatter, Runnable onChange) {
+            this.min = min;
+            first = defaultValue;
+            LinearLayout head = new LinearLayout(MainActivity.this);
+            head.setGravity(Gravity.CENTER_VERTICAL);
+            TextView name = new TextView(MainActivity.this);
+            name.setText(title);
+            styleOptionTitle(name);
+            head.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            final View reset = greyIcon(R.drawable.ms_refresh);
+            reset.setPadding(dp(8), dp(8), dp(8), dp(8));
+            reset.setContentDescription(tr("إرجاع للافتراضي", "Reset to default"));
+            reset.setOnClickListener(v -> reset());
+            head.addView(reset, new LinearLayout.LayoutParams(dp(36), dp(36)));
+            final TextView value = new TextView(MainActivity.this);
+            value.setTextColor(Color.parseColor(dm("#2563EB")));
+            value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+            value.setTypeface(Typeface.DEFAULT_BOLD);
+            value.setGravity(Gravity.CENTER);
+            value.setMinWidth(dp(48));
+            head.addView(value);
+            view.addView(head);
+            IntSetter show = v -> {
+                value.setText(formatter.format(v));
+                reset.setVisibility(v == defaultValue ? View.INVISIBLE : View.VISIBLE);
+            };
+            seek = sizerSeekBar(currentValue, min, max, setter, formatter, v -> {
+                show.set(v);
+                onChange.run();
+            });
+            show.set(currentValue);
+            seek.setContentDescription(title);
+            view.addView(seek);
+        }
+
+        boolean changed() {
+            return seek.getProgress() + min != first;
+        }
+
+        void reset() {
+            seek.setProgress(first - min);
+        }
+    }
+
+    private LinearLayout buildSizerCard(String title, int currentValue, int defaultValue,
+                                         int min, int max, IntSetter setter, IntLabelFormatter formatter) {
+        LinearLayout card = createGroupedWhiteCard();
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+        boolean isCustom = currentValue != defaultValue;
+
+        final TextView valueLabel = new TextView(this);
+        valueLabel.setTextColor(Color.parseColor(dm("#2563EB")));
+        valueLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        valueLabel.setTypeface(Typeface.DEFAULT_BOLD);
+        valueLabel.setGravity(Gravity.CENTER);
+        valueLabel.setMinWidth(dp(46));
+        valueLabel.setText(formatter.format(currentValue));
+
+        final SeekBar seek = sizerSeekBar(currentValue, min, max, setter, formatter,
+                value -> valueLabel.setText(formatter.format(value)));
 
         final LinearLayout sliderRow = new LinearLayout(this);
         sliderRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -4069,6 +4170,25 @@ public class MainActivity extends Activity {
             wrap.addView(ring, lp);
         }
         return wrap;
+    }
+
+    /** A color to choose: a filled circle, with a blue ring around the chosen one. */
+    private View createColorCircle(final int color, final boolean chosen) {
+        final int ring = Color.parseColor(dm("#2563EB"));
+        final int edge = Color.parseColor(dm("#D1D5DB"));
+        return new View(this) {
+            private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(android.graphics.Canvas c) {
+                float cx = getWidth() / 2f, cy = getHeight() / 2f, d = getResources().getDisplayMetrics().density;
+                p.setStyle(android.graphics.Paint.Style.FILL);
+                p.setColor(color);
+                c.drawCircle(cx, cy, 16f * d, p);
+                p.setStyle(android.graphics.Paint.Style.STROKE);
+                p.setStrokeWidth((chosen ? 2.5f : 1f) * d);
+                p.setColor(chosen ? ring : edge);
+                c.drawCircle(cx, cy, (chosen ? 20f : 16f) * d, p);
+            }
+        };
     }
 
     private View createFontPreviewTile(String label, Typeface typeface, boolean selected, View.OnClickListener onClick) {

@@ -81,14 +81,14 @@ final class SettingsSearch {
         opt(LANGUAGE, "إضافة لغة", "Add language");
         opt(LANGUAGE, "التبديل بسحب زر المسافة", "Switch by swiping the space bar");
 
-        opt(THEME, "لون السمة", "Theme color");
+        opt(THEME, "لون الثيم", "Theme color");
         opt(THEME, "شكل أزرار الكيبورد", "Key shape");
         opt(THEME, "لون زر الإدخال", "Enter key color");
         opt(THEME, "خط الحروف", "Letter font");
         opt(SIZE, "ارتفاع الكيبورد العام", "Overall keyboard height");
         opt(SIZE, "مساحة تحت الكيبورد", "Space below keyboard");
+        opt(SIZE, "حجم الحروف", "Key letter size");
         opt(SIZE, "ارتفاع صف الاقتراحات العلوي", "Suggestion bar height");
-        opt(SIZE, "حجم الحروف داخل المربعات", "Key letter size");
         opt(SIZE, "حجم خط الاقتراحات", "Suggestion text size");
 
         opt(PREFERENCES, "أحرف كبيرة تلقائياً بداية كل جملة", "Auto-capitalize sentences");
