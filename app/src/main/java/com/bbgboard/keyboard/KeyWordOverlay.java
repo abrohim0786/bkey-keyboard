@@ -187,10 +187,35 @@ final class KeyWordOverlay {
      * words whose label (from 55% of its height) is above the point count, measured from the
      * point to the label, and none further than reach. Null when none.
      */
+    private float labelHeight() {
+        return Math.max(paint.descent() - paint.ascent(), Math.max(12f, paint.getTextSize() * 1.15f));
+    }
+
+    /**
+     * Returns the key whose floating word label directly contains (x, y), picking the closest
+     * center when labels sit near each other (or null when no label is directly hit).
+     */
+    BlackBerryKeyboardView.KeyDef hitLabel(float x, float y, int viewWidth, float pad) {
+        BlackBerryKeyboardView.KeyDef best = null;
+        float bestDist = Float.MAX_VALUE;
+        float h = labelHeight();
+        for (Map.Entry<BlackBerryKeyboardView.KeyDef, String> e : wordOnKey.entrySet()) {
+            BlackBerryKeyboardView.KeyDef k = e.getKey();
+            float[] span = labelSpan(k, e.getValue(), viewWidth, pad);
+            float labelTop = k.rect.top - h * 0.85f;
+            float labelBottom = k.rect.top + h * 0.85f;
+            if (x < span[0] - pad || x > span[1] + pad || y < labelTop || y > labelBottom) continue;
+            float cx = (span[0] + span[1]) / 2f;
+            float d = (float) Math.hypot(x - cx, y - k.rect.top);
+            if (d < bestDist) { bestDist = d; best = k; }
+        }
+        return best;
+    }
+
     BlackBerryKeyboardView.KeyDef nearestAbove(float x, float y, float reach, int viewWidth, float pad) {
         BlackBerryKeyboardView.KeyDef best = null;
         float bestDist = reach + 1f;
-        float h = paint.descent() - paint.ascent();
+        float h = labelHeight();
         for (Map.Entry<BlackBerryKeyboardView.KeyDef, String> e : wordOnKey.entrySet()) {
             BlackBerryKeyboardView.KeyDef k = e.getKey();
             float[] span = labelSpan(k, e.getValue(), viewWidth, pad);

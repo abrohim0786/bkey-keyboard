@@ -7774,6 +7774,8 @@ public class BlackBerryKeyboardView extends View {
     }
 
     private KeyDef resolveKeyWordTarget(KeyDef downKey, float x, float y) {
+        KeyDef directLabel = keyWords.hitLabel(x, y, getWidth(), 3f * density);
+        if (directLabel != null) return directLabel;
         if (downKey != null && keyWords.wordFor(downKey) != null) return downKey;
         return keyWords.nearestAbove(x, y, KEY_WORD_REACH_DP * density, getWidth(), 3f * density);
     }
