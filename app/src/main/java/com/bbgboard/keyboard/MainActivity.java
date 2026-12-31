@@ -3539,7 +3539,7 @@ public class MainActivity extends Activity {
                 new String[]{"Default", "Blue", "Green", "Red", "Burgundy", "Dark orange"});
         String[] enterHex = {"#4B5563", "#8AB4F8", "#16A34A", "#DC2626", "#7F1D3F", "#C2410C"};
         final int curTheme = prefs.getThemeMode();
-        // One row of color circles; the chosen one's name stands beside the title.
+        // One row of color tiles; the chosen one's name stands beside the title.
         LinearLayout enterHead = new LinearLayout(this);
         enterHead.setGravity(Gravity.CENTER_VERTICAL);
         enterHead.addView(sectionHeader(tr("لون زر الإدخال", "Enter key color")),
@@ -3555,11 +3555,11 @@ public class MainActivity extends Activity {
             final int color = i == 0 ? 0 : Color.parseColor(enterHex[i]);
             boolean chosen = prefs.getEnterColor() == color;
             if (chosen) enterValue.setText(enterNames[i]);
-            View circle = createColorCircle(color != 0 ? color : swatchDefaultEnter(curTheme), chosen);
-            circle.setContentDescription(enterNames[i]);
-            circle.setSelected(chosen);
-            circle.setOnClickListener(v -> { prefs.setEnterColor(color); refreshThemeScreen(root); });
-            enterRow.addView(circle, new LinearLayout.LayoutParams(0, dp(48), 1f));
+            View tile = createColorTile(color != 0 ? color : swatchDefaultEnter(curTheme), chosen);
+            tile.setContentDescription(enterNames[i]);
+            tile.setSelected(chosen);
+            tile.setOnClickListener(v -> { prefs.setEnterColor(color); refreshThemeScreen(root); });
+            enterRow.addView(tile, new LinearLayout.LayoutParams(0, dp(48), 1f));
         }
         enterCard.addView(enterRow);
         root.addView(enterCard);
@@ -4084,21 +4084,25 @@ public class MainActivity extends Activity {
         return wrap;
     }
 
-    /** A color to choose: a filled circle, with a blue ring around the chosen one. */
-    private View createColorCircle(final int color, final boolean chosen) {
-        final int ring = Color.parseColor(dm("#2563EB"));
+    /** A color to choose: a small tile with rounded corners, and a blue frame around the chosen one. */
+    private View createColorTile(final int color, final boolean chosen) {
+        final int frame = Color.parseColor(dm("#2563EB"));
         final int edge = Color.parseColor(dm("#D1D5DB"));
         return new View(this) {
             private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
             @Override protected void onDraw(android.graphics.Canvas c) {
-                float cx = getWidth() / 2f, cy = getHeight() / 2f, d = getResources().getDisplayMetrics().density;
+                float d = getResources().getDisplayMetrics().density;
                 p.setStyle(android.graphics.Paint.Style.FILL);
                 p.setColor(color);
-                c.drawCircle(cx, cy, 16f * d, p);
+                tile(c, 16f * d, 10f * d);
                 p.setStyle(android.graphics.Paint.Style.STROKE);
                 p.setStrokeWidth((chosen ? 2.5f : 1f) * d);
-                p.setColor(chosen ? ring : edge);
-                c.drawCircle(cx, cy, (chosen ? 20f : 16f) * d, p);
+                p.setColor(chosen ? frame : edge);
+                tile(c, (chosen ? 20f : 16f) * d, (chosen ? 13.5f : 10f) * d);
+            }
+            private void tile(android.graphics.Canvas c, float half, float r) {
+                float cx = getWidth() / 2f, cy = getHeight() / 2f;
+                c.drawRoundRect(cx - half, cy - half, cx + half, cy + half, r, r, p);
             }
         };
     }
