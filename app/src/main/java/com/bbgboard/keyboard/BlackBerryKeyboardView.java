@@ -516,10 +516,16 @@ public class BlackBerryKeyboardView extends View {
                 spaceCursorLastTime = 0L;
                 spaceCursorAccX = 0f;
                 spaceCursorAccY = 0f;
-                vibrateTap(true);
             }
         }
     };
+
+    /** The slide has moved the cursor: from here the touch is no space, and the first step is felt. */
+    private void spaceCursorMoves() {
+        if (!spaceCursorStepped) vibrateTap(true);
+        spaceCursorStepped = true;
+        handler.removeCallbacks(spacePickerRunnable);
+    }
 
     /** BlackBerry's cursor speed: x1 for a slow slide, rising with speed up to x10. */
     private float cursorSpeedMultiplier(float distancePx, long dtMs) {
@@ -6920,32 +6926,28 @@ public class BlackBerryKeyboardView extends View {
                     if (!spaceCursorVertical) spaceCursorAccX += ddx * cursorSpeedMultiplier(ddx, dt);
                     else spaceCursorAccY += ddy * cursorSpeedMultiplier(ddy, dt);
                     while (!spaceCursorVertical && spaceCursorAccX >= cursorStepPx) {
-                        spaceCursorStepped = true;
-                        handler.removeCallbacks(spacePickerRunnable);
+                        spaceCursorMoves();
                         listener.onCursorStep(true);
                         spaceCursorAccX -= cursorStepPx;
                         spaceCursorStepBaseX = x;
                         spaceCursorStepBaseY = y;
                     }
                     while (!spaceCursorVertical && spaceCursorAccX <= -cursorStepPx) {
-                        spaceCursorStepped = true;
-                        handler.removeCallbacks(spacePickerRunnable);
+                        spaceCursorMoves();
                         listener.onCursorStep(false);
                         spaceCursorAccX += cursorStepPx;
                         spaceCursorStepBaseX = x;
                         spaceCursorStepBaseY = y;
                     }
                     while (spaceCursorVertical && spaceCursorAccY >= lineStepPx) {
-                        spaceCursorStepped = true;
-                        handler.removeCallbacks(spacePickerRunnable);
+                        spaceCursorMoves();
                         listener.onCursorLine(true);
                         spaceCursorAccY -= lineStepPx;
                         spaceCursorStepBaseY = y;
                         spaceCursorStepBaseX = x;
                     }
                     while (spaceCursorVertical && spaceCursorAccY <= -lineStepPx) {
-                        spaceCursorStepped = true;
-                        handler.removeCallbacks(spacePickerRunnable);
+                        spaceCursorMoves();
                         listener.onCursorLine(false);
                         spaceCursorAccY += lineStepPx;
                         spaceCursorStepBaseY = y;
@@ -6998,9 +7000,10 @@ public class BlackBerryKeyboardView extends View {
                     return true;
                 }
 
-                if (spaceCursorModeActive) {
-
-                    spaceCursorModeActive = false;
+                // Held a little long without moving the cursor, it is still a space.
+                boolean cursorMoved = spaceCursorModeActive && spaceCursorStepped;
+                spaceCursorModeActive = false;
+                if (cursorMoved) {
                     touchDownKey = null;
                     visualPressedKey = null;
                     showPreview(null);
