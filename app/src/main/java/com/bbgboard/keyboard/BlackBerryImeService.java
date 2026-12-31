@@ -368,6 +368,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private LinearLayout gifBarRowView;
     private ModernIconView searchFieldIcon;
     private static final int SEARCH_ROW_DP = 48;
+    /** On a phone on its side: a 40dp box, close above its field. */
+    private static final int SEARCH_ROW_SIDEWAYS_DP = 42;
+    private static final int SEARCH_TOP_BOX_SIDEWAYS_DP = 47;
+    private LinearLayout searchFieldRow;
     /** The emoji search's results above its field. */
     /** The box above the fields is at least this tall (its margins included). */
     private static final int SEARCH_TOP_BOX_MIN_DP = 50;
@@ -1316,6 +1320,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         searchCol.addView(stickerMakeRow, lpMakeRow);
 
         LinearLayout searchRow = new LinearLayout(this);
+        searchFieldRow = searchRow;
         searchRow.setOrientation(LinearLayout.HORIZONTAL);
         searchRow.setGravity(Gravity.CENTER_VERTICAL);
         searchRow.setPadding(dp(6), 0, dp(10), 0);
@@ -2540,7 +2545,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         // Every field (emoji, GIF and sticker search, a new sticker) opens at the same height,
         // the sticker field's, so moving between them never changes the window's size. The field
         // sits on the keys; what a field has above it (results, the preview) fills up from there.
-        return dp(SEARCH_ROW_DP) + searchTopBoxPx();
+        return searchRowPx() + searchTopBoxPx();
     }
 
     /** The sticker preview's row: full height when the screen has room for it above the keys;
@@ -2601,29 +2606,50 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         keyboardView.setMaxHeightPx(open ? Math.max(1, roomAboveKeysPx() - searchBarHeightPx()) : 0);
     }
 
-    /** Fits the preview into its row: the hint under it only when the row has its full height. */
+    /** The row with the X and the field. */
+    private int searchRowPx() {
+        return dp(phoneSideways() ? SEARCH_ROW_SIDEWAYS_DP : SEARCH_ROW_DP);
+    }
+
+    /** A phone (or a foldable's outer screen) on its side, where the app has little room left:
+     *  every field over the keys is lower there, still one height for all of them. */
+    private boolean phoneSideways() {
+        Configuration c = getResources().getConfiguration();
+        return c.orientation == Configuration.ORIENTATION_LANDSCAPE && c.smallestScreenWidthDp < 600;
+    }
+
     /** The box above the fields with its margins: the sticker preview's full row where the
      *  screen has room, smaller on a short screen, never less than SEARCH_TOP_BOX_MIN_DP. */
     private int searchTopBoxPx() {
+        if (phoneSideways()) return dp(SEARCH_TOP_BOX_SIDEWAYS_DP);
         return Math.max(stickerMakeRowPx(), dp(SEARCH_TOP_BOX_MIN_DP));
     }
 
     /** Sizes the box above the fields, and the sticker preview inside it, to the bar. */
     private void fitSearchTopBox() {
         if (stickerMakeRow == null || stickerMakeStage == null) return;
-        int box = searchTopBoxPx() - dp(10);   // less its 8dp margin above and 2dp below
+        boolean sideways = phoneSideways();
+        int above = dp(sideways ? 6 : 8), below = dp(sideways ? 1 : 2);
+        int box = searchTopBoxPx() - dp(sideways ? 7 : 10);   // less those margins
         LinearLayout.LayoutParams lr = (LinearLayout.LayoutParams) stickerMakeRow.getLayoutParams();
         // The GIFs and stickers found run off the screen's edge, as they scroll that way.
         int right = searchingKlipy() ? 0 : dp(10);
-        if (lr.height != box || lr.rightMargin != right) {
+        if (lr.height != box || lr.rightMargin != right || lr.topMargin != above) {
             lr.height = box;
             lr.rightMargin = right;
+            lr.topMargin = above;
+            lr.bottomMargin = below;
             stickerMakeRow.setLayoutParams(lr);
         }
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) stickerMakeStage.getLayoutParams();
-        lp.height = Math.min(dp(STICKER_PREVIEW_DP), box - dp(10));
+        lp.height = Math.min(dp(STICKER_PREVIEW_DP), box - dp(sideways ? 6 : 10));
         lp.topMargin = 0;
         stickerMakeStage.setLayoutParams(lp);
+        ViewGroup.LayoutParams row = searchFieldRow.getLayoutParams();
+        if (row.height != searchRowPx()) {
+            row.height = searchRowPx();
+            searchFieldRow.setLayoutParams(row);
+        }
     }
 
     /**

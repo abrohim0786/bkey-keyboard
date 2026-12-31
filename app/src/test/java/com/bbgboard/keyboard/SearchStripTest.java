@@ -110,4 +110,19 @@ public class SearchStripTest {
         assertEquals(View.GONE, ((View) get("searchFieldCredit")).getVisibility());
         assertEquals("one height for every search", withStrip, ((View) get("gifSearchBar")).getLayoutParams().height);
     }
+
+    /** On its side a phone gets a lower field, one height for the GIFs, the emojis and a new sticker. */
+    @Test
+    @Config(qualifiers = "sw411dp-w843dp-h411dp-land")
+    public void onItsSideEverySearchIsLowerAndTheSame() throws Exception {
+        open(false);
+        int gifs = ((View) get("gifSearchBar")).getLayoutParams().height;
+        assertEquals(89, Math.round(gifs / ime.getResources().getDisplayMetrics().density));
+        ime.onEnterKey();
+        call("openEmojiSearchKeyboard");
+        assertEquals(gifs, ((View) get("gifSearchBar")).getLayoutParams().height);
+        ime.onEnterKey();
+        call("openStickerMaker");
+        assertEquals(gifs, ((View) get("gifSearchBar")).getLayoutParams().height);
+    }
 }
