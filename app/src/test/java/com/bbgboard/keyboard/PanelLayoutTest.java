@@ -1,5 +1,6 @@
 package com.bbgboard.keyboard;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import android.graphics.RectF;
@@ -109,6 +110,89 @@ public class PanelLayoutTest {
     @Config(qualifiers = "w900dp-h625dp-land")
     public void foldableSidewaysWithBarsTallestKeyboard() throws Exception {
         checkAll(false, 35, 127, 0, KeyboardPreferences.STYLE_GBOARD_MATERIAL);
+    }
+
+    /** The two buttons beside the keys (other side, full width) stay at the same place beside every
+     *  window, and the window open follows them: over to the other side, then to the full width. */
+    @Test
+    @Config(qualifiers = "w411dp-h843dp-port")
+    public void oneHandedButtonsWorkBesideEveryWindow() throws Exception { checkOneHandedButtons(100); }
+
+    @Test
+    @Config(qualifiers = "w360dp-h592dp-port")
+    public void oneHandedButtonsWorkOnASmallPhone() throws Exception {
+        checkOneHandedButtons(62);
+        checkOneHandedButtons(127);
+    }
+
+    private void checkOneHandedButtons(int heightPct) throws Exception {
+        List<String> windows = new ArrayList<>(java.util.Arrays.asList(
+                "keys", "tools", "clipboard", "text editing", "emoji", "emoji search", "text faces", "stickers"));
+        if (BuildConfig.GIF_ENABLED) windows.add("GIF");
+        for (String window : windows) {
+            BlackBerryImeService first = Robolectric.buildService(BlackBerryImeService.class).create().get();
+            KeyboardPreferences prefs = new KeyboardPreferences(first);
+            prefs.setKeyboardScale(heightPct / 100f * KeyboardPreferences.DEFAULT_KEYBOARD_SCALE);
+            prefs.setOneHandedMode(1);
+            ime = Robolectric.buildService(BlackBerryImeService.class).create().get();
+            frame = ime.onCreateInputView();
+            settle();
+            float above = frame.getHeight() - middle("oneHandedSwitchBtn");
+            open(window);
+            settle();
+            View root = (View) get("rootContainer");
+            for (int side = 1; side <= 2; side++) {
+                check(window + " one-handed " + side);
+                for (String b : new String[]{"oneHandedSwitchBtn", "oneHandedRestoreBtn"}) {
+                    View btn = (View) get(b);
+                    assertEquals(window + " " + b, View.VISIBLE, btn.getVisibility());
+                    float left = offset(btn)[0];
+                    float mid = left + btn.getWidth() / 2f;
+                    assertTrue(window + " " + b + " on the free side", side == 1 ? mid > root.getWidth() * 0.87f : mid < root.getWidth() * 0.13f + 1);
+                }
+                assertEquals(window + ": the buttons stay in place", above, frame.getHeight() - middle("oneHandedSwitchBtn"), 1.5f);
+                if (side == 1) {
+                    ((View) get("oneHandedSwitchBtn")).performClick();
+                    settle();
+                }
+            }
+            ((View) get("oneHandedRestoreBtn")).performClick();
+            settle();
+            check(window + " full width again");
+            assertEquals(window, View.GONE, ((View) get("oneHandedSwitchBtn")).getVisibility());
+            int restored = frame.getHeight();
+            // As tall as when the same window opens at full width.
+            call("showKeyboardMain");
+            settle();
+            open(window);
+            settle();
+            assertEquals(window + ": height", frame.getHeight(), restored, 1.5f);
+        }
+        assertTrue(String.join("\n", problems), problems.isEmpty());
+    }
+
+    private void open(String window) throws Exception {
+        switch (window) {
+            case "tools": call("showToolsPanel"); break;
+            case "clipboard": ime.onToggleClipboardMenu(); break;
+            case "text editing":
+                ime.onToggleClipboardMenu();
+                Method edit = BlackBerryImeService.class.getDeclaredMethod("showTextEditPanel", boolean.class);
+                edit.setAccessible(true);
+                edit.invoke(ime, true);
+                break;
+            case "emoji": ime.onToggleEmoji(); break;
+            case "emoji search": ime.onToggleEmoji(); call("openEmojiSearchKeyboard"); break;
+            case "text faces": ime.onToggleEmoji(); call("showKaomojiPanel"); break;
+            case "stickers": ime.onToggleEmoji(); call("showStickerPanel"); break;
+            case "GIF": ime.onToggleEmoji(); call("showGifPanel"); break;
+            default: break;
+        }
+    }
+
+    private float middle(String button) throws Exception {
+        View b = (View) get(button);
+        return offset(b)[1] + b.getTranslationY() + b.getHeight() / 2f;
     }
 
     private BlackBerryImeService ime;

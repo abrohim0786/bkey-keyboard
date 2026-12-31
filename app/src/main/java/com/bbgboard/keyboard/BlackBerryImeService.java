@@ -1250,6 +1250,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             soundController.playKeyClick();
         });
         rootContainer.addView(oneHandedRestoreBtn, new FrameLayout.LayoutParams(dp(40), dp(40)));
+        keyboardView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (b - t != ob - ot) liftOneHandedButtons();
+        });
 
         // Gboard-style search: a solid bar over the keys with an X, then the field with a magnifier.
         // Emoji search adds a row of matching emoji above the field.
@@ -2913,6 +2916,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private void applyOneHandedMode() {
         if (keyboardView == null) return;
+        int widthBefore = keyboardLayoutWidth();
         int mode = oneHandedModeNow();
         FrameLayout.LayoutParams lp;
         if (mode == 0) {
@@ -2927,11 +2931,37 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (gifSearchFocused) lp.topMargin = searchBarHeightPx();
         keyboardView.setLayoutParams(lp);
         matchSearchBarToKeyboard();
+        if (keyboardView.getVisibility() == View.GONE && keyboardView.getHeight() > 0) {
+            // Behind an open window the keys aren't laid out, and the window takes its size from them.
+            int w = keyboardLayoutWidth();
+            keyboardView.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            keyboardView.layout(0, 0, w, keyboardView.getMeasuredHeight());
+        }
         // The emoji and clipboard panels follow the keyboard sideways.
         matchDrawerHeightToKeyboard(clipboardDrawerView);
         matchEmojiDrawerHeight();
         matchDrawerHeightToKeyboard(toolsPanelView);
+        if (keyboardLayoutWidth() != widthBefore) fitOpenPanelToWidth();
         updateOneHandedSwitchButton();
+    }
+
+    /** The window open over the keys is filled again for its new width, on the page it was showing. */
+    private void fitOpenPanelToWidth() {
+        if (keyboardView.getVisibility() == View.VISIBLE) return;
+        dismissClipMenu();
+        refreshBottomBarGeometry();
+        if (toolsPanelView != null && toolsPanelView.getVisibility() == View.VISIBLE) refreshToolsPanel();
+        if (emojiDrawerView == null || emojiDrawerView.getVisibility() != View.VISIBLE) return;
+        if (gifPanelShown) refillGifPage();
+        else if (stickerShown) showStickerPanel();
+        else if (kaomojiShown) showKaomojiCategory(kaomojiCategory);
+        else {
+            int category = activeEmojiCategory;
+            rebuildEmojiSections();
+            scrollEmojiToStart();
+            if (category > 0) scrollEmojiToSectionOnceLaidOut(category);
+        }
     }
 
     /** Whether the current field itself lets the keyboard learn (not a password or no-learning field). */
@@ -2954,7 +2984,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     /** Keeps the two side buttons readable on any theme: dark icon on light shells, white on dark. */
     private void styleOneHandedButtons() {
         // Silver: the strip beside the keys has the navigation bar's color (slate), not the panels' grey.
-        boolean silver = keyboardView != null && keyboardView.isSilverTheme();
+        boolean silver = keyboardView != null && keyboardView.isSilverTheme() && keyboardView.getVisibility() == View.VISIBLE;
         int shell = silver ? keyboardView.getSideStripColor() : shellC();
         double lum = (0.299 * Color.red(shell) + 0.587 * Color.green(shell) + 0.114 * Color.blue(shell)) / 255.0;
         int ink = lum > 0.55 ? Color.parseColor("#374151") : silver ? Color.parseColor("#F1F5F9") : labelC();
@@ -2977,15 +3007,14 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (oneHandedSwitchBtn == null) return;
         styleOneHandedButtons();
         int mode = oneHandedModeNow();
-        boolean keyboardShown = keyboardView != null && keyboardView.getVisibility() == View.VISIBLE;
-        if (mode == 0 || !keyboardShown) {
+        if (mode == 0 || keyboardView == null) {
             oneHandedSwitchBtn.setVisibility(View.GONE);
             if (oneHandedRestoreBtn != null) oneHandedRestoreBtn.setVisibility(View.GONE);
             return;
         }
 
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) oneHandedSwitchBtn.getLayoutParams();
-        lp.gravity = Gravity.CENTER_VERTICAL | (mode == 1 ? Gravity.RIGHT : Gravity.LEFT);
+        lp.gravity = Gravity.BOTTOM | (mode == 1 ? Gravity.RIGHT : Gravity.LEFT);
         // Centered in the free strip beside the keyboard, which is narrow on small phones.
         int side = Math.max(0, (getResources().getDisplayMetrics().widthPixels - keyboardLayoutWidth() - dp(40)) / 2);
         lp.rightMargin = mode == 1 ? side : 0;
@@ -2999,9 +3028,17 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             lpR.rightMargin = lp.rightMargin;
             lpR.leftMargin = lp.leftMargin;
             oneHandedRestoreBtn.setLayoutParams(lpR);
-            oneHandedRestoreBtn.setTranslationY(-dp(48));
             oneHandedRestoreBtn.setVisibility(View.VISIBLE);
         }
+        liftOneHandedButtons();
+    }
+
+    /** Beside the middle of the keys, and at the same place when a taller window is open over them. */
+    private void liftOneHandedButtons() {
+        if (oneHandedSwitchBtn == null || oneHandedRestoreBtn == null || keyboardView == null) return;
+        int up = Math.max(0, (keyboardView.getHeight() - dp(40)) / 2);
+        oneHandedSwitchBtn.setTranslationY(-up);
+        oneHandedRestoreBtn.setTranslationY(-up - dp(48));
     }
 
     /** The keyboard's width as set by one-handed mode (the panels follow it), even before layout. */
@@ -7460,6 +7497,21 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
     }
 
+    /** Back to a category after the page was made again, in the frame that first shows it. */
+    private void scrollEmojiToSectionOnceLaidOut(final int index) {
+        if (emojiScroll == null || index >= emojiSectionHeaders.size()) return;
+        updateEmojiTabHighlight(index);
+        final View header = emojiSectionHeaders.get(index);
+        emojiScroll.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                ViewTreeObserver live = emojiScroll.getViewTreeObserver();
+                if (live.isAlive()) live.removeOnPreDrawListener(this);
+                emojiScroll.scrollTo(0, header.getTop());
+                return true;
+            }
+        });
+    }
+
     private void scrollToEmojiSection(int index) {
         if (gifPanelShown) hideGifPanel();
         if (emojiScroll == null || index < 0 || index >= emojiSectionHeaders.size()) return;
@@ -7776,7 +7828,18 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             showGifTab(keyboardPrefs.getRecentGifs().isEmpty() ? GIF_TAB_TRENDING : GIF_TAB_RECENT);
         } else if (gifTab != GIF_TAB_RECENT && !gifLastLoadedLangCode.equals(activeLangCode)) {
             loadGifResults(gifLastQuery.isEmpty(), gifLastQuery);
+        } else if (gifFilledWidth != gifGridWidth()) {
+            refillGifPage();   // one-handed mode was turned on or off since
         }
+    }
+
+    /** The width the GIFs shown were laid out for. */
+    private int gifFilledWidth;
+
+    /** The same GIF tab or search again, for the panel's new width. */
+    private void refillGifPage() {
+        if (gifTab == GIF_TAB_RECENT) showGifTab(GIF_TAB_RECENT);
+        else if (gifLastQuery != null) loadGifResults(gifLastQuery.isEmpty(), gifLastQuery);
     }
 
     private void hideGifPanel() {
@@ -7948,8 +8011,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
         List<String> faces = idx < 0 ? keyboardPrefs.getRecentKaomoji() : java.util.Arrays.asList(Kaomoji.FACES[idx]);
         kaomojiGrid.removeAllViews();
-        int width = emojiDrawerView != null && emojiDrawerView.getWidth() > 0
-                ? emojiDrawerView.getWidth() : getResources().getDisplayMetrics().widthPixels;
+        int width = keyboardLayoutWidth();
         int cellW = (width - kaomojiGrid.getPaddingLeft() - kaomojiGrid.getPaddingRight()) / 4;
         float maxSp = 15f, minSp = 9f;
         for (final String face : faces) {
@@ -8161,8 +8223,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private static final int KLIPY_STICKER_PHONE_CELL_DP = 100;
 
     private int klipyStickerColumns() {
-        int width = emojiDrawerView != null && emojiDrawerView.getWidth() > 0
-                ? emojiDrawerView.getWidth() : getResources().getDisplayMetrics().widthPixels;
+        int width = keyboardLayoutWidth();
         width -= klipyStickerList.getPaddingLeft() + klipyStickerList.getPaddingRight();
         return movingGridColumns(width, KLIPY_STICKER_COLUMNS, KLIPY_STICKER_PHONE_CELL_DP);
     }
@@ -8431,8 +8492,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     private void addKlipyStickerTiles(GridLayout grid, List<KlipyClient.StickerResult> stickers, boolean isRecent) {
         int cols = grid.getColumnCount();
-        int width = emojiDrawerView != null && emojiDrawerView.getWidth() > 0
-                ? emojiDrawerView.getWidth() : getResources().getDisplayMetrics().widthPixels;
+        int width = keyboardLayoutWidth();
         int cell = (width - klipyStickerList.getPaddingLeft() - klipyStickerList.getPaddingRight()) / cols;
         for (final KlipyClient.StickerResult st : stickers) {
             ImageView iv = new ImageView(this);
@@ -8521,8 +8581,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     private void fillStickerGrid() {
         String lang = keyboardView != null ? keyboardView.getActiveLanguageCode() : KeyboardPreferences.LANG_EN;
         final String[] phrases = StickerPhrases.forLanguage(lang);
-        int width = emojiDrawerView != null && emojiDrawerView.getWidth() > 0
-                ? emojiDrawerView.getWidth() : getResources().getDisplayMetrics().widthPixels;
+        int width = keyboardLayoutWidth();
         final int cell = (width - stickerGrid.getPaddingLeft() - stickerGrid.getPaddingRight()) / 3;
         String key = lang + ":" + cell;
         if (!key.equals(stickerPreviewKey)) {
@@ -9617,6 +9676,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     }
 
     private void fillGifSections(List<KlipyClient.GifResult> recents, List<KlipyClient.GifResult> main, boolean isSearch) {
+        gifFilledWidth = gifGridWidth();
         gifGrid.removeAllViews();
         if (!recents.isEmpty()) {
             TextView recentHeader = gifSectionHeader(uiText("آخر ما استخدمته", "Recently used", "Usados recientemente"));
@@ -9648,8 +9708,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
     /** The GIF grid's width inside its side margins. */
     private int gifGridWidth() {
-        int panelW = (gifPanel != null && gifPanel.getWidth() > 0) ? gifPanel.getWidth() : rootContentWidth();
-        return panelW - gifGrid.getPaddingLeft() - gifGrid.getPaddingRight();
+        return keyboardLayoutWidth() - gifGrid.getPaddingLeft() - gifGrid.getPaddingRight();
     }
 
     /** Columns of a grid of moving pictures: as many as keep each about its size on a phone
