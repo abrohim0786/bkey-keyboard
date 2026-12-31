@@ -1259,17 +1259,23 @@ public class MainActivity extends Activity {
         b.setBackground(g);
         b.setElevation(4f * density);
         b.setClickable(true);
-        b.setOnTouchListener((v, e) -> {
+        pressIn(b);
+        return b;
+    }
+
+    /** The button shrinks a little under the finger and springs back when it lifts. */
+    private static void pressIn(View button) {
+        button.setOnTouchListener((v, e) -> {
             if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) {
-                v.animate().scaleX(0.96f).scaleY(0.96f).setDuration(90).start();
+                v.animate().scaleX(0.96f).scaleY(0.96f).setStartDelay(0).setDuration(90)
+                        .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
             } else if (e.getAction() == android.view.MotionEvent.ACTION_UP
                     || e.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
-                v.animate().scaleX(1f).scaleY(1f).setDuration(160)
+                v.animate().scaleX(1f).scaleY(1f).setStartDelay(0).setDuration(160)
                         .setInterpolator(new android.view.animation.OvershootInterpolator(2f)).start();
             }
             return false;
         });
-        return b;
     }
 
     private String getThemeAndStyleSummary() {
@@ -1343,6 +1349,7 @@ public class MainActivity extends Activity {
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         b.addView(t);
         b.setOnClickListener(onClick);
+        pressIn(b);
         return b;
     }
 
@@ -4559,12 +4566,7 @@ public class MainActivity extends Activity {
         // Moved here from the training card, same look.
         View clearAll = createGradientButton(ModernIconView.ICON_TRASH,
                 tr("مسح جميع الكلمات المتعلمة", "Clear all learned words"),
-                Color.parseColor("#EF4444"), Color.parseColor("#B91C1C"), v -> {
-            predictionEngine.clearAllLearnedData();
-            prefs.clearAutoCorrectExceptions();
-            showCoolToast(tr("تم مسح جميع الكلمات المتعلمة", "All learned words were cleared"), false);
-            reopenKeepingScroll(this::openLearnedWordsScreen);
-        });
+                Color.parseColor("#EF4444"), Color.parseColor("#B91C1C"), v -> confirmClearLearnedWords());
         ((LinearLayout.LayoutParams) clearAll.getLayoutParams()).bottomMargin = dp(12);
         root.addView(clearAll);
 
@@ -5144,6 +5146,7 @@ public class MainActivity extends Activity {
         card.addView(texts);
 
         card.setOnClickListener(onClick);
+        pressIn(card);
         card.setAlpha(0f);
         card.setTranslationY(dp(20));
         card.animate().alpha(1f).translationY(0f).setStartDelay(delayMs).setDuration(380)
@@ -5397,19 +5400,38 @@ public class MainActivity extends Activity {
 
 
     private void confirmResetTypingStats() {
+        askFirst(tr("تصفير إحصائيات الكتابة؟", "Reset typing stats?"),
+                tr("ترجع كل الأرقام وقائمة الأخطاء إلى الصفر. الكلمات المتعلّمة تبقى.",
+                        "All counters and the typo list go back to zero. Learned words are kept."),
+                tr("تصفير", "Reset"), () -> {
+                    prefs.resetTypingStats();
+                    showCoolToast(tr("تم تصفير الإحصائيات", "Typing stats reset"), false);
+                    reopenKeepingScroll(this::openStatsScreen);
+                });
+    }
+
+    private void confirmClearLearnedWords() {
+        askFirst(tr("مسح جميع الكلمات المتعلمة؟", "Clear all learned words?"),
+                tr("ينسى الكيبورد كل الكلمات التي تعلّمها منك. لا يمكن التراجع عن ذلك.",
+                        "The keyboard will forget every word it learned from you. This can't be undone."),
+                tr("مسح", "Clear"), () -> {
+                    predictionEngine.clearAllLearnedData();
+                    prefs.clearAutoCorrectExceptions();
+                    showCoolToast(tr("تم مسح جميع الكلمات المتعلمة", "All learned words were cleared"), false);
+                    reopenKeepingScroll(this::openLearnedWordsScreen);
+                });
+    }
+
+    /** Asks before something that can't be brought back; only the button named {@code yes} does it. */
+    private void askFirst(String title, String message, String yes, Runnable then) {
         int theme = prefs.isAppDarkMode()
                 ? android.R.style.Theme_DeviceDefault_Dialog_Alert
                 : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert;
         android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this, theme)
-                .setTitle(tr("تصفير إحصائيات الكتابة؟", "Reset typing stats?"))
-                .setMessage(tr("ترجع كل الأرقام وقائمة الأخطاء إلى الصفر. الكلمات المتعلّمة تبقى.",
-                        "All counters and the typo list go back to zero. Learned words are kept."))
+                .setTitle(title)
+                .setMessage(message)
                 .setNegativeButton(tr("إلغاء", "Cancel"), null)
-                .setPositiveButton(tr("تصفير", "Reset"), (d, w) -> {
-                    prefs.resetTypingStats();
-                    showCoolToast(tr("تم تصفير الإحصائيات", "Typing stats reset"), false);
-                    reopenKeepingScroll(this::openStatsScreen);
-                })
+                .setPositiveButton(yes, (d, w) -> then.run())
                 .create();
         // Some phones (Samsung) put alert dialogs at the bottom of the screen: this one sits in the middle.
         if (dialog.getWindow() != null) dialog.getWindow().setGravity(Gravity.CENTER);

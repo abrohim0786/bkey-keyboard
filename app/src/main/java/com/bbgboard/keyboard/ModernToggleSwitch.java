@@ -70,7 +70,7 @@ public class ModernToggleSwitch extends View {
         if (animator != null) animator.cancel();
         if (animate && changed) {
             animator = ValueAnimator.ofFloat(thumbPos, isChecked ? 1f : 0f);
-            animator.setDuration(160);
+            animator.setDuration(240);
             animator.setInterpolator(new DecelerateInterpolator());
             animator.addUpdateListener(a -> {
                 thumbPos = (float) a.getAnimatedValue();
@@ -136,7 +136,10 @@ public class ModernToggleSwitch extends View {
         float thumbCy = h / 2f;
 
         thumbPaint.setColor(thumbColor);
-        canvas.drawCircle(thumbCx, thumbCy, thumbRadius, thumbPaint);
+        // On its way across the circle stretches, widest halfway, and is round again at both ends.
+        float stretch = (float) Math.sin(Math.PI * thumbPos);
+        float halfW = thumbRadius + stretch * travel * 0.28f, halfH = thumbRadius * (1f - 0.1f * stretch);
+        canvas.drawRoundRect(thumbCx - halfW, thumbCy - halfH, thumbCx + halfW, thumbCy + halfH, halfH, halfH, thumbPaint);
 
         int iconColor = blendColor(iconOffColor, iconOnColor, thumbPos);
         iconPaint.setColor(iconColor);
