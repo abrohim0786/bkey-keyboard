@@ -1354,22 +1354,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         lpField.leftMargin = dp(4);
         searchRow.addView(gifBarRow, lpField);
 
-        gifQueryDisplay = new TextView(this);
-        gifQueryDisplay.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-        gifQueryDisplay.setSingleLine(true);
-        gifQueryDisplay.setGravity(Gravity.CENTER_VERTICAL);
-        gifQueryDisplay.setEllipsize(android.text.TextUtils.TruncateAt.START);
-        gifQueryDisplay.setPadding(dp(14), 0, dp(6), 0);
-        gifBarRow.addView(gifQueryDisplay, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
-
-        if (BuildConfig.GIF_ENABLED) {
-            searchFieldCredit = buildKlipyCredit();
-            LinearLayout.LayoutParams lpCredit = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lpCredit.leftMargin = dp(8);
-            gifBarRow.addView(searchFieldCredit, lpCredit);
-        }
-
         searchFieldIcon = new ModernIconView(this, ModernIconView.ICON_SEARCH, labelC(), Color.TRANSPARENT);
         searchFieldIcon.setStyle(0.9f, 1.7f);
         // In the GIF and sticker search the magnifier searches, like Enter (the emoji search
@@ -1381,8 +1365,23 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             closeGifSearchKeyboard(true);
         });
         LinearLayout.LayoutParams lpMag = new LinearLayout.LayoutParams(dp(29), dp(29));
-        lpMag.rightMargin = dp(10);
+        lpMag.setMarginStart(dp(10));
         gifBarRow.addView(searchFieldIcon, lpMag);
+
+        gifQueryDisplay = new TextView(this);
+        gifQueryDisplay.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+        gifQueryDisplay.setSingleLine(true);
+        gifQueryDisplay.setGravity(Gravity.CENTER_VERTICAL);
+        gifQueryDisplay.setEllipsize(android.text.TextUtils.TruncateAt.START);
+        gifBarRow.addView(gifQueryDisplay, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+
+        if (BuildConfig.GIF_ENABLED) {
+            searchFieldCredit = buildKlipyCredit();
+            LinearLayout.LayoutParams lpCredit = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lpCredit.setMargins(dp(12), 0, dp(12), 0);
+            gifBarRow.addView(searchFieldCredit, lpCredit);
+        }
 
         // Writing a sticker: a check at the field's end saves it (Enter does too).
         stickerSaveBtn = new ModernIconView(this, ModernIconView.ICON_CHECK, labelC(), Color.TRANSPARENT);
@@ -9200,6 +9199,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     /** The bar shows the GIF field, or the emoji field with its results beside the typed words. */
     private void applySearchBarMode() {
         if (gifQueryDisplay == null) return;
+        // The words follow the magnifier; a new sticker's field has none.
+        gifQueryDisplay.setPaddingRelative(dp(stickerMakeMode ? 14 : 6), 0, dp(emojiSearchMode ? 14 : 6), 0);
         if (emojiSearchResultsScroll != null) {
             emojiSearchResultsScroll.setVisibility(emojiSearchMode ? View.VISIBLE : View.GONE);
         }
