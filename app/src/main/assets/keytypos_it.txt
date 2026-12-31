@@ -815,7 +815,6 @@ sdmpre	sempre
 sdnza	senza
 sebti	senti
 sebza	senza
-sejti	senti
 sejza	senza
 sekbra	sembra
 sekpre	sempre

@@ -34,6 +34,7 @@ public class PlainSlipTest {
                 {"ru", "монго", "много"}, {"uk", "данних", "даних"}, {"cs", "jeslti", "jestli"},
                 {"fa", "تالش", null}, {"fa", "وزرات", "وزارت"}, {"ur", "ااور", "اور"},
                 {"hi", "हैैं", "हैं"}, {"bn", "মানুুষ", "মানুষ"}, {"el", "ευατό", "εαυτό"},
+                {"hu", "holnpa", "holnap"}, {"hu", "ottthon", "otthon"},
         };
         for (String[] s : slips) assertEquals(s[0] + " " + s[1], s[2], engine(s[0]).findAutoCorrection(s[1], false, false));
     }
@@ -45,6 +46,7 @@ public class PlainSlipTest {
                 {"fil", "uusap iiba team damit boss"}, {"fa", "خودمم کوتاهه پیشش اشتباهه"}, {"vi", "hoaa"},
                 {"hi_latn", "naaam"}, {"nl", "latten edel better"}, {"bn", "ব্যাংকক"}, {"hi", "मसाज"}, {"ur", "دافع"},
                 {"pt", "sito fiat"}, {"tr", "başak şükrü"}, {"de", "mall loos"},
+                {"hu", "szál hall vannak megy meggy varr mar meg"},
         };
         for (String[] w : words) {
             PredictionEngine e = engine(w[0]);
@@ -60,6 +62,7 @@ public class PlainSlipTest {
                 {"pl", "warsza", "Warszawa"}, {"ro", "chiși", "Chișinău"}, {"sv", "helsing", "Helsingfors"}, {"sw", "dodo", "Dodoma"},
                 {"sw", "nairo", "Nairobi"}, {"el", "λευκωσ", "Λευκωσία"}, {"el", "αθήν", "Αθήνα"}, {"tr", "ankar", "Ankara"},
                 {"cs", "prah", "Praha"}, {"fil", "Mayni", "Maynila"}, {"hi_latn", "delh", "delhi"}, {"fr", "bruxe", "Bruxelles"}, {"ca", "barcel", "Barcelona"},
+                {"hu", "budap", "Budapest"}, {"hu", "magyaro", "Magyarország"},
         };
         for (String[] c : cities) {
             List<String> bar = engine(c[0]).getThreeSuggestions(c[1], "", "", c[0].equals("ar"));

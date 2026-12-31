@@ -15,7 +15,7 @@
 ![Release](https://img.shields.io/github/v/release/snooptiger9/bkey-keyboard)
 ![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsnooptiger9%2Fbkey-keyboard%2Fmain%2Fstats%2Fdownloads-badge.json)
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-A4C639?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/Languages-English%20%2B27-blueviolet)
+![Languages](https://img.shields.io/badge/Languages-English%20%2B28-blueviolet)
 ![License](https://img.shields.io/github/license/snooptiger9/bkey-keyboard?color=yellow)
 ![Last Commit](https://img.shields.io/github/last-commit/snooptiger9/bkey-keyboard?color=0891B2)
 [![Google Play](https://img.shields.io/badge/Google%20Play-v348.0-01875F?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.snooptiger9.bkey)
@@ -52,7 +52,7 @@ Si te resulta útil, una <img src="docs/icons/star.svg" width="22" height="22" a
 **teclado clásico**, con más personalización y funciones extra: desliza hacia arriba sobre cualquier
 sugerencia para aceptarla al instante, y desliza hacia los lados sobre la fila de letras (dirección
 configurable) para borrar rápido en lugar de pulsar la tecla de retroceso una y otra vez. Es
-totalmente compatible con árabe, inglés, español, francés, hindi, urdu, portugués, ruso, alemán y +18 más, con una experiencia cuidada para cada idioma.
+totalmente compatible con árabe, inglés, español, francés, hindi, urdu, portugués, ruso, alemán y +19 más, con una experiencia cuidada para cada idioma.
 <br>
 
 <a id="es-features"></a>

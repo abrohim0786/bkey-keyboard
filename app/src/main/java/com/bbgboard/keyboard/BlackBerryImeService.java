@@ -244,7 +244,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if ("enabled_languages".equals(key) || "hide_emoji_key".equals(key) || "space_swipe_lang_enabled".equals(key)
                 || "split_keyboard_mode".equals(key) || "french_layout".equals(key) || "dutch_layout".equals(key)
                 || "bangla_layout".equals(key) || "urdu_layout".equals(key) || "hindi_layout".equals(key) || "turkish_layout".equals(key)
-                || "czech_layout".equals(key)) {
+                || "czech_layout".equals(key) || "hungarian_layout".equals(key)) {
             // Languages turned on/off or reordered in Settings apply to the open keyboard at once.
             if ("enabled_languages".equals(key)) ImeSubtypes.sync(this, keyboardPrefs.getEnabledLanguages());
             if (keyboardView == null) return;
@@ -693,6 +693,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_CS.equals(code)) return CzechUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_CA.equals(code)) return CatalanUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_SV.equals(code)) return SwedishUi.EMOJI_CATEGORIES;
+        if (KeyboardPreferences.LANG_HU.equals(code)) return HungarianUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_SW.equals(code)) return SwahiliUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_EL.equals(code)) return GreekUi.EMOJI_CATEGORIES;
         if (KeyboardPreferences.LANG_VI.equals(code)) return VietnameseUi.EMOJI_CATEGORIES;
@@ -1741,6 +1742,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 : KeyboardPreferences.LANG_CS.equals(voiceLang) ? "cs-CZ"
                 : KeyboardPreferences.LANG_CA.equals(voiceLang) ? "ca-ES"
                 : KeyboardPreferences.LANG_SV.equals(voiceLang) ? "sv-SE"
+                : KeyboardPreferences.LANG_HU.equals(voiceLang) ? "hu-HU"
                 : KeyboardPreferences.LANG_SW.equals(voiceLang) ? "sw-KE"
                 : KeyboardPreferences.LANG_EL.equals(voiceLang) ? "el-GR"
                 : KeyboardPreferences.LANG_VI.equals(voiceLang) ? "vi-VN"
@@ -4318,6 +4320,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_CS.equals(code)) return CzechUi.get(en);
         if (KeyboardPreferences.LANG_CA.equals(code)) return CatalanUi.get(en);
         if (KeyboardPreferences.LANG_SV.equals(code)) return SwedishUi.get(en);
+        if (KeyboardPreferences.LANG_HU.equals(code)) return HungarianUi.get(en);
         if (KeyboardPreferences.LANG_SW.equals(code)) return SwahiliUi.get(en);
         if (KeyboardPreferences.LANG_EL.equals(code)) return GreekUi.get(en);
         if (KeyboardPreferences.LANG_VI.equals(code)) return VietnameseUi.get(en);

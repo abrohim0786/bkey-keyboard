@@ -43,6 +43,7 @@ public class SpellCheckerTest {
         real.add("cs", CzechTypos.all());
         real.add("ca", CatalanTypos.all());
         real.add("sv", SwedishTypos.all());
+        real.add("hu", HungarianTypos.all());
         real.add("sw", SwahiliTypos.all());
         real.add("tr", TurkishTypos.all());
         real.add("id", IndonesianTypos.all());
@@ -162,6 +163,8 @@ public class SpellCheckerTest {
         assertEquals("perquè", real.check("perque", Arrays.asList("es", "ca")));
         assertNull(real.check("varfor", Arrays.asList("en", "de")));
         assertEquals("varför", real.check("varfor", Arrays.asList("sv")));
+        assertEquals("muszáj", real.check("muszály", Arrays.asList("hu")));
+        assertEquals("köszönöm", real.check("koszonom", Arrays.asList("hu")));
         assertEquals("ambayo", real.check("ambyo", Arrays.asList("sw")));
     }
 

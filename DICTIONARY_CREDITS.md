@@ -482,3 +482,18 @@ the words of wordfreq, the 12,000 most common English words, first names and the
 (LibreOffice; Persian and Swedish from https://github.com/wooorm/dictionaries); real words it would
 have changed were added to extra_xx.txt, so they stay as typed. These lists were used only as filters
 and are not included.
+
+## Hungarian
+
+dict_hu.txt (20,000 words) was made for bkey. Words were ranked by how often they appear in the
+Hungarian OpenSubtitles v2024 (https://opus.nlpl.eu, http://www.opensubtitles.org), Tatoeba
+(CC-BY 2.0 FR, https://tatoeba.org), TED2020 and wordfreq (by Robyn Speer, data CC-BY-SA-4.0). A word was
+kept only when it is accepted by the LibreOffice Hunspell dictionary (hu_HU, by László Németh and
+Ferenc Godó; GPL, LGPL or MPL, https://github.com/LibreOffice/dictionaries). Names of people, found by their capital
+letters in the subtitles, English words and vulgar words (the LDNOOBW list and their other forms) were left out;
+the common places keep their capital. extra_hu.txt holds the next words and the common names, known but never suggested.
+
+HungarianTypos.java holds common misspellings, partly written for bkey and partly found in the same subtitles, and
+common words typed without their marks. keytypos_hu.txt was made from the neighbours of each key on the QWERTZ
+layout. pairs_hu.txt was counted in Tatoeba, TED2020 and the subtitles. The emoji words in emoji_kw/hu.txt come from
+Unicode CLDR (Unicode License). The Hunspell dictionary was used only as a filter and is not included.

@@ -10,7 +10,7 @@ Gestures:
 
 Typing:
 
-* 28 languages, each with its own dictionary and layout
+* 29 languages, each with its own dictionary and layout
 * Auto-correct, next-word suggestions and a spell checker
 * Learns your words on the device, with backup and restore
 * Text shortcuts and emoji suggestions

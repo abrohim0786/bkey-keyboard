@@ -15,7 +15,7 @@
 ![Release](https://img.shields.io/github/v/release/snooptiger9/bkey-keyboard)
 ![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsnooptiger9%2Fbkey-keyboard%2Fmain%2Fstats%2Fdownloads-badge.json)
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-A4C639?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/Languages-English%20%2B27-blueviolet)
+![Languages](https://img.shields.io/badge/Languages-English%20%2B28-blueviolet)
 ![License](https://img.shields.io/github/license/snooptiger9/bkey-keyboard?color=yellow)
 ![Last Commit](https://img.shields.io/github/last-commit/snooptiger9/bkey-keyboard?color=0891B2)
 [![Google Play](https://img.shields.io/badge/Google%20Play-v348.0-01875F?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.snooptiger9.bkey)
@@ -52,7 +52,7 @@ Si ce projet vous est utile, une <img src="docs/icons/star.svg" width="22" heigh
 **clavier classique**, avec plus de personnalisation et des fonctions en plus : glissez vers le haut sur une
 suggestion pour l'accepter aussitôt, et glissez sur le côté le long des lettres (direction
 configurable) pour effacer vite, au lieu de taper plusieurs fois sur retour arrière. Il prend en
-charge l'arabe, l'anglais, l'espagnol, le français, l'hindi, l'ourdou, le portugais, le russe, l'allemand et +18 autres, avec une expérience soignée pour chaque langue.
+charge l'arabe, l'anglais, l'espagnol, le français, l'hindi, l'ourdou, le portugais, le russe, l'allemand et +19 autres, avec une expérience soignée pour chaque langue.
 <br>
 
 <a id="fr-features"></a>

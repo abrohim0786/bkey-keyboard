@@ -698,6 +698,18 @@ public class TypingFlowTest {
     }
 
     @Test
+    public void hungarianFixesMisspellingsMissingMarksAndSlips() throws Exception {
+        useLanguage(KeyboardPreferences.LANG_HU);
+        type("koszonom muszály ", true);
+        assertEquals("köszönöm muszáj ", text());
+        type("ajkor ", true);   // the key next to K
+        assertEquals("köszönöm muszáj akkor ", text());
+        // Real words and names stay as typed.
+        type("mar meg kor Zsolt ", true);
+        assertEquals("köszönöm muszáj akkor mar meg kor Zsolt ", text());
+    }
+
+    @Test
     public void greekAddsTheTonosToAnEverydayWordAndKeepsRealWords() throws Exception {
         useLanguage(KeyboardPreferences.LANG_EL);
         type("ευχαριστω ", true);

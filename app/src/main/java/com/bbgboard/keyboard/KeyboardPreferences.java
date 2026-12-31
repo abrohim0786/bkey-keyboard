@@ -84,13 +84,14 @@ public class KeyboardPreferences {
     public static final String LANG_CS = "cs";
     public static final String LANG_CA = "ca";
     public static final String LANG_SV = "sv";
+    public static final String LANG_HU = "hu";
     public static final String LANG_SW = "sw";
     public static final String LANG_EL = "el";
     public static final String LANG_VI = "vi";
     /** Hinglish: Hindi written in Latin letters (hi-Latn). */
     public static final String LANG_HI_LATN = "hi_latn";
     // Every language the keyboard knows how to type in, in the order they're offered in settings.
-    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR, LANG_FIL, LANG_IT, LANG_MS, LANG_PL, LANG_NL, LANG_UK, LANG_RO, LANG_CS, LANG_CA, LANG_SV, LANG_SW, LANG_EL, LANG_VI, LANG_HI_LATN};
+    public static final String[] ALL_LANGUAGES = {LANG_AR, LANG_EN, LANG_ES, LANG_HI, LANG_FR, LANG_UR, LANG_ID, LANG_BN, LANG_PT, LANG_PT_BR, LANG_RU, LANG_DE, LANG_FA, LANG_TR, LANG_FIL, LANG_IT, LANG_MS, LANG_PL, LANG_NL, LANG_UK, LANG_RO, LANG_CS, LANG_CA, LANG_SV, LANG_SW, LANG_EL, LANG_VI, LANG_HI_LATN, LANG_HU};
 
     public static final int SWIPE_SOUND_BB_AIR_FLICK = 0;
     public static final int SWIPE_SOUND_VELVET_BRUSH = 1;
@@ -1465,6 +1466,15 @@ public class KeyboardPreferences {
 
     public void setCzechLayout(int mode) {
         prefs.edit().putInt("czech_layout", mode == 1 ? 1 : 0).apply();
+    }
+
+    /** Hungarian: 0 = QWERTZ (default), 1 = QWERTY. */
+    public int getHungarianLayout() {
+        return prefs.getInt("hungarian_layout", 0);
+    }
+
+    public void setHungarianLayout(int mode) {
+        prefs.edit().putInt("hungarian_layout", mode == 1 ? 1 : 0).apply();
     }
 
     /** Turkish: 0 = QWERTY (default, as on Gboard), 1 = Türkçe-Q. */
