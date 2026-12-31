@@ -29,7 +29,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
-/** The key preview: 2dp over the keys beside it and past the row above, just above its key, its letter inside and never smaller than on the key. */
+/** The key preview: 2dp over the keys beside it and past the row above (or the small one, a little bigger than its key), just above its key, its letter inside and never smaller than on the key. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w390dp-h844dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -71,8 +71,17 @@ public class KeyPreviewTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     public void everyLetterFitsItsPreview() throws Exception {
+        everyLetterFits(0);
+    }
+
+    @Test
+    public void everyLetterFitsTheSmallPreview() throws Exception {
+        everyLetterFits(1);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void everyLetterFits(int previewSize) throws Exception {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         Method preview = BlackBerryKeyboardView.class.getDeclaredMethod("showPreview", BlackBerryKeyboardView.KeyDef.class);
         preview.setAccessible(true);
@@ -88,6 +97,7 @@ public class KeyPreviewTest {
                 prefs.setBanglaLayout(2);
                 prefs.setHindiLayout(1);
                 prefs.setKeyFontScale(text);
+                prefs.setKeyPreviewSize(previewSize);
                 prefs.setKeyboardScale("", size);
                 BlackBerryKeyboardView v = show(activity, prefs, lang, 110);
                 float keySize = ((Paint) get(v, "mainTextPaint")).getTextSize();
@@ -102,8 +112,10 @@ public class KeyPreviewTest {
                         shape.invoke(v, k, key);   // the key as drawn
                         assertEquals(id, 6f * dp, key.top - box.bottom, 1.1f);
                         float rowStep = r == 0 ? k.rect.height() : k.rect.top - rows.get(r - 1).get(0).rect.top;
-                        assertEquals(id, Math.max(Math.min(key.width(), key.height()) * 1.13f, rowStep - 4f * dp), box.height(), 2.1f);
-                        assertEquals(id, k.rect.width() * 2f - key.width() + 4f * dp, box.width(), 1.1f);
+                        boolean small = previewSize == 1;
+                        assertEquals(id, small ? key.height() * 1.13f
+                                : Math.max(Math.min(key.width(), key.height()) * 1.13f, rowStep - 4f * dp), box.height(), 2.1f);
+                        assertEquals(id, small ? key.width() * 1.13f : k.rect.width() * 2f - key.width() + 4f * dp, box.width(), 1.1f);
                         View layer = v.keyPreviewLayer();
                         Paint p = (Paint) get(layer, "textPaint");
                         String label = (String) get(layer, "label");
@@ -114,7 +126,7 @@ public class KeyPreviewTest {
                         RectF letter = new RectF(x + ink.left, y + ink.top, x + ink.right, y + ink.bottom);
                         assertTrue(id + " " + letter + " in " + box, letter.left >= -0.6f && letter.top >= -0.6f
                                 && letter.right <= box.width() + 0.6f && letter.bottom <= box.height() + 0.6f);
-                        assertTrue(id, p.getTextSize() >= keySize * 0.999f && p.getTextSize() <= keySize * 1.301f);
+                        assertTrue(id, p.getTextSize() >= keySize * 0.999f && p.getTextSize() <= keySize * (small ? 1.201f : 1.301f));
                     }
                 }
             }

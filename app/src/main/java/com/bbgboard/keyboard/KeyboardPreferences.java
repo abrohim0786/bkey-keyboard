@@ -157,6 +157,15 @@ public class KeyboardPreferences {
         prefs.edit().putBoolean("key_preview_popup_enabled", enabled).apply();
     }
 
+    /** The key popup's size: 0 = large, 1 = small. */
+    public int getKeyPreviewSize() {
+        return prefs.getInt("key_preview_size", 0);
+    }
+
+    public void setKeyPreviewSize(int size) {
+        prefs.edit().putInt("key_preview_size", size).apply();
+    }
+
     public boolean isOtpSuggestEnabled() {
         return prefs.getBoolean("otp_suggest_enabled", false);
     }

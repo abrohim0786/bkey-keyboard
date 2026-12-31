@@ -125,6 +125,7 @@ final class SettingsSearch {
         opt(GESTURES, "أنميشن طيران الكلمة", "Flying-word animation");
         opt(GESTURES, "أنميشن ارتداد الزر عند الضغط", "Key bounce animation on press");
         opt(GESTURES, "بوب أب معاينة الحرف عند اللمس", "Popup on key press");
+        opt(GESTURES, "حجم البوب أب", "Popup size");
         opt(GESTURES, "السحب الأفقي لمسح كلمة كاملة", "Horizontal swipe to delete a whole word");
         opt(GESTURES, "تسريع السحب للمسح", "Faster swipe-delete");
         opt(GESTURES, "اتجاه السحب للمسح", "Swipe-to-delete direction");

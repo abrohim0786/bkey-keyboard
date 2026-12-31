@@ -4825,12 +4825,30 @@ public class MainActivity extends Activity {
                 checked -> prefs.setKeyBounceAnimationEnabled(checked)
         ));
 
-        gestTiles.add(createSwitchTile(
+        // The key popup on/off, and under it, in the same card, a folded row with its size.
+        final String[] popupNames = tr(new String[]{"كبير", "صغير"}, new String[]{"Large", "Small"});
+        final int popupSel = prefs.getKeyPreviewSize() == 1 ? 1 : 0;
+        final TextView popupValue = new TextView(this);
+        popupValue.setText(popupNames[popupSel]);
+        LinearLayout popupListCard = new LinearLayout(this);
+        popupListCard.setOrientation(LinearLayout.VERTICAL);
+        popupListCard.setPadding(dp(16), 0, dp(16), dp(10));
+        popupListCard.addView(createExclusiveRadioList(popupNames, popupSel, idx -> {
+            prefs.setKeyPreviewSize(idx);
+            popupValue.setText(popupNames[idx]);
+        }));
+        final LinearLayout popupFold = createGroupFoldTile(tr("حجم البوب أب", "Popup size"), popupValue, popupListCard);
+        final View[] popupTileRef = new View[1];
+        View popupTile = createSwitchTile(
                 tr("بوب أب معاينة الحرف عند اللمس", "Popup on key press"),
                 tr("يظهر الحرف فوق الزر عند الضغط", "Shows the letter above the key on press"),
                 prefs.isKeyPreviewPopupEnabled(),
-                checked -> prefs.setKeyPreviewPopupEnabled(checked)
-        ));
+                checked -> {
+                    prefs.setKeyPreviewPopupEnabled(checked);
+                    popupFold.setVisibility(checked ? View.VISIBLE : View.GONE);
+                    if (popupTileRef[0] != null) setGroupTileCorners(popupTileRef[0], true, !checked);
+                });
+        popupTileRef[0] = popupTile;
 
         gestTiles.add(createSwitchTile(
                 tr("السحب الأفقي لمسح كلمة كاملة", "Horizontal swipe to delete a whole word"),
@@ -4919,15 +4937,20 @@ public class MainActivity extends Activity {
         dirNote.setPadding(0, dp(8), 0, 0);
         dirCard.addView(dirNote);
 
-        // 0 flying word, 1 key bounce, 2 key popup, 3 swipe to delete a word.
-        addGroup(root, tr("الأنميشن", "Animation"), gestTiles.get(0), gestTiles.get(1), gestTiles.get(2));
+        // 0 flying word, 1 key bounce, 2 swipe to delete a word.
+        addGroup(root, tr("الأنميشن", "Animation"), gestTiles.get(0), gestTiles.get(1));
+        addGroup(root, tr("بوب أب الحرف", "Key popup"), popupTile, popupFold);
+        if (!prefs.isKeyPreviewPopupEnabled()) {
+            popupFold.setVisibility(View.GONE);
+            setGroupTileCorners(popupTile, true, true);
+        }
         View fastDeleteTile = createSwitchTile(
                 tr("تسريع السحب للمسح", "Faster swipe-delete"),
                 tr("السحب المتكرر يمسح كلمات أكثر",
                         "Repeated swipes delete more words"),
                 prefs.isFastSwipeDelete(),
                 checked -> prefs.setFastSwipeDelete(checked));
-        addGroup(root, tr("السحب للمسح", "Swipe to delete"), gestTiles.get(3), fastDeleteTile,
+        addGroup(root, tr("السحب للمسح", "Swipe to delete"), gestTiles.get(2), fastDeleteTile,
                 createGroupFoldTile(tr("اتجاه السحب للمسح", "Swipe-to-delete direction"), dirValue, dirCard));
         selectTileRef[0] = selectTile;
         addGroup(root, tr("السحب للتحديد", "Swipe to select"), selectTile, selectFold);

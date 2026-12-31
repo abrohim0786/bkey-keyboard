@@ -4942,7 +4942,7 @@ public class BlackBerryKeyboardView extends View {
         return y;
     }
 
-    /** The letter preview's corners (and, on the round keys, its size) against its key's. */
+    /** The letter preview's corners (and, when small or on the round keys, its size) against its key's. */
     private static final float PREVIEW_SCALE = 1.13f;
     /** How far above its key the preview ends. */
     private static final float PREVIEW_GAP_DP = 6f;
@@ -4950,6 +4950,7 @@ public class BlackBerryKeyboardView extends View {
     private static final float PREVIEW_OVER_DP = 2f;
     /** The preview's letter against the same letter on its key. */
     private static final float PREVIEW_LETTER = 1.3f;
+    private static final float PREVIEW_LETTER_SMALL = 1.2f;
 
     /** From the top of the row above to the top of this key's own; a row like its own for the first one. */
     private float rowStepAbove(KeyDef key) {
@@ -5003,7 +5004,8 @@ public class BlackBerryKeyboardView extends View {
         }
         bubbleR *= PREVIEW_SCALE;
         float lowest = Math.min(bubbleW, bubbleH) * PREVIEW_SCALE;
-        if (keyboardStyle == KeyboardPreferences.STYLE_CIRCLES) {
+        boolean small = prefs.getKeyPreviewSize() == 1;
+        if (small || keyboardStyle == KeyboardPreferences.STYLE_CIRCLES) {
             bubbleW *= PREVIEW_SCALE;
             bubbleH *= PREVIEW_SCALE;
         } else {
@@ -5030,13 +5032,13 @@ public class BlackBerryKeyboardView extends View {
         RectF bubbleRect = previewRect;
         bubbleRect.set(left, top, left + bubbleW, top + bubbleH);
 
-        // The letter is 30% bigger than the same letter on the keys (it follows the letter-size
+        // The letter is bigger than the same letter on the keys (it follows the letter-size
         // setting) as long as the bubble has room. A letter too wide for that is never made smaller
         // than on its key: from there it is narrowed, as the keys do.
         String label = hindiDisplay(key.main);
         float prevSize = popupTextPaint.getTextSize();
         float keySize = mainTextPaint.getTextSize();
-        float size = keySize * PREVIEW_LETTER;
+        float size = keySize * (small ? PREVIEW_LETTER_SMALL : PREVIEW_LETTER);
         popupTextPaint.setTextSize(size);
         popupTextPaint.getTextBounds(label, 0, label.length(), previewTextBounds);
         float maxW = bubbleW * 0.86f, maxH = bubbleH * 0.86f;
