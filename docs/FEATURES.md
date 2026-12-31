@@ -6,8 +6,6 @@
 - Swipe up on any suggestion: accept it instantly.
 
   <img src="gifs/swipe_up_suggestion.gif?v=4" alt="Swipe up to accept a suggestion" width="320">
-- **Words above the letters** (optional): a predicted word shows above its next letter, flick up from that letter to type it.
-
 - Swipe sideways over the keys: delete the last whole word at once (pick the swipe direction in settings).
 
   <img src="gifs/swipe_delete_word.gif?v=4" alt="Swipe sideways to delete the last word" width="320">

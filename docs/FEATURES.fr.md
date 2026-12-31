@@ -6,8 +6,6 @@
 - Glisser vers le haut sur une suggestion : l'accepter aussitôt.
 
   <img src="gifs/swipe_up_suggestion.gif?v=4" alt="Glisser vers le haut pour accepter une suggestion" width="320">
-- **Mots au-dessus des lettres** (optionnel) : un mot prévu s'affiche au-dessus de sa lettre suivante ; glissez vers le haut depuis cette lettre pour l'écrire.
-
 - Glisser sur le côté au-dessus des touches : supprimer d'un coup le dernier mot entier (la direction se choisit dans les réglages).
 
   <img src="gifs/swipe_delete_word.gif?v=4" alt="Glisser sur le côté pour supprimer le dernier mot" width="320">
