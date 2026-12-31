@@ -863,7 +863,10 @@ public class MainActivity extends Activity {
 
         int copyrightYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
         TextView copyrightTv = new TextView(this);
-        copyrightTv.setText("© bkey " + copyrightYear + tr(" — مرخّص بموجب GPL-3.0-or-later", " — Licensed under GPL-3.0-or-later"));
+        // The Google Play build names itself and its version on a line of its own ("bkey Play v349").
+        String buildLine = "play".equals(BuildConfig.FLAVOR)
+                ? "bkey Play v" + BuildConfig.VERSION_NAME.replaceFirst("\\.0$", "") + "\n" : "";
+        copyrightTv.setText(buildLine + "© bkey " + copyrightYear + tr(" — مرخّص بموجب GPL-3.0-or-later", " — Licensed under GPL-3.0-or-later"));
         copyrightTv.setTextColor(Color.parseColor(dm("#7D8492")));
         copyrightTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         copyrightTv.setGravity(Gravity.CENTER);
