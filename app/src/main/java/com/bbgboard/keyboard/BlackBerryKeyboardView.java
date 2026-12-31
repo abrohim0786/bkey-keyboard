@@ -4942,8 +4942,22 @@ public class BlackBerryKeyboardView extends View {
         return y;
     }
 
-    /** The letter preview against its key. */
+    /** The letter preview's corners (and, on the round keys, its size) against its key's. */
     private static final float PREVIEW_SCALE = 1.13f;
+    /** How far above its key the preview ends. */
+    private static final float PREVIEW_GAP_DP = 6f;
+    /** How far the preview reaches over the keys beside it, and past the top of the row above. */
+    private static final float PREVIEW_OVER_DP = 2f;
+    /** The preview's letter against the same letter on its key. */
+    private static final float PREVIEW_LETTER = 1.3f;
+
+    /** From the top of the row above to the top of this key's own; a row like its own for the first one. */
+    private float rowStepAbove(KeyDef key) {
+        for (int i = 1; i < rows.size(); i++) {
+            if (rows.get(i).contains(key) && !rows.get(i - 1).isEmpty()) return key.rect.top - rows.get(i - 1).get(0).rect.top;
+        }
+        return key.rect.height();
+    }
 
     /** Where a key's pop-ups end: close above the key as drawn, not above its touch area. */
     private float popupBottom(KeyDef key, float gapDp) {
@@ -4969,8 +4983,8 @@ public class BlackBerryKeyboardView extends View {
     }
 
     private void placePreview(KeyDef key, View frame) {
-        // A little bigger than the key drawn in the chosen key shape, with the same corners (a
-        // circle on the round keys).
+        // Bigger than the key drawn in the chosen key shape, with the same corners (a circle on
+        // the round keys).
         float bubbleW, bubbleH, bubbleR;
         if (keyboardStyle == KeyboardPreferences.STYLE_CIRCLES) {
             float d = Math.max(1f, Math.min(key.rect.width(), key.rect.height()) - 6f * density);
@@ -4987,9 +5001,16 @@ public class BlackBerryKeyboardView extends View {
             bubbleH = Math.max(1f, key.rect.height() - 2f * iy);
             bubbleR = Math.min(inset[2], Math.min(bubbleW, bubbleH) / 2f);
         }
-        bubbleW *= PREVIEW_SCALE;
-        bubbleH *= PREVIEW_SCALE;
         bubbleR *= PREVIEW_SCALE;
+        float lowest = Math.min(bubbleW, bubbleH) * PREVIEW_SCALE;
+        if (keyboardStyle == KeyboardPreferences.STYLE_CIRCLES) {
+            bubbleW *= PREVIEW_SCALE;
+            bubbleH *= PREVIEW_SCALE;
+        } else {
+            // The key and the gaps beside it, then a little over the keys next to it and the row above.
+            bubbleW = key.rect.width() * 2f - bubbleW + 2f * PREVIEW_OVER_DP * density;
+            bubbleH = Math.max(lowest, rowStepAbove(key) - (PREVIEW_GAP_DP - PREVIEW_OVER_DP) * density);
+        }
         // It may rise above the keyboard, up to the top of the window's own space.
         getLocationInWindow(previewAt);
         frame.getLocationInWindow(previewFrameAt);
@@ -4998,24 +5019,24 @@ public class BlackBerryKeyboardView extends View {
         float left = cx - bubbleW / 2f;
         if (left < 4f * density) left = 4f * density;
         if (left + bubbleW > getWidth() - 4f * density) left = getWidth() - 4f * density - bubbleW;
-        float bottom = popupBottom(key, 6f), highest = 0.5f * density - dy;
+        float bottom = popupBottom(key, PREVIEW_GAP_DP), highest = 0.5f * density - dy;
         if (bottom - bubbleH < highest) {
-            // On a screen too short for a tall bubble it is made shorter (never below a
-            // square), rather than coming down over its key.
-            bubbleH = Math.max(Math.min(bubbleW, bubbleH), bottom - highest);
+            // On a screen too short for a tall bubble it is made shorter (never below the
+            // key's own width), rather than coming down over its key.
+            bubbleH = Math.max(Math.min(lowest, bubbleH), bottom - highest);
             bubbleR = Math.min(bubbleR, bubbleH / 2f);
         }
         float top = Math.max(highest, bottom - bubbleH);
         RectF bubbleRect = previewRect;
         bubbleRect.set(left, top, left + bubbleW, top + bubbleH);
 
-        // The letter is 20% bigger than the same letter on the keys (it follows the letter-size
+        // The letter is 30% bigger than the same letter on the keys (it follows the letter-size
         // setting) as long as the bubble has room. A letter too wide for that is never made smaller
         // than on its key: from there it is narrowed, as the keys do.
         String label = hindiDisplay(key.main);
         float prevSize = popupTextPaint.getTextSize();
         float keySize = mainTextPaint.getTextSize();
-        float size = keySize * 1.2f;
+        float size = keySize * PREVIEW_LETTER;
         popupTextPaint.setTextSize(size);
         popupTextPaint.getTextBounds(label, 0, label.length(), previewTextBounds);
         float maxW = bubbleW * 0.86f, maxH = bubbleH * 0.86f;

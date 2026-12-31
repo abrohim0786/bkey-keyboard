@@ -29,7 +29,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
-/** The key preview: 13% bigger than its key on every row, just above it, its letter inside and never smaller than on the key. */
+/** The key preview: 2dp over the keys beside it and past the row above, just above its key, its letter inside and never smaller than on the key. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w390dp-h844dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -101,8 +101,9 @@ public class KeyPreviewTest {
                         RectF box = bubble(v);
                         shape.invoke(v, k, key);   // the key as drawn
                         assertEquals(id, 6f * dp, key.top - box.bottom, 1.1f);
-                        assertEquals(id, key.height() * 1.13f, box.height(), 1.1f);
-                        assertEquals(id, key.width() * 1.13f, box.width(), 1.1f);
+                        float rowStep = r == 0 ? k.rect.height() : k.rect.top - rows.get(r - 1).get(0).rect.top;
+                        assertEquals(id, Math.max(Math.min(key.width(), key.height()) * 1.13f, rowStep - 4f * dp), box.height(), 2.1f);
+                        assertEquals(id, k.rect.width() * 2f - key.width() + 4f * dp, box.width(), 1.1f);
                         View layer = v.keyPreviewLayer();
                         Paint p = (Paint) get(layer, "textPaint");
                         String label = (String) get(layer, "label");
@@ -113,7 +114,7 @@ public class KeyPreviewTest {
                         RectF letter = new RectF(x + ink.left, y + ink.top, x + ink.right, y + ink.bottom);
                         assertTrue(id + " " + letter + " in " + box, letter.left >= -0.6f && letter.top >= -0.6f
                                 && letter.right <= box.width() + 0.6f && letter.bottom <= box.height() + 0.6f);
-                        assertTrue(id, p.getTextSize() >= keySize * 0.999f && p.getTextSize() <= keySize * 1.201f);
+                        assertTrue(id, p.getTextSize() >= keySize * 0.999f && p.getTextSize() <= keySize * 1.301f);
                     }
                 }
             }
