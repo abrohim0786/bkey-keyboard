@@ -1,115 +1,140 @@
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+
+Welcome to Gradle 8.7!
+
+Here are the highlights of this release:
+ - Compiling and testing with Java 22
+ - Cacheable Groovy script compilation
+ - New methods in lazy collection properties
+
+For more details see https://docs.gradle.org/8.7/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+WARNING: We recommend using a newer Android Gradle plugin to use compileSdk = 36
+
+This Android Gradle plugin (8.2.2) was tested up to compileSdk = 34.
+
+You are strongly encouraged to update your project to use a newer
+Android Gradle plugin that has been tested with compileSdk = 36.
+
+If you are already using the latest version of the Android Gradle plugin,
+you may need to wait until a newer version with support for compileSdk = 36 is available.
+
+To suppress this warning, add/update
+    android.suppressUnsupportedCompileSdk=36
+to this project's gradle.properties.
 > Task :app:preBuild UP-TO-DATE
-> Task :app:preLiteReleaseBuild UP-TO-DATE
-> Task :app:generateLiteReleaseBuildConfig
-> Task :app:javaPreCompileLiteRelease
-> Task :app:generateLiteReleaseResValues
-> Task :app:checkLiteReleaseAarMetadata
-> Task :app:mapLiteReleaseSourceSetPaths
-> Task :app:generateLiteReleaseResources
-> Task :app:packageLiteReleaseResources
-> Task :app:createLiteReleaseCompatibleScreenManifests
-> Task :app:extractDeepLinksLiteRelease
-> Task :app:parseLiteReleaseLocalResources
-> Task :app:mergeLiteReleaseResources
-> Task :app:processLiteReleaseMainManifest
-> Task :app:processLiteReleaseManifest
-> Task :app:extractProguardFiles
-> Task :app:mergeLiteReleaseJniLibFolders
-> Task :app:mergeLiteReleaseNativeLibs NO-SOURCE
-> Task :app:processLiteReleaseManifestForPackage
-> Task :app:stripLiteReleaseDebugSymbols NO-SOURCE
-> Task :app:extractLiteReleaseNativeSymbolTables NO-SOURCE
-> Task :app:mergeLiteReleaseNativeDebugMetadata NO-SOURCE
-> Task :app:mergeLiteReleaseArtProfile SKIPPED
-> Task :app:processLiteReleaseJavaRes NO-SOURCE
-> Task :app:checkLiteReleaseDuplicateClasses
-> Task :app:mergeLiteReleaseShaders
-> Task :app:compileLiteReleaseShaders NO-SOURCE
-> Task :app:generateLiteReleaseAssets UP-TO-DATE
-> Task :app:processLiteReleaseResources
-> Task :app:mergeLiteReleaseAssets
-> Task :app:mergeLiteReleaseJavaResource
+> Task :app:preLiteDebugBuild UP-TO-DATE
+> Task :app:generateLiteDebugBuildConfig
+> Task :app:javaPreCompileLiteDebug
+> Task :app:generateLiteDebugResValues
+> Task :app:checkLiteDebugAarMetadata
+> Task :app:mapLiteDebugSourceSetPaths
+> Task :app:generateLiteDebugResources
+> Task :app:packageLiteDebugResources
+> Task :app:mergeLiteDebugResources
+> Task :app:createLiteDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksLiteDebug
+> Task :app:parseLiteDebugLocalResources
+> Task :app:processLiteDebugMainManifest
+> Task :app:processLiteDebugManifest
+> Task :app:preLiteDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileLiteDebugUnitTest
+> Task :app:mergeLiteDebugShaders
+> Task :app:compileLiteDebugShaders NO-SOURCE
+> Task :app:generateLiteDebugAssets UP-TO-DATE
+> Task :app:mergeLiteDebugAssets
+> Task :app:processLiteDebugJavaRes NO-SOURCE
+> Task :app:processLiteDebugUnitTestJavaRes NO-SOURCE
+> Task :app:preFullDebugBuild UP-TO-DATE
+> Task :app:generateFullDebugBuildConfig
+> Task :app:javaPreCompileFullDebug
+> Task :app:checkFullDebugAarMetadata
+> Task :app:generateFullDebugResValues
+> Task :app:mapFullDebugSourceSetPaths
+> Task :app:generateFullDebugResources
+> Task :app:packageFullDebugResources
+> Task :app:processLiteDebugManifestForPackage
+> Task :app:mergeFullDebugResources
+> Task :app:createFullDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksFullDebug
+> Task :app:parseFullDebugLocalResources
+> Task :app:processFullDebugMainManifest
+> Task :app:processFullDebugManifest
+> Task :app:preFullDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileFullDebugUnitTest
+> Task :app:mergeFullDebugShaders
+> Task :app:compileFullDebugShaders NO-SOURCE
+> Task :app:generateFullDebugAssets UP-TO-DATE
+> Task :app:processLiteDebugResources
+> Task :app:mergeFullDebugAssets
 
-> Task :app:compileLiteReleaseJavaWithJavac
+> Task :app:compileLiteDebugJavaWithJavac
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-> Task :app:generateLiteReleaseLintVitalReportModel
-> Task :app:expandLiteReleaseArtProfileWildcards SKIPPED
-> Task :app:mergeLiteReleaseGeneratedProguardFiles
-> Task :app:compressLiteReleaseAssets
-> Task :app:validateSigningLiteRelease
-> Task :app:writeLiteReleaseAppMetadata
-> Task :app:writeLiteReleaseSigningConfigVersions
-> Task :app:preFullReleaseBuild UP-TO-DATE
-> Task :app:generateFullReleaseBuildConfig
-> Task :app:javaPreCompileFullRelease
-> Task :app:optimizeLiteReleaseResources
-> Task :app:generateFullReleaseResValues
-> Task :app:checkFullReleaseAarMetadata
-> Task :app:mapFullReleaseSourceSetPaths
-> Task :app:generateFullReleaseResources
-> Task :app:packageFullReleaseResources
-> Task :app:parseFullReleaseLocalResources
-> Task :app:createFullReleaseCompatibleScreenManifests
-> Task :app:extractDeepLinksFullRelease
-> Task :app:mergeFullReleaseResources
-> Task :app:processFullReleaseMainManifest
-> Task :app:processFullReleaseManifest
-> Task :app:mergeFullReleaseJniLibFolders
-> Task :app:lintVitalAnalyzeLiteRelease
-> Task :app:processFullReleaseManifestForPackage
-> Task :app:lintVitalReportLiteRelease
-> Task :app:mergeFullReleaseNativeLibs
-> Task :app:lintVitalLiteRelease
-> Task :app:processFullReleaseResources
-> Task :app:checkFullReleaseDuplicateClasses
+> Task :app:bundleLiteDebugClassesToRuntimeJar
+> Task :app:bundleLiteDebugClassesToCompileJar
+> Task :app:packageLiteDebugUnitTestForUnitTest
 
-> Task :app:stripFullReleaseDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libllm_inference_engine_jni.so, libmlkit_google_ocr_pipeline.so, libtranslate_jni.so.
-
-> Task :app:compileFullReleaseJavaWithJavac
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/full/java/com/bbgboard/keyboard/BkeyLocalLlmHelper.java:10: error: cannot access LlmInference
-import com.google.mediapipe.tasks.genai.llminference.LlmInference;
-                                                    ^
-  bad class file: /home/runner/.gradle/caches/transforms-3/c22463766a432fbda83c96bd22409137/transformed/tasks-genai-0.10.22-api.jar(/com/google/mediapipe/tasks/genai/llminference/LlmInference.class)
-    class file has wrong version 65.0, should be 61.0
-    Please remove or make sure it appears in the correct subdirectory of the classpath.
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/full/java/com/bbgboard/keyboard/BkeyLocalLlmHelper.java:81: error: cannot find symbol
-    private static volatile LlmInference cachedInference;
-                            ^
-  symbol:   class LlmInference
-  location: class BkeyLocalLlmHelper
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/full/java/com/bbgboard/keyboard/BkeyLocalLlmHelper.java:403: error: package LlmInference does not exist
-                    LlmInference.LlmInferenceOptions options = LlmInference.LlmInferenceOptions.builder()
-                                ^
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/full/java/com/bbgboard/keyboard/BkeyLocalLlmHelper.java:403: error: package LlmInference does not exist
-                    LlmInference.LlmInferenceOptions options = LlmInference.LlmInferenceOptions.builder()
-                                                                           ^
-/home/runner/work/bkey-keyboard/bkey-keyboard/app/src/full/java/com/bbgboard/keyboard/BkeyLocalLlmHelper.java:408: error: cannot find symbol
-                    cachedInference = LlmInference.createFromOptions(appCtx, options);
-                                      ^
-  symbol:   variable LlmInference
-  location: class BkeyLocalLlmHelper
+> Task :app:compileLiteDebugUnitTestJavaWithJavac
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
-5 errors
+Note: /home/runner/work/bkey-keyboard/bkey-keyboard/app/src/test/java/com/bbgboard/keyboard/SpaceSlipTest.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
 
-> Task :app:compileFullReleaseJavaWithJavac FAILED
-> Task :app:minifyLiteReleaseWithR8
+> Task :app:processFullDebugManifestForPackage
+> Task :app:generateLiteDebugUnitTestConfig
+> Task :app:processFullDebugResources
+
+> Task :app:testLiteDebugUnitTest
+
+com.bbgboard.keyboard.AutofillStripTest > theToolsButtonWorksBesideTheChips FAILED
+    java.lang.AssertionError at AutofillStripTest.java:143
+
+com.bbgboard.keyboard.ErrorLogNamesTest > sharedLogUsesShortNames FAILED
+    java.lang.AssertionError at ErrorLogNamesTest.java:34
+
+com.bbgboard.keyboard.HungarianTyposTest > misspellingsAreNotWordsInAnyLanguageAndFixesAreHungarian FAILED
+    java.lang.AssertionError at HungarianTyposTest.java:52
+
+com.bbgboard.keyboard.ListenFlowTest > aQuickSecondTapGoesOnOnceTheLastWordsCame FAILED
+    org.junit.ComparisonFailure at ListenFlowTest.java:136
+
+com.bbgboard.keyboard.ListenFlowTest > pauseKeepsTheScreenAndTheLastWords FAILED
+    org.junit.ComparisonFailure at ListenFlowTest.java:117
+
+com.bbgboard.keyboard.LongPressFadeTest > foldableSideways FAILED
+    java.lang.NoSuchMethodException at LongPressFadeTest.java:83
+
+com.bbgboard.keyboard.LongPressFadeTest > phone FAILED
+    java.lang.NoSuchMethodException at LongPressFadeTest.java:83
+
+com.bbgboard.keyboard.LongPressFadeTest > sideways FAILED
+    java.lang.NoSuchMethodException at LongPressFadeTest.java:83
+
+com.bbgboard.keyboard.LongPressFadeTest > foldable FAILED
+    java.lang.NoSuchMethodException at LongPressFadeTest.java:83
+
+com.bbgboard.keyboard.LongPressFadeTest > smallPhone FAILED
+    java.lang.NoSuchMethodException at LongPressFadeTest.java:83
+
+com.bbgboard.keyboard.PlainSlipTest > doubledAndSwappedLettersAreFixed FAILED
+    java.lang.AssertionError at PlainSlipTest.java:39
+
+495 tests completed, 11 failed, 4 skipped
+
+> Task :app:testLiteDebugUnitTest FAILED
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:compileFullReleaseJavaWithJavac'.
-> Compilation failed; see the compiler error output for details.
+Execution failed for task ':app:testLiteDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/bkey-keyboard/bkey-keyboard/app/build/reports/tests/testLiteDebugUnitTest/index.html
 
 * Try:
-> Run with --info option to get more log output.
 > Run with --scan to get full insights.
 
-BUILD FAILED in 1m
-51 actionable tasks: 51 executed
+BUILD FAILED in 2m 23s
+41 actionable tasks: 41 executed
