@@ -70,4 +70,20 @@ public class WordSplitTest {
             assertNull(t, WordSplit.splitAtDot(t));
         }
     }
+
+    /** The words read from the end are the same as splitting the whole text at its spaces. */
+    @Test
+    public void lastThreeWordsMatchSplittingTheWholeText() {
+        String chars = "ab.,'(كي\u0301  \t\n\r\f\u000B\u00A0\u2003\u0001\uD83D\uDE00";
+        java.util.Random rnd = new java.util.Random(7);
+        for (int i = 0; i < 300000; i++) {
+            StringBuilder sb = new StringBuilder();
+            for (int n = rnd.nextInt(24); n > 0; n--) sb.append(chars.charAt(rnd.nextInt(chars.length())));
+            String text = sb.toString();
+            String[] parts = text.trim().split("\\s+");
+            String[] want = {"", "", ""};
+            for (int k = 0; k < 3 && k < parts.length; k++) want[k] = parts[parts.length - 1 - k];
+            assertArrayEquals(text, want, WordSplit.lastThree(text));
+        }
+    }
 }

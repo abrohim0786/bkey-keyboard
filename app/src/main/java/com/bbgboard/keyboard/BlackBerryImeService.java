@@ -4528,6 +4528,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     }
 
     private String[] getTypingContext() {
+        wordAfterDot = false;
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return new String[]{"", "", ""};
         String before = textBefore90(ic);
@@ -4535,36 +4536,25 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
 
         if (before.charAt(before.length() - 1) == '\n') return new String[]{"", "", ""};
 
-        boolean endsWithSpace = Character.isWhitespace(before.charAt(before.length() - 1));
-        String trimmed = before.trim();
-        if (trimmed.isEmpty()) return new String[]{"", "", ""};
-        String[] parts = trimmed.split("\\s+");
-        String[] soft = WordSplit.splitAtSoftPunct(parts[parts.length - 1]);
-        if (soft == null) soft = splitAtDot(parts[parts.length - 1]);
-        if (soft != null) {
-            String[] np = new String[parts.length + 1];
-            System.arraycopy(parts, 0, np, 0, parts.length - 1);
-            np[parts.length - 1] = soft[0];
-            np[parts.length] = soft[1];
-            parts = np;
-        }
+        String[] last = WordSplit.lastThree(before);
+        if (last[0].isEmpty()) return new String[]{"", "", ""};
+        String[] soft = WordSplit.splitAtSoftPunct(last[0]);
+        if (soft == null) soft = splitAtDot(last[0]);
+        if (soft != null) last = new String[]{soft[1], soft[0], last[1]};
 
-        if (endsWithSpace) {
-            String lastCompleted = parts.length > 0 ? parts[parts.length - 1] : "";
-            String beforeLast = parts.length >= 2 ? parts[parts.length - 2] : "";
-            return new String[]{"", lastCompleted, beforeLast};
-        } else {
-            String currentPrefix = parts.length > 0 ? parts[parts.length - 1] : "";
-            // An opening bracket or quote stays when the word after it is picked or corrected.
-            int start = WordSplit.wordStart(currentPrefix);
-            if (start > 0 && keyboardPrefs.findShortcutExpansion(currentPrefix) == null) {
-                currentPrefix = currentPrefix.substring(start);
-            }
-            String prevCompleted = parts.length >= 2 ? parts[parts.length - 2] : "";
-            String prevCompleted2 = parts.length >= 3 ? parts[parts.length - 3] : "";
-            return new String[]{currentPrefix, prevCompleted, prevCompleted2};
-        }
+        if (Character.isWhitespace(before.charAt(before.length() - 1))) return new String[]{"", last[0], last[1]};
+        // An opening bracket or quote stays when the word after it is picked or corrected.
+        int start = WordSplit.wordStart(last[0]);
+        if (start > 0 && keyboardPrefs.findShortcutExpansion(last[0]) == null) last[0] = last[0].substring(start);
+        int at = before.length() - last[0].length() - 1;
+        wordAfterDot = at >= 0 && before.charAt(at) == '.';
+        return last;
     }
+
+    /** Set by getTypingContext(): the word being typed comes right after a dot ("com" in
+     *  "google.com"). It gets suggestions, but it is never corrected or learned, as it may be part
+     *  of an address or a file name. */
+    private boolean wordAfterDot = false;
 
     private String[] splitAtDot(String token) {
         if (token.indexOf('.') < 0) return null;
@@ -4574,14 +4564,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (KeyboardPreferences.LANG_CA.equals(keyboardView.getCurrentLangCode())
                 && two[0].toLowerCase(java.util.Locale.ROOT).endsWith("l") && two[1].toLowerCase(java.util.Locale.ROOT).startsWith("l")) return null;
         return two;
-    }
-
-    /** True for a word typed right after a dot ("com" in "google.com"): it gets suggestions, but it
-     *  is never corrected or learned, as it may be part of an address or a file name. */
-    private boolean followsDot(InputConnection ic, String word) {
-        if (word.isEmpty()) return false;
-        CharSequence before = textBefore(ic, word.length() + 1);
-        return before != null && before.length() > word.length() && before.charAt(0) == '.';
     }
 
     private void applyAutoCapitalizeAtStart() {
@@ -4758,6 +4740,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             return;
         }
         String[] ctx = getTypingContext();
+        final boolean afterDot = wordAfterDot;
 
         // Auto-capitalization used to run only at the very end of this method, so every early
         // return below (an empty field, an OTP/screenshot/clipboard chip, a numeric field) skipped
@@ -4878,7 +4861,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         final boolean arabic = keyboardView.isArabic();
         // Composing languages (abc → Hindi/Bangla) type Latin keys into another script, so their
         // keys cannot be checked against the words.
-        final boolean touchHintOk = !c0.isEmpty() && !followsDot(chipIc, c0) && !hindiTranslitActive() && !banglaPhoneticActive();
+        final boolean touchHintOk = !c0.isEmpty() && !afterDot && !hindiTranslitActive() && !banglaPhoneticActive();
         final boolean keyWordsMode = keyboardPrefs.isWordsOnKeysEnabled() && !hindiTranslitActive() && !banglaPhoneticActive();
         final boolean strongCorrect = keyboardPrefs.isAutoCorrectStrong();
         final boolean latinCase = latinCaseLanguage();
@@ -5170,6 +5153,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
         maybeAutoSpaceAfterPunctuation(ic, text);
         String[] ctx = getTypingContext();
+        final boolean afterDot = wordAfterDot;
         String currentPrefix = ctx[0];
         String prevWord = ctx[1];
         String prevWord2 = ctx[2];
@@ -5206,7 +5190,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             }
 
             if (!currentPrefix.isEmpty() && keyboardPrefs.isAutoCorrectEnabled() && !noSuggestionsField && !autoCorrectBlocked && currentPrefix.indexOf('@') < 0
-                    && !followsDot(ic, currentPrefix)
+                    && !afterDot
                     && !typedBeforeLanguageSwitch(currentPrefix)
                     && !currentPrefix.equalsIgnoreCase(rejectedAutoCorrectWord)
                     && !keyboardPrefs.isAutoCorrectException(currentPrefix)) {
@@ -5247,7 +5231,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 || "،".equals(text) || ",".equals(text) || "!".equals(text)) {
             boolean midEmail = ".".equals(text) && currentPrefix.indexOf('@') > 0;
             if (!currentPrefix.isEmpty() && !midEmail) {
-                if (!typedBeforeLanguageSwitch(currentPrefix) && !followsDot(ic, currentPrefix)) {
+                if (!typedBeforeLanguageSwitch(currentPrefix) && !afterDot) {
                     learnInBackground(currentPrefix, prevWord, prevWord2, keyboardView.isArabic());
                 }
                 keyboardPrefs.recordWord(keyboardView.getCurrentLangCode());
@@ -5709,6 +5693,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             return;
         }
         String[] ctx = getTypingContext();
+        final boolean afterDot = wordAfterDot;
         String currentPrefix = ctx[0];
         String lastCompletedWord = ctx[1];
         String lastCompletedWord2 = ctx[2];
@@ -5794,7 +5779,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         final String learnAs = chosenRaw;
         boolean learnableChoice = learnAs.indexOf(' ') < 0 && containsLetter(learnAs)
                 && !learnAs.equals(keyboardPrefs.findShortcutExpansion(currentPrefix))
-                && !followsDot(ic, currentPrefix);
+                && !afterDot;
 
         if (!currentPrefix.isEmpty()) {
             // The pick replaces the whole word, also the letters after the cursor ("hel|lo"), and
@@ -5935,7 +5920,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
         String[] ctx = getTypingContext();
-        if (!ctx[0].isEmpty() && !typedBeforeLanguageSwitch(ctx[0]) && !followsDot(ic, ctx[0])) {
+        if (!ctx[0].isEmpty() && !typedBeforeLanguageSwitch(ctx[0]) && !wordAfterDot) {
             // The last word gets the same auto-correction as with space, so a typo isn't sent
             // or saved as a learned word.
             String corrected = autoCorrectBeforeEnter(ic, ctx[0], ctx[1]);

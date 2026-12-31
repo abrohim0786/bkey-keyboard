@@ -77,4 +77,25 @@ final class WordSplit {
         if (before == 1 && token.length() - cut - 1 <= 2) return null;
         return new String[]{token.substring(0, end), token.substring(cut + 1)};
     }
+
+    /** The last three words of the text, the last one first; "" for each one missing. Read from the
+     *  end, as this runs on every key. */
+    static String[] lastThree(String text) {
+        String[] out = {"", "", ""};
+        int start = 0, end = text.length();
+        while (end > 0 && text.charAt(end - 1) <= ' ') end--;
+        while (start < end && text.charAt(start) <= ' ') start++;
+        for (int n = 0; n < 3 && end > start; n++) {
+            int from = end;
+            while (from > start && !isSpace(text.charAt(from - 1))) from--;
+            out[n] = text.substring(from, end);
+            end = from;
+            while (end > start && isSpace(text.charAt(end - 1))) end--;
+        }
+        return out;
+    }
+
+    private static boolean isSpace(char c) {
+        return c == ' ' || (c >= '\t' && c <= '\r');
+    }
 }
