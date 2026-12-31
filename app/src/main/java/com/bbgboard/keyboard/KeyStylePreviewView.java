@@ -49,7 +49,7 @@ final class KeyStylePreviewView extends View {
             shadow = 0x00000000; divider = 0x2EFFFFFF; outline = 0x80FFFFFF; label = Color.WHITE;
         } else if (light) {
             shell = col(silver ? "#EAEEF3" : "#E7EBF0"); keyBg = col(silver ? "#FAFBFC" : "#F7F8FA"); special = col(silver ? "#DCE2EA" : "#D8DEE7");
-            shadow = col("#C5CDD8"); divider = col("#DCE2EA"); outline = col("#94A3B8"); label = col("#1E293B");
+            shadow = col("#C5CDD8"); divider = col("#DCE2EA"); outline = col("#94A3B8"); label = BlackBerryKeyboardView.LETTERS_ON_LIGHT;
         } else if (themeMode == KeyboardPreferences.THEME_MIDNIGHT_SLATE) {
             // Lighter than the real keyboard so the navy shows in this small tile.
             shell = col("#1B2747"); keyBg = col("#33446E"); special = col("#28365A");

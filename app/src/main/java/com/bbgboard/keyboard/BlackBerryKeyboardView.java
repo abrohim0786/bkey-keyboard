@@ -1149,6 +1149,10 @@ public class BlackBerryKeyboardView extends View {
         shiftActiveAccentPaint.setColor(c[DynamicTheme.ENTER]);
     }
 
+    /** The letters, icons and bar words of every theme: one near-black on light themes, and one
+     *  soft white on dark ones. */
+    static final int LETTERS_ON_LIGHT = 0xFF1F1F1F, LETTERS_ON_DARK = 0xFFE3E3E3;
+
     private void applyThemeColors(int themeMode) {
         if (themeMode == KeyboardPreferences.THEME_NEO) {
             bgShellPaint.setColor(NEO_SHELL);
@@ -1161,18 +1165,18 @@ public class BlackBerryKeyboardView extends View {
             keyPressedPaint.setColor(Color.parseColor("#1D2238"));
             fretLinePaint.setColor(Color.parseColor("#20263B"));
             keyDividerPaint.setColor(Color.parseColor("#181D2E"));
-            mainTextPaint.setColor(Color.parseColor("#F8FAFC"));
+            mainTextPaint.setColor(LETTERS_ON_DARK);
             subTextPaint.setColor(Color.parseColor("#94A3B8"));
-            sugTextPaint.setColor(Color.parseColor("#E2E8F0"));
-            sugPrimaryTextPaint.setColor(Color.WHITE);
-            flyingWordPaint.setColor(Color.WHITE);
+            sugTextPaint.setColor(mainTextPaint.getColor());
+            sugPrimaryTextPaint.setColor(mainTextPaint.getColor());
+            flyingWordPaint.setColor(mainTextPaint.getColor());
             flyingBadgeBgPaint.setColor(NEO_KEY_BG);
             flyingBadgeBorderPaint.setColor(NEO_COLOR);
             popupCardBgPaint.setColor(NEO_KEY_BG);
             popupCardBorderPaint.setColor(Color.parseColor("#2E3754"));
             popupTextPaint.setColor(mainTextPaint.getColor());
             popupEdgePaint.setColor(Color.parseColor("#23293F"));
-            iconStrokePaint.setColor(Color.parseColor("#E2E8F0"));
+            iconStrokePaint.setColor(mainTextPaint.getColor());
             toolbarIconColor = iconStrokePaint.getColor();
             enterArrowPaint.setColor(mainTextPaint.getColor());
         } else if (themeMode == KeyboardPreferences.THEME_GRADIENT) {
@@ -1186,8 +1190,7 @@ public class BlackBerryKeyboardView extends View {
             keyPressedPaint.setColor(0x4DFFFFFF);
             fretLinePaint.setColor(0x26FFFFFF);
             keyDividerPaint.setColor(0x24FFFFFF);
-            // Dark themes: a soft off-white for the letters and icons (as Gboard does), not pure white.
-            mainTextPaint.setColor(Color.parseColor("#D7D4E0"));
+            mainTextPaint.setColor(LETTERS_ON_DARK);
             subTextPaint.setColor(Color.parseColor("#D8CFF2"));
             sugTextPaint.setColor(mainTextPaint.getColor());
             sugPrimaryTextPaint.setColor(mainTextPaint.getColor());
@@ -1215,20 +1218,20 @@ public class BlackBerryKeyboardView extends View {
             keyPressedPaint.setColor(Color.parseColor("#CBD5E1"));
             fretLinePaint.setColor(Color.parseColor("#C3CAD4"));
             keyDividerPaint.setColor(Color.parseColor("#C3CAD4"));
-            mainTextPaint.setColor(Color.parseColor("#1E293B"));
+            mainTextPaint.setColor(LETTERS_ON_LIGHT);
             subTextPaint.setColor(Color.parseColor("#64748B"));
-            sugTextPaint.setColor(Color.parseColor("#334155"));
-            sugPrimaryTextPaint.setColor(Color.parseColor("#0F172A"));
-            flyingWordPaint.setColor(Color.parseColor("#0F172A"));
+            sugTextPaint.setColor(mainTextPaint.getColor());
+            sugPrimaryTextPaint.setColor(mainTextPaint.getColor());
+            flyingWordPaint.setColor(mainTextPaint.getColor());
             flyingBadgeBgPaint.setColor(Color.parseColor("#FFFFFF"));
             flyingBadgeBorderPaint.setColor(Color.parseColor("#2563EB"));
             popupCardBgPaint.setColor(keyBgPaint.getColor());
             popupCardBorderPaint.setColor(Color.parseColor("#94A3B8"));
-            popupTextPaint.setColor(Color.parseColor("#0F172A"));
+            popupTextPaint.setColor(mainTextPaint.getColor());
             popupEdgePaint.setColor(Color.parseColor("#C5CDD8"));
-            iconStrokePaint.setColor(Color.parseColor("#334155"));
+            iconStrokePaint.setColor(mainTextPaint.getColor());
             toolbarIconColor = iconStrokePaint.getColor();
-            enterArrowPaint.setColor(Color.parseColor("#1E293B"));
+            enterArrowPaint.setColor(mainTextPaint.getColor());
         } else if (themeMode == KeyboardPreferences.THEME_GBOARD_WHITE) {
             // One step darker than #EAEEF3, so the keys stand out.
             bgShellPaint.setColor(Color.parseColor("#E7EBF0"));
@@ -1242,20 +1245,20 @@ public class BlackBerryKeyboardView extends View {
             keyPressedPaint.setColor(Color.parseColor("#CBD5E1"));
             fretLinePaint.setColor(Color.parseColor("#D5DCE6"));
             keyDividerPaint.setColor(Color.parseColor("#DCE2EA"));
-            mainTextPaint.setColor(Color.parseColor("#1E293B"));
+            mainTextPaint.setColor(LETTERS_ON_LIGHT);
             subTextPaint.setColor(Color.parseColor("#64748B"));
-            sugTextPaint.setColor(Color.parseColor("#334155"));
-            sugPrimaryTextPaint.setColor(Color.parseColor("#0F172A"));
-            flyingWordPaint.setColor(Color.parseColor("#0F172A"));
+            sugTextPaint.setColor(mainTextPaint.getColor());
+            sugPrimaryTextPaint.setColor(mainTextPaint.getColor());
+            flyingWordPaint.setColor(mainTextPaint.getColor());
             flyingBadgeBgPaint.setColor(Color.parseColor("#FFFFFF"));
             flyingBadgeBorderPaint.setColor(Color.parseColor("#2563EB"));
             popupCardBgPaint.setColor(keyBgPaint.getColor());
             popupCardBorderPaint.setColor(Color.parseColor("#94A3B8"));
-            popupTextPaint.setColor(Color.parseColor("#0F172A"));
+            popupTextPaint.setColor(mainTextPaint.getColor());
             popupEdgePaint.setColor(Color.parseColor("#C5CDD8"));
-            iconStrokePaint.setColor(Color.parseColor("#334155"));
+            iconStrokePaint.setColor(mainTextPaint.getColor());
             toolbarIconColor = iconStrokePaint.getColor();
-            enterArrowPaint.setColor(Color.parseColor("#1E293B"));
+            enterArrowPaint.setColor(mainTextPaint.getColor());
         } else if (themeMode == KeyboardPreferences.THEME_MIDNIGHT_SLATE) {
             bgShellPaint.setColor(Color.parseColor("#0B1120"));
             sugBarPaint.setColor(Color.parseColor("#111827"));
@@ -1267,7 +1270,7 @@ public class BlackBerryKeyboardView extends View {
             keyPressedPaint.setColor(Color.parseColor("#334155"));
             fretLinePaint.setColor(Color.parseColor("#26334D"));
             keyDividerPaint.setColor(Color.parseColor("#172236"));
-            mainTextPaint.setColor(Color.parseColor("#CED4DB"));
+            mainTextPaint.setColor(LETTERS_ON_DARK);
             subTextPaint.setColor(Color.parseColor("#94A3B8"));
             sugTextPaint.setColor(mainTextPaint.getColor());
             sugPrimaryTextPaint.setColor(mainTextPaint.getColor());
@@ -1293,7 +1296,7 @@ public class BlackBerryKeyboardView extends View {
             keyPressedPaint.setColor(Color.parseColor("#2A4A39"));
             fretLinePaint.setColor(Color.parseColor("#264034"));
             keyDividerPaint.setColor(Color.parseColor("#16281F"));
-            mainTextPaint.setColor(Color.parseColor("#C9D6CE"));
+            mainTextPaint.setColor(LETTERS_ON_DARK);
             subTextPaint.setColor(Color.parseColor("#86A896"));
             sugTextPaint.setColor(mainTextPaint.getColor());
             sugPrimaryTextPaint.setColor(mainTextPaint.getColor());
@@ -1319,7 +1322,7 @@ public class BlackBerryKeyboardView extends View {
             keyPressedPaint.setColor(Color.parseColor("#3A3A3A"));
             fretLinePaint.setColor(Color.parseColor("#3B3B3B"));
             keyDividerPaint.setColor(Color.parseColor("#363636"));
-            mainTextPaint.setColor(Color.parseColor("#CFCFCF"));
+            mainTextPaint.setColor(LETTERS_ON_DARK);
             subTextPaint.setColor(Color.parseColor("#9CA3AF"));
             sugTextPaint.setColor(mainTextPaint.getColor());
             sugPrimaryTextPaint.setColor(mainTextPaint.getColor());
@@ -3871,7 +3874,8 @@ public class BlackBerryKeyboardView extends View {
         super.onDraw(canvas);
         drawShellBackground(canvas);
 
-        float baseLetterSp = isHindi && !isSymbols ? 21.0f : ((!isRtlScript() && !isSymbols) ? 23.0f : 22.5f);
+        float baseLetterSp = isSymbols ? 22.5f : isHindi ? 21f : isBangla ? 23f
+                : isArabic ? 23.4f : isRtlScript() ? 22.5f : 24f;
         // As LatinIME sizes labels from the key's height: where the keys are short (the number
         // row on a phone held sideways) the letters shrink with them instead of overflowing.
         mainTextPaint.setTextSize(Math.min(baseLetterSp * scaledDensity * keyFontScale,
