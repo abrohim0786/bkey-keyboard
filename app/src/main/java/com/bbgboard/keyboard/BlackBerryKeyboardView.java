@@ -286,7 +286,8 @@ public class BlackBerryKeyboardView extends View {
     private final Paint popupEdgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     /** The key preview bubble's fill, with its shadow. */
     private final RectF previewRect = new RectF();
-    private KeyPreviewView keyPreview;
+    /** One for each thumb: fast typing has two keys down at once. */
+    private KeyPreviewView[] keyPreviews;
     private final int[] previewAt = new int[2], previewFrameAt = new int[2];
     private final Paint popupHighlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint popupTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -345,8 +346,24 @@ public class BlackBerryKeyboardView extends View {
     private int activePointerId = -1;
     private boolean multiTouchResolved = false;
 
+    /** The keys held while fingers overlap: each looks pressed, with its preview, until its own
+     *  finger lifts. For the look only: their letters are already typed. */
+    private static final class HeldKey {
+        final int pointerId;
+        KeyDef key;
+        final KeyPreviewView preview;
+        HeldKey(int pointerId, KeyDef key, KeyPreviewView preview) {
+            this.pointerId = pointerId;
+            this.key = key;
+            this.preview = preview;
+        }
+    }
+    private final List<HeldKey> heldKeys = new ArrayList<>();
+
     private KeyDef touchDownKey = null;
     private KeyDef visualPressedKey = null;
+    /** The first finger's preview (null when its key has none). */
+    private KeyPreviewView touchDownPreview = null;
 
     private KeyDef bounceKey = null;
     private long bounceStartTime = 0L;
@@ -844,10 +861,13 @@ public class BlackBerryKeyboardView extends View {
         return topOverlayView;
     }
 
-    /** The letter shown above a pressed key; the keyboard service puts it above the keys. */
-    public View keyPreviewLayer() {
-        if (keyPreview == null) keyPreview = new KeyPreviewView(getContext());
-        return keyPreview;
+    /** The letters shown above pressed keys; the keyboard service puts them above the keys. */
+    public View[] keyPreviewLayers() {
+        if (keyPreviews == null) {
+            keyPreviews = new KeyPreviewView[]{new KeyPreviewView(getContext()), new KeyPreviewView(getContext())};
+            keyPreviews[0].shareBubbleWith(keyPreviews[1]);
+        }
+        return keyPreviews;
     }
 
     /** The layer that frames the keyboard while it is being resized (see ResizeLayer). */
@@ -4005,7 +4025,7 @@ public class BlackBerryKeyboardView extends View {
 
         cornerHint = "";   // the doubled keys of a split keyboard carry no hint
         for (KeyDef dup : splitDuplicateKeys) {
-            Paint dupBg = (dup == visualPressedKey && !isDragging) ? keyPressedPaint : keyBgPaint;
+            Paint dupBg = looksPressed(dup) ? keyPressedPaint : keyBgPaint;
             drawStyledKeyCell(canvas, dup, dupBg);
             if (isNeoTheme()) drawNeoKeyRim(canvas, dup, dupBg == keyPressedPaint);
             float prevSize = mainTextPaint.getTextSize();
@@ -4268,17 +4288,41 @@ public class BlackBerryKeyboardView extends View {
             return;
         }
         KeyDef pressed = (visualPressedKey != null && !isDragging && keyIsInRows(visualPressedKey)) ? visualPressedKey : null;
+        findHeldKeysAgain();
         KeyDef bouncing = (bounceKey != null && now - bounceStartTime < KEY_BOUNCE_MS && keyIsInRows(bounceKey)) ? bounceKey : null;
         int save = canvas.save();
         if (pressed != null) clipOut(canvas, pressed.rect);
-        if (bouncing != null && bouncing != pressed) clipOut(canvas, bouncing.rect);
+        for (HeldKey h : heldKeys) if (drawnAlone(h, pressed)) clipOut(canvas, h.key.rect);
+        boolean bounceAlone = bouncing != null && !looksPressed(bouncing);
+        if (bounceAlone) clipOut(canvas, bouncing.rect);
         if (keyLayerOnGpu) keyNode.draw(canvas);
         else canvas.drawBitmap(keyLayer, 0f, keyLayerTop, null);
         canvas.restoreToCount(save);
         if (pressed != null) drawKeyAgain(canvas, pressed, now);
-        if (bouncing != null && bouncing != pressed) drawKeyAgain(canvas, bouncing, now);
+        for (HeldKey h : heldKeys) if (drawnAlone(h, pressed)) drawKeyAgain(canvas, h.key, now);
+        if (bounceAlone) drawKeyAgain(canvas, bouncing, now);
         drawFretLines(canvas);
         drawKeyWords(canvas);
+    }
+
+    private boolean looksPressed(KeyDef k) {
+        if (k == visualPressedKey && !isDragging) return true;
+        for (HeldKey h : heldKeys) if (h.key == k) return true;
+        return false;
+    }
+
+    private boolean drawnAlone(HeldKey h, KeyDef pressed) {
+        return h.key != null && h.key != pressed && keyIsInRows(h.key);
+    }
+
+    /** The keys were made again under a held finger (a capital typed, Shift going off): the one in
+     *  the same place takes over its look. */
+    private void findHeldKeysAgain() {
+        for (HeldKey h : heldKeys) {
+            if (h.key == null || keyIsInRows(h.key) || splitDuplicateKeys.contains(h.key)) continue;
+            KeyDef now = findKeyAt(h.key.rect.centerX(), h.key.rect.centerY());
+            h.key = now != null && now.type == h.key.type ? now : null;
+        }
     }
 
     private void drawKeyAgain(Canvas canvas, KeyDef k, long now) {
@@ -4502,7 +4546,7 @@ public class BlackBerryKeyboardView extends View {
         // so it takes the same color as the period key.
         boolean isSpecial = (k.type != KeyType.CHAR && k.type != KeyType.SPACE) || k.emojiHost;
         Paint bg;
-        if (!staticPass && k == visualPressedKey && !isDragging) {
+        if (!staticPass && looksPressed(k)) {
             bg = keyPressedPaint;
         } else if (k.type == KeyType.ENTER && enterCustom) {
             bg = enterFillPaint;
@@ -4988,17 +5032,53 @@ public class BlackBerryKeyboardView extends View {
         return drawnTop - gapDp * density;
     }
 
-    /** Shows the preview of a key as it is touched, or hides it (null), in the same frame as the
-     *  key's own pressed look. */
-    private void showPreview(KeyDef key) {
+    /** Shows the preview of a key as it is touched, in the same frame as the key's own pressed
+     *  look, or ends every key's pressed look and preview at once (null). */
+    private KeyPreviewView showPreview(KeyDef key) {
         activePreviewKey = key;
-        if (keyPreview == null) return;
-        View frame = keyPreview.getParent() instanceof View ? (View) keyPreview.getParent() : null;
-        if (key == null || frame == null || frame.getHeight() == 0) keyPreview.hide();
-        else placePreview(key, frame);
+        if (key == null) heldKeys.clear();
+        if (keyPreviews == null) return null;
+        if (key == null) {
+            for (KeyPreviewView p : keyPreviews) p.hide();
+            return null;
+        }
+        KeyPreviewView p = freePreview();
+        View frame = p.getParent() instanceof View ? (View) p.getParent() : null;
+        if (frame == null || frame.getHeight() == 0) return null;
+        placePreview(p, key, frame);
+        return p;
     }
 
-    private void placePreview(KeyDef key, View frame) {
+    /** The preview not in use, or else the one shown longest. */
+    private KeyPreviewView freePreview() {
+        KeyPreviewView a = keyPreviews[0], b = keyPreviews[1];
+        KeyPreviewView free = a.getVisibility() != VISIBLE ? a : b.getVisibility() != VISIBLE ? b
+                : a.shownAt() <= b.shownAt() ? a : b;
+        KeyPreviewView other = free == a ? b : a;
+        // Over the other one while both show: the letter typed last is never half covered.
+        free.setTranslationZ(other.getVisibility() == VISIBLE ? other.getTranslationZ() + 1f : 0f);
+        return free;
+    }
+
+    /** The finger lifted after a tap: a preview shown for less than its shortest time stays until then. */
+    private void letGoOfPreviews() {
+        activePreviewKey = null;
+        if (keyPreviews != null) for (KeyPreviewView p : keyPreviews) p.letGo();
+    }
+
+    /** A finger landed on this key: how it looks from now on. */
+    private KeyPreviewView showTouched(KeyDef key) {
+        if (prefs.isKeyBounceAnimationEnabled()) {
+            bounceKey = key;
+            bounceStartTime = SystemClock.uptimeMillis();
+        }
+        // No pop-up on the number pad, as on other keyboards: its keys are big
+        // enough to see under the finger.
+        boolean letter = key.type == KeyType.CHAR || key.type == KeyType.PERIOD;
+        return letter && !isNumericFieldMode && prefs.isKeyPreviewPopupEnabled() ? showPreview(key) : null;
+    }
+
+    private void placePreview(KeyPreviewView preview, KeyDef key, View frame) {
         // Bigger than the key drawn in the chosen key shape, with the same corners (a circle on
         // the round keys).
         float bubbleW, bubbleH, bubbleR;
@@ -5077,7 +5157,7 @@ public class BlackBerryKeyboardView extends View {
         tx -= left;
         ty -= top;
         bubbleRect.offset(dx, dy);
-        keyPreview.show(label, bubbleRect, bubbleR, popupCardBgPaint.getColor(), popupTextPaint, tx, ty);
+        preview.show(label, bubbleRect, bubbleR, popupCardBgPaint.getColor(), popupTextPaint, tx, ty);
         popupTextPaint.setTextSize(prevSize);
         popupTextPaint.setTextScaleX(1f);
     }
@@ -6594,7 +6674,8 @@ public class BlackBerryKeyboardView extends View {
                 stripToolPressed = -1;
                 touchDownKey = null;
                 visualPressedKey = null;
-                showPreview(null);
+                heldKeys.clear();
+                letGoOfPreviews();
                 spaceCursorModeActive = false;
                 handler.removeCallbacks(spaceCursorHoldRunnable);
                 handler.removeCallbacks(spacePickerRunnable);
@@ -6651,17 +6732,7 @@ public class BlackBerryKeyboardView extends View {
                 deleting = touchDownKey != null && touchDownKey.type == KeyType.BACKSPACE;
                 if (touchDownKey != null) {
                     visualPressedKey = touchDownKey;
-                    if (prefs.isKeyBounceAnimationEnabled()) {
-                        bounceKey = touchDownKey;
-                        bounceStartTime = SystemClock.uptimeMillis();
-                    }
-                    // No pop-up on the number pad, as on other keyboards: its keys are big
-                    // enough to see under the finger.
-                    if (prefs.isKeyPreviewPopupEnabled() && !isNumericFieldMode
-                            && (touchDownKey.type == KeyType.CHAR || touchDownKey.type == KeyType.PERIOD)) {
-
-                        showPreview(touchDownKey);
-                    }
+                    touchDownPreview = showTouched(touchDownKey);
                     invalidate();
                     // Vibration and click the moment the finger lands, like other keyboards;
                     // the letter itself is still typed when the finger lifts. Holding Backspace
@@ -6709,8 +6780,7 @@ public class BlackBerryKeyboardView extends View {
                     if (ny > sugBottom) {
                         KeyDef newKey = findKeyAt(nx, ny);
                         if (newKey != null) {
-                            bounceKey = newKey;
-                            bounceStartTime = SystemClock.uptimeMillis();
+                            heldKeys.add(new HeldKey(event.getPointerId(newIndex), newKey, showTouched(newKey)));
                             vibrateTap(false);
                             if (newKey.type == KeyType.BACKSPACE) {
                                 soundController.playBackspaceClick();
@@ -6736,12 +6806,15 @@ public class BlackBerryKeyboardView extends View {
                 } else if (touchDownKey != null && !isDragging && !longPressConsumed) {
                     // Its vibration and click already played when that finger landed.
                     KeyDef primaryKey = touchDownKey;
+                    // It is still down: it keeps its pressed look until it lifts.
+                    if (visualPressedKey == primaryKey) {
+                        heldKeys.add(new HeldKey(activePointerId, primaryKey, touchDownPreview));
+                    }
                     handleKeyTap(primaryKey);
                 }
 
                 touchDownKey = null;
                 visualPressedKey = null;
-                showPreview(null);
                 isDragging = false;
                 spaceCursorModeActive = false;
 
@@ -6751,8 +6824,7 @@ public class BlackBerryKeyboardView extends View {
                 if (sy > sugBottom) {
                     KeyDef secondaryKey = findKeyAt(sx, sy);
                     if (secondaryKey != null) {
-                        bounceKey = secondaryKey;
-                        bounceStartTime = SystemClock.uptimeMillis();
+                        heldKeys.add(new HeldKey(event.getPointerId(secondaryIndex), secondaryKey, showTouched(secondaryKey)));
                         vibrateTap(false);
                         if (secondaryKey.type == KeyType.BACKSPACE) {
                             soundController.playBackspaceClick();
@@ -6772,7 +6844,8 @@ public class BlackBerryKeyboardView extends View {
                 // The lifted finger was already resolved as its own tap the moment the
                 // overlap was first detected (ACTION_POINTER_DOWN above); there is
                 // nothing left to do for it now, and reading its position here would
-                // risk the same pointer-index mixup this is meant to avoid.
+                // risk the same pointer-index mixup this is meant to avoid. Only its key's look goes.
+                liftHeldKey(event.getPointerId(event.getActionIndex()));
                 return true;
 
             case MotionEvent.ACTION_MOVE:
@@ -6893,7 +6966,8 @@ public class BlackBerryKeyboardView extends View {
                     multiTouchResolved = false;
                     touchDownKey = null;
                     visualPressedKey = null;
-                    showPreview(null);
+                    heldKeys.clear();
+                    letGoOfPreviews();
                     isDragging = false;
                     spaceCursorModeActive = false;
                     invalidate();
@@ -6984,7 +7058,7 @@ public class BlackBerryKeyboardView extends View {
 
                 touchDownKey = null;
                 visualPressedKey = null;
-                showPreview(null);
+                letGoOfPreviews();
                 menuButtonPressed = false;
                 micButtonPressed = false;
                 stripToolPressed = -1;
@@ -7141,6 +7215,20 @@ public class BlackBerryKeyboardView extends View {
                 return true;
         }
         return super.onTouchEvent(event);
+    }
+
+    /** This finger lifted while others are down. */
+    private void liftHeldKey(int pointerId) {
+        for (int i = heldKeys.size() - 1; i >= 0; i--) {
+            HeldKey h = heldKeys.get(i);
+            if (h.pointerId != pointerId) continue;
+            heldKeys.remove(i);
+            // The preview may have gone on to another finger's key since.
+            boolean reused = false;
+            for (HeldKey other : heldKeys) reused |= other.preview == h.preview;
+            if (h.preview != null && !reused) h.preview.letGo();
+            invalidate();
+        }
     }
 
     private void handleKeyTap(KeyDef key) {
