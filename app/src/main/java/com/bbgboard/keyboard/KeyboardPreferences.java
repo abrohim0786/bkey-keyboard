@@ -560,6 +560,11 @@ public class KeyboardPreferences {
     /** The real default size. Settings shows it as 100%, so the slider maps shown % = scale / this. */
     public static final float DEFAULT_KEYBOARD_SCALE = 1.1341f;
 
+    /** Whether 100% is the height made for each screen (new installs) or one height for all. */
+    public boolean isHeightByScreen() {
+        return prefs.getBoolean("height_by_screen", false);
+    }
+
     public float getKeyboardScale() {
         float v = prefs.getFloat("keyboard_scale", DEFAULT_KEYBOARD_SCALE);
         // 1.04 was the old default (shown as 100%): keep those users on the default, now 1.1341.
@@ -1218,6 +1223,8 @@ public class KeyboardPreferences {
             if (!prefs.contains("clip_retention_hours") && !prefs.contains("clip_retention_days")) prefs.edit().putInt("clip_retention_hours", 1).apply();
             // Fresh install: key taps use the phone's own system click (upgrades keep their sound).
             if (!prefs.contains("sound_profile")) prefs.edit().putInt("sound_profile", SOUND_PROFILE_SYSTEM).apply();
+            // Fresh install: the keyboard's height suits the screen (upgrades keep the height they are used to).
+            prefs.edit().putBoolean("height_by_screen", true).apply();
             // Fresh install: suggestion text starts at +3 (upgrades keep theirs).
             if (!prefs.contains("suggestion_text_level")) prefs.edit().putInt("suggestion_text_level", 3).apply();
             // Fresh install: every keyboard sound starts off until the person turns it on (upgrades keep theirs).

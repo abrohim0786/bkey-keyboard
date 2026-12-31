@@ -57,9 +57,9 @@ public class KeyboardHeightTest {
 
     @Test
     @Config(qualifiers = "w360dp-h640dp-port")
-    public void smallPhoneUprightKeepsItsSize() throws Exception {
+    public void smallPhoneUprightHasItsOwnHeight() throws Exception {
         float[] m = measure();
-        float keysAtDefault = (52f * 3 + 50f) * KeyboardPreferences.DEFAULT_KEYBOARD_SCALE;
+        float keysAtDefault = (52f * 3 + 50f) * KeyboardPreferences.DEFAULT_KEYBOARD_SCALE * 207f / 240f;
         assertEquals(keysAtDefault, m[1], 0.5f);
     }
 

@@ -253,6 +253,7 @@ public class BlackBerryKeyboardView extends View {
     private final float density;
     private final float scaledDensity;
     private float keyboardScale = 1.0f;
+    private final boolean heightByScreen;
     /** Which saved size keyboardScale holds (see scaleMode()); null to read it again. */
     private String keyboardScaleMode = null;
     private float keyFontScale = 1.12f;
@@ -720,6 +721,7 @@ public class BlackBerryKeyboardView extends View {
     public BlackBerryKeyboardView(Context context, KeyboardPreferences prefs, SoundController soundController) {
         super(context);
         this.prefs = prefs;
+        this.heightByScreen = prefs.isHeightByScreen();
         this.soundController = soundController;
         this.density = getResources().getDisplayMetrics().density;
         this.scaledDensity = getResources().getDisplayMetrics().scaledDensity;
@@ -1388,7 +1390,10 @@ public class BlackBerryKeyboardView extends View {
      * screen's height (landscape, small screens), as LatinIME and the BlackBerry keyboard do.
      */
     private float fittedScale() {
-        float scale = Math.min(userScale(), largestScaleHere());
+        float largest = largestScaleHere();
+        float scale = Math.min(userScale(), largest);
+        // A small size picked upright stays big enough to tap on a screen with a lower height.
+        if (heightByScreen) scale = Math.max(scale, Math.min(smallestResizeScale(), largest));
         // A field open over the keys on a short screen lowers it further.
         if (maxHeightPx > 0) scale = Math.min(scale, scaleForHeight(maxHeightPx));
         if (!oneHandedLayout) return scale;
@@ -1429,7 +1434,7 @@ public class BlackBerryKeyboardView extends View {
     private static final float MIN_RESIZE_SCALE = 0.64f;
     float smallestResizeScale() {
         float largest = largestScaleHere();
-        return Math.max(MIN_RESIZE_SCALE, Math.min(0.70f, largest * 0.8f));
+        return Math.max(MIN_RESIZE_SCALE / Math.min(1f, screenHeightFactor()), Math.min(0.70f, largest * 0.8f));
     }
 
     /** The smallest size the keyboard is ever drawn at. */
@@ -1494,11 +1499,32 @@ public class BlackBerryKeyboardView extends View {
     }
 
     private float keyRowHeightForScale(float scale) {
-        return 52f * density * scale - landscapeGapCutPx();
+        return 52f * density * scale * screenHeightFactor() - landscapeGapCutPx();
     }
 
     private float bottomRowHeightForScale(float scale) {
-        return 50f * density * scale - landscapeGapCutPx();
+        return 50f * density * scale * screenHeightFactor() - landscapeGapCutPx();
+    }
+
+    /** What 100% means on this screen, against the one height every screen had before: the four
+     *  rows' height as other keyboards set it for each screen size. New installs only. */
+    private float screenHeightFactor() {
+        if (!heightByScreen) return 1f;
+        android.content.res.Configuration c = getResources().getConfiguration();
+        int sw = c.smallestScreenWidthDp;
+        if (sw >= 600) return isLargeTablet() ? 272f / 240f : 228f / 240f;
+        // Sideways part of the height goes with the smaller row gaps (landscapeGapCutPx).
+        if (c.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
+            return sw >= WIDE_PHONE_MIN_WIDTH_DP ? 0.819f : sw >= 350 ? 0.778f : 0.761f;
+        }
+        return sw >= WIDE_PHONE_MIN_WIDTH_DP ? 1f : sw >= 350 ? 207f / 240f : 197f / 240f;
+    }
+
+    private boolean isLargeTablet() {
+        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+        if (m.xdpi <= 0f || m.ydpi <= 0f) return false;
+        double w = m.widthPixels / m.xdpi, h = m.heightPixels / m.ydpi;
+        return Math.min(w, h) >= 4.56 && Math.hypot(w, h) >= 9.3;
     }
 
     /** On a phone-sized screen held sideways the gap between key rows shrinks to this (from about
