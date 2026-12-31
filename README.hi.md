@@ -63,15 +63,14 @@ https://github.com/user-attachments/assets/5de48358-05dc-49bc-aee8-a6b1cbb5adfa
 <table>
 <tr>
 <td width="50%"><img src="docs/gifs/swipe_up_suggestion.gif?v=4" alt="सुझाव स्वीकारने के लिए ऊपर स्वाइप करें" width="100%"><br><sub>सुझाव स्वीकारने के लिए उस पर <b>ऊपर स्वाइप करें</b></sub></td>
-<td width="50%"><img src="docs/gifs/words_above_letters.gif?v=4" alt="अक्षरों के ऊपर शब्द" width="100%"><br><sub>ऊपर दिखे शब्द के लिए अक्षर से <b>ऊपर स्वाइप करें</b></sub></td>
+<td width="50%"><img src="docs/gifs/swipe_delete_word.gif?v=4" alt="आख़िरी शब्द मिटाने के लिए बग़ल में स्वाइप करें" width="100%"><br><sub>आख़िरी शब्द मिटाने के लिए <b>बग़ल में स्वाइप करें</b></sub></td>
 </tr>
 <tr>
-<td><img src="docs/gifs/swipe_delete_word.gif?v=4" alt="आख़िरी शब्द मिटाने के लिए बग़ल में स्वाइप करें" width="100%"><br><sub>आख़िरी शब्द मिटाने के लिए <b>बग़ल में स्वाइप करें</b></sub></td>
 <td><img src="docs/gifs/swipe_select_all.gif?v=4" alt="सब कुछ चुनने के लिए विपरीत दिशा में स्वाइप करें" width="100%"><br><sub>सब चुनने के लिए <b>उल्टी दिशा में स्वाइप करें</b></sub></td>
+<td><img src="docs/gifs/emoji_suggest.gif?v=4" alt="अपने-आप इमोजी सुझाव" width="100%"><br><sub>आप जो लिखें उसके हिसाब से <b>इमोजी सुझाव</b></sub></td>
 </tr>
 <tr>
-<td><img src="docs/gifs/emoji_suggest.gif?v=4" alt="अपने-आप इमोजी सुझाव" width="100%"><br><sub>आप जो लिखें उसके हिसाब से <b>इमोजी सुझाव</b></sub></td>
-<td><img src="docs/gifs/copied_text.gif?v=4" alt="आख़िरी कॉपी किया टेक्स्ट पेस्ट करें" width="100%"><br><sub><b>कॉपी किया टेक्स्ट</b> पट्टी में पेस्ट के लिए तैयार</sub></td>
+<td colspan="2" align="center"><img src="docs/gifs/copied_text.gif?v=4" alt="आख़िरी कॉपी किया टेक्स्ट पेस्ट करें" width="50%"><br><sub><b>कॉपी किया टेक्स्ट</b> पट्टी में पेस्ट के लिए तैयार</sub></td>
 </tr>
 </table>
 

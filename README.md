@@ -71,15 +71,14 @@ https://github.com/user-attachments/assets/5de48358-05dc-49bc-aee8-a6b1cbb5adfa
 <table>
 <tr>
 <td width="50%"><img src="docs/gifs/swipe_up_suggestion.gif?v=4" alt="Swipe up to accept a suggestion" width="100%"><br><sub><b>Swipe up</b> on a suggestion to accept it</sub></td>
-<td width="50%"><img src="docs/gifs/words_above_letters.gif?v=4" alt="Words above the letters" width="100%"><br><sub><b>Flick up</b> from a letter to type the word above it</sub></td>
+<td width="50%"><img src="docs/gifs/swipe_delete_word.gif?v=4" alt="Swipe sideways to delete the last word" width="100%"><br><sub><b>Swipe sideways</b> to delete the last word</sub></td>
 </tr>
 <tr>
-<td><img src="docs/gifs/swipe_delete_word.gif?v=4" alt="Swipe sideways to delete the last word" width="100%"><br><sub><b>Swipe sideways</b> to delete the last word</sub></td>
 <td><img src="docs/gifs/swipe_select_all.gif?v=4" alt="Swipe the opposite way to select all" width="100%"><br><sub><b>Swipe the other way</b> to select all</sub></td>
+<td><img src="docs/gifs/emoji_suggest.gif?v=4" alt="Automatic emoji suggestion" width="100%"><br><sub><b>Emoji suggestions</b> from what you type</sub></td>
 </tr>
 <tr>
-<td><img src="docs/gifs/emoji_suggest.gif?v=4" alt="Automatic emoji suggestion" width="100%"><br><sub><b>Emoji suggestions</b> from what you type</sub></td>
-<td><img src="docs/gifs/copied_text.gif?v=4" alt="Paste the last copied text" width="100%"><br><sub><b>Copied text</b> ready to paste in the bar</sub></td>
+<td colspan="2" align="center"><img src="docs/gifs/copied_text.gif?v=4" alt="Paste the last copied text" width="50%"><br><sub><b>Copied text</b> ready to paste in the bar</sub></td>
 </tr>
 </table>
 

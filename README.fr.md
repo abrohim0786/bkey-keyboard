@@ -64,15 +64,14 @@ https://github.com/user-attachments/assets/5de48358-05dc-49bc-aee8-a6b1cbb5adfa
 <table>
 <tr>
 <td width="50%"><img src="docs/gifs/swipe_up_suggestion.gif?v=4" alt="Glisser vers le haut pour accepter une suggestion" width="100%"><br><sub><b>Glissez vers le haut</b> sur une suggestion pour l'accepter</sub></td>
-<td width="50%"><img src="docs/gifs/words_above_letters.gif?v=4" alt="Mots au-dessus des lettres" width="100%"><br><sub><b>Glissez vers le haut</b> depuis une lettre pour taper le mot au-dessus</sub></td>
+<td width="50%"><img src="docs/gifs/swipe_delete_word.gif?v=4" alt="Glisser sur le côté pour supprimer le dernier mot" width="100%"><br><sub><b>Glissez sur le côté</b> pour effacer le dernier mot</sub></td>
 </tr>
 <tr>
-<td><img src="docs/gifs/swipe_delete_word.gif?v=4" alt="Glisser sur le côté pour supprimer le dernier mot" width="100%"><br><sub><b>Glissez sur le côté</b> pour effacer le dernier mot</sub></td>
 <td><img src="docs/gifs/swipe_select_all.gif?v=4" alt="Glisser dans la direction opposée pour tout sélectionner" width="100%"><br><sub><b>Glissez dans l'autre sens</b> pour tout sélectionner</sub></td>
+<td><img src="docs/gifs/emoji_suggest.gif?v=4" alt="Suggestion d'emoji automatique" width="100%"><br><sub><b>Emojis suggérés</b> selon ce que vous tapez</sub></td>
 </tr>
 <tr>
-<td><img src="docs/gifs/emoji_suggest.gif?v=4" alt="Suggestion d'emoji automatique" width="100%"><br><sub><b>Emojis suggérés</b> selon ce que vous tapez</sub></td>
-<td><img src="docs/gifs/copied_text.gif?v=4" alt="Recoller le dernier texte copié" width="100%"><br><sub><b>Texte copié</b> prêt à coller dans la barre</sub></td>
+<td colspan="2" align="center"><img src="docs/gifs/copied_text.gif?v=4" alt="Recoller le dernier texte copié" width="50%"><br><sub><b>Texte copié</b> prêt à coller dans la barre</sub></td>
 </tr>
 </table>
 

@@ -65,15 +65,14 @@ https://github.com/user-attachments/assets/5de48358-05dc-49bc-aee8-a6b1cbb5adfa
 <table>
 <tr>
 <td width="50%"><img src="docs/gifs/swipe_up_suggestion.gif?v=4" alt="سحب للأعلى لقبول الاقتراح" width="100%"><br><sub><b>اسحب للأعلى</b> على الاقتراح لقبوله</sub></td>
-<td width="50%"><img src="docs/gifs/words_above_letters.gif?v=4" alt="الكلمات فوق الحروف" width="100%"><br><sub><b>اسحب من الحرف للأعلى</b> لكتابة الكلمة اللي فوقه</sub></td>
+<td width="50%"><img src="docs/gifs/swipe_delete_word.gif?v=4" alt="سحب جانبي لحذف آخر كلمة" width="100%"><br><sub><b>اسحب للجنب</b> لحذف آخر كلمة</sub></td>
 </tr>
 <tr>
-<td><img src="docs/gifs/swipe_delete_word.gif?v=4" alt="سحب جانبي لحذف آخر كلمة" width="100%"><br><sub><b>اسحب للجنب</b> لحذف آخر كلمة</sub></td>
 <td><img src="docs/gifs/swipe_select_all.gif?v=4" alt="سحب بالاتجاه المعاكس لتحديد كل النص" width="100%"><br><sub><b>اسحب بالاتجاه المعاكس</b> لتحديد الكل</sub></td>
+<td><img src="docs/gifs/emoji_suggest.gif?v=4" alt="اقتراح إيموجي تلقائي" width="100%"><br><sub><b>اقتراح إيموجي</b> حسب اللي تكتبه</sub></td>
 </tr>
 <tr>
-<td><img src="docs/gifs/emoji_suggest.gif?v=4" alt="اقتراح إيموجي تلقائي" width="100%"><br><sub><b>اقتراح إيموجي</b> حسب اللي تكتبه</sub></td>
-<td><img src="docs/gifs/copied_text.gif?v=4" alt="لصق آخر نص منسوخ" width="100%"><br><sub><b>آخر نص منسوخ</b> جاهز للصق في الشريط</sub></td>
+<td colspan="2" align="center"><img src="docs/gifs/copied_text.gif?v=4" alt="لصق آخر نص منسوخ" width="50%"><br><sub><b>آخر نص منسوخ</b> جاهز للصق في الشريط</sub></td>
 </tr>
 </table>
 

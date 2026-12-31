@@ -8,7 +8,6 @@
   <img src="gifs/swipe_up_suggestion.gif?v=4" alt="Desliza hacia arriba para aceptar una sugerencia" width="320">
 - **Palabras sobre las letras** (opcional): una palabra prevista aparece sobre su siguiente letra; desliza hacia arriba desde esa letra para escribirla.
 
-  <img src="gifs/words_above_letters.gif?v=4" alt="Palabras sobre las letras" width="320">
 - Desliza hacia los lados sobre las teclas: borra la última palabra completa de una vez (la dirección se elige en los ajustes).
 
   <img src="gifs/swipe_delete_word.gif?v=4" alt="Desliza hacia los lados para borrar la última palabra" width="320">

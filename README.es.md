@@ -64,15 +64,14 @@ https://github.com/user-attachments/assets/5de48358-05dc-49bc-aee8-a6b1cbb5adfa
 <table>
 <tr>
 <td width="50%"><img src="docs/gifs/swipe_up_suggestion.gif?v=4" alt="Desliza hacia arriba para aceptar una sugerencia" width="100%"><br><sub><b>Desliza hacia arriba</b> sobre una sugerencia para aceptarla</sub></td>
-<td width="50%"><img src="docs/gifs/words_above_letters.gif?v=4" alt="Palabras sobre las letras" width="100%"><br><sub><b>Desliza hacia arriba</b> desde una letra para escribir la palabra de encima</sub></td>
+<td width="50%"><img src="docs/gifs/swipe_delete_word.gif?v=4" alt="Desliza hacia los lados para borrar la última palabra" width="100%"><br><sub><b>Desliza hacia un lado</b> para borrar la última palabra</sub></td>
 </tr>
 <tr>
-<td><img src="docs/gifs/swipe_delete_word.gif?v=4" alt="Desliza hacia los lados para borrar la última palabra" width="100%"><br><sub><b>Desliza hacia un lado</b> para borrar la última palabra</sub></td>
 <td><img src="docs/gifs/swipe_select_all.gif?v=4" alt="Desliza en la dirección opuesta para seleccionar todo" width="100%"><br><sub><b>Desliza al lado contrario</b> para seleccionar todo</sub></td>
+<td><img src="docs/gifs/emoji_suggest.gif?v=4" alt="Sugerencia automática de emojis" width="100%"><br><sub><b>Emojis sugeridos</b> según lo que escribes</sub></td>
 </tr>
 <tr>
-<td><img src="docs/gifs/emoji_suggest.gif?v=4" alt="Sugerencia automática de emojis" width="100%"><br><sub><b>Emojis sugeridos</b> según lo que escribes</sub></td>
-<td><img src="docs/gifs/copied_text.gif?v=4" alt="Pega el último texto copiado" width="100%"><br><sub><b>Texto copiado</b> listo para pegar en la barra</sub></td>
+<td colspan="2" align="center"><img src="docs/gifs/copied_text.gif?v=4" alt="Pega el último texto copiado" width="50%"><br><sub><b>Texto copiado</b> listo para pegar en la barra</sub></td>
 </tr>
 </table>
 
