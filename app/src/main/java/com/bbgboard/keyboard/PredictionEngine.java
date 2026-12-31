@@ -3335,7 +3335,7 @@ public class PredictionEngine {
                 : latinIsIndonesian ? IndonesianTypos.get(wordLower)
                 // Portuguese: only a word typed without its accents ("nao" -> "não"); English fixes never apply.
                 : (latinIsPortugal || latinIsBrazil) ? PortugueseTypos.get(wordLower, latinIsBrazil)
-                : latinIsEnIn ? (knownFoldedEnIn.contains(wordLower) || EN_NOT_SURE.contains(wordLower) ? null : COMMON_EN_TYPOS.get(wordLower))
+                : latinIsEnIn ? (baseEnInByFold.containsKey(wordLower) || EN_NOT_SURE.contains(wordLower) ? null : COMMON_EN_TYPOS.get(wordLower))
                 : (EN_NOT_SURE.contains(wordLower) ? null : COMMON_EN_TYPOS.get(wordLower)));
         if (sure != null) return isArabic ? sure : latinIsTurkish ? matchCaseTurkish(word, sure) : matchCase(word, sure);
         if (isTrustedWord(word)) return null;

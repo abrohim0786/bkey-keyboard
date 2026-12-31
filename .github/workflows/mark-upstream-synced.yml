@@ -19,7 +19,12 @@ jobs:
         run: |
           git config user.name "bkey-ci"
           git config user.email "ci@bkey.local"
+          git remote remove upstream 2>/dev/null || true
           git remote add upstream https://github.com/snooptiger9/bkey-keyboard.git
           git fetch upstream main
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Already synced with upstream/main"
+            exit 0
+          fi
           git merge -s ours --allow-unrelated-histories --no-edit -m "chore: sync git ancestry with upstream snooptiger9/bkey-keyboard (preserve all fork features) [skip ci]" upstream/main
           git push origin main

@@ -6854,7 +6854,7 @@ public class BlackBerryKeyboardView extends View {
     /** The theme's own background, see-through, over the bar and the keys: the options stand out. */
     private void fadeKeyboard(Canvas canvas) {
         int save = canvas.saveLayerAlpha(0f, 0f, getWidth(), getHeight(), Math.round(255f * (1f - KEYS_SHOWN_UNDER_OPTIONS)));
-        drawShellBackground(canvas);
+        drawShellBackground(canvas, SystemClock.uptimeMillis());
         canvas.restoreToCount(save);
     }
 
@@ -6895,6 +6895,7 @@ public class BlackBerryKeyboardView extends View {
         // As big as the letters on the keys (never under 19.5sp), one size for all the options:
         // smaller together when one of them needs it to stay inside its cell.
         float prevSize = popupTextPaint.getTextSize();
+        int normalTextColor = popupTextPaint.getColor();
         float size = Math.max(19.5f * scaledDensity, mainTextPaint.getTextSize());
         popupTextPaint.setTextSize(size);
         float fit = 1f;
@@ -6931,6 +6932,7 @@ public class BlackBerryKeyboardView extends View {
             canvas.drawText(label, cell.centerX(), ty, popupTextPaint);
         }
         popupTextPaint.setTextSize(prevSize);
+        popupTextPaint.setColor(normalTextColor);
     }
 
     private final Paint outlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);

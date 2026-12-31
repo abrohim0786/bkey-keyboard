@@ -12087,10 +12087,6 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         gifMainGrid = null;
         KlipyClient.Callback cb = (results, error) -> {
             updateGifAttributionBar();
-            if (isTrending && !kept && error == null && !results.isEmpty()) {
-                gifTrending = results;
-                gifTrendingAt = SystemClock.elapsedRealtime();
-            }
             if (gifGrid == null || gifStatusText == null || gen != gifGen) return;
             if (error != null) {
                 gifStatusText.setText(uiText("تعذّر التحميل: ", "Couldn't load: ", "No se pudo cargar: ") + error);
