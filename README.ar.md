@@ -60,7 +60,7 @@
 
 <div dir="rtl">
 
-https://github.com/user-attachments/assets/5de48358-05dc-49bc-aee8-a6b1cbb5adfa
+https://github.com/user-attachments/assets/0c5aafd6-9aee-4871-a75d-3d9b72f8252d
 
 <table>
 <tr>

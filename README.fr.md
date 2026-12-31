@@ -59,7 +59,7 @@ charge l'arabe, l'anglais, l'espagnol, le français, l'hindi, l'ourdou, le portu
 
 ### Fonctionnalités <img src="docs/icons/rocket.svg" width="24" height="24" align="absmiddle" alt="">
 
-https://github.com/user-attachments/assets/5de48358-05dc-49bc-aee8-a6b1cbb5adfa
+https://github.com/user-attachments/assets/0c5aafd6-9aee-4871-a75d-3d9b72f8252d
 
 <table>
 <tr>
