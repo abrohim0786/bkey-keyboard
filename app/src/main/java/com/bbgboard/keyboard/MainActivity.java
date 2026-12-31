@@ -5434,6 +5434,13 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** A button in the middle of the page, a little in from the cards above it. */
+    private View narrower(View button) {
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) button.getLayoutParams();
+        lp.setMargins(dp(24), lp.topMargin, dp(24), lp.bottomMargin);
+        return button;
+    }
+
     private void openBackupScreen() {
         LinearLayout root = createSubScreenTemplate(tr("النسخ الاحتياطي والاستعادة", "Backup & restore"), this::openAboutScreen);
         layoutScreenOpen = true;
@@ -5453,7 +5460,7 @@ public class MainActivity extends Activity {
                         tr("تُحفظ معها في نفس الملف", "Saved in the same file"),
                         shortcuts, Color.parseColor("#8B5CF6"), Color.parseColor("#6D28D9"), 140L)));
 
-        root.addView(createActionCard(ModernIconView.ICON_BACKUP,
+        root.addView(narrower(createActionCard(ModernIconView.ICON_BACKUP,
                 tr("حفظ نسخة احتياطية", "Back up now"),
                 tr("ينشئ ملف JSON تختار مكانه", "Creates a JSON file in a place you choose"),
                 Color.parseColor("#2563EB"), Color.parseColor("#1D4ED8"), 280L, v -> {
@@ -5468,8 +5475,8 @@ public class MainActivity extends Activity {
                         AppLogger.log("MainActivity", "openBackupScreen() save", e);
                         showCoolToast(tr("تعذّر فتح منتقي الملفات", "Couldn't open the file picker"), true);
                     }
-                }));
-        root.addView(createActionCard(ModernIconView.ICON_REFRESH_UPDATE,
+                })));
+        root.addView(narrower(createActionCard(ModernIconView.ICON_REFRESH_UPDATE,
                 tr("استعادة من ملف", "Restore from a file"),
                 tr("يدمج بدون حذف كلماتك", "Merges without deleting your words"),
                 Color.parseColor("#10B981"), Color.parseColor("#047857"), 400L, v -> {
@@ -5482,7 +5489,7 @@ public class MainActivity extends Activity {
                         AppLogger.log("MainActivity", "openBackupScreen() open", e);
                         showCoolToast(tr("تعذّر فتح منتقي الملفات", "Couldn't open the file picker"), true);
                     }
-                }));
+                })));
 
         TextView note = new TextView(this);
         note.setText(tr("الملف نصي ويحوي كلماتك بدون تشفير، فاحفظه في مكان خاص. الاستعادة تضيف فقط ولا تحذف شيئاً.",
