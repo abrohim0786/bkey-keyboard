@@ -4949,8 +4949,7 @@ public class BlackBerryKeyboardView extends View {
     /** How far the preview reaches over the keys beside it, and past the top of the row above. */
     private static final float PREVIEW_OVER_DP = 2f;
     /** The preview's letter against the same letter on its key. */
-    private static final float PREVIEW_LETTER = 1.3f;
-    private static final float PREVIEW_LETTER_SMALL = 1.2f;
+    private static final float PREVIEW_LETTER = 1.2f;
 
     /** From the top of the row above to the top of this key's own; a row like its own for the first one. */
     private float rowStepAbove(KeyDef key) {
@@ -5038,7 +5037,7 @@ public class BlackBerryKeyboardView extends View {
         String label = hindiDisplay(key.main);
         float prevSize = popupTextPaint.getTextSize();
         float keySize = mainTextPaint.getTextSize();
-        float size = keySize * (small ? PREVIEW_LETTER_SMALL : PREVIEW_LETTER);
+        float size = keySize * PREVIEW_LETTER;
         popupTextPaint.setTextSize(size);
         popupTextPaint.getTextBounds(label, 0, label.length(), previewTextBounds);
         float maxW = bubbleW * 0.86f, maxH = bubbleH * 0.86f;

@@ -126,7 +126,7 @@ public class KeyPreviewTest {
                         RectF letter = new RectF(x + ink.left, y + ink.top, x + ink.right, y + ink.bottom);
                         assertTrue(id + " " + letter + " in " + box, letter.left >= -0.6f && letter.top >= -0.6f
                                 && letter.right <= box.width() + 0.6f && letter.bottom <= box.height() + 0.6f);
-                        assertTrue(id, p.getTextSize() >= keySize * 0.999f && p.getTextSize() <= keySize * (small ? 1.201f : 1.301f));
+                        assertTrue(id, p.getTextSize() >= keySize * 0.999f && p.getTextSize() <= keySize * 1.201f);
                     }
                 }
             }
