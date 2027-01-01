@@ -313,6 +313,7 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
 
+        fitToScreen();
         showHomeGboardSettingsMenu();
         openRequestedScreen(getIntent());
 
@@ -454,6 +455,21 @@ public class MainActivity extends Activity {
     public void onConfigurationChanged(android.content.res.Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         floatingTesterKeyboardConfirmedOpen = false;
+        fitToScreen();
+    }
+
+    private static final int TABLET_MIN_WIDTH_DP = 600;
+    private static final int PAGE_MAX_WIDTH_DP = 840;
+
+    /** A tablet or an open foldable turns freely, a phone stays upright (as in the manifest). On a
+     *  wide screen the pages keep a readable width in the middle. */
+    private void fitToScreen() {
+        android.content.res.Configuration c = getResources().getConfiguration();
+        setRequestedOrientation(c.smallestScreenWidthDp >= TABLET_MIN_WIDTH_DP
+                ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        int side = dp(Math.max(0, (c.screenWidthDp - PAGE_MAX_WIDTH_DP) / 2));
+        mainFrame.setPadding(side, 0, side, 0);
     }
 
     private void openFloatingTester() {
