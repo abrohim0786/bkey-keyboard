@@ -7,7 +7,8 @@ final class SpaceBeforePunct {
     /** French keeps a space before its question mark. */
     static boolean isMark(String typed, boolean french) {
         if (french && "?".equals(typed)) return false;
-        return ".".equals(typed) || ",".equals(typed) || "?".equals(typed) || "\u061F".equals(typed);
+        // . , ? and the same marks in Arabic, Urdu, Hindi and Bangla.
+        return typed != null && typed.length() == 1 && ".,?\u061F\u060C\u06D4\u0964".contains(typed);
     }
 
     /** True only when the text before the cursor ends with exactly the accepted word and one space. */

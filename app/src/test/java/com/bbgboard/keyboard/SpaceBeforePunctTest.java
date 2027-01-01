@@ -13,6 +13,8 @@ public class SpaceBeforePunctTest {
         assertTrue(SpaceBeforePunct.isMark(",", false));
         assertTrue(SpaceBeforePunct.isMark("?", false));
         assertTrue(SpaceBeforePunct.isMark("\u061F", false));
+        for (String m : new String[]{"،", "۔", "।"}) assertTrue(m, SpaceBeforePunct.isMark(m, false));
+        assertFalse(SpaceBeforePunct.isMark("", false));
         assertFalse(SpaceBeforePunct.isMark("!", false));
         assertFalse(SpaceBeforePunct.isMark(" ", false));
         assertFalse(SpaceBeforePunct.isMark("a", false));

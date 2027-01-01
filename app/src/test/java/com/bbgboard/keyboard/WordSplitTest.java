@@ -31,6 +31,8 @@ public class WordSplitTest {
         assertEquals(1, WordSplit.wordStart("'tis"));
         assertEquals(0, WordSplit.wordStart("'word'"));
         assertEquals(1, WordSplit.wordStart("('word'"));
+        for (String t : new String[]{".", "?", "!word", "?word", ".com", "؟كيف"}) assertEquals(t, 1, WordSplit.wordStart(t));
+        assertEquals(0, WordSplit.wordStart(".5"));
         assertEquals(0, WordSplit.wordStart("word"));
         assertEquals(0, WordSplit.wordStart("(5"));
         assertEquals(0, WordSplit.wordStart("<3"));

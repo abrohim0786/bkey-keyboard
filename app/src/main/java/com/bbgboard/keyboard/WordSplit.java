@@ -15,13 +15,13 @@ final class WordSplit {
         return c == ',' || c == ';' || c == ':' || c == '،' || c == '؛' || BRACKETS.indexOf(c) >= 0;
     }
 
-    /** Where the word of the token starts: after its opening marks when a letter follows them, or
+    /** Where the word of the token starts: after its opening or sentence marks when a letter follows them, or
      *  when there is nothing else; otherwise 0 ("(5", "<3"). A word in single quotes keeps both:
      *  the one that closes it looks like an apostrophe. */
     static int wordStart(String token) {
         int n = token.length(), i = 0;
         boolean quoted = n > 1 && isSingleQuote(token.charAt(n - 1));
-        while (i < n && OPENING.indexOf(token.charAt(i)) >= 0 && !(quoted && isSingleQuote(token.charAt(i)))) i++;
+        while (i < n && (isOpening(token.charAt(i)) || FinishedWord.isMark(token.charAt(i))) && !(quoted && isSingleQuote(token.charAt(i)))) i++;
         return i == n || Character.isLetter(token.charAt(i)) || isSingleQuote(token.charAt(i)) ? i : 0;
     }
 
@@ -30,13 +30,22 @@ final class WordSplit {
     }
 
     /** A letter, or a vowel sign after it (Bangla, Hindi, Arabic). */
-    private static boolean endsWord(char c) {
+    static boolean endsWord(char c) {
         int t = Character.getType(c);
         return Character.isLetter(c) || t == Character.NON_SPACING_MARK || t == Character.COMBINING_SPACING_MARK;
     }
 
     static boolean isOpening(char c) {
         return OPENING.indexOf(c) >= 0;
+    }
+
+    /** What two spaces may turn into a period after, as in LatinIME: a word, a number, a closing
+     *  quote or bracket, a sign or an emoji, but never another punctuation mark. */
+    static boolean takesPeriod(int c) {
+        int t = Character.getType(c);
+        return Character.isLetterOrDigit(c) || t == Character.NON_SPACING_MARK || t == Character.COMBINING_SPACING_MARK
+                || t == Character.OTHER_SYMBOL || t == Character.MODIFIER_SYMBOL || t == Character.CURRENCY_SYMBOL
+                || "'\")]}>+%’”»".indexOf(c) >= 0;
     }
 
     /** Returns {head, tail} when the token is letters + separator + letters, otherwise null. */

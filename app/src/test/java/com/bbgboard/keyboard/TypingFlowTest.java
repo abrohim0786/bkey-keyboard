@@ -178,6 +178,79 @@ public class TypingFlowTest {
         }
     }
 
+    private void pickAndType(String letters, String after) throws Exception {
+        openField();
+        type(letters, true);
+        ime.onSwipeUpSuggestion(1);
+        report();
+        for (char c : after.toCharArray()) {
+            if (c == '^') {
+                ime.onSwipeUpSuggestion(1);
+                report();
+            } else type(String.valueOf(c), true);
+        }
+    }
+
+    @Test
+    public void aMarkAfterAPickedWordStaysInItsPlace() throws Exception {
+        pickAndType("hel", ".^");
+        assertTrue(text(), text().startsWith("hello . "));
+        pickAndType("hel", "?");
+        assertFalse("words after the mark", barWords().get(1).isEmpty());
+        pickAndType("hel", "?^");
+        assertTrue(text(), text().startsWith("hello ? "));
+        pickAndType("hel", "!he^");
+        assertTrue(text(), text().startsWith("hello !") && text().length() > 9);
+    }
+
+    @Test
+    public void twoSpacesAddAPeriodAfterWordsOnly() throws Exception {
+        String[][] cases = {{"hello  ", "hello. "}, {"12  ", "12. "}, {"(hello)  ", "(hello). "}, {"5€  ", "5€. "},
+                {"hello?  ", "hello?  "}, {"hello!  ", "hello!  "}, {"hello,  ", "hello,  "}, {"hello.  ", "hello.  "}};
+        for (String[] c : cases) {
+            openField();
+            type(c[0], true);
+            assertEquals(c[1], text());
+        }
+        openField();
+        ime.getCurrentInputConnection().commitText("\uD83D\uDE00", 1);
+        report();
+        type("  ", true);
+        assertEquals("\uD83D\uDE00. ", text());
+    }
+
+    @Test
+    public void spaceAfterAskingMarksAndTheCapitalThatFollows() throws Exception {
+        KeyboardPreferences prefs = new KeyboardPreferences(RuntimeEnvironment.getApplication());
+        prefs.setAutoSpaceAfterPunctuation(true);
+        String[][] cases = {{"hello?w", "hello? w"}, {"hello!!w", "hello!! w"}, {"hello?!w", "hello?! w"},
+                {"type !help", "type !help"}, {"x.com/a?b", "x.com/a?b"}, {"!w", "!w"}};
+        for (String[] c : cases) {
+            openField();
+            type(c[0], true);
+            assertEquals(c[1], text());
+        }
+        pickAndType("hel", "!w");
+        assertEquals("hello ! w", text());
+        Field v = BlackBerryImeService.class.getDeclaredField("keyboardView");
+        v.setAccessible(true);
+        Field shift = BlackBerryKeyboardView.class.getDeclaredField("isShift");
+        shift.setAccessible(true);
+        for (boolean on : new boolean[]{true, false}) {
+            prefs.setAutoSpaceAfterPunctuation(on);
+            openField();
+            type("hello?", true);
+            assertEquals(on, shift.getBoolean(v.get(ime)));
+        }
+        prefs.setAutoSpaceAfterPunctuation(true);
+        start(KeyboardPreferences.LANG_FR);
+        type("merci ?o", true);
+        assertEquals("merci ? o", text());
+        start(KeyboardPreferences.LANG_HI);
+        type("नमस्ते?क", true);
+        assertEquals("नमस्ते? क", text());
+    }
+
     @Test
     public void pickInAnOtherwiseEmptyFieldKeepsTheWord() throws Exception {
         // The Gemini case: the typed letters are the whole field; the pick must not empty it.

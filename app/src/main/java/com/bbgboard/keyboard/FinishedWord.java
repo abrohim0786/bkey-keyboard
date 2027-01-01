@@ -20,14 +20,17 @@ final class FinishedWord {
         int end = token.length();
         while (end > 0 && isMark(token.charAt(end - 1))) end--;
         if (end == token.length() || end == 0) return null;
-        if (!Character.isLetter(token.charAt(end - 1))) return null;
+        if (!WordSplit.endsWord(token.charAt(end - 1))) return null;
         return token.substring(0, end);
     }
 
     /** True when the token ends a sentence (. ! ? ؟ ۔ ।) right after a letter. */
     static boolean endsSentence(String token) {
         if (wordOf(token) == null) return false;
-        char c = token.charAt(token.length() - 1);
+        return isSentenceEnd(token.charAt(token.length() - 1));
+    }
+
+    static boolean isSentenceEnd(char c) {
         return c == '.' || c == '!' || c == '?' || c == '\u061F' || c == '\u06D4' || c == '\u0964';
     }
 }

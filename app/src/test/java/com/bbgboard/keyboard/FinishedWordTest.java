@@ -15,6 +15,7 @@ public class FinishedWordTest {
         assertEquals("hello", FinishedWord.wordOf("hello,"));
         assertEquals("hello", FinishedWord.wordOf("hello..."));
         assertEquals("hello", FinishedWord.wordOf("hello?!"));
+        assertEquals("नमस्ते", FinishedWord.wordOf("नमस्ते?"));
         assertEquals("\u0647\u0644\u0627", FinishedWord.wordOf("\u0647\u0644\u0627."));
         assertEquals("\u0647\u0644\u0627", FinishedWord.wordOf("\u0647\u0644\u0627\u060C"));
         assertEquals("\u0915\u092E\u0932", FinishedWord.wordOf("\u0915\u092E\u0932\u0964"));

@@ -4639,7 +4639,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                         || var == android.text.InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD) return false;
             }
             if (fieldCapsFlags() == 0) return false;
-            return shouldAutoCapitalizeEnglish() || FinishedWord.endsSentence(getTypingContext()[0]);
+            if (shouldAutoCapitalizeEnglish()) return true;
+            String prefix = getTypingContext()[0];
+            if (!prefix.isEmpty()) return FinishedWord.endsSentence(prefix);
+            // A mark on its own, after the space of a picked word ("hello ?").
+            CharSequence last = textBefore(getCurrentInputConnection(), 1);
+            return last != null && last.length() > 0 && FinishedWord.isSentenceEnd(last.charAt(last.length() - 1));
         } catch (Exception e) {
             AppLogger.log("BlackBerryImeService", "suggestionsStartCapital()", e);
             return false;
@@ -4713,6 +4718,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         CharSequence cs = textBefore(ic, 40);
         if (cs == null || cs.length() == 0) return true;
         String before = cs.toString();
+        // The space that comes by itself before the next letter counts as already there.
+        if (autoSpaceDue(before)) before += " ";
         if (caps > 0 && (caps & android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS) != 0
                 && (caps & android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES) == 0) {
             return Character.isWhitespace(before.charAt(before.length() - 1));
@@ -4989,38 +4996,49 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
     /**
      * Optional: a letter or digit typed straight after "word?" or "word!" gets a space first.
      * Deliberately narrow so it never touches anything else: only right after a letter/digit
-     * followed by one ? ! or ؟, never in links, emails, passwords or number fields, and never
-     * when the word looks like an address or code (contains / . @ : = and similar).
+     * followed by ? ! or ؟ (also repeated, "word?!"), never in links, emails, passwords or
+     * number fields, and never when the word looks like an address or code (contains / . @ : = and similar).
      */
     private void maybeAutoSpaceAfterPunctuation(InputConnection ic, String text) {
-        if (text == null || text.isEmpty() || autoSpaceBlockedField || passwordFieldActive) return;
+        if (text == null || text.isEmpty()) return;
         if (!keyboardPrefs.isAutoSpaceAfterPunctuation()) return;
         if (!Character.isLetterOrDigit(text.codePointAt(0))) return;
         try {
             // The text before the cursor first (usually already known): only after ? or ! is
             // the app asked whether text is selected, so a normal letter never waits on it.
             CharSequence cs = textBefore(ic, 64);
-            if (cs == null || cs.length() < 2) return;
-            String b = cs.toString();
-            int n = b.length();
-            char p = b.charAt(n - 1);
-            if (p != '?' && p != '!' && p != '\u061F') return;
+            if (cs == null || !autoSpaceDue(cs.toString())) return;
             CharSequence sel = ic.getSelectedText(0);
             if (sel != null && sel.length() > 0) return;
-            if (!Character.isLetterOrDigit(b.charAt(n - 2))) return;
-            int s = n - 1;
-            while (s > 0 && !Character.isWhitespace(b.charAt(s - 1))) s--;
-            if (s == 0 && n >= 64) return; // the word may be longer than what we can see
-            String token = b.substring(s, n - 1);
-            for (int i = 0; i < token.length(); i++) {
-                if ("/.@:=#&%\\_<>*+~|^$".indexOf(token.charAt(i)) >= 0) return;
-            }
             ic.commitText(" ", 1);
             invalidateTextCache();
         } catch (Exception e) {
             AppLogger.log("BlackBerryImeService", "maybeAutoSpaceAfterPunctuation()", e);
         }
     }
+
+    /** True when the text ends in "word?" or "word!", so the next letter gets a space first. */
+    private boolean autoSpaceDue(String b) {
+        int n = b.length(), end = n;
+        while (end > 0 && isAskMark(b.charAt(end - 1))) end--;
+        if (end == n || autoSpaceBlockedField || passwordFieldActive || !keyboardPrefs.isAutoSpaceAfterPunctuation()) return false;
+        // "word ?": French writes the space itself, and a picked word brings its own.
+        if (end > 0 && b.charAt(end - 1) == ' ' && (markAfterPick || keyboardView != null
+                && KeyboardPreferences.LANG_FR.equals(keyboardView.getActiveLanguageCode()))) end--;
+        if (end == 0 || !Character.isDigit(b.charAt(end - 1)) && !WordSplit.endsWord(b.charAt(end - 1))) return false;
+        int s = end;
+        while (s > 0 && !Character.isWhitespace(b.charAt(s - 1))) {
+            if ("/.@:=#&%\\_<>*+~|^$".indexOf(b.charAt(--s)) >= 0) return false;
+        }
+        return s > 0 || n < 40; // else the word may be longer than what we can see
+    }
+
+    private static boolean isAskMark(char c) {
+        return c == '?' || c == '!' || c == '\u061F';
+    }
+
+    /** A ? or ! was typed right after a picked word, whose space stands before it ("hello !"). */
+    private boolean markAfterPick = false;
 
     // The word the user just accepted from the suggestion bar; its trailing space may be removed
     // if the very next key is a period or comma (only when that option is on).
@@ -5166,6 +5184,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             }
         }
         maybeAutoSpaceAfterPunctuation(ic, text);
+        markAfterPick = text.length() == 1 && isAskMark(text.charAt(0)) && (acceptedWord != null || markAfterPick);
         String[] ctx = getTypingContext();
         final boolean afterDot = wordAfterDot;
         String currentPrefix = ctx[0];
@@ -5191,8 +5210,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 }
             }
             if (currentPrefix.isEmpty() && keyboardPrefs.isDoubleSpacePeriod() && !noSuggestionsField && (now - lastSpaceTapTime < 320L)) {
-                CharSequence beforeTwo = textBefore(ic, 2);
-                if (beforeTwo != null && beforeTwo.length() >= 2 && beforeTwo.charAt(1) == ' ' && !Character.isWhitespace(beforeTwo.charAt(0))) {
+                CharSequence ends = textBefore(ic, 3);
+                int len = ends != null ? ends.length() : 0;
+                if (len >= 2 && ends.charAt(len - 1) == ' ' && WordSplit.takesPeriod(Character.codePointBefore(ends, len - 1))) {
                     ic.deleteSurroundingText(1, 0);
                     ic.commitText(keyboardView != null && keyboardView.isHindi() ? "। "
                             : keyboardView != null && keyboardView.isUrdu() ? "۔ "
