@@ -251,6 +251,49 @@ public class TypingFlowTest {
         assertEquals("नमस्ते? क", text());
     }
 
+    /** Typing on after a picked or corrected word must not wait on the app. */
+    @Test
+    public void typingOnAfterAPickAsksTheAppNothing() throws Exception {
+        KeyboardPreferences prefs = new KeyboardPreferences(RuntimeEnvironment.getApplication());
+        prefs.setRemoveSpaceBeforePunct(true);
+        prefs.setAutoSpaceAfterPunctuation(true);
+        openField();
+        final InputConnection real = field.onCreateInputConnection(new EditorInfo());
+        final int[] asked = {0};
+        setConnection((InputConnection) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),
+                new Class<?>[]{InputConnection.class}, (proxy, method, args) -> {
+                    if (method.getName().startsWith("get")) asked[0]++;
+                    return method.invoke(real, args);
+                }));
+        type("hel", true);
+        ime.onSwipeUpSuggestion(1);
+        report();
+        asked[0] = 0;
+        type("?you", true);
+        assertEquals("hello? you", text());
+        assertEquals(0, asked[0]);
+        type(" agian ", true);
+        asked[0] = 0;
+        type("we", true);
+        assertEquals("hello? you again we", text());
+        assertEquals(0, asked[0]);
+    }
+
+    /** What followed the picked word is forgotten once the cursor is moved. */
+    @Test
+    public void movingAfterAPickLooksAtTheTextAgain() throws Exception {
+        openField();
+        type("hello you ", true);
+        type("hel", true);
+        ime.onSwipeUpSuggestion(1);
+        report();
+        assertEquals("hello you hello ", text());
+        field.setSelection(6);   // hello |you
+        report();
+        type("a", true);
+        assertEquals("hello a you hello ", text());
+    }
+
     @Test
     public void pickInAnOtherwiseEmptyFieldKeepsTheWord() throws Exception {
         // The Gemini case: the typed letters are the whole field; the pick must not empty it.

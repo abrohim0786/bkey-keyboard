@@ -2476,6 +2476,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         // Our own commit landing where expected keeps the text we already know; anything
         // else (a tap elsewhere, the app changing the text) drops it.
         boolean ownCommit = textCache.onSelection(newSelStart, newSelEnd, candidatesStart);
+        // Moved away from the picked word: what follows the cursor is not known any more.
+        if (!ownCommit && candidatesStart < 0 && (newSelStart != replacedCursor || newSelEnd != replacedCursor)) wordFollowsPick = true;
         if (textEditShowing) updateTextEditKeysState();
         // In a password field the autofill suggestions only show while it is empty.
         if (passwordFieldActive && inlineHasSuggestions) updateInlineStripVisibility();
@@ -4999,21 +5001,20 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
      * followed by ? ! or ؟ (also repeated, "word?!"), never in links, emails, passwords or
      * number fields, and never when the word looks like an address or code (contains / . @ : = and similar).
      */
-    private void maybeAutoSpaceAfterPunctuation(InputConnection ic, String text) {
-        if (text == null || text.isEmpty()) return;
-        if (!keyboardPrefs.isAutoSpaceAfterPunctuation()) return;
-        if (!Character.isLetterOrDigit(text.codePointAt(0))) return;
+    private boolean needsSpaceAfterPunctuation(InputConnection ic, String text) {
+        if (text == null || text.isEmpty()) return false;
+        if (!keyboardPrefs.isAutoSpaceAfterPunctuation()) return false;
+        if (!Character.isLetterOrDigit(text.codePointAt(0))) return false;
         try {
             // The text before the cursor first (usually already known): only after ? or ! is
             // the app asked whether text is selected, so a normal letter never waits on it.
             CharSequence cs = textBefore(ic, 64);
-            if (cs == null || !autoSpaceDue(cs.toString())) return;
-            CharSequence sel = ic.getSelectedText(0);
-            if (sel != null && sel.length() > 0) return;
-            ic.commitText(" ", 1);
-            invalidateTextCache();
+            if (cs == null || !autoSpaceDue(cs.toString())) return false;
+            CharSequence sel = selectedText(ic);
+            return sel == null || sel.length() == 0;
         } catch (Exception e) {
-            AppLogger.log("BlackBerryImeService", "maybeAutoSpaceAfterPunctuation()", e);
+            AppLogger.log("BlackBerryImeService", "needsSpaceAfterPunctuation()", e);
+            return false;
         }
     }
 
@@ -5133,7 +5134,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (!autoSpaceBlockedField && !passwordFieldActive) {
             CharSequence before = textBefore(ic, 12);
             String telex = telexWord(before, text);
-            CharSequence sel = telex != null ? ic.getSelectedText(0) : null;
+            CharSequence sel = telex != null ? selectedText(ic) : null;
             if (telex != null && (sel == null || sel.length() == 0)) {
                 // Only what changes is written again: the letters before it stay as they are.
                 String old = before.subSequence(before.length() - lastWordLength(before), before.length()).toString();
@@ -5162,12 +5163,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                         && KeyboardPreferences.LANG_FR.equals(keyboardView.getActiveLanguageCode()))
                 && !passwordFieldActive && !numericFieldActive) {
             try {
-                CharSequence sel = ic.getSelectedText(0);
-                if (sel == null || sel.length() == 0) {
-                    if (SpaceBeforePunct.canRemove(textBefore(ic, acceptedWord.length() + 3), acceptedWord)) {
-                        ic.deleteSurroundingText(1, 0);
-                        invalidateTextCache();
-                    }
+                if (SpaceBeforePunct.canRemove(textBefore(ic, acceptedWord.length() + 3), acceptedWord)) {
+                    CharSequence sel = selectedText(ic);
+                    if (sel == null || sel.length() == 0) ic.deleteSurroundingText(1, 0);
                 }
             } catch (Exception e) {
                 AppLogger.log("BlackBerryImeService", "remove space before punctuation", e);
@@ -5183,7 +5181,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 return;
             }
         }
-        maybeAutoSpaceAfterPunctuation(ic, text);
+        if (needsSpaceAfterPunctuation(ic, text)) text = " " + text;
         markAfterPick = text.length() == 1 && isAskMark(text.charAt(0)) && (acceptedWord != null || markAfterPick);
         String[] ctx = getTypingContext();
         final boolean afterDot = wordAfterDot;
@@ -5237,7 +5235,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                     // only covers the letters.
                     correction = keepEdgePunctuation(currentPrefix, correction);
                     // Fixing a word mid-text: the space already after it is reused, not doubled.
-                    replaceAroundCursor(ic, currentPrefix.length(), spaceAfterCursor(ic, 0) ? 1 : 0, correction + " ");
+                    CharSequence after = textAfter(ic);
+                    int afterLen = spaceAt(after, 0) ? 1 : 0;
+                    wordFollowsPick = mayBeWordAt(after, afterLen);
+                    replaceAroundCursor(ic, currentPrefix.length(), afterLen, correction + " ");
                     learnInBackground(correction, prevWord, prevWord2, keyboardView.isArabic());
                     keyboardPrefs.recordWord(keyboardView.getCurrentLangCode());
                     keyboardPrefs.addStat("stat_autocorrects", 1);
@@ -5346,6 +5347,12 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         return backspaceOnce(true);
     }
 
+    /** The selected text, or null. While typing or deleting it is already known that nothing is
+     *  selected, so the app is not asked. */
+    private CharSequence selectedText(InputConnection ic) {
+        return textCache.nothingSelected(SystemClock.uptimeMillis()) ? null : ic.getSelectedText(0);
+    }
+
     /** held: part of a press-and-hold, so the removed text can be undone; a single tap hides the undo card. */
     private boolean backspaceOnce(boolean held) {
         if (gifSearchFocused) {
@@ -5373,8 +5380,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             refreshPredictions();
             return true;
         }
-        // While typing or deleting it is already known that nothing is selected.
-        CharSequence selected = textCache.nothingSelected(SystemClock.uptimeMillis()) ? null : ic.getSelectedText(0);
+        CharSequence selected = selectedText(ic);
         boolean deleted;
         if (selected != null && selected.length() > 0) {
             if (undoAllowed()) {
@@ -5710,6 +5716,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             learnInBackground(chosen, hctx[1], hctx[2], false);
             keyboardPrefs.recordWord(keyboardView.getCurrentLangCode());
             lastSuggestionWord = chosen;
+            wordFollowsPick = true;   // not looked at here
             refreshPredictions();
             return;
         }
@@ -5818,8 +5825,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         if (!currentPrefix.isEmpty()) {
             // The pick replaces the whole word, also the letters after the cursor ("hel|lo"), and
             // reuses a space that already follows it instead of adding a second one.
-            int tail = wordTailAfterCursor(ic);
-            int afterLen = tail + (spaceAfterCursor(ic, tail) ? 1 : 0);
+            CharSequence after = textAfter(ic);
+            int tail = wordTail(after);
+            int afterLen = tail + (spaceAt(after, tail) ? 1 : 0);
+            wordFollowsPick = mayBeWordAt(after, afterLen);
             chosen = keepEdgePunctuation(currentPrefix, chosen);   // "wat)": the bracket stays
             replaceAroundCursor(ic, currentPrefix.length(), afterLen, chosen + spaceAfter(chosen));
             if (learnableChoice) learnInBackground(learnAs, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
@@ -5834,7 +5843,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
             boolean opened = WordSplit.isOpening(last)
                     && (before.length() < 2 || Character.isWhitespace(before.charAt(0)) || WordSplit.isOpening(before.charAt(0)));
             String prefixSpace = Character.isWhitespace(last) || opened ? "" : " ";
-            if (spaceAfterCursor(ic, 0)) ic.deleteSurroundingText(0, 1);
+            CharSequence after = textAfter(ic);
+            boolean spaceNext = spaceAt(after, 0);
+            wordFollowsPick = mayBeWordAt(after, spaceNext ? 1 : 0);
+            if (spaceNext) ic.deleteSurroundingText(0, 1);
             ic.commitText(prefixSpace + chosen + spaceAfter(chosen), 1);
             if (learnableChoice) learnInBackground(learnAs, lastCompletedWord, lastCompletedWord2, keyboardView.isArabic());
             keyboardPrefs.incrementFlickWordCount();
@@ -5863,6 +5875,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
      * not take the mark.
      */
     private void replaceAroundCursor(InputConnection ic, int before, int after, String text) {
+        replacedCursor = -1;
         try {
             android.view.inputmethod.ExtractedTextRequest req = new android.view.inputmethod.ExtractedTextRequest();
             req.hintMaxChars = 256;   // only the cursor position is needed, not a long document
@@ -5871,6 +5884,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 int cursor = et.startOffset + et.selectionStart;
                 int start = cursor - before, end = cursor + after;
                 if (start >= 0 && ic.setComposingRegion(start, end)) {
+                    replacedCursor = start + text.length();
                     ic.commitText(text, 1);
                     return;
                 }
@@ -5888,27 +5902,43 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
     }
 
+    private static final int TEXT_AFTER = 49;
+
+    /** The text after the cursor, read once for all that is asked about it. */
+    private static CharSequence textAfter(InputConnection ic) {
+        CharSequence a = ic.getTextAfterCursor(TEXT_AFTER, 0);
+        return a == null ? "" : a;
+    }
+
     /** How many letters of the current word continue after the cursor ("hel|lo" gives 2). */
-    private int wordTailAfterCursor(InputConnection ic) {
-        CharSequence a = ic.getTextAfterCursor(48, 0);
-        if (a == null) return 0;
+    private static int wordTail(CharSequence after) {
         int n = 0;
-        while (n < a.length()) {
-            char c = a.charAt(n);
-            int t = Character.getType(c);
-            // ' and ’ join French and Catalan words, · the Catalan l·l (col·legi).
-            if (Character.isLetterOrDigit(c) || c == '\'' || c == '\u2019' || c == '\u00B7'
-                    || t == Character.NON_SPACING_MARK || t == Character.COMBINING_SPACING_MARK) n++;
-            else break;
-        }
+        while (n < after.length() && n < TEXT_AFTER - 1 && isWordPart(after.charAt(n))) n++;
         return n;
     }
 
-    /** True when the character at {@code offset} after the cursor is a space. */
-    private boolean spaceAfterCursor(InputConnection ic, int offset) {
-        CharSequence a = ic.getTextAfterCursor(offset + 1, 0);
-        return a != null && a.length() > offset && a.charAt(offset) == ' ';
+    private static boolean isWordPart(char c) {
+        int t = Character.getType(c);
+        // ' and ’ join French and Catalan words, · the Catalan l·l (col·legi).
+        return Character.isLetterOrDigit(c) || c == '\'' || c == '\u2019' || c == '\u00B7'
+                || t == Character.NON_SPACING_MARK || t == Character.COMBINING_SPACING_MARK;
     }
+
+    private static boolean spaceAt(CharSequence after, int at) {
+        return after.length() > at && after.charAt(at) == ' ';
+    }
+
+    /** False only when the text after the cursor surely has no word starting there. */
+    private static boolean mayBeWordAt(CharSequence after, int at) {
+        return at < after.length() ? isWordPart(after.charAt(at)) : after.length() >= TEXT_AFTER;
+    }
+
+    /** Whether a word may come right after the last picked or corrected one, as seen when it was
+     *  put in; when none does (typing at the end), the next key does not ask the app again. */
+    private boolean wordFollowsPick = true;
+
+    /** Where replaceAroundCursor() left the cursor, or -1. */
+    private int replacedCursor = -1;
 
     /**
      * Typing on after a word picked or corrected mid-text: its space is the one that was already there
@@ -5916,9 +5946,10 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
      * joins the word after it.
      */
     private void keepSpaceBeforeNextWord(InputConnection ic, String word) {
+        if (!wordFollowsPick) return;
         CharSequence before = textBefore(ic, word.length() + 1);
         if (before == null || !(word + " ").contentEquals(before)) return;
-        if (wordTailAfterCursor(ic) == 0) return;
+        if (wordTail(textAfter(ic)) == 0) return;
         ic.commitText(" ", 0);   // 0: the cursor stays before the space
     }
 
