@@ -2581,7 +2581,7 @@ public class MainActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setBackground(roundedCard(dm(CARD_WHITE), 16));
-        row.setPadding(dp(18), dp(14), dp(6), dp(14));
+        row.setPaddingRelative(dp(18), dp(14), dp(6), dp(14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.bottomMargin = dp(6);
@@ -2878,7 +2878,8 @@ public class MainActivity extends Activity {
             final int idx = i;
             LinearLayout item = new LinearLayout(this);
             item.setOrientation(LinearLayout.VERTICAL);
-            LinearLayout.LayoutParams lpItem = new LinearLayout.LayoutParams(dp(names.length == 1 ? 290 : 232), ViewGroup.LayoutParams.WRAP_CONTENT);
+            LinearLayout.LayoutParams lpItem = new LinearLayout.LayoutParams(
+                    names.length == 1 ? Math.min(dp(290), cardRoom(card)) : dp(232), ViewGroup.LayoutParams.WRAP_CONTENT);
             if (i > 0) lpItem.setMarginStart(dp(12));
             item.setLayoutParams(lpItem);
 
@@ -3536,10 +3537,7 @@ public class MainActivity extends Activity {
         titleView.setText(title);
         styleOptionTitle(titleView);
         if (valueLine == null) {
-            card.addView(titleView);
-            View spacer = new View(this);
-            spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
-            card.addView(spacer);
+            card.addView(titleView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         } else {
             LinearLayout texts = new LinearLayout(this);
             texts.setOrientation(LinearLayout.VERTICAL);
@@ -4026,15 +4024,38 @@ public class MainActivity extends Activity {
         };
 
         LinearLayout head = new LinearLayout(this);
-        head.setOrientation(LinearLayout.HORIZONTAL);
-        head.setGravity(Gravity.CENTER_VERTICAL);
         TextView t = sectionHeader(title);
-        t.setPadding(0, 0, dp(8), 0);
-        head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        head.addView(buildDefaultCustomToggle(isCustom, onDefaultClick, onCustomClick, toggleBtns));
+        t.setPaddingRelative(0, 0, dp(8), 0);
+        LinearLayout toggle = buildDefaultCustomToggle(isCustom, onDefaultClick, onCustomClick, toggleBtns);
+        toggle.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        if (longestWord(t) + dp(8) > cardRoom(card) - toggle.getMeasuredWidth()) {
+            // Not enough room beside the title: the choice goes under it, so no word is broken.
+            head.setOrientation(LinearLayout.VERTICAL);
+            head.addView(t);
+            LinearLayout.LayoutParams lpToggle = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lpToggle.topMargin = dp(8);
+            head.addView(toggle, lpToggle);
+        } else {
+            head.setOrientation(LinearLayout.HORIZONTAL);
+            head.setGravity(Gravity.CENTER_VERTICAL);
+            head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            head.addView(toggle);
+        }
         card.addView(head);
         card.addView(sliderRow);
         return card;
+    }
+
+    /** The width inside a card on a page that fills the screen (never less than the real one on a phone). */
+    private int cardRoom(View card) {
+        return dp(getResources().getConfiguration().screenWidthDp - 32) - card.getPaddingLeft() - card.getPaddingRight();
+    }
+
+    private static float longestWord(TextView t) {
+        float max = 0f;
+        for (String word : t.getText().toString().split(" ")) max = Math.max(max, t.getPaint().measureText(word));
+        return max;
     }
 
     private LinearLayout buildDefaultCustomToggle(boolean customSelected, View.OnClickListener onDefault,
@@ -4215,7 +4236,7 @@ public class MainActivity extends Activity {
         labelTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
         labelTv.setGravity(Gravity.CENTER);
         labelTv.setPadding(0, dp(5), 0, 0);
-        labelTv.setMaxLines(2);
+        labelTv.setMaxLines(3);
 
         tile.setClipChildren(false);
         tile.addView(selectionFrameWrap(holder, selected));
@@ -4226,12 +4247,20 @@ public class MainActivity extends Activity {
     /** Wraps a tile's square so the selection frame sits just outside it (a small gap all round)
      *  instead of touching it. The wrapper keeps the square's size, so the layout does not move. */
     private View selectionFrameWrap(FrameLayout holder, boolean selected) {
-        FrameLayout wrap = new FrameLayout(this);
+        final int full = holder.getLayoutParams().width;
+        FrameLayout wrap = new FrameLayout(this) {
+            @Override protected void onMeasure(int widthSpec, int heightSpec) {
+                // On a narrow screen the square gives way, so it and its ring stay inside the column.
+                int w = Math.min(full, MeasureSpec.getSize(widthSpec) - dp(8));
+                super.onMeasure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), heightSpec);
+            }
+        };
         wrap.setClipChildren(false);
         wrap.setClipToPadding(false);
         // Room above and below for the ring, which sits outside the square: without it the row
         // clips the top of the frame.
         LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams((LinearLayout.LayoutParams) holder.getLayoutParams());
+        wlp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
         wlp.topMargin = dp(5);
         wlp.bottomMargin = dp(2);
         wrap.setLayoutParams(wlp);
@@ -4308,7 +4337,7 @@ public class MainActivity extends Activity {
         labelTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
         labelTv.setGravity(Gravity.CENTER);
         labelTv.setPadding(0, dp(5), 0, 0);
-        labelTv.setMaxLines(2);
+        labelTv.setMaxLines(3);
 
         tile.setClipChildren(false);
         tile.addView(selectionFrameWrap(holder, selected));
@@ -4350,7 +4379,7 @@ public class MainActivity extends Activity {
         labelTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
         labelTv.setGravity(Gravity.CENTER);
         labelTv.setPadding(0, dp(5), 0, 0);
-        labelTv.setMaxLines(2);
+        labelTv.setMaxLines(3);
 
         tile.setClipChildren(false);
         tile.addView(selectionFrameWrap(holder, selected));
@@ -5928,7 +5957,7 @@ public class MainActivity extends Activity {
         lab.setText(label);
         lab.setTextColor(Color.argb(215, 255, 255, 255));
         lab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        lab.setMaxLines(2);
+        lab.setMaxLines(4);
         lab.setEllipsize(android.text.TextUtils.TruncateAt.END);
         card.addView(lab);
 
