@@ -47,7 +47,8 @@ public class BlackBerryKeyboardView extends View {
         public final RectF rect = new RectF();
         /** True for the comma key that takes the emoji key's place (long-press opens emoji). */
         public boolean emojiHost = false;
-        /** A key that is usually on a letter row, here on the bottom row (the listening screen's Backspace). */
+        /** A key that is usually on a letter row, here on the bottom row (the listening screen's Backspace,
+         *  Persian's half-space). */
         public boolean bottomRow = false;
 
         public KeyDef(String main, String sub, List<String> alts, KeyType type, float weight) {
@@ -1259,13 +1260,12 @@ public class BlackBerryKeyboardView extends View {
             toolbarIconColor = iconStrokePaint.getColor();
             enterArrowPaint.setColor(mainTextPaint.getColor());
         } else if (themeMode == KeyboardPreferences.THEME_GBOARD_WHITE) {
-            // One step darker than #EAEEF3, so the keys stand out.
-            bgShellPaint.setColor(Color.parseColor("#E7EBF0"));
+            bgShellPaint.setColor(Color.parseColor("#EAEEF3"));
             sugBarPaint.setColor(bgShellPaint.getColor());
             sugCenterHighlightPaint.setColor(Color.parseColor("#E8EEF5"));
             sugFlashPaint.setColor(Color.parseColor("#DBEAFE"));
-            // A step off pure white: as clear, a little easier on the eyes.
-            keyBgPaint.setColor(Color.parseColor("#F7F8FA"));
+            // A touch off pure white: as clear, a little easier on the eyes.
+            keyBgPaint.setColor(Color.parseColor("#FBFCFE"));
             keyShadowPaint.setColor(Color.parseColor("#C5CDD8"));
             keySpecialBgPaint.setColor(Color.parseColor("#D8DEE7"));
             keyPressedPaint.setColor(Color.parseColor("#CBD5E1"));
@@ -1338,13 +1338,13 @@ public class BlackBerryKeyboardView extends View {
             toolbarIconColor = mainTextPaint.getColor();
             enterArrowPaint.setColor(mainTextPaint.getColor());
         } else {
-            bgShellPaint.setColor(Color.parseColor("#111111"));
+            bgShellPaint.setColor(Color.parseColor("#181818"));
             sugBarPaint.setColor(bgShellPaint.getColor());
             sugCenterHighlightPaint.setColor(Color.parseColor("#20232A"));
             sugFlashPaint.setColor(Color.parseColor("#2E2E2E"));
             keyBgPaint.setColor(Color.parseColor("#313131"));
             keyShadowPaint.setColor(Color.parseColor("#090909"));
-            keySpecialBgPaint.setColor(Color.parseColor("#232323"));
+            keySpecialBgPaint.setColor(Color.parseColor("#2A2A2A"));
             keyPressedPaint.setColor(Color.parseColor("#3A3A3A"));
             fretLinePaint.setColor(Color.parseColor("#3B3B3B"));
             keyDividerPaint.setColor(Color.parseColor("#363636"));
@@ -1620,6 +1620,8 @@ public class BlackBerryKeyboardView extends View {
     /** How much of the gap between rows goes with the number row on: the default 10dp becomes
      *  7dp, the same under every row (the number row's included), so the rows are evenly spaced. */
     private static final float MATERIAL_NUMBER_ROW_GAP_SHRINK = 3f / 10f;
+    /** On a wide phone: 11dp becomes 8.3dp. */
+    private static final float WIDE_PHONE_NUMBER_ROW_GAP_SHRINK = 8f / 33f;
     private static final float NUMBER_ROW_GAP_SHRINK = 4f / 11f;
 
     /** The number row keeps its room on every page (the symbols pages included) while it is on:
@@ -1798,7 +1800,7 @@ public class BlackBerryKeyboardView extends View {
     private float sideMarginDp() {
         // The bkey style's keys fill their cells, edge to edge with lines; it keeps its own margin.
         if (keyboardStyle == KeyboardPreferences.STYLE_BLACKBERRY_FRETS) return BKEY_SIDE_MARGIN_DP;
-        if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL && wideKeyGaps()) return WIDE_PHONE_SIDE_MARGIN_DP;
+        if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL && wideKeyGaps()) return WIDE_PHONE_EDGE_TO_KEY_DP - materialKeyInsetXDp();
         return Math.max(0f, SCREEN_EDGE_TO_KEY_DP - keyFaceInsetXDp());
     }
 
@@ -1821,11 +1823,18 @@ public class BlackBerryKeyboardView extends View {
 
     /** Half the gap between two Material keys. */
     private static final float MATERIAL_KEY_INSET_X_DP = 2.5f;
-    /** On a wide phone screen Material keys sit further apart: 6dp between keys and 12dp between
-     *  rows, instead of 5dp and 10dp. This much more above and under each key, half of it beside. */
-    private static final float WIDE_PHONE_EXTRA_INSET_DP = 1f;
-    /** With the 3dp beside the key: 5dp from the screen's edge to the first key. */
-    private static final float WIDE_PHONE_SIDE_MARGIN_DP = 2f;
+    /** The same on a phone's letter rows with eleven keys or more: 4.4dp between keys. */
+    private static final float MATERIAL_NARROW_KEY_INSET_X_DP = 2.2f;
+    /** On a wide phone screen Material rows sit 11dp apart instead of 10dp: this much more above
+     *  and under each key. */
+    private static final float WIDE_PHONE_EXTRA_INSET_DP = 0.5f;
+    /** Half the gap between two Material keys there: 5.3dp between keys, and 4.7dp on the letter
+     *  rows of a layout with eleven keys or more to a row (Arabic, Persian, Russian, German...). */
+    private static final float WIDE_PHONE_KEY_INSET_X_DP = 8f / 3f;
+    private static final float WIDE_PHONE_NARROW_KEY_INSET_X_DP = 7f / 3f;
+    private static final int NARROW_KEYS_PER_ROW = 11;
+    /** From the screen's edge to the first key there, on every row. */
+    private static final float WIDE_PHONE_EDGE_TO_KEY_DP = 14f / 3f;
     private static final int WIDE_PHONE_MIN_WIDTH_DP = 400;
 
     /** A phone (or a foldable's outer screen) at least 400dp wide; a large screen has its own spacing. */
@@ -1842,7 +1851,21 @@ public class BlackBerryKeyboardView extends View {
     private float materialKeyInsetXDp() {
         if (!wideKeyGaps()) return MATERIAL_KEY_INSET_X_DP;
         // Whole pixels, so the room is the same on both sides of a key and at both screen edges.
-        return Math.round((MATERIAL_KEY_INSET_X_DP + WIDE_PHONE_EXTRA_INSET_DP / 2f) * density) / density;
+        return Math.round(WIDE_PHONE_KEY_INSET_X_DP * density) / density;
+    }
+
+    private float materialKeyInsetXDp(KeyType type) {
+        boolean letterRowKey = type == KeyType.CHAR || type == KeyType.SHIFT || type == KeyType.BACKSPACE;
+        if (!letterRowKey || !narrowKeys() || isNumericFieldMode
+                || getResources().getConfiguration().smallestScreenWidthDp >= 600) return materialKeyInsetXDp();
+        if (!wideKeyGaps()) return MATERIAL_NARROW_KEY_INSET_X_DP;
+        return Math.round(WIDE_PHONE_NARROW_KEY_INSET_X_DP * density) / density;
+    }
+
+    /** The layout's first letter row has eleven keys or more. */
+    private boolean narrowKeys() {
+        int first = numberRowShown ? 1 : 0;
+        return !isSymbols && rows.size() > first && rows.get(first).size() >= NARROW_KEYS_PER_ROW;
     }
 
     /** Screen edge to the first key's visible edge, the same for every key style. */
@@ -3542,10 +3565,10 @@ public class BlackBerryKeyboardView extends View {
         // key: a tenth of the row. The width it gives up goes to the ?123 key.
         float rowTotal = 1.25f + 1.0f + 4.7f + 1.0f + 1.35f;
         float emojiW = rowTotal / 10f;
-        // Extra keys beside the space bar (Persian's half-space) have one fixed size, three
-        // quarters of a letter key, and the space bar gives up exactly that width.
+        // Extra keys beside the space bar (Persian's half-space) are as wide as the emoji and
+        // period keys, and the space bar gives up exactly that width.
         int extraKeys = isFarsi ? 1 : 0;
-        float extraW = emojiW * 0.75f;
+        float extraW = emojiW;
         // The period key is a letter wide too, like the emoji key; the space bar takes the rest.
         float periodW = emojiW;
         float spaceW = 4.7f + (1.0f - periodW) - extraKeys * extraW;
@@ -3590,7 +3613,11 @@ public class BlackBerryKeyboardView extends View {
         }
         // Persian: a half-space key (zero-width non-joiner) next to the space bar, as on Gboard.
         // Its fixed width comes out of the space bar's, so the row keeps its total width.
-        if (isFarsi) bottom.add(3, new KeyDef(ZWNJ, "", Collections.<String>emptyList(), KeyType.CHAR, extraW));
+        if (isFarsi) {
+            KeyDef halfSpace = new KeyDef(ZWNJ, "", Collections.<String>emptyList(), KeyType.CHAR, extraW);
+            halfSpace.bottomRow = true;
+            bottom.add(3, halfSpace);
+        }
         return bottom;
     }
 
@@ -3707,7 +3734,8 @@ public class BlackBerryKeyboardView extends View {
         if (numberRowShown && keyboardStyle != KeyboardPreferences.STYLE_BLACKBERRY_FRETS
                 && keyboardStyle != KeyboardPreferences.STYLE_CIRCLES) {
             float shrink = keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL
-                    ? MATERIAL_NUMBER_ROW_GAP_SHRINK : NUMBER_ROW_GAP_SHRINK;
+                    ? (wideRowGapInsetDp() > 0f ? WIDE_PHONE_NUMBER_ROW_GAP_SHRINK : MATERIAL_NUMBER_ROW_GAP_SHRINK)
+                    : NUMBER_ROW_GAP_SHRINK;
             tabletKeyGapY -= shrink * (styleRowGapPx() - landscapeGapCutPx()) / 2f;
         }
         splitDuplicateKeys.clear();
@@ -3762,6 +3790,10 @@ public class BlackBerryKeyboardView extends View {
                     rowEdge = 5f * density;
                 } else {
                     rowEdge = sideMarginDp() * density;
+                    // A letter row with a smaller gap still starts where the bottom row does.
+                    if (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_MATERIAL && rIdx != rows.size() - 1) {
+                        rowEdge += (materialKeyInsetXDp() - materialKeyInsetXDp(KeyType.CHAR)) * density;
+                    }
                 }
                 float availRowW = w - rowEdge * 2f;
                 boolean bottomRowTablet = splitActive && !isNumericFieldMode && rIdx == rows.size() - 1;
@@ -5252,7 +5284,7 @@ public class BlackBerryKeyboardView extends View {
             boolean soft = (keyboardStyle == KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND);
             float topInset = materialTopInsetDp(shapeType(key), soft) * density + gy;
             float bottomInset = materialBottomInsetDp(shapeType(key), soft) * density + gy;
-            float hInset = (soft ? 2.6f : materialKeyInsetXDp()) * density + gx;
+            float hInset = (soft ? 2.6f : materialKeyInsetXDp(shapeType(key))) * density + gx;
             scratchKeyRect.set(rawRect.left + hInset, rawRect.top + topInset, rawRect.right - hInset, rawRect.bottom - bottomInset);
             snapX(scratchKeyRect, rawRect, hInset);
             RectF r = scratchKeyRect;
@@ -5973,7 +6005,7 @@ public class BlackBerryKeyboardView extends View {
         final float gy = tabletKeyGapY + numericGapPx();
         switch (keyboardStyle) {
             case KeyboardPreferences.STYLE_GBOARD_MATERIAL:
-                return new float[]{materialKeyInsetXDp() * density + gx, materialTopInsetDp(type, false) * density + gy, 9.5f * density};
+                return new float[]{materialKeyInsetXDp(type) * density + gx, materialTopInsetDp(type, false) * density + gy, 9.5f * density};
             case KeyboardPreferences.STYLE_GBOARD_SOFT_ROUND:
                 return new float[]{2.6f * density + gx, materialTopInsetDp(type, true) * density + gy, 17f * density};
             case KeyboardPreferences.STYLE_GBOARD_BORDERLESS:

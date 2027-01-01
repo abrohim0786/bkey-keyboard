@@ -115,7 +115,7 @@ public class KeyPreviewTest {
                         float rowStep = r == 0 ? k.rect.height() : k.rect.top - rows.get(r - 1).get(0).rect.top;
                         boolean small = previewSize == 1;
                         assertEquals(id, small ? key.height() * 1.13f
-                                : Math.max(Math.min(key.width(), key.height()) * 1.13f, rowStep - 4f * dp), box.height(), 2.1f);
+                                : Math.max(Math.min(key.width(), key.height()) * 1.13f, rowStep - 4f * dp), box.height(), k.bottomRow ? 1.13f * dp + 1.1f : 2.1f);   // as the period key's
                         assertEquals(id, small ? key.width() * 1.13f : k.rect.width() * 2f - key.width() + 4f * dp, box.width(), 1.1f);
                         View layer = v.keyPreviewLayers()[0];
                         Paint p = (Paint) get(layer, "textPaint");

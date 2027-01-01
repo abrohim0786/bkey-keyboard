@@ -1167,7 +1167,7 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         rootContainer = new FrameLayout(this);
         rootContainer.setClipChildren(false);
         rootContainer.setClipToPadding(false);
-        rootContainer.setBackgroundColor(Color.parseColor("#111111"));
+        rootContainer.setBackgroundColor(Color.parseColor("#181818"));
         rootContainer.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -6006,8 +6006,8 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
         }
     }
 
-    private int shellC()      { return keyboardView != null ? keyboardView.getShellColor() : Color.parseColor("#111111"); }
-    private int sugBarC()     { return keyboardView != null ? keyboardView.getSuggestionBarColor() : Color.parseColor("#171717"); }
+    private int shellC()      { return keyboardView != null ? keyboardView.getShellColor() : Color.parseColor("#181818"); }
+    private int sugBarC()     { return keyboardView != null ? keyboardView.getSuggestionBarColor() : Color.parseColor("#181818"); }
     /** The emoji window's top and bottom bars take the window's own colour, as on Gboard. The
      *  gradient theme keeps its bar colour (its window is a gradient, not one colour). */
     private int emojiBarC() {
