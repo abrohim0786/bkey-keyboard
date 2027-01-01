@@ -4744,6 +4744,8 @@ public class BlackBerryKeyboardView extends View {
                 float tw = mainTextPaint.measureText(k.main);
                 if (tw > fitW && tw > 0f) mainTextPaint.setTextSize(16f * scaledDensity * fitW / tw);
             }
+            // The listening screen's "?" stands beside icons, so it is a little smaller than a letter.
+            if (listenScreen && k.type == KeyType.PERIOD) mainTextPaint.setTextSize(prevSize * 0.9f);
             String displayLabel = hindiDisplay(k.main);
             if (!isArabic && !isHindi && !isUrdu && !isFarsi && !isBangla && !isRussian && !isUkrainian && !isGreek && !isSymbols && k.type == KeyType.CHAR && prefs.isAlwaysShowUppercaseKeycapsEn()) {
                 displayLabel = k.main.toUpperCase(isTurkish ? TURKISH : Locale.ROOT);
