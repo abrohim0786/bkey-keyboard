@@ -49,6 +49,15 @@ public class MainActivity extends Activity {
 
     private FrameLayout mainFrame;
     private View homeMenuView;
+    /** On a wide screen the settings list stays here, beside the open page in {@link #mainFrame}. */
+    private FrameLayout listFrame;
+    private View paneDivider;
+    private boolean twoPanes = false;
+    /** The page beside the list was opened by the user, not just there to fill the place. */
+    private boolean pageChosen = false;
+    /** The title of the open page that is a row of the list. */
+    private String openSection;
+    private final Runnable toHome = this::showHomeGboardSettingsMenu;
     private EditText floatingTestEdit;
     private View floatingTestFab;
     private EditText quickTestEdit;
@@ -60,7 +69,11 @@ public class MainActivity extends Activity {
     private Runnable currentBack = null;
 
     private int currentScrollY() {
-        View v = mainFrame != null && mainFrame.getChildCount() > 0 ? mainFrame.getChildAt(0) : null;
+        return scrollYOf(mainFrame);
+    }
+
+    private int scrollYOf(FrameLayout frame) {
+        View v = frame != null && frame.getChildCount() > 0 ? frame.getChildAt(0) : null;
         ScrollView sv = v != null ? findScrollViewIn(v) : null;
         return sv != null ? sv.getScrollY() : 0;
     }
@@ -109,15 +122,18 @@ public class MainActivity extends Activity {
             scroll.animate().alpha(1f).translationX(0f).setDuration(340)
                     .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
         }
-        if (y > 0) {
-            scroll.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
-                @Override public boolean onPreDraw() {
-                    scroll.getViewTreeObserver().removeOnPreDrawListener(this);
-                    scroll.scrollTo(0, y);
-                    return true;
-                }
-            });
-        }
+        scrollOnceDrawn(scroll, y);
+    }
+
+    private static void scrollOnceDrawn(final ScrollView scroll, final int y) {
+        if (y <= 0) return;
+        scroll.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                scroll.getViewTreeObserver().removeOnPreDrawListener(this);
+                scroll.scrollTo(0, y);
+                return true;
+            }
+        });
     }
 
     @Override
@@ -307,11 +323,15 @@ public class MainActivity extends Activity {
         applyWindowBackground();
 
         mainFrame = new FrameLayout(this);
-        mainFrame.setBackgroundColor(Color.parseColor(dm(PAGE_BG)));
-        mainFrame.setLayoutParams(new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-        ));
+        mainFrame.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        listFrame = new FrameLayout(this);
+        paneDivider = new View(this);
+        LinearLayout panes = new LinearLayout(this);
+        panes.setLayoutDirection(isRtlUi() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        panes.addView(listFrame, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT));
+        panes.addView(paneDivider, new LinearLayout.LayoutParams(dp(1), ViewGroup.LayoutParams.MATCH_PARENT));
+        panes.addView(mainFrame);
+        colorPanes();
 
         fitToScreen();
         showHomeGboardSettingsMenu();
@@ -321,7 +341,8 @@ public class MainActivity extends Activity {
         rootContainer.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         toastHost = rootContainer; // outside mainFrame, so rebuilding a page never removes a toast
-        rootContainer.addView(mainFrame);
+        rootContainer.addView(panes, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         addFloatingKeyboardTester(rootContainer);
         // Android 15+ draws apps that target it under the status and navigation bars: keep the
         // pages (and the typing area above the keyboard) clear of them. Older builds and older
@@ -460,16 +481,101 @@ public class MainActivity extends Activity {
 
     private static final int TABLET_MIN_WIDTH_DP = 600;
     private static final int PAGE_MAX_WIDTH_DP = 840;
+    /** From this width the list and the page fit side by side. */
+    private static final int TWO_PANES_MIN_WIDTH_DP = 840;
 
-    /** A tablet or an open foldable turns freely, a phone stays upright (as in the manifest). On a
-     *  wide screen the pages keep a readable width in the middle. */
+    /** A tablet or an open foldable turns freely, a phone stays upright (as in the manifest). Turned
+     *  sideways it shows the list and the page side by side; the open page stays where it was. */
     private void fitToScreen() {
-        android.content.res.Configuration c = getResources().getConfiguration();
-        setRequestedOrientation(c.smallestScreenWidthDp >= TABLET_MIN_WIDTH_DP
+        setRequestedOrientation(getResources().getConfiguration().smallestScreenWidthDp >= TABLET_MIN_WIDTH_DP
                 ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                 : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-        int side = dp(Math.max(0, (c.screenWidthDp - PAGE_MAX_WIDTH_DP) / 2));
+        boolean were = twoPanes;
+        layoutPanes();
+        if (twoPanes == were) return;
+        if (twoPanes) {
+            showHomeGboardSettingsMenu();
+        } else {
+            int listY = scrollYOf(listFrame);
+            if (pageChosen) {
+                // Back from the page finds the list where it was.
+                listFrame.removeAllViews();
+                scrollStack.pollLast();
+                scrollStack.addLast(listY);
+            } else {
+                scrollStack.clear();
+                pendingScrollY = listY;
+                returningBack = true;
+                skipNavAnim = true;
+                showHomeGboardSettingsMenu();
+            }
+        }
+        updateBackCallback();
+    }
+
+    /** Sizes the two panes, or the one page: a readable width, in the middle of what it has. */
+    private void layoutPanes() {
+        int width = getResources().getConfiguration().screenWidthDp;
+        twoPanes = width >= TWO_PANES_MIN_WIDTH_DP && homeImeState == 3;   // not while setting bkey up
+        int list = twoPanes ? Math.max(300, Math.min(400, width / 3)) : 0;
+        listFrame.getLayoutParams().width = dp(list);
+        listFrame.setVisibility(twoPanes ? View.VISIBLE : View.GONE);
+        paneDivider.setVisibility(twoPanes ? View.VISIBLE : View.GONE);
+        int side = dp(Math.max(0, (width - list - PAGE_MAX_WIDTH_DP) / 2));
         mainFrame.setPadding(side, 0, side, 0);
+        listFrame.requestLayout();
+    }
+
+    private void colorPanes() {
+        mainFrame.setBackgroundColor(Color.parseColor(dm(PAGE_BG)));
+        listFrame.setBackgroundColor(Color.parseColor(dm(PAGE_BG)));
+        paneDivider.setBackgroundColor(Color.parseColor(dm("#D1D5DB")));
+    }
+
+    /** Back has a page to return to here; on the home page, or a page of the list beside it, it leaves the app. */
+    private boolean onSubPage() {
+        return mainFrame != null && mainFrame.getChildCount() > 0 && mainFrame.getChildAt(0) != homeMenuView
+                && !(twoPanes && currentBack == toHome);
+    }
+
+    /** The list's row of the open page, or null (the search page has none). */
+    private View openSectionRow(View v) {
+        if (openSection == null) return null;
+        if (v.getTag() instanceof String && openSection.startsWith((String) v.getTag())) return v;
+        if (v instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+                View row = openSectionRow(((ViewGroup) v).getChildAt(i));
+                if (row != null) return row;
+            }
+        }
+        return null;
+    }
+
+    private boolean isInList(View v) {
+        for (android.view.ViewParent p = v.getParent(); p != null; p = p.getParent()) if (p == listFrame) return true;
+        return false;
+    }
+
+    private View markedRow;
+
+    private void markOpenSection() {
+        if (!twoPanes) return;
+        if (markedRow != null) markedRow.setBackground(null);
+        View row = openSectionRow(listFrame);
+        markedRow = row == null ? null : (View) row.getParent();
+        if (markedRow != null) markedRow.setBackgroundColor(Color.parseColor(dm("#DBEAFE")));
+    }
+
+    /** Draws the open page again in place (in the app's new light or dark colors). */
+    private void reopenSection() {
+        View row = openSectionRow(listFrame);
+        Runnable open = row != null ? row::callOnClick : this::openSettingsSearchScreen;
+        if (currentBack == toHome) {
+            reopenKeepingScroll(open);
+        } else {
+            skipNavAnim = true;
+            open.run();
+        }
     }
 
     private void openFloatingTester() {
@@ -517,8 +623,7 @@ public class MainActivity extends Activity {
      *  would get back first and change the page instead of closing the keyboard. */
     private void updateBackCallback() {
         if (android.os.Build.VERSION.SDK_INT < 36 || getApplicationInfo().targetSdkVersion < 36 || mainFrame == null) return;
-        boolean onSubPage = mainFrame.getChildCount() > 0 && mainFrame.getChildAt(0) != homeMenuView;
-        boolean want = onSubPage && !keyboardShown;
+        boolean want = onSubPage() && !keyboardShown;
         if (want == backCallbackOn) return;
         if (backCallback == null) backCallback = BackCallbacks.create(this::backFromSubPage);
         if (want) BackCallbacks.register(this, backCallback);
@@ -527,8 +632,8 @@ public class MainActivity extends Activity {
     }
 
     private void backFromSubPage() {
-        if (mainFrame != null && mainFrame.getChildCount() > 0 && mainFrame.getChildAt(0) != homeMenuView) {
-            goBack(currentBack != null ? currentBack : this::showHomeGboardSettingsMenu);
+        if (onSubPage()) {
+            goBack(currentBack != null ? currentBack : toHome);
         }
     }
 
@@ -548,8 +653,8 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (mainFrame != null && mainFrame.getChildCount() > 0 && mainFrame.getChildAt(0) != homeMenuView) {
-            goBack(currentBack != null ? currentBack : this::showHomeGboardSettingsMenu);
+        if (onSubPage()) {
+            goBack(currentBack != null ? currentBack : toHome);
             return;
         }
         super.onBackPressed();
@@ -646,9 +751,21 @@ public class MainActivity extends Activity {
         return ownImeId().equals(current);
     }
 
+    /** The settings list: the whole page, or on a wide screen the list beside the open page. */
     private void showHomeGboardSettingsMenu() {
-        mainFrame.removeAllViews();
-        layoutScreenOpen = false;
+        boolean imeEnabled = isOwnImeEnabled();
+        boolean imeSelected = imeEnabled && isOwnImeSelected();
+        homeImeState = (imeEnabled ? 1 : 0) + (imeSelected ? 2 : 0);
+        boolean pageOpen = mainFrame.getChildCount() > 0 && mainFrame.getChildAt(0) != homeMenuView;
+        int listY = listFrame.getChildCount() > 0 ? scrollYOf(listFrame)
+                : !pageOpen ? currentScrollY() : scrollStack.isEmpty() ? 0 : scrollStack.peekLast();
+        layoutPanes();
+        listFrame.removeAllViews();
+        markedRow = null;
+        if (!twoPanes) {
+            mainFrame.removeAllViews();
+            layoutScreenOpen = false;
+        }
         updateFloatingFab();
 
         // The title row is a fixed header outside the ScrollView (like Gboard's own
@@ -681,7 +798,8 @@ public class MainActivity extends Activity {
         titleRowTop.setBackgroundColor(Color.parseColor(dm(PAGE_BG)));
         // A little lower than the sub-page titles, with the settings below it (Edge-to-edge,
         // the Android 15+ Play build, starts 6dp higher as before).
-        titleRowTop.setPadding(dp(16), dp(isEdgeToEdge() ? 30 : 36), dp(16), dp(0));
+        // Beside an open page its title is level with that page's.
+        titleRowTop.setPadding(dp(16), dp(twoPanes ? 16 : isEdgeToEdge() ? 30 : 36), dp(16), dp(0));
         titleRowTop.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -715,8 +833,10 @@ public class MainActivity extends Activity {
             soundController.playKeyClick();
             prefs.setAppDarkMode(!prefs.isAppDarkMode());
             applyWindowBackground();
-            mainFrame.setBackgroundColor(Color.parseColor(dm(PAGE_BG)));
+            colorPanes();
+            boolean pageBeside = twoPanes;
             reopenKeepingScroll(this::showHomeGboardSettingsMenu);
+            if (pageBeside && twoPanes) reopenSection();
         });
 
         // Settings search: the same chip as the dark mode button, just to its left.
@@ -743,9 +863,6 @@ public class MainActivity extends Activity {
 
         pageContainer.addView(titleRowTop);
 
-        boolean imeEnabled = isOwnImeEnabled();
-        boolean imeSelected = imeEnabled && isOwnImeSelected();
-        homeImeState = (imeEnabled ? 1 : 0) + (imeSelected ? 2 : 0);
         // Step 2: the system keyboard picker opens only from the "Choose keyboard" button, so the
         // page's text stays readable instead of being covered right away.
         updateFloatingFab();
@@ -896,6 +1013,20 @@ public class MainActivity extends Activity {
         scroll.addView(root);
         pageContainer.addView(scroll);
         homeMenuView = pageContainer;
+        if (twoPanes) {
+            listFrame.addView(pageContainer);
+            scrollOnceDrawn(scroll, listY);
+            pendingScrollY = 0;
+            returningBack = false;
+            skipNavAnim = !pageOpen;
+            if (pageOpen) {
+                markOpenSection();
+            } else {
+                openLanguagesScreen();   // the first row, so the place beside the list isn't empty
+                pageChosen = false;
+            }
+            return;
+        }
         mainFrame.addView(pageContainer);
         currentBack = null;
         restoreScroll(scroll);
@@ -1540,13 +1671,15 @@ public class MainActivity extends Activity {
 
         row.addView(icon);
         row.addView(textCol);
+        row.setTag(title);
         row.setClickable(true);
         row.setFocusable(true);
         TypedValue ripple = new TypedValue();
         getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
         row.setBackgroundResource(ripple.resourceId);
         row.setOnClickListener(v -> {
-            captureTitleForTransition(titleTv);
+            // The title glides into the page that takes the list's place, not into one beside it.
+            if (!(twoPanes && isInList(row))) captureTitleForTransition(titleTv);
             onClick.run();
         });
         wrapper.addView(row);
@@ -1605,12 +1738,18 @@ public class MainActivity extends Activity {
     }
 
     private LinearLayout createSubScreenTemplate(String screenTitle) {
-        return createSubScreenTemplate(screenTitle, this::showHomeGboardSettingsMenu);
+        return createSubScreenTemplate(screenTitle, toHome);
     }
 
     private LinearLayout createSubScreenTemplate(String screenTitle, final Runnable onBack) {
-        if (!returningBack) scrollStack.push(currentScrollY());
+        if (!returningBack) {
+            if (twoPanes && onBack == toHome) scrollStack.clear();   // a page of the list, not one deeper
+            scrollStack.push(currentScrollY());
+        }
         currentBack = onBack;
+        pageChosen = true;
+        if (onBack == toHome) openSection = screenTitle;
+        markOpenSection();
         mainFrame.removeAllViews();
         if (layoutScreenOpen) {
             layoutScreenOpen = false;
