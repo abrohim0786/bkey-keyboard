@@ -160,6 +160,24 @@ public class TypingFlowTest {
         assertEquals(middle + " ", text());
     }
 
+    /** "Remove the space before . , ?": in French the question mark keeps its space. */
+    @Test
+    public void frenchKeepsTheSpaceBeforeAQuestionMark() throws Exception {
+        for (String lang : new String[]{KeyboardPreferences.LANG_EN, KeyboardPreferences.LANG_FR}) {
+            for (String mark : new String[]{"?", ","}) {
+                start(lang);
+                new KeyboardPreferences(RuntimeEnvironment.getApplication()).setRemoveSpaceBeforePunct(true);
+                type("mer", true);
+                String word = barWords().get(1);
+                ime.onSwipeUpSuggestion(1);
+                report();
+                type(mark, true);
+                boolean kept = lang.equals(KeyboardPreferences.LANG_FR) && mark.equals("?");
+                assertEquals(lang, word + (kept ? " " : "") + mark, text());
+            }
+        }
+    }
+
     @Test
     public void pickInAnOtherwiseEmptyFieldKeepsTheWord() throws Exception {
         // The Gemini case: the typed letters are the whole field; the pick must not empty it.

@@ -5139,7 +5139,9 @@ public class BlackBerryImeService extends InputMethodService implements BlackBer
                 composer().finish();   // commitText replaces the composing region
             }
         }
-        if (acceptedWord != null && SpaceBeforePunct.isMark(text) && keyboardPrefs.isRemoveSpaceBeforePunct()
+        if (acceptedWord != null && keyboardPrefs.isRemoveSpaceBeforePunct()
+                && SpaceBeforePunct.isMark(text, keyboardView != null
+                        && KeyboardPreferences.LANG_FR.equals(keyboardView.getActiveLanguageCode()))
                 && !passwordFieldActive && !numericFieldActive) {
             try {
                 CharSequence sel = ic.getSelectedText(0);

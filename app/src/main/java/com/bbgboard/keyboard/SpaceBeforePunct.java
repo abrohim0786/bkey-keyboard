@@ -4,7 +4,9 @@ package com.bbgboard.keyboard;
 final class SpaceBeforePunct {
     private SpaceBeforePunct() {}
 
-    static boolean isMark(String typed) {
+    /** French keeps a space before its question mark. */
+    static boolean isMark(String typed, boolean french) {
+        if (french && "?".equals(typed)) return false;
         return ".".equals(typed) || ",".equals(typed) || "?".equals(typed) || "\u061F".equals(typed);
     }
 

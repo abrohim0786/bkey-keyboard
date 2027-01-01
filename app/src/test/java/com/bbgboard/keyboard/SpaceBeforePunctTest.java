@@ -9,14 +9,21 @@ public class SpaceBeforePunctTest {
 
     @Test
     public void marksArePeriodCommaAndQuestionMark() {
-        assertTrue(SpaceBeforePunct.isMark("."));
-        assertTrue(SpaceBeforePunct.isMark(","));
-        assertTrue(SpaceBeforePunct.isMark("?"));
-        assertTrue(SpaceBeforePunct.isMark("\u061F"));
-        assertFalse(SpaceBeforePunct.isMark("!"));
-        assertFalse(SpaceBeforePunct.isMark(" "));
-        assertFalse(SpaceBeforePunct.isMark("a"));
-        assertFalse(SpaceBeforePunct.isMark(null));
+        assertTrue(SpaceBeforePunct.isMark(".", false));
+        assertTrue(SpaceBeforePunct.isMark(",", false));
+        assertTrue(SpaceBeforePunct.isMark("?", false));
+        assertTrue(SpaceBeforePunct.isMark("\u061F", false));
+        assertFalse(SpaceBeforePunct.isMark("!", false));
+        assertFalse(SpaceBeforePunct.isMark(" ", false));
+        assertFalse(SpaceBeforePunct.isMark("a", false));
+        assertFalse(SpaceBeforePunct.isMark(null, false));
+    }
+
+    @Test
+    public void frenchKeepsTheSpaceBeforeItsQuestionMarkOnly() {
+        assertFalse(SpaceBeforePunct.isMark("?", true));
+        assertTrue(SpaceBeforePunct.isMark(".", true));
+        assertTrue(SpaceBeforePunct.isMark(",", true));
     }
 
     @Test
