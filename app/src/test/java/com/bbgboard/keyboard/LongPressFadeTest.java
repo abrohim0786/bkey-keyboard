@@ -30,7 +30,10 @@ import org.robolectric.annotation.GraphicsMode;
 public class LongPressFadeTest {
 
     @Test @Config(qualifiers = "w384dp-h832dp-port-xhdpi") public void phone() throws Exception {
-        for (int theme = 0; theme <= 8; theme++) check(theme, KeyboardPreferences.STYLE_GBOARD_MATERIAL, 0, KeyboardPreferences.DEFAULT_KEYBOARD_SCALE);
+        for (int theme = 0; theme <= 9; theme++) {
+            if (theme == KeyboardPreferences.THEME_NEO_RGB_LED) continue; // animated RGB glow shifts between frames
+            check(theme, KeyboardPreferences.STYLE_GBOARD_MATERIAL, 0, KeyboardPreferences.DEFAULT_KEYBOARD_SCALE);
+        }
         for (int style = 0; style <= 10; style++) check(KeyboardPreferences.THEME_GBOARD_WHITE, style, 0, KeyboardPreferences.DEFAULT_KEYBOARD_SCALE);
         for (int mode = 0; mode < 5; mode++) for (float size : new float[]{0.64f, 1.45f}) {
             check(KeyboardPreferences.THEME_BLACKBERRY_DARK, KeyboardPreferences.STYLE_GBOARD_MATERIAL, mode, size);
