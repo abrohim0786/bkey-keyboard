@@ -3380,16 +3380,16 @@ public class MainActivity extends Activity {
 
         prefTiles.add(createSwitchTile(
                 tr("مسافة تلقائية بعد ؟ و !", "Auto-space after ? and !"),
-                tr("يضيف مسافة بعد ؟ أو !",
-                        "Adds a space after ? or !"),
+                tr("عند بداية كتابة الكلمة التالية",
+                        "When you start typing the next word"),
                 prefs.isAutoSpaceAfterPunctuation(),
                 checked -> prefs.setAutoSpaceAfterPunctuation(checked)
         ));
 
         prefTiles.add(createSwitchTile(
                 tr("حذف المسافة قبل . ، ؟", "Auto-remove space before . , ?"),
-                tr("تلتصق علامات الترقيم بالكلمة",
-                        "Snaps punctuation to the word"),
+                tr("فقط بعد اختيار اقتراح",
+                        "Only after you pick a suggestion"),
                 prefs.isRemoveSpaceBeforePunct(),
                 checked -> prefs.setRemoveSpaceBeforePunct(checked)
         ));
